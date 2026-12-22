@@ -383,7 +383,7 @@ public sealed class SpikePit : TrapMechanism
                 main.startColor=new Color(.62f,.6f,.55f,.35f);main.gravityModifier=-.02f;
                 var em=dust.emission;em.rateOverTime=0;
                 var sh=dust.shape;sh.shapeType=ParticleSystemShapeType.Box;sh.scale=new Vector3(2*hx,.01f,2*hz);
-                var m=Resources.Load<Material>("ExpeditionUnlit");if(m)o.GetComponent<ParticleSystemRenderer>().sharedMaterial=m;
+                if(!FxFire.Cloud(dust)){var m=Resources.Load<Material>("ExpeditionUnlit");if(m)o.GetComponent<ParticleSystemRenderer>().sharedMaterial=m;}
                 break;
             }
         }

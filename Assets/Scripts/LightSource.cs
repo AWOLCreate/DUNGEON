@@ -93,6 +93,7 @@ public sealed class LightSource : MonoBehaviour
             if(!Active.Contains(this))Active.Add(this);
             if(Left<=0)Left=rule.seconds;
             if(!DungeonParty.Guest)Appeared?.Invoke(this);
+            if(kind==LightKind.Torch)FxWorks.Lit(Point,rule.color);
         }
         else Active.Remove(this);
     }
@@ -108,8 +109,8 @@ public sealed class LightSource : MonoBehaviour
         if(!timed)return;
         Left-=Time.deltaTime;
         // It fades over its last few seconds instead of going out like a switch.
-        if(Left<4)Lamp.intensity=rule.intensity*Mathf.Clamp01(Left/4);
-        if(Left<=0)Set(false);
+        if(Left<4){Lamp.intensity=rule.intensity*Mathf.Clamp01(Left/4);if(kind==LightKind.Torch)FxWorks.Gutters(this,Point,Lamp.color);}
+        if(Left<=0){if(kind==LightKind.Torch)FxWorks.Dies(Point);Set(false);}
     }
     // A light that is being fed (a toggled Mage's Light) does not run down: called each frame by whoever feeds it.
     public void Sustain(){if(rule!=null && rule.seconds>0 && Lit)Left=rule.seconds;}
@@ -194,7 +195,7 @@ public sealed class LightSource : MonoBehaviour
         fade.color=g;
         var size=ps.sizeOverLifetime;size.enabled=true;size.size=new ParticleSystem.MinMaxCurve(1,AnimationCurve.Linear(0,1,1,.2f));
         var draw=o.GetComponent<ParticleSystemRenderer>();
-        draw.material=Ember();
+        if(!FxFire.Torch(ps,color))draw.material=Ember();
         return ps;
     }
 }

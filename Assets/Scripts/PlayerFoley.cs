@@ -44,7 +44,7 @@ public sealed class PlayerFoley : MonoBehaviour
         int side=motion.ContactPhase<.5f?0:1;
         if(started)
         {
-            if(grounded && !floor && v.y>.3f)AudioCuePlayer.Play("Jump",p,Bus.Movement);
+            if(grounded && !floor && v.y>.3f){AudioCuePlayer.Play("Jump",p,Bus.Movement);FxBody.Jump(p);}
             if(!floor)fall=Mathf.Max(fall,-v.y);
             if(!grounded && floor)
             {
@@ -52,7 +52,7 @@ public sealed class PlayerFoley : MonoBehaviour
                 {
                     AudioCuePlayer.Play("Land",p,Bus.Movement,fall>6?.65f:.32f);
                     AudioCuePlayer.Play(SurfaceSound.Under(p),p,Bus.Movement,.45f);
-                    if(fall>6)HuntCue.Burst(p,Color.gray,7);
+                    if(!FxBody.Land(SurfaceSound.Under(p),p,fall) && fall>6)HuntCue.Burst(p,Color.gray,7);
                     stepAt=Time.time+.12f;
                 }
                 fall=0;
@@ -70,7 +70,8 @@ public sealed class PlayerFoley : MonoBehaviour
                 if(material=="Metal" || material=="Gravel")gain*=.78f;
                 if(material=="Stone")gain*=.85f; // the person found stone steps (Kista, the guild) too sharp; Art/Sound/warm.py darkened them too
                 AudioCuePlayer.Play(material,foot,Bus.Movement,gain,false,155);
-                if(speed>4 && (material=="Sand" || material=="Dirt" || material=="Gravel"))
+                bool loose=material=="Sand" || material=="Dirt" || material=="Gravel";
+                if(!FxBody.Step(material,foot,v,speed) && speed>4 && loose)
                     HuntCue.Burst(foot,new Color(.71f,.61f,.52f,.55f),3);
                 AudioCuePlayer.Play("Cloth",p+Vector3.up,Bus.Movement,.095f,false,198);
                 if(load>.69f)AudioCuePlayer.Play("Equip",p+Vector3.up,Bus.Movement,.12f,false,191);
@@ -92,9 +93,10 @@ public sealed class PlayerFoley : MonoBehaviour
             {
                 skidAt=Time.time+.19f;
                 AudioCuePlayer.Play(SurfaceSound.Under(p),p,Bus.Movement,.2f);
-                HuntCue.Burst(p,Color.gray,3,-transform.forward);
+                if(!FxBody.Slide(SurfaceSound.Under(p),p,-transform.forward))HuntCue.Burst(p,Color.gray,3,-transform.forward);
             }
         }
+        FxBody.Breathe(this,speed,low);
         walking=moving;low=(remote?remote.low>.01f:motor.IsLow);half=side;grounded=floor;started=true;
     }
 }

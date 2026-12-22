@@ -392,13 +392,14 @@ public sealed class CreatureVariant : MonoBehaviour
         if(rule.rally>0 && brain.Target && brain.Target!=quarry)Rally(brain.Target);
         quarry=brain.Target;
         if(rule.fade>0)Fade(state);
-        if(lamp && Time.time>=nextMote){nextMote=Time.time+.9f;HuntCue.Burst(transform.position+Vector3.up*brain.data.height*.7f,rule.glow,2);}
+        if(lamp && !Fx.On && Time.time>=nextMote){nextMote=Time.time+.9f;HuntCue.Burst(transform.position+Vector3.up*brain.data.height*.7f,rule.glow,2);}
         was=state;
     }
     void Rally(Health target)
     {
         var s=AudioCuePlayer.Play(brain.data.tribe+"Alert",transform.position+Vector3.up,Bus.Voices,.9f,false,60);
         if(s)s.pitch*=.55f;
+        FxBeast.Howl(brain);
         Stimulus.Emit(transform.position+Vector3.up,transform,NoiseKind.Shout);
         foreach(var peer in MonsterBrain.Living)
             if(peer && peer!=brain && peer.data.tribe==brain.data.tribe && (peer.transform.position-transform.position).sqrMagnitude<=rule.rally*rule.rally && peer.Summon(target))Rallied++;
@@ -464,6 +465,12 @@ public sealed class QuakeRing : MonoBehaviour
         go.transform.position=at+Vector3.up*.06f;
         var ring=go.AddComponent<QuakeRing>();
         ring.reach=radius;ring.born=Time.time;
+        // The line stays the honest edge of what it reaches; the floor heaves and cracks inside it.
+        if(Fx.On)
+        {
+            Fx.Play("slam",at+Vector3.up*.05f,new Color(.60f,.56f,.50f),default,Mathf.Clamp(radius/3,.7f,1.6f),1.3f);
+            FxMarks.Under(at,FxMarks.Kind.Crack,Mathf.Min(radius*.7f,3),45,Color.black);
+        }
         var l=ring.line=go.AddComponent<LineRenderer>();
         l.useWorldSpace=false;l.loop=true;l.positionCount=40;l.widthMultiplier=.22f;
         l.material=new Material(Shader.Find("Sprites/Default"));

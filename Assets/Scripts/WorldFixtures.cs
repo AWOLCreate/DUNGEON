@@ -207,7 +207,7 @@ public sealed class DungeonGate : Interactable, IMechanism
         state=open?GateState.Open:state==GateState.Locked?GateState.Locked:GateState.Closed;
         Apply();
         if(!Application.isPlaying)return;
-        AudioCuePlayer.Play(size.y>3?"Portcullis":"Door",transform.position+Vector3.up,Bus.Environment,.7f);
+        AudioCuePlayer.Play(size.y>3?"Portcullis":"Door",transform.position+Vector3.up,Bus.Environment,.7f);FxWorks.Door(transform,size.y>3);
         Stimulus.Emit(transform.position+Vector3.up,transform,NoiseKind.Mechanism);
     }
     // A creature that can work a latch lets itself through.
@@ -261,7 +261,7 @@ public sealed class DungeonLever : Interactable
         foreach(var t in targets)if(t is IMechanism m)m.Drive(on);
         if(Application.isPlaying)
         {
-            AudioCuePlayer.Play("Door",transform.position+Vector3.up,Bus.Environment,.55f);
+            AudioCuePlayer.Play("Door",transform.position+Vector3.up,Bus.Environment,.55f);FxWorks.Pulled(transform.position+Vector3.up);
             Stimulus.Emit(transform.position+Vector3.up,transform,NoiseKind.Mechanism);
         }
     }
@@ -304,7 +304,7 @@ public sealed class PressurePlate : MonoBehaviour
         if(now==Pressed)return;
         Pressed=now;
         if(now)Presses++;
-        AudioCuePlayer.Play("Door",transform.position,Bus.Environment,.4f);
+        AudioCuePlayer.Play("Door",transform.position,Bus.Environment,.4f);if(now)FxWorks.Pressed(transform.position);
         Stimulus.Emit(transform.position,transform,NoiseKind.Mechanism);
         foreach(var t in targets)if(t is IMechanism m)m.Drive(now);
     }
@@ -351,7 +351,7 @@ public sealed class RuneTrap : MonoBehaviour, IMechanism
         {
             if(!any)return;
             charging=Time.time;Warnings++;
-            AudioCuePlayer.PlayTelegraph(transform.position);
+            AudioCuePlayer.PlayTelegraph(transform.position);FxWorks.Rune(transform.position,false);
             return;
         }
         if(Time.time-charging<warn)return;
@@ -360,7 +360,7 @@ public sealed class RuneTrap : MonoBehaviour, IMechanism
         // Whoever is still standing in it when it goes off, of any kind.
         charging=-1;Armed=false;ready=Time.time+rearm;Bursts++;
         AudioCuePlayer.PlayHit(transform.position);
-        HuntCue.Burst(transform.position+Vector3.up*.4f,Hue,18,Vector3.up*1.2f);
+        FxWorks.Rune(transform.position,true);
         Stimulus.Emit(transform.position,transform,NoiseKind.Magic);
         var struck=new HashSet<Health>();
         int n=Physics.OverlapSphereNonAlloc(transform.position+Vector3.up*.6f,radius,hits,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore);
@@ -421,7 +421,7 @@ public sealed class TreasureChest : Interactable
     protected override void Act(PlayerAttack who)
     {
         Opened=true;needs="";
-        AudioCuePlayer.Play("Door",transform.position,Bus.Environment,.5f);
+        AudioCuePlayer.Play("Door",transform.position,Bus.Environment,.5f);FxWorks.Chest(transform,forged.Count>0);
         Stimulus.Emit(transform.position,transform,NoiseKind.Mechanism);
         // What was in it is set out in front of it, each thing once, to be picked up like anything else.
         for(int i=0;i<loot.Count;i++)
@@ -486,7 +486,7 @@ public sealed class SecretCache : Interactable
     protected override void Act(PlayerAttack who)
     {
         Found=true;
-        AudioCuePlayer.Play("Heavy",transform.position,Bus.Environment,.5f);
+        AudioCuePlayer.Play("Heavy",transform.position,Bus.Environment,.5f);FxWorks.Cache(transform);
         Stimulus.Emit(transform.position,transform,NoiseKind.Mechanism);
         for(int i=0;i<loot.Count;i++)
         {
@@ -550,11 +550,11 @@ public sealed class Shrine : Interactable
             // Never lethal: a fifth of what the kneeler has left, and it always leaves one.
             int cost=Mathf.Min(life.CurrentHealth-1,Mathf.CeilToInt(life.CurrentHealth*.2f));
             if(cost>0)life.TakeDamage(cost);
-            AudioCuePlayer.PlayHurt(transform.position);
+            AudioCuePlayer.PlayHurt(transform.position);FxWorks.Knelt(this,who,true);
             Notice("The shrine takes its due.");
             return;
         }
-        AudioCuePlayer.PlayStationUse(transform.position);
+        AudioCuePlayer.PlayStationUse(transform.position);FxCast.Quiet();FxWorks.Knelt(this,who,false);
         // A woken shrine that gives also blesses.
         if(Awake)StatusBearer.Apply(who,StatusKind.Blessed);
         if(kind==ShrineKind.Mending){life.RestoreHealth(Mathf.CeilToInt(life.maxHealth*(Awake?1:.5f)));Notice("Wounds close.");}
@@ -576,5 +576,5 @@ public sealed class Shrine : Interactable
         if((saved&2)!=0 && !Awake){Awake=true;seed=unchecked(seed*31+7);risk=Mathf.Clamp(risk+.2f,.2f,.5f);}
         Spent=(saved&1)!=0;
     }
-    void Update(){if(glow)glow.intensity=Mathf.MoveTowards(glow.intensity,Spent?0:(Awake?3.2f:1.6f)+.3f*Mathf.Sin(Time.time*(Awake?5:2)),Time.deltaTime*3);}
+    void Update(){FxWorks.Shrine(this);if(glow)glow.intensity=Mathf.MoveTowards(glow.intensity,Spent?0:(Awake?3.2f:1.6f)+.3f*Mathf.Sin(Time.time*(Awake?5:2)),Time.deltaTime*3);}
 }

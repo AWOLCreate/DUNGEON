@@ -55,7 +55,7 @@ public sealed partial class CombatController : MonoBehaviour
     float resultUntil,edgeUntil;
     string result;
     Vector3 direction;
-    void Signal(string text){result=text;resultUntil=Time.time+.57f;}
+    void Signal(string text){if(text=="Exhausted")FxBody.Winded(this);result=text;resultUntil=Time.time+.57f;}
     // The last short message the fight showed the player, such as "Blocked" or "Posture broken".
     public string LastSignal=>result??"";
     void Surface(Collider other,Vector3 point)
@@ -64,7 +64,11 @@ public sealed partial class CombatController : MonoBehaviour
         if(Breakable.Strike(other,point,transform.forward,ComboIndex<0)){Stop(CombatTuning.Live.stopLight*.6f);return;}
         var material=SurfaceSound.Of(other);
         AudioCuePlayer.Play(material,point,Bus.Combat,.41f);
-        HuntCue.Burst(point,material=="Metal"?Color.yellow:material=="Wood"?new Color(.83f,.55f,.28f):Color.gray,5,-transform.forward);
+        // Steel on stone throws grit and leaves its bite in the wall; on timber, splinters; on iron, sparks.
+        if(!FxArms.Surface(material,point,-transform.forward,ComboIndex<0?1.25f:1))
+            HuntCue.Burst(point,material=="Metal"?Color.yellow:material=="Wood"?new Color(.83f,.55f,.28f):Color.gray,5,-transform.forward);
+        else if(Weapon && material=="Stone" && other.Raycast(new Ray(point-transform.forward*.5f,transform.forward),out var face,1.2f))
+            FxMarks.On(other,face.point,face.normal,FxMarks.Kind.Gouge,ComboIndex<0?.62f:.42f,30,new Color(1,.5f,.2f)*1.2f);
         // Only a heavy blow into stone or timber costs the edge anything; a missed swing costs nothing.
         if(ComboIndex<0)WearWeapon(CombatTuning.Live.wearTerrain);
     }
@@ -119,6 +123,7 @@ public sealed partial class CombatController : MonoBehaviour
         parryStart=float.NegativeInfinity;
         Timed(CombatPhase.Parry,Style.successRecovery,Weapon?"SwordParry":"BoxParry");
         RiposteUntil=Time.time+CombatTuning.Live.riposteWindow;
+        if(hit.source)FxArms.Opening(hit.source,hit.source.TryGetComponent<MonsterBrain>(out var open)?open.data.height:1.8f);
         parryContact=Time.time;
         Deflections++;
         HitReaction.Of(this).Parried(transform.InverseTransformDirection(dir));
@@ -256,13 +261,14 @@ public sealed partial class CombatController : MonoBehaviour
         {
             Signal("Blocked");BlockedAt=Time.time;
             AudioCuePlayer.Play("Block",transform.position,Bus.Combat,.59f,false,22);
-            HuntCue.Burst(transform.position+Vector3.up+dir*.44f,Color.white,6);
+            if(!FxArms.Block(this,dir))HuntCue.Burst(transform.position+Vector3.up+dir*.44f,Color.white,6);
         }
         else if(Guarding)
         {
             Guard(false);
             Signal("Guard broken");
             AudioCuePlayer.Play("Break",transform.position,Bus.Combat);
+            FxArms.Broken(this,dir);
         }
         if(push>0)impulse-=dir*push*(1-reduction);
         if(blocked)readyUntil=Time.time+2;
@@ -524,6 +530,7 @@ public sealed partial class CombatController : MonoBehaviour
             else
             {
                 Progress=next;
+                if(Phase==CombatPhase.Startup && ComboIndex<0 && next>=Attack.active.x)FxArms.Swung(this);
                 Phase=next<Attack.active.x?CombatPhase.Startup:next<=Attack.active.y?CombatPhase.Active:CombatPhase.Recovery;
             }
         }
@@ -563,6 +570,28 @@ public sealed partial class CombatController : MonoBehaviour
         if(dead)return "Fatal";
         return !weapon?"Punch":heavy?"Heavy":"Slash";
     }
+    // The same, for the eye: an effect of the book for each kind of body.
+    public static string Matter(Health body)=>body && body.TryGetComponent<KistaSovereign>(out _)?"metal":!body || !body.TryGetComponent<MonsterBrain>(out var m) || !m.data?"flesh":m.data.tribe switch
+    {
+        Tribe.Brute=>"stone",
+        Tribe.Sentinel or Tribe.Colossus or Tribe.Knight=>"metal",
+        Tribe.Crystalback=>"crystal",
+        Tribe.Skeleton=>"bone",
+        Tribe.Deepcrawler=>"chitin",
+        Tribe.Spider or Tribe.Broodmother=>"ichor",
+        Tribe.Mimic=>"wood",
+        _=>"flesh"
+    };
+    // What runs in it, for the bodies whose blood is not red.
+    public static Color Blood(Tribe tribe)=>tribe switch
+    {
+        Tribe.Spider or Tribe.Broodmother=>new(.46f,.74f,.12f),
+        Tribe.Deepcrawler=>new(.88f,.60f,.16f),
+        Tribe.Mimic=>new(.62f,.12f,.20f),
+        Tribe.Hound or Tribe.Scavenger or Tribe.Burrower or Tribe.Brute or Tribe.Bat=>new(.62f,.04f,.05f),
+        _=>new(.62f,.59f,.54f)
+    };
+    static Color MatterTint(Health body)=>body && body.TryGetComponent<MonsterBrain>(out var m) && m.data && m.data.tribe is Tribe.Spider or Tribe.Broodmother or Tribe.Deepcrawler?Blood(m.data.tribe):body && body.TryGetComponent(out m) && m.data && m.data.tribe==Tribe.Crystalback?new Color(.5f,1,.92f):new Color(.62f,.59f,.54f);
     public static (string cue,float gain)? Hide(Tribe tribe)=>tribe switch
     {
         Tribe.Brute=>("Stone",.22f),
@@ -634,8 +663,13 @@ public sealed partial class CombatController : MonoBehaviour
         string wound=Wound(Attack,Weapon,heavy,target.IsDead);
         AudioCuePlayer.Play(wound,point,Bus.Combat,.69f,false,32);
         if(target.IsDead && wound!="Fatal")AudioCuePlayer.Play("Fatal",point,Bus.Combat,.3f,false,32);
-        HuntCue.Burst(point,target.IsDead?Color.yellow:new Color(1,.74f,.52f),heavy?9:5,transform.forward);
-        SpellVisual.Impact(point,-transform.forward,target.IsDead?new Color(1,.86f,.4f):new Color(1,.62f,.3f),heavy?1.4f:.9f);
+        // What the body is made of is what flies (Matter, beside Hide below).
+        if(FxArms.Wound(this,target,point,MatterTint(target),heavy)){if(target.IsDead)Fx.Play("kill",point,Color.white);}
+        else
+        {
+            HuntCue.Burst(point,target.IsDead?Color.yellow:new Color(1,.74f,.52f),heavy?9:5,transform.forward);
+            SpellVisual.Impact(point,-transform.forward,target.IsDead?new Color(1,.86f,.4f):new Color(1,.62f,.3f),heavy?1.4f:.9f);
+        }
         // What the body is made of sounds under the wound: stone hide, iron plate, crystal, chitin, a chest's boards.
         if(target.TryGetComponent<MonsterBrain>(out var monster) && Hide(monster.data.tribe) is var (hide,gain))
             AudioCuePlayer.Play(hide,point,Bus.Combat,gain);
@@ -644,14 +678,15 @@ public sealed partial class CombatController : MonoBehaviour
         {
             if(!target.IsDead)Signal("Weak point");
             AudioCuePlayer.Play("Weak",point,Bus.Combat,.5f,false,40);
-            HuntCue.Burst(point,Color.white,6,Vector3.up*.3f);
+            if(!Fx.Play("weak_point",point,new Color(1,.86f,.5f),-transform.forward))HuntCue.Burst(point,Color.white,6,Vector3.up*.3f);
         }
         else if(zone.health<.95f && !target.IsDead)
         {
             Signal("Glanced");
             AudioCuePlayer.Play("Glance",point,Bus.Combat,.45f,false,40);
+            Fx.Play("glance",point,new Color(1,.9f,.75f),-transform.forward);
         }
-        else if(shallow && !target.IsDead)Signal("Shallow cut");
+        else if(shallow && !target.IsDead){Signal("Shallow cut");Fx.Play("shallow",point,new Color(.9f,.9f,.95f),-transform.forward);}
         Confirmed++;
         if(!GetComponent<NetworkTraveller>())CombatFeedbackUI.ShowHitMarker();
         if(AudioCuePlayer.Enabled(0) && Weapon && Weapon.impact)Destroy(Instantiate(Weapon.impact,point,Quaternion.identity),3);
