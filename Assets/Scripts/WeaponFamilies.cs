@@ -113,8 +113,7 @@ public sealed class WeaponArts : MonoBehaviour
             {
                 twin=Instantiate(w.equippedModel,hand,false).transform;
                 twin.name=w.equippedModel.name+" (left)";
-                twin.localPosition=new Vector3(-w.gripOffset.x,w.gripOffset.y,w.gripOffset.z);
-                twin.localRotation=Quaternion.Euler(w.gripEuler)*Quaternion.AngleAxis(-w.gripRoll,Vector3.up);
+                GripSeat.Sit(twin,w,true,GripSeat.Twin(w));
                 if(combat.Contact!=null)combat.Contact.OffBlade=twin;
             }
         }

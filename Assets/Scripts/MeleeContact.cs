@@ -32,9 +32,9 @@ public sealed class MeleeContact
     public bool Struck(Health target)=>victims.Contains(target);
     Vector3 Where(AttackDefinition move,ItemDefinition weapon,int i,int of)
     {
-        if(move.source==StrikeSource.Equipped)return Model.TransformPoint(Vector3.up*Mathf.Lerp(weapon.sweepStart,weapon.sweepEnd,of>1?i/(float)(of-1):1));
+        if(move.source==StrikeSource.Equipped)return Model.TransformPoint(GripSeat.Edge(weapon,Mathf.Lerp(weapon.sweepStart,weapon.sweepEnd,of>1?i/(float)(of-1):1)));
         // The second blade of a pair strikes with its own point, not with the fist that holds it.
-        if(move.source==StrikeSource.LeftHand && OffBlade && weapon && weapon.paired)return OffBlade.TransformPoint(Vector3.up*weapon.sweepEnd);
+        if(move.source==StrikeSource.LeftHand && OffBlade && weapon && weapon.paired)return OffBlade.TransformPoint(GripSeat.Edge(weapon,weapon.sweepEnd));
         var hand=move.source==StrikeSource.LeftHand?left:right;
         return move.source==StrikeSource.RightShoulder?shoulder.position:
             move.source==StrikeSource.LeftFoot?leftFoot.position:
@@ -143,8 +143,7 @@ public sealed class MeleeContact
         if(offLight)offLight.carried=true;
         offRenderers=OffModel.GetComponentsInChildren<Renderer>(true);
         // Mirrored across the body from the weapon hand.
-        OffModel.localPosition=new Vector3(-item.gripOffset.x,item.gripOffset.y,item.gripOffset.z);
-        OffModel.localRotation=Quaternion.Euler(item.gripEuler.x,-item.gripEuler.y,-item.gripEuler.z)*Quaternion.Euler(0,item.gripRoll,0);
+        GripSeat.Sit(OffModel,item,true,GripSeat.Left(item));
     }
     // A carried flame is kept upright by the wrist whatever the arm is doing: a torch leans a little the way its bearer faces,
     // a lantern hangs. Called once the bones have their pose for this frame.
@@ -157,11 +156,12 @@ public sealed class MeleeContact
             var target=Strapped(left,off,owner,out float hung);
             float k=1-Mathf.Exp(-14*Time.deltaTime);
             strap=strapSet?Quaternion.Slerp(strap,target,k):target;strapHung=strapSet?Mathf.Lerp(strapHung,hung,k):hung;strapSet=true;
-            OffModel.rotation=strap;
             // Held out from the body, further when it hangs on the arm; the hand takes it there by its handle.
-            OffModel.position=left.TransformPoint(new Vector3(-off.gripOffset.x,off.gripOffset.y,off.gripOffset.z))+strap*Vector3.forward*(.05f+.03f*strapHung);
-            WeaponHold.Bear(owner,OffModel);
+            var at=left.TransformPoint(new Vector3(-off.gripOffset.x,off.gripOffset.y,off.gripOffset.z))+strap*Vector3.forward*(.05f+.03f*strapHung);
+            GripSeat.Set(OffModel,off,at,strap);
+            WeaponHold.Bear(owner,OffModel,off,at,strap);
         }
+        else if(OffModel && off)WeaponHold.OpenLeft(owner.GetComponent<CombatController>(),off);
         // Only a flame is kept upright; a symbol turns with the hand that holds it.
         if(!OffModel || !off || off.light==LightKind.None)return;
         var lean=off.light==LightKind.Lantern?Vector3.up:(Vector3.up+owner.forward*.22f).normalized;
@@ -230,8 +230,7 @@ public sealed class MeleeContact
         if(!Model)return;
         if(sheathed){Place(Model,item,true);return;}
         Model.SetParent(right,false);
-        Model.localPosition=item.gripOffset;
-        Model.localRotation=Quaternion.Euler(item.gripEuler)*Quaternion.AngleAxis(item.gripRoll,Vector3.up);
+        GripSeat.Sit(Model,item,false,GripSeat.Right(item));
     }
     public void Reset(){EndTrail();surface=false;Reason="No overlap";victims.Clear();tracking=false;samples=pathCount=0;}
     public void Sample(AttackDefinition move,ItemDefinition weapon,bool active,Action<Health,Vector3> hit)
@@ -239,14 +238,14 @@ public sealed class MeleeContact
         bool blade=move.source==StrikeSource.Equipped;
         if(blade && (!Model||!weapon||stowed))return;
         if(blade && pathCount<pathPoints.Length)
-            pathPoints[pathCount++]=Model.TransformPoint(Vector3.up*weapon.sweepEnd);
+            pathPoints[pathCount++]=Model.TransformPoint(GripSeat.Edge(weapon,weapon.sweepEnd));
         if(!active){EndTrail();tracking=false;return;}
         if(blade && AudioCuePlayer.Enabled(3))
         {
             if(!ribbon)
             {
                 var t=new GameObject("Cut trace").transform;
-                t.SetParent(Model,false);t.localPosition=Vector3.up*weapon.sweepEnd;
+                t.SetParent(Model,false);t.localPosition=GripSeat.Edge(weapon,weapon.sweepEnd);
                 ribbon=t.gameObject.AddComponent<TrailRenderer>();
                 ribbon.sharedMaterial=HuntCue.Ink;
                 ribbon.time=.084f;ribbon.minVertexDistance=.015f;

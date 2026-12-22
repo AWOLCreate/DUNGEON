@@ -137,8 +137,7 @@ public sealed class GearPreview : MonoBehaviour
             if(!d || !d.equippedModel)return;
             var m=Instantiate(d.equippedModel,socket,false).transform;Strip(m.gameObject);
             // The same placement as MeleeContact.Attach and AttachOff.
-            if(!offHand){m.localPosition=d.gripOffset;m.localRotation=Quaternion.Euler(d.gripEuler)*Quaternion.AngleAxis(d.gripRoll,Vector3.up);}
-            else{m.localPosition=new Vector3(-d.gripOffset.x,d.gripOffset.y,d.gripOffset.z);m.localRotation=Quaternion.Euler(d.gripEuler.x,-d.gripEuler.y,-d.gripEuler.z)*Quaternion.Euler(0,d.gripRoll,0);}
+            GripSeat.Sit(m,d,offHand,offHand?GripSeat.Left(d):GripSeat.Right(d));
             SetLayer(m.gameObject);
         }
         Hold(f.right,kit.FirstOrDefault(d=>d.slot==GearSlot.MainHand),false);
@@ -217,7 +216,7 @@ public sealed class GearPreview : MonoBehaviour
                 var mine=f.source?f.source.GetComponentInParent<CombatController>():null;
                 var worn=mine && mine.Contact!=null && mine.Contact.Shielding?mine.Contact.OffModel:null;
                 if(worn)f.left.GetChild(0).SetLocalPositionAndRotation(worn.localPosition,worn.localRotation);
-                else f.left.GetChild(0).rotation=MeleeContact.Strapped(f.left,f.shield,root);
+                else GripSeat.Set(f.left.GetChild(0),f.shield,f.left.TransformPoint(GripSeat.Point(f.shield,true)),MeleeContact.Strapped(f.left,f.shield,root));
             }
             var skin=f.worn.Skin;
             var b=skin?skin.bounds:new Bounds(root.position+Vector3.up,Vector3.one*2);

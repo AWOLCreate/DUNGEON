@@ -219,7 +219,8 @@ public sealed class FirstPersonViewModel : MonoBehaviour
             Quaternion.LookRotation(new Vector3(-s*.16f,.32f,1),new Vector3(-s,.22f,-.1f)),run)
             *Quaternion.Inverse(Quaternion.LookRotation(forward,normal));
         float handMix=ready;
-        if(combat.Weapon && s<0)handMix*=Mathf.Lerp(.21f,1,Mathf.Max(Mathf.Max(action,carry),shieldUp));
+        // A free hand that comes up with the guard is turned as the body has it: left hanging, its wrist was bent square.
+        if(combat.Weapon && s<0)handMix*=Mathf.Lerp(.21f,1,Mathf.Max(Mathf.Max(action,carry),Mathf.Max(shieldUp,offFree*offEngage)));
         arm.palmRotation=Quaternion.Slerp(rest,basis,handMix);
         // Both hands on one weapon, or a pair of blades: the off hand sits where the body has it, relative to the weapon hand.
         if(s<0 && WeaponHold.Joined(combat))

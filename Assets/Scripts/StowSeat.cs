@@ -6,10 +6,19 @@ using UnityEngine;
 //   Hip    swords and maces: between the hip and the arm, sloping back, edge down.
 //   Back   long things: across the shoulder blades, clear of the head, never in the ground. Shields stand upright.
 //   Belt   small things: behind the hip, foot out a little. A torch lies across the small of the back, a lantern hangs by its ring.
-// Each thing is seated by its own measure, so a new one needs nothing here. side is 1 for the main hand's thing and -1 for the other's.
+// Each thing is seated by its own measure, so a new one needs nothing here, and with its model's own turn (GripSeat), so an edge lies down
+// and a shield's face out as they do in the hand. side is 1 for the main hand's thing and -1 for the other's.
 public static class StowSeat
 {
     public static void Put(Transform m,ItemDefinition item,float side,Transform body,Transform hips,Transform chest)
+    {
+        Lay(m,item,side,body,hips,chest);
+        // What was laid is the model as it is seated; the model itself is turned, and moved to its held line, inside that.
+        var seat=GripSeat.Of(item);
+        m.localRotation*=seat.turn;m.localPosition-=m.localRotation*Line(seat);
+    }
+    static Vector3 Line(GripSeat.Seat seat)=>seat.line?new Vector3(seat.core.x,0,seat.core.z):Vector3.zero;
+    static void Lay(Transform m,ItemDefinition item,float side,Transform body,Transform hips,Transform chest)
     {
         var size=Size(item);
         var p=Stows.Point(item);
@@ -41,17 +50,36 @@ public static class StowSeat
         float way=shield || headUp?1:-1;                                        // which way its own up goes
         // Staffs and bows stand steeper; blades, axes and hammers pass below the head; a crossbow hangs low, for its bow is wide.
         var dir=(u-r*(side*(shield?0:headUp?.6f:.95f))).normalized*way;
-        var at=chest.position+u*(shield?0:bow?-.2f:headUp?0:.09f)-f*(.155f-size.min.z)-dir*size.center.y;
+        // A shield as tall as the trunk stands further off, clear of the back of the head.
+        float gap=shield && size.size.y>.8f?.21f:.155f;
+        var at=chest.position+u*(shield?0:bow?-.2f:headUp?0:.09f)-f*(gap-size.min.z)-dir*size.center.y;
         float low=Vector3.Dot(at+dir*(way>0?size.min.y:size.max.y)-body.position,u);
         if(!shield && low<.1f)at+=dir*(way*(.1f-low)/Mathf.Abs(Vector3.Dot(dir,u)));
         m.SetPositionAndRotation(at,Quaternion.LookRotation(Vector3.ProjectOnPlane(-f,dir).normalized,dir));
     }
-    // The box a model fills in its own space, measured once.
+    // The boxes of the models that have a turn of their own, as they are once turned: their meshes cannot be read in the game, and a
+    // turned box would be far larger than the thing in it.
+    static readonly Dictionary<string,Bounds> turned=new()
+    {
+        ["IronHalberdModel"]=Box(-.434f,-.6499f,-.1154f,.3587f,1.6991f,.0488f),
+        ["IronKatanaModel"]=Box(-.0516f,-.1323f,-.0278f,.049f,.85f,.0482f),
+        ["IronScimitarModel"]=Box(-.0751f,-.0951f,-.0298f,.0784f,.7746f,.0287f),
+        ["BoneScytheModel"]=Box(-.1308f,-.1502f,-.0922f,.6079f,1.595f,.0296f),
+        ["RelicModel"]=Box(-.1017f,.0183f,-.0395f,-.0116f,.1534f,.0575f),
+        ["GreatshieldModel"]=Box(-.3659f,-.6179f,.051f,.3794f,.6197f,.1174f),
+        ["GrimoireModel"]=Box(-.0188f,-.0245f,-.0226f,.0365f,.1538f,.1353f),
+        ["WoodenShieldModel"]=Box(-.2617f,-.276f,-.0954f,.2968f,.2758f,.0252f),
+        ["MirroredBucklerModel"]=Box(-.1993f,-.1723f,-.1881f,.1157f,.1522f,-.0038f),
+        ["WardModel"]=Box(-.2792f,-.2813f,-.1027f,.2786f,.2802f,.0328f),
+    };
+    static Bounds Box(float x,float y,float z,float X,float Y,float Z)=>new(new Vector3(x+X,y+Y,z+Z)*.5f,new Vector3(X-x,Y-y,Z-z));
+    // The box a model fills in its own space, as it is seated, measured once.
     static readonly Dictionary<GameObject,Bounds> sizes=new();
     static Bounds Size(ItemDefinition item)
     {
         var model=item.equippedModel;
         if(sizes.TryGetValue(model,out var box))return box;
+        if(turned.TryGetValue(model.name,out box))return sizes[model]=box;
         bool any=false;var root=model.transform.worldToLocalMatrix;
         foreach(var part in model.GetComponentsInChildren<MeshFilter>(true))
         {
@@ -63,6 +91,7 @@ public static class StowSeat
                 if(any)box.Encapsulate(p);else{box=new Bounds(p,Vector3.zero);any=true;}
             }
         }
+        box.center-=Line(GripSeat.Of(item));
         return sizes[model]=box;
     }
     static Bounds Turned(Bounds b,Quaternion q)

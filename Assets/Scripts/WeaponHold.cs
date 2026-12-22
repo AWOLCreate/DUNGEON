@@ -111,7 +111,12 @@ public sealed class WeaponHold : MonoBehaviour
     static bool Fighting(CombatController c)=>c.Style && c.Style.name is "MovesFist" or "MovesClaws" || c.Style && c.Style.name=="Boxing" && (!c.Weapon || c.Weapon.conduit==ConduitKind.RunicGauntlet);
     // The point of a model that the fist closes on, in the model's own frame: its origin, unless the item's grip says otherwise (the
     // longbow's stave stands off its model's own line).
-    public static Vector3 Heart(ItemDefinition w)=>w?Quaternion.Inverse(Quaternion.Euler(w.gripEuler)*Quaternion.AngleAxis(w.gripRoll,Vector3.up))*(Fist-w.gripOffset):Vector3.zero;
+    public static Vector3 Heart(ItemDefinition w)
+    {
+        if(!w)return Vector3.zero;
+        var s=GripSeat.Of(w);
+        return Quaternion.Inverse(GripSeat.Right(w)*s.turn)*(Fist-w.gripOffset)+s.core;
+    }
     // A point held in the left hand the way the off hand holds a torch or the second dagger.
     Transform Probe(ItemDefinition w)
     {
@@ -122,8 +127,8 @@ public sealed class WeaponHold : MonoBehaviour
             if(!probe)probe=new GameObject("Off-hand haft").transform;
             probe.SetParent(socket,false);
         }
-        probe.localPosition=FistL;
-        probe.localRotation=Quaternion.Euler(w.gripEuler)*Quaternion.AngleAxis(-w.gripRoll,Vector3.up);
+        probe.localPosition=FistL+GripSeat.Push(GripSeat.Of(w).left,true);
+        probe.localRotation=GripSeat.Twin(w);
         return probe;
     }
     static Key Sample(Key[] path,float t)
@@ -259,8 +264,7 @@ public sealed class WeaponHold : MonoBehaviour
     // The weapon as the item says it sits in the hand, before anything below turns the hand on it.
     static void Settle(Transform model,ItemDefinition w)
     {
-        model.localPosition=w.gripOffset;
-        model.localRotation=Quaternion.Euler(w.gripEuler)*Quaternion.AngleAxis(w.gripRoll,Vector3.up);
+        GripSeat.Sit(model,w,false,GripSeat.Right(w));
     }
     // A weapon in the right hand alone. The clip (or its own carried pose) says where the weapon is; only the arm is set.
     void OneHand(CombatController c)
@@ -270,7 +274,9 @@ public sealed class WeaponHold : MonoBehaviour
         var w=c.Weapon;var model=c.Contact!=null?c.Contact.Model:null;
         if(!model || !model.parent || model.parent.parent!=handR)return;
         Settle(model,w);
-        Vector3 dir=model.up,grip=model.position;var keep=model.rotation;var seat=handR.rotation;
+        // The point of it the fist closes round, and the model about that point.
+        var sits=GripSeat.Of(w);var core=sits.core;
+        Vector3 dir=model.parent.rotation*GripSeat.Right(w)*Vector3.up,grip=model.position+model.rotation*core;var keep=model.rotation;var seat=handR.rotation;
         Vector3 off=Quaternion.Inverse(handR.rotation)*(grip-handR.position),axis=Quaternion.Inverse(handR.rotation)*dir;
         float round=Free,ask=0;Key want=default;
         bool busy=c.Attack!=null || c.ExtraPose!=null || c.CastGesture.Weight>0;
@@ -299,10 +305,10 @@ public sealed class WeaponHold : MonoBehaviour
         if(small && hold.open)
         {
             // A book lies on the open palm, not in the fist.
-            foreach(var (t,rest) in Fingers())t.localRotation=rest;
-            model.rotation=handR.rotation*Quaternion.AngleAxis(180,Vector3.up);model.position=handR.position+handR.rotation*OnPalm;
+            Open(false,1,1);
+            model.rotation=handR.rotation*Quaternion.AngleAxis(180,Vector3.up)*sits.turn;model.position=handR.position+handR.rotation*OnPalm-model.rotation*core;
         }
-        else{model.rotation=keep;model.position=handR.position+handR.rotation*off;}
+        else{model.rotation=keep;model.position=handR.position+handR.rotation*off-keep*core;Open(false,sits.right);}
         // The free hand of a small conduit guards the face as a bare one does.
         if(small && guardMix>0 && carry>0 && c.Style && c.Style.name=="Boxing" && !c.Contact.OffModel)Bring(false,Boxed.leftGuard,Mathf.SmoothStep(0,1,carry*guardMix),Frame());
     }
@@ -336,19 +342,31 @@ public sealed class WeaponHold : MonoBehaviour
     // A shield in the left hand: the fist closes on the handle at the middle of its back, palm up, and the forearm comes up to it
     // from behind (it used to stand beside the handle, flat against the board). The shield stays where the pose has it, turned
     // square to that forearm. Called when the shield has been placed for the frame (MeleeContact.Steady).
-    public static void Bear(Transform owner,Transform shield)
+    // at and turn: the middle of its back and the way it stands, before the model's own seat.
+    public static void Bear(Transform owner,Transform shield,ItemDefinition item,Vector3 at,Quaternion turn)
     {
         var c=owner && shield?owner.GetComponent<CombatController>():null;
         if(!c)return;
         var hold=c.GetComponent<WeaponHold>();
         if(!hold)hold=c.gameObject.AddComponent<WeaponHold>();
-        if(hold.Bind(c))hold.Shield(shield);
+        if(!hold.Bind(c))return;
+        hold.borne=shield;hold.borneAs=item;hold.borneAt=at;hold.borneTurn=turn;
+        hold.Shield(shield,item,at,turn);
     }
+    // The shield Bear has just placed, moved by this much and taken up again, so a raised shield (DungeonGait.ShieldGuardArm) is
+    // still held with a straight wrist. False when there is none.
+    public static bool Lift(CombatController c,Vector3 by)
+    {
+        var hold=c?c.GetComponent<WeaponHold>():null;
+        if(!hold || !hold.borne || c.Contact==null || hold.borne!=c.Contact.OffModel || !hold.Bind(c))return false;
+        hold.Shield(hold.borne,hold.borneAs,hold.borneAt+by,hold.borneTurn);
+        return true;
+    }
+    Transform borne;ItemDefinition borneAs;Vector3 borneAt;Quaternion borneTurn;
     // The bend left in the shield hand's wrist, degrees (tests).
     public float ShieldBent {get;private set;}
-    void Shield(Transform shield)
+    void Shield(Transform shield,ItemDefinition item,Vector3 at,Quaternion turn)
     {
-        var turn=shield.rotation;var at=shield.position;
         var easy=Easily(false,at).normalized;
         float aside=Mathf.Asin(Mathf.Clamp(Vector3.Dot(easy,turn*Vector3.right),-1,1))*Mathf.Rad2Deg;
         turn=Quaternion.AngleAxis(Mathf.Clamp(aside,-25,25),turn*Vector3.up)*turn;
@@ -359,27 +377,55 @@ public sealed class WeaponHold : MonoBehaviour
         Meet(false,at,bar,Seat(bar,easy,Haft),FistL,Set);
         ShieldBent=Bent;Bent=bent;
         // A little clear of the fist, so no knuckle comes through its face.
-        shield.rotation=turn;shield.position=handL.position+handL.rotation*FistL+turn*Vector3.forward*.012f;
+        GripSeat.Set(shield,item,handL.position+handL.rotation*FistL+turn*Vector3.forward*.012f,turn);
     }
-    // The right hand's finger joints and their turns as the body was modelled: an open hand.
-    List<(Transform joint,Quaternion rest)> fingers;
-    List<(Transform joint,Quaternion rest)> Fingers()
+    // What the off hand holds by its stem (a symbol, a chime, a relic): the fingers open round it. Called once that hand has its pose.
+    public static void OpenLeft(CombatController c,ItemDefinition held)
     {
-        if(fingers!=null)return fingers;
-        fingers=new();
+        float r=GripSeat.Of(held).right;
+        if(!c || r<=0)return;
+        var hold=c.GetComponent<WeaponHold>();
+        if(!hold)hold=c.gameObject.AddComponent<WeaponHold>();
+        if(hold.Bind(c))hold.Open(true,r);
+    }
+    void Open(bool left,float r)
+    {
+        if(r<=0)return;
+        var share=GripSeat.Opening(r);Open(left,share.x,share.y);
+    }
+    // Lets a hand open a share of the way to the hand as it was modelled, from the turn its pose gives each joint. A joint nothing has
+    // posed since (time stopped, or asked twice in a frame) opens from what it was opened from before, so it never creeps.
+    void Open(bool left,float finger,float thumb)
+    {
+        foreach(var j in Fingers(left))
+        {
+            if(!j.done || !j.set.Equals(j.joint.localRotation))j.from=j.joint.localRotation;
+            j.joint.localRotation=Quaternion.Slerp(j.from,j.rest,j.thumb?thumb:finger);
+            j.set=j.joint.localRotation;j.done=true;
+        }
+    }
+    sealed class Joint{public Transform joint;public Quaternion rest,from,set;public bool thumb,done;}
+    // Each hand's finger joints and their turns as the body was modelled: an open hand.
+    List<Joint> fingersR,fingersL;
+    List<Joint> Fingers(bool left)
+    {
+        var list=left?fingersL:fingersR;
+        if(list!=null)return list;
+        list=new();var hand=left?handL:handR;
         foreach(var skin in body.GetComponentsInChildren<SkinnedMeshRenderer>(true))
         {
-            if(!skin.sharedMesh || System.Array.IndexOf(skin.bones,handR)<0)continue;
+            if(!skin.sharedMesh || System.Array.IndexOf(skin.bones,hand)<0)continue;
             var bones=skin.bones;var bind=skin.sharedMesh.bindposes;
             for(int i=0;i<bones.Length && i<bind.Length;i++)
             {
-                if(!bones[i] || bones[i]==handR || !bones[i].IsChildOf(handR))continue;
+                if(!bones[i] || bones[i]==hand || !bones[i].IsChildOf(hand))continue;
                 int up=System.Array.IndexOf(bones,bones[i].parent);
-                if(up>=0)fingers.Add((bones[i],bind[up].rotation*Quaternion.Inverse(bind[i].rotation)));
+                if(up>=0)list.Add(new Joint{joint=bones[i],rest=bind[up].rotation*Quaternion.Inverse(bind[i].rotation),thumb=bones[i].name.Contains("Thumb")});
             }
             break;
         }
-        return fingers;
+        if(left)fingersL=list;else fingersR=list;
+        return list;
     }
     // The frame the paths are written in: at the hips, facing where the body faces, turned a little with the shoulders
     // (the borrowed body clips twist far more than a two-handed blow wants).
@@ -397,6 +443,8 @@ public sealed class WeaponHold : MonoBehaviour
         if(!model || !model.parent || model.parent.parent!=handR){Path=null;return;}
         arts=WeaponArts.Of(c);
         Settle(model,c.Weapon);
+        // How far down the haft from the right hand the left one goes: the moveset's span, or as far as this haft is long.
+        var sits=GripSeat.Of(c.Weapon);float far=2*g.right;if(sits.apart>0 && g.lead==Vector3.zero)far=Mathf.Min(far,sits.apart);
         float dt=Time.deltaTime;
         var frame=Frame();
         var origin=hips.position;
@@ -430,9 +478,11 @@ public sealed class WeaponHold : MonoBehaviour
         Path=path;Authored=weight;Bent=0;
         // The weapon as the pose has it, and as it is wanted. The fist closes at the grip; the weapon's own origin is slide
         // further along the haft (and off it by the model's own heart).
-        Vector3 poseDir=model.up,poseGrip=handR.position+handR.rotation*Fist,offR=Fist,axisR=Quaternion.Inverse(handR.rotation)*poseDir,heart=Heart(c.Weapon);
+        Vector3 poseDir=model.parent.rotation*GripSeat.Right(c.Weapon)*Vector3.up,offR=Fist+GripSeat.Push(sits.right,false),poseGrip=handR.position+handR.rotation*offR,axisR=Quaternion.Inverse(handR.rotation)*poseDir,heart=Heart(c.Weapon);
         var wantDir=frame*want.dir;
-        var wantGrip=origin+frame*want.mid+wantDir*g.right;
+        // The paths were set for thin hafts: a thick one is carried that much further off the thigh (a spear) or ahead of the hips.
+        var clear=g.kind!=Kind.TwoHands || sits.right<=0?Vector3.zero:g.lead!=Vector3.zero?new Vector3(.012f+sits.right*.5f,0,0):new Vector3(0,0,Mathf.Max(0,Mathf.Max(sits.right,sits.left)-.018f));
+        var wantGrip=origin+frame*(want.mid+clear)+wantDir*g.right;
         var dir=Vector3.Slerp(poseDir,wantDir,weight).normalized;
         var grip=Vector3.Lerp(poseGrip,wantGrip,weight);
         WantedDir=wantDir;WantedGrip=wantGrip;
@@ -444,7 +494,7 @@ public sealed class WeaponHold : MonoBehaviour
             if(g.kind==Kind.TwoHands)
                 for(int i=0;i<3;i++)
                 {
-                    var r=grip-upR.position;var l=g.lead!=Vector3.zero?Vector3.zero:grip-dir*(2*g.right)-upL.position;
+                    var r=grip-upR.position;var l=g.lead!=Vector3.zero?Vector3.zero:grip-dir*far-upL.position;
                     float over=Mathf.Max(0,r.magnitude-reach*1.08f),overL=Mathf.Max(0,l.magnitude-reach*1.08f);
                     grip-=r.normalized*over*.6f+l.normalized*overL*.6f;
                 }
@@ -457,12 +507,13 @@ public sealed class WeaponHold : MonoBehaviour
         float miss=Meet(true,grip,dir,seat,offR,round);
         var fist=handR.position+handR.rotation*offR;
         model.rotation=keep;model.position=fist+dir*g.slide-keep*heart;
+        Open(false,sits.right);if(g.kind!=Kind.Bow)Open(true,sits.left);
         if(g.kind==Kind.TwoHands)
         {
             var off=Probe(c.Weapon);
             if(off)
             {
-                var at=fist-dir*(2*g.right);
+                var at=fist-dir*far;
                 if(g.lead!=Vector3.zero)
                 {
                     var anchor=origin+frame*g.lead;
@@ -479,8 +530,7 @@ public sealed class WeaponHold : MonoBehaviour
         else if(g.kind==Kind.Pair && arts && arts.Twin)
         {
             var twin=arts.Twin;
-            twin.localPosition=new Vector3(-c.Weapon.gripOffset.x,c.Weapon.gripOffset.y,c.Weapon.gripOffset.z);
-            twin.localRotation=Quaternion.Euler(c.Weapon.gripEuler)*Quaternion.AngleAxis(-c.Weapon.gripRoll,Vector3.up);
+            GripSeat.Sit(twin,c.Weapon,true,GripSeat.Twin(c.Weapon));
             var o=Mix(Sample(g.offStance,Mathf.PingPong(Time.time*.25f,1)),Sample(g.offGuard,0),guardMix);
             var od=Vector3.Slerp(twin.up,frame*o.dir,weight).normalized;
             var og=Vector3.Lerp(twin.position,origin+frame*o.mid,weight);
@@ -732,4 +782,121 @@ public sealed class WeaponHold : MonoBehaviour
         foreach(var n in new[]{"MovesColossal","MovesZweihander","MovesScythe"})all[n]=all["MovesGreatsword"];
         return all;
     }
+}
+
+// How each model sits in the hand, by its own measures (the 49 remade weapons, conduits and shields of 2026-12-21). An item's
+// gripOffset, gripEuler and gripRoll say where a fist closes and which way a haft runs in it, the same for nearly every weapon; this
+// says what the model itself needs on top of that: which point of it is held, a turn of its own, and how thick it is there. A model
+// that is not listed sits exactly as its item says.
+public static class GripSeat
+{
+    public readonly struct Seat
+    {
+        // The point of the model the fist closes round, in the model's own space.
+        public readonly Vector3 core;
+        // Laid on after the item's own grip: an axe's edge to the front, a shield's face away from its bearer, a book square on the palm.
+        public readonly Quaternion turn;
+        // Half the haft's thickness in the right and in the left fist, metres; 0 for what is not gripped round.
+        public readonly float right,left;
+        // The furthest the left hand may sit from the right one before it is off the end of the haft; 0 leaves the moveset's own span.
+        public readonly float apart;
+        // Blows are read along the held line instead of the model's own (the sabre's blade stands 75 mm beside its model's line).
+        public readonly bool line;
+        public Seat(float x,float y,float z,float ex,float ey,float ez,float right,float left,float apart,bool line=false)
+        {core=new(x,y,z);turn=Quaternion.Euler(ex,ey,ez);this.right=right;this.left=left;this.apart=apart;this.line=line;}
+    }
+    static readonly Seat None=new(0,0,0,0,0,0,0,0,0);
+    public static Seat Of(ItemDefinition w)=>w && w.equippedModel && seats.TryGetValue(w.equippedModel.name,out var s)?s:None;
+    // By half-thickness: how far a haft lies out of the palm (x, toward the back of the fingers' curl; y, toward the fingertips), and
+    // how far the fingers and the thumb open round it. Fitted against this body's own hand: the skin rests on the haft.
+    static readonly float[] Thick={.010f,.014f,.018f,.022f,.026f,.030f,.034f,.038f,.044f,.050f},
+        Out={0,-.0004f,-.0037f,-.0078f,-.0130f,-.0155f,-.0196f,-.0236f,-.0277f,-.0313f},Along={.0105f,.009f,.0104f,.0104f,.0124f,.0133f,.0142f,.0143f,.0152f,.0175f},
+        Finger={.16f,.22f,.32f,.40f,.48f,.55f,.61f,.65f,.71f,.79f},Thumb={.50f,.50f,.52f,.74f,.86f,.95f,1,1,1,1};
+    static float At(float r,float[] v)
+    {
+        if(r<=Thick[0])return v[0];
+        for(int i=1;i<Thick.Length;i++)if(r<=Thick[i])return Mathf.Lerp(v[i-1],v[i],(r-Thick[i-1])/(Thick[i]-Thick[i-1]));
+        return v[^1];
+    }
+    // What a haft of this thickness is moved by in the hand, and the shares (fingers, thumb) the hand opens.
+    public static Vector3 Push(float r,bool left)=>r<=0?Vector3.zero:new Vector3(At(r,Out)*(left?-1:1),At(r,Along),0);
+    public static Vector2 Opening(float r)=>r<=0?Vector2.zero:new Vector2(At(r,Finger),At(r,Thumb));
+    // Where in the hand the held point lies.
+    public static Vector3 Point(ItemDefinition w,bool left)
+    {
+        var g=w.gripOffset;if(left)g.x=-g.x;
+        return g+Push(Of(w).right,left);
+    }
+    // Puts a model in its socket: hold is the turn the item's grip gives it in that hand.
+    public static void Sit(Transform m,ItemDefinition w,bool left,Quaternion hold)
+    {
+        var s=Of(w);var turn=hold*s.turn;
+        m.localRotation=turn;m.localPosition=Point(w,left)-turn*s.core;
+    }
+    public static Quaternion Right(ItemDefinition w)=>Quaternion.Euler(w.gripEuler)*Quaternion.AngleAxis(w.gripRoll,Vector3.up);
+    // Mirrored across the body, for what the off hand holds.
+    public static Quaternion Left(ItemDefinition w)=>Quaternion.Euler(w.gripEuler.x,-w.gripEuler.y,-w.gripEuler.z)*Quaternion.Euler(0,w.gripRoll,0);
+    // The second blade of a pair, which is the first one's twin.
+    public static Quaternion Twin(ItemDefinition w)=>Quaternion.Euler(w.gripEuler)*Quaternion.AngleAxis(-w.gripRoll,Vector3.up);
+    // The held point at a place and the item's own turn, both in the world.
+    public static void Set(Transform m,ItemDefinition w,Vector3 at,Quaternion hold)
+    {
+        var s=Of(w);var turn=hold*s.turn;m.SetPositionAndRotation(at-turn*s.core,turn);
+    }
+    // A point along the line a blow is read on, in the model's own space.
+    public static Vector3 Edge(ItemDefinition w,float along)
+    {
+        var s=Of(w);return s.line?new Vector3(s.core.x,along,s.core.z):Vector3.up*along;
+    }
+    // Model: held point; own turn; half-thickness in the right and the left fist; most between the hands.
+    static readonly Dictionary<string,Seat> seats=new()
+    {
+        ["ApprenticeStaffModel"]=new(0,0,0, 0,0,0, .0245f,.0245f, 0),
+        ["IronBattleaxeModel"]=new(.001f,0,.001f, 0,0,0, .0335f,.0365f, 0),
+        ["IronBroadswordModel"]=new(0,0,0, 0,0,0, .0245f,.0245f, 0),
+        ["IronDaggerModel"]=new(0,0,0, 0,0,0, .0135f,.0135f, 0),
+        ["IronGlaiveModel"]=new(.01f,0,0, 0,0,0, .02f,.021f, 0),
+        ["IronGreataxeModel"]=new(0,0,-.003f, 0,0,0, .0355f,.041f, .16f),
+        ["IronGreatswordModel"]=new(0,0,0, 0,0,0, .026f,.024f, .12f),
+        ["IronHalberdModel"]=new(0,0,.001f, 0,142,0, .0245f,.0245f, 0),
+        ["IronKatanaModel"]=new(0,0,-.001f, 0,-15,0, .0195f,.0195f, 0),
+        ["IronLongswordModel"]=new(0,0,.001f, 0,0,0, .029f,.034f, 0),
+        ["IronMaceModel"]=new(0,0,0, 0,0,0, .02f,.02f, 0),
+        ["IronRapierModel"]=new(.013f,0,0, 0,0,0, .014f,.014f, 0),
+        ["IronSabreModel"]=new(-.075f,0,.001f, 0,0,0, .016f,.016f, 0,true),
+        ["IronScimitarModel"]=new(.001f,0,.001f, 0,25,0, .0245f,.0245f, 0),
+        ["IronShortswordModel"]=new(0,0,.001f, 0,0,0, .018f,.018f, 0),
+        ["IronSpearModel"]=new(.004f,0,.002f, 0,0,0, .036f,.0255f, 0),
+        ["IronSwordModel"]=new(0,0,0, 0,0,0, .016f,.02f, 0),
+        ["IronWarhammerModel"]=new(0,0,0, 0,0,0, .019f,.019f, .1f),
+        ["PilgrimsScepterModel"]=new(0,0,0, 0,0,0, .011f,.011f, 0),
+        ["BastardSwordModel"]=new(0,0,-.001f, 0,0,0, .035f,.036f, 0),
+        ["BattleaxeModel"]=new(0,0,0, 0,0,0, .025f,.032f, 0),
+        ["BoneScytheModel"]=new(.001f,0,.001f, 0,38,0, .0195f,.022f, .105f),
+        ["ColossalBladeModel"]=new(.001f,0,0, 0,0,0, .0455f,.049f, .14f),
+        ["ArchmageStaffModel"]=new(0,0,0, 0,0,0, .023f,.023f, 0),
+        ["ChimeModel"]=new(0,0,-.001f, 0,0,0, .012f,.012f, 0),
+        ["EmberbrandModel"]=new(0,0,0, 0,0,0, .018f,.022f, 0),
+        ["GreatstaffModel"]=new(0,0,0, 0,0,0, .0325f,.0325f, 0),
+        ["OrbModel"]=new(-.002f,0,0, 0,0,0, .02f,.02f, 0),
+        ["OakheartStaffModel"]=new(0,0,0, 0,0,0, .031f,.031f, 0),
+        ["StormSpearModel"]=new(0,0,0, 0,0,0, .02f,.02f, 0),
+        ["TalismanModel"]=new(-.024f,.054f,0, 0,0,0, .011f,.011f, 0),
+        ["WandModel"]=new(0,0,0, 0,0,0, .009f,.009f, 0),
+        ["DaggerModel"]=new(0,0,0, 0,0,0, .0205f,.0205f, 0),
+        ["GreatswordModel"]=new(0,0,0, 0,0,0, .036f,.039f, .11f),
+        ["MaceModel"]=new(0,0,0, 0,0,0, .021f,.021f, 0),
+        ["SpearModel"]=new(.001f,0,.001f, 0,0,0, .025f,.025f, 0),
+        ["StaffModel"]=new(.001f,0,0, 0,0,0, .028f,.028f, 0),
+        ["SymbolModel"]=new(0,0,0, 0,0,0, .0225f,.0225f, 0),
+        ["WarhammerModel"]=new(-.001f,0,-.001f, 0,0,0, .0315f,.043f, .08f),
+        ["ZweihanderModel"]=new(-.001f,0,.001f, 0,0,0, .036f,.043f, .11f),
+        ["RelicModel"]=new(-.0559f,.0277f,.0011f, -1.7f,17.9f,32, .03f,.03f, 0),
+        ["GreatshieldModel"]=new(.0884f,0,.0214f, 0,5.4f,0, 0,0, 0),
+        ["GrimoireModel"]=new(-.0126f,.0151f,.0569f, 34.9f,35.1f,25.3f, 0,0, 0),
+        ["WoodenShieldModel"]=new(-.018f,0,.138f, 0,180,0, 0,0, 0),
+        ["TowerShieldModel"]=new(-.003f,0,-.145f, 0,0,0, 0,0, 0),
+        ["MirroredBucklerModel"]=new(-.0423f,.0658f,.129f, 5.9f,-141.4f,4.7f, 0,0, 0),
+        ["WardModel"]=new(0,0,.146f, 0,180,0, 0,0, 0),
+    };
 }
