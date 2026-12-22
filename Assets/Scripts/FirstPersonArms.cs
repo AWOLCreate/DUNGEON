@@ -350,25 +350,37 @@ public sealed class FirstPersonArms
             foreach(var x in points){float k=Mathf.Clamp01(Vector3.Dot(x-from,way)/len);close=Mathf.Min(close,(x-from-way*k).sqrMagnitude);}
             return Mathf.Sqrt(close);
         }
+        // A thumb whose root already lies on the handle opens away from it instead.
+        float Opened(float most,int n)=>most<8 && a.s<0?most-n*7:most*(1-n*.3f);
+        // How far the end of it is sunk in, measured from the handle's middle line: the surface is only points, and between them it reads as clear.
+        // Only the second hand: its thumb is seen from the inside, where a sunk one is a sliver. The first hand's lies along the handle and stays.
+        float Sunk(Vector3 from,Vector3 to)
+        {
+            float sum=0;if(coreThick>0 && a.s<0)for(int i=1;i<=3;i++)
+            {
+                var v=Vector3.Lerp(from,to,i/3f)-coreAt;v-=coreLine*Vector3.Dot(v,coreLine);sum+=Mathf.Max(0,coreThick/.8f+t*.25f-v.magnitude);
+            }
+            return sum;
+        }
         float best=float.MaxValue;var root=restAt[a.joint[0,0]];
         for(int i=-3;i<=3;i++)
         {
             float w=i*11;var lean=Quaternion.AngleAxis(w*a.s,a.back);float most=Touch(a,points,0,0,root,lean,t,limitK,0);
             for(int n=0;n<4;n++)
             {
-                float b0=most*(1-n*.3f);if(n>0 && most<8)break;
+                if(n>0 && most<8 && a.s>0)break;float b0=Opened(most,n);
                 var turn=lean*Quaternion.AngleAxis(b0,a.axis[0,0]);var p=root+turn*(restAt[a.joint[0,1]]-root);
                 float b1=Touch(a,points,0,1,p,turn,t*.96f,limitM,4);
                 turn*=Quaternion.AngleAxis(b1,a.axis[0,1]);var q=p+turn*(restAt[a.joint[0,2]]-restAt[a.joint[0,1]]);
                 float b2=Mathf.Min(Touch(a,points,0,2,q,turn,t*.88f,limitE,2),b1*.85f+14);
                 var end=q+turn*Quaternion.AngleAxis(b2,a.axis[0,2])*(a.tip[0]-restAt[a.joint[0,2]]);
                 float cost=Mathf.Max(0,Gap(q,end)-t)*1.6f+Mathf.Max(0,Gap(Vector3.Lerp(q,end,.6f),end)-t)+Mathf.Max(0,Gap(p,q)-t)*.4f
-                    -Vector3.Dot(end-root,a.thumb)*.16f-Vector3.Dot(end-root,a.fingers)*.05f+Mathf.Abs(w)*.00006f+(b1+b2)*.00003f+Through(p,q,end)*1.5f;
+                    -Vector3.Dot(end-root,a.thumb)*.16f-Vector3.Dot(end-root,a.fingers)*.05f+Mathf.Abs(w)*.00006f+(b1+b2)*.00003f+Through(p,q,end)*1.5f+Sunk(q,end)*1.2f;
                 if(cost<best){best=cost;shape[15]=w;way_=n;}
             }
         }
         {
-            var lean=Quaternion.AngleAxis(shape[15]*a.s,a.back);float b0=Touch(a,reach,0,0,root,lean,t,limitK,0)*(1-way_*.3f);
+            var lean=Quaternion.AngleAxis(shape[15]*a.s,a.back);float b0=Opened(Touch(a,reach,0,0,root,lean,t,limitK,0),way_);
             var turn=lean*Quaternion.AngleAxis(b0,a.axis[0,0]);var p=root+turn*(restAt[a.joint[0,1]]-root);
             float b1=Touch(a,reach,0,1,p,turn,t*.96f,limitM,4);
             turn*=Quaternion.AngleAxis(b1,a.axis[0,1]);p+=turn*(restAt[a.joint[0,2]]-restAt[a.joint[0,1]]);
