@@ -161,8 +161,8 @@ public sealed class ThiefPanel : MonoBehaviour
         foreach(var t in ThiefLedger.Mentors(cycle))
         {
             bool known=ThiefLedger.Discovered(t.id);
-            GUI.enabled=ItemLore.AtGuild && !known && bag && bag.gold>=t.Price;
-            if(GUI.Button(new Rect(r.x+260+m*280,r.y+428,272,32),known?t.name+" (known)":$"Study {t.name}: {t.Price} gold",button))ThiefLedger.Study(t.id,bag,out notice);
+            GUI.enabled=ItemLore.AtGuild && !known && GuildStanding.Current>=t.rank && bag && bag.gold>=t.Price;
+            if(GUI.Button(new Rect(r.x+260+m*280,r.y+428,272,32),known?t.name+" (known)":GuildStanding.Current<t.rank?$"{t.name}: from guild rank {t.rank}":$"Study {t.name}: {t.Price} gold",button))ThiefLedger.Study(t.id,bag,out notice);
             GUI.enabled=true;m++;
         }
         // Identify: a deliberate study of one find at a time.

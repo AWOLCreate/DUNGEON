@@ -23,7 +23,7 @@ MonoBehaviour:
   worldPrefab: {fileID: 8857349406511891683, guid: 285365c94228d4640a1fcedf967241f0, type: 3}
   equippedModel: {fileID: 0}
   weight: 0.5
-  value: 32
+  value: 21
   stackLimit: 1
   weapon: 0
   twoHanded: 0

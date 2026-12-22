@@ -117,7 +117,7 @@ public sealed class CombatTuning : ScriptableObject
     [Range(0,2)] public float repairRate=.4f;
     // Economy: what the Armourer's Rack asks over the guild's buying value, and what redistributing attributes costs.
     [Range(1,5)] public float shopMarkup=2;
-    [Min(0)] public int respecPrice=150;
+    [Min(0)] public int respecPrice=100;
     public static AttackDirection Sector(Vector2 intent,AttackDirection held,float deadZone,float hysteresis)
     {
         if(!float.IsFinite(intent.x+intent.y) || intent.magnitude<deadZone)return AttackDirection.None;

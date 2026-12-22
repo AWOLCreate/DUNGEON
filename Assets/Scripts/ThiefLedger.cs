@@ -22,13 +22,16 @@ public static class ThiefLedger
         public bool skill;
         public CharacterStats.Attribute need=>needs[0].a;
         public int min=>needs[0].min;
-        public int Price=>40+needs.Sum(n=>Mathf.Max(0,n.min-4))*25;
+        // A talent that teaches something the lectern holds back asks for the same guild rank, and may set its own price.
+        public GuildRank rank=GuildRank.F;public int price;
+        public int Price=>price>0?price:40+needs.Sum(n=>Mathf.Max(0,n.min-4))*25;
     }
     const CharacterStats.Attribute STR=CharacterStats.Attribute.Strength,DEX=CharacterStats.Attribute.Dexterity,VIT=CharacterStats.Attribute.Vitality,END=CharacterStats.Attribute.Endurance,INT=CharacterStats.Attribute.Intelligence,FTH=CharacterStats.Attribute.Faith,CON=CharacterStats.Attribute.Constitution;
     static Def D(string id,string branch,string name,int ranks,string text,params Need[] needs)=>new Def{id=id,branch=branch,name=name,ranks=ranks,text=text,needs=needs};
     static Need N(CharacterStats.Attribute a,int min)=>new(a,min);
     static Def Teach(this Def d,string ability){d.grants=ability;return d;}
     static Def After(this Def d,params string[] ids){d.after=ids;return d;}
+    static Def Guild(this Def d,GuildRank rank,int price){d.rank=rank;d.price=price;return d;}
     static Def Skill(this Def d){d.skill=true;return d;}
     public static readonly Def[] Talents={
         // Shadow
@@ -86,7 +89,7 @@ public static class ThiefLedger
         D("nighteyes","Survival","Night Eyes",3,"In the dark you see further around you, per rank. Rank 3 teaches Mage Light.",N(VIT,5)).Teach("mage_light"),
         D("marathon","Survival","Marathon",3,"12 more stamina per rank.",N(END,5)),
         D("fleet","Survival","Fleet Foot",3,"3% quicker steps per rank.",N(END,6)),
-        D("pathfinder","Survival","Pathfinder",1,"Teaches Recall: mark a place and return to it.",N(INT,5)).Teach("recall"),
+        D("pathfinder","Survival","Pathfinder",1,"Teaches Recall: mark a place and return to it.",N(INT,5)).Teach("recall").Guild(GuildRank.D,250),
         D("physician","Medicine","Field Physician",3,"Healing you receive from any ability is 8% stronger per rank. Medicine without divine magic.",N(DEX,5),N(INT,5)),
         // Medicine: bandages and salves from the workbench (Professions)
         D("efficienttreat","Medicine","Efficient Treatment",2,"A bandage or salve is not used up 20% of the time per rank.",N(DEX,5)),
@@ -155,8 +158,9 @@ public static class ThiefLedger
     {
         foreach(var n in t.needs)if(Attribute(n.a)<n.min)yield return CharacterStats.Short[(int)n.a]+" "+n.min;
         foreach(var a in t.after)if(!Has(a))yield return Get(a)?.name??a;
+        if(GuildStanding.Current<t.rank)yield return "guild rank "+t.rank;
     }
-    public static string Needs(Def t)=>string.Join(" + ",t.needs.Select(n=>CharacterStats.Short[(int)n.a]+" "+n.min).Concat(t.after.Select(a=>Get(a)?.name??a)));
+    public static string Needs(Def t)=>string.Join(" + ",t.needs.Select(n=>CharacterStats.Short[(int)n.a]+" "+n.min).Concat(t.after.Select(a=>Get(a)?.name??a)).Concat(t.rank>GuildRank.F?new[]{"guild rank "+t.rank}:new string[0]));
     public static State StateOf(string id)
     {
         var t=Get(id);
@@ -201,6 +205,7 @@ public static class ThiefLedger
         var t=Get(id);message="";
         if(t==null){message="No such talent.";return false;}
         if(Discovered(id)){message=t.name+" is already known to you.";return false;}
+        if(GuildStanding.Current<t.rank){message=$"The mentor teaches {t.name} from guild rank {t.rank}.";return false;}
         if(!ItemLore.AtGuild){message="The mentors teach at the guild.";return false;}
         if(!bag || !bag.SpendGold(t.Price)){message=$"The mentor asks {t.Price} gold.";return false;}
         return Discover(id,"A guild mentor",out message);

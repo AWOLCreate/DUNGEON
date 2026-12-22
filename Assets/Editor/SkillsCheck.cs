@@ -150,8 +150,8 @@ public static partial class SkillsCheck
         int most=CharacterProgress.CampaignReward-1;plan[(int)CharacterStats.Attribute.Vitality]=most;plan[(int)CharacterStats.Attribute.Intelligence]=1;
         Ok(CharacterSkills.Allocate(plan,out w) && CharacterProgress.Unspent==0 && CharacterProgress.Allocated((int)CharacterStats.Attribute.Vitality)==most,"points allocate once and leave the pool");
         Ok(!CharacterSkills.Allocate(plan,out w) && CharacterProgress.Allocated((int)CharacterStats.Attribute.Vitality)==most,"the same plan cannot be spent twice");
-        purse.gold=100;
-        Ok(!CharacterSkills.Respec(purse,out w) && purse.gold==100,$"redistribution costs {CharacterProgress.RespecPrice} gold ({w})");
+        purse.gold=CharacterProgress.RespecPrice-1;
+        Ok(!CharacterSkills.Respec(purse,out w) && purse.gold==CharacterProgress.RespecPrice-1,$"redistribution costs {CharacterProgress.RespecPrice} gold ({w})");
         purse.gold=400;
         Ok(CharacterSkills.Respec(purse,out w) && purse.gold==400-CharacterProgress.RespecPrice && CharacterProgress.Unspent==CharacterProgress.CampaignReward && CharacterProgress.Earned==CharacterProgress.CampaignReward && CharacterProgress.Allocated((int)CharacterStats.Attribute.Vitality)==0,$"redistribution returns exactly the points earned ({w})");
         Ok(!CharacterSkills.Respec(purse,out w),"nothing to redistribute twice");

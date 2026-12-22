@@ -57,6 +57,11 @@ public static class ThiefCheck
         Ok(CharacterSkills.Allocate(plan,out _) && ThiefLedger.Attribute(CharacterStats.Attribute.Dexterity)==5,"one Dexterity point reaches DEX 5");
         Ok(ThiefLedger.StateOf("backstab")==ThiefLedger.State.Eligible && ThiefLedger.Spend("backstab",out _) && ThiefLedger.Talent("backstab")==1,"eligible, then learned: the Knight learns Backstab");
         ThiefLedger.Grant(6*ThiefLedger.Per); // six talent points
+        // Asked before it is discovered: the mentor refuses below guild rank D and takes no gold.
+        string hall=GuildStanding.StorageKey;GuildStanding.StorageKey=Store+".Guild";PlayerPrefs.SetInt(GuildStanding.StorageKey+".Reputation",99);
+        int rich=bag.gold;bag.AddGold(1000);
+        bool held=!ThiefLedger.Study("pathfinder",bag,out var early);Ok(held && early.Contains("guild rank D") && bag.gold==rich+1000 && !ThiefLedger.Discovered("pathfinder"),"a mentor holds Pathfinder back, and takes no gold: "+early);
+        bag.SpendGold(1000);PlayerPrefs.DeleteKey(GuildStanding.StorageKey+".Reputation");GuildStanding.StorageKey=hall;
         foreach(var id in new[]{"lockpicking","fingers","shadow","identify","brawler","pathfinder","surgical"})ThiefLedger.Discover(id,"A test manual",out _);
         foreach(var id in new[]{"lockpicking","fingers","shadow"})ThiefLedger.Spend(id,out _);
         Ok(ThiefLedger.Attribute(CharacterStats.Attribute.Intelligence)==6,"two Intelligence points reach INT 6");
@@ -152,7 +157,13 @@ public static class ThiefCheck
         Ok(ThiefLedger.Talents.Length>=30 && ThiefLedger.Talents.All(t=>t.min>=5) && ThiefLedger.Talents.Select(t=>t.need).Distinct().Count()>=6,$"{ThiefLedger.Talents.Length} talents across {ThiefLedger.Talents.Select(t=>t.branch).Distinct().Count()} branches, every one asking for an attribute");
         Ok(ThiefLedger.Talents.Select(t=>t.id).Distinct().Count()==ThiefLedger.Talents.Length && ThiefLedger.Talents.Where(t=>t.grants!=null).All(t=>AbilityLibrary.Get(t.grants)!=null),"talent ids are unique and every taught skill exists");
         ThiefLedger.Grant(20);
+        // Recall costs 400 gold and guild rank D at the lectern: the talent that teaches it is no way round that.
+        string guild=GuildStanding.StorageKey;GuildStanding.StorageKey=Store+".Guild";PlayerPrefs.SetInt(GuildStanding.StorageKey+".Reputation",99);
+        var path=ThiefLedger.Get("pathfinder");
+        bool barred=!ThiefLedger.Spend("pathfinder",out var low);Ok(barred && path.Price==250 && low.Contains("guild rank D") && !CharacterSkills.Knows("recall") && ThiefLedger.StateOf("pathfinder")==ThiefLedger.State.Locked,"below guild rank D Pathfinder is locked, for 250 gold: "+low);
+        PlayerPrefs.SetInt(GuildStanding.StorageKey+".Reputation",100);
         Ok(ThiefLedger.Spend("pathfinder",out var taught) && CharacterSkills.Knows("recall"),"a talent teaches a skill: "+taught);
+        PlayerPrefs.DeleteKey(GuildStanding.StorageKey+".Reputation");GuildStanding.StorageKey=guild;
         var life=me.GetComponent<Health>();int hp=life.maxHealth;
         ThiefArts.Force=true;
         me.GetComponent<CharacterStats>().Apply();

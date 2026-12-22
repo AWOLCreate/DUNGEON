@@ -78,3 +78,7 @@ Same trial, 2 points a campaign (before in brackets):
 Together 76 of 120 against 82 of 120: too small a drop to tell from chance. The point cut alone does not make a lone player need a partner after the first win.
 
 Economy, one new run of the same upper-bound trial: 980 in the caravan after day one, full at 1,021, 230 gold at the tray. The quota is met about 3.4 times over (12 times before).
+
+## Skill prices (2026-12-22, on the person's yes)
+
+Phantom Step 90 to 60 (a first quota just met pays 68), Power Strike 110 to 180, attribute reset 150 to 100. Pathfinder, the talent that teaches Recall, 65 to 250 and only from guild rank D, as Recall is at the lectern; anyone who already learned it keeps it. The two skills' shards keep selling for 35% of the price (21 and 63).
