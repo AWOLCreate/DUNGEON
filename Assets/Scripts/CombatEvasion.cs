@@ -89,6 +89,7 @@ public sealed partial class CombatController
         queued=rewarded=false;
         Dodges++;
         AudioCuePlayer.Play("Dodge",transform.position+Vector3.up*.6f,Bus.Combat,.3f,false,90);
+        FxBody.Dodge(this,dodgeHeading);
         return true;
     }
     // A guest moves at once and lets the host decide whether the step counted.
@@ -134,7 +135,7 @@ public sealed partial class CombatController
             CounterUntil=dodgeStart+rules.dodgeSeconds+rules.dodgeRecovery+rules.counterWindow;
             Signal("Perfect dodge");
             AudioCuePlayer.Play("Evade",transform.position+Vector3.up,Bus.Combat,.5f,false,40);
-            HuntCue.Burst(point,new Color(.78f,.93f,1),4,-dodgeHeading);
+            if(!FxBody.Slipped(this))HuntCue.Burst(point,new Color(.78f,.93f,1),4,-dodgeHeading);
         }
         return true;
     }
@@ -147,7 +148,7 @@ public sealed partial class CombatController
         // The swing is over before the recovery starts; there is nothing left that could connect.
         Timed(CombatPhase.Feint,rules.feintRecovery,Family+"Feint");
         queued=holding=false;
-        Feints++;
+        Feints++;FxArms.Feint(this);
         AudioCuePlayer.Play("Feint",transform.position+Vector3.up,Bus.Combat,.26f,false,96);
         return true;
     }
@@ -204,9 +205,10 @@ public sealed partial class CombatController
         // The grip's charge rate (GripProfile.charge, section 9): a grip built for charged blows gathers faster.
         Charge+=Time.deltaTime*Mathf.Clamp(Held.charge,.25f,4);
         int level=Charge>=rules.chargeFull?2:Charge>=rules.chargePartial?1:0;
+        FxArms.Gather(this);
         if(level>ChargeLevel)
         {
-            ChargeLevel=level;
+            ChargeLevel=level;FxArms.Charged(this,level);
             AudioCuePlayer.Play(level==2?"Primed":"Gather",transform.position+Vector3.up,Bus.Combat,level==2?.42f:.3f,false,70);
         }
         readyUntil=Time.time+duration+2.4f;

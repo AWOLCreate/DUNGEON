@@ -16,6 +16,8 @@ public static class HuntCue
     public static void Burst(Vector3 at,Color tint,int count,Vector3 normal=default)
     {
         if(!AudioCuePlayer.Enabled(0))return;
+        // The effect book draws it as what it is: stone, steel, blood, magic (Fx.Family). The flat flecks below are the fallback.
+        if(Fx.Cue(at,tint,count,normal))return;
         if(!motes)
         {
             motes=new GameObject("Contact flecks").AddComponent<ParticleSystem>();
@@ -55,6 +57,7 @@ public static class HuntCue
     {
         Showers++;
         if(!AudioCuePlayer.Enabled(0))return;
+        if(Fx.Play("parry",at,Color.white,Vector3.up*.4f))return;
         if(!sparks)
         {
             sparks=new GameObject("Parry sparks").AddComponent<ParticleSystem>();

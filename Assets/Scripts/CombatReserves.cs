@@ -14,7 +14,7 @@ public sealed partial class CombatController
     // Which sound the last broken guard made: "Fracture" for posture, "Break" for exhaustion.
     public string LastBreak {get;private set;}="";
     // Developer tools only: full stamina and mana, posture cleared.
-    public void RefillReserves(){if(!DungeonParty.Guest){ResetReserves();RestoreMana(MaxMana);}}
+    public void RefillReserves(){if(!DungeonParty.Guest){FxBody.Refreshed(this);ResetReserves();RestoreMana(MaxMana);}}
     void ResetReserves()
     {
         Stamina=MaxStamina;Posture=restAt=steadyAt=brokenUntil=0;

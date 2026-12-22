@@ -57,6 +57,7 @@ public sealed class BandageAction : MonoBehaviour
         var motor=GetComponent<StarterAssets.FirstPersonController>();
         var body=GetComponent<CharacterController>();
         if(motor && body && new Vector2(body.velocity.x,body.velocity.z).magnitude>motor.MoveSpeed*1.15f){Stop("Running interrupts the dressing.");return;}
+        FxBody.Bandaging(this);
         if(Time.time-Started<Duration)return;
         Busy=false;
         int at=bag.items.FindIndex(i=>i.definition && i.definition.id==Item);
@@ -65,7 +66,7 @@ public sealed class BandageAction : MonoBehaviour
         LastResult=message;
         if(ok)
         {
-            Completed++;
+            Completed++;Fx.Forget(this);FxBody.Bandaged(this);
             if(!DungeonParty.Guest)ScentLedger.Add(this,transform.position,.2f,InjuryTuning.Live.scentSeconds*.5f,ScentKind.Dressing,Item==Professions.Salve?"salve":"bandage");
         }
         if(Application.isPlaying)combat.Announce(message);

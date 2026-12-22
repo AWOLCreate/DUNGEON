@@ -65,7 +65,7 @@ public sealed partial class KistaWorld
         var shape=ps.shape;shape.shapeType=ParticleSystemShapeType.Cone;shape.radius=.24f;shape.angle=9;shape.rotation=new Vector3(-90,0,0);shape.position=new Vector3(0,-.45f,0);
         var stir=ps.noise;stir.enabled=true;stir.strength=.45f;stir.frequency=.9f;
         ps.GetComponent<ParticleSystemRenderer>().renderMode=ParticleSystemRenderMode.Billboard;
-        sparks[2]=Heat(ps,lamp.color,sparks[2]);ps.GetComponent<Renderer>().sharedMaterial=sparks[2];
+        sparks[2]=Heat(ps,lamp.color,sparks[2],true);ps.GetComponent<Renderer>().sharedMaterial=sparks[2];
         ps.Play();fires.Add((lamp,ps,2));
     }
 }

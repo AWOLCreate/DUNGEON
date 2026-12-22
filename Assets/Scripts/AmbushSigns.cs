@@ -91,7 +91,7 @@ public static class AmbushSigns
         var sh=ps.shape;sh.shapeType=ParticleSystemShapeType.Box;sh.scale=new Vector3(.6f,.05f,.3f);
         var r=ps.GetComponent<ParticleSystemRenderer>();
 
-        r.sharedMaterial=Paint(ref grit,new Color(.62f,.58f,.5f));
+        if(!FxFire.Grit(ps))r.sharedMaterial=Paint(ref grit,new Color(.62f,.58f,.5f));
         return ps;
     }
 }

@@ -232,6 +232,7 @@ public sealed class WeaponArts : MonoBehaviour
         arrow.Loose(transform,def,from,along.normalized*Mathf.Lerp(rules.speed.x,rules.speed.y,t),
             Mathf.Max(1,Mathf.RoundToInt(power*Mathf.Lerp(rules.damage.x,rules.damage.y,t)*combat.Edge)),weapon.inflictChance>0 && Roll(weapon.inflictChance)?weapon.inflicts:(StatusKind?)null);
         Loosed++;Last=arrow;
+        Fx.Play("arrow_loose",from,new Color(.9f,.88f,.8f),along.normalized);
         Stimulus.Emit(transform.position,transform,NoiseKind.Sneak);
         return arrow;
     }
@@ -350,6 +351,7 @@ public sealed class Arrow : MonoBehaviour
             Stick(h.collider,point);
             return;
         }
+        for(int n=Fx.Owed(this,60);n>0;n--)Fx.Play("arrow_flight",transform.position+step*Fx.R01(),new Color(.9f,.92f,1),default,1);
         transform.position+=step;Travelled+=far;
         Face();
     }
@@ -365,12 +367,14 @@ public sealed class Arrow : MonoBehaviour
         if(Dealt>0 && leaves.HasValue && StatusTuning.Live.enabled && !target.IsDead)StatusBearer.Apply(target,leaves.Value);
         Stimulus.Emit(point,owner,NoiseKind.Combat);
         AudioCuePlayer.PlayHit(point);
+        Fx.Play("arrow_hit",point,Color.white,-velocity.normalized);Fx.Play(CombatController.Matter(target)=="flesh"?"stab_flesh":"flash",point,Color.white,-velocity.normalized);Fx.Forget(this);
         Destroy(gameObject,.05f);
     }
     void Stick(Collider what,Vector3 point)
     {
         Finish(point);
-        Stopped=what;
+        Stopped=what;Fx.Forget(this);
+        Fx.Play("arrow_stuck",point,new Color(.62f,.59f,.54f),-velocity.normalized);
         Stimulus.Emit(point,owner,NoiseKind.Sneak);
         if(item && item.worldPrefab && Random.value<BowTuning.Live.keep)
         {
