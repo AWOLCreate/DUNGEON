@@ -75,7 +75,9 @@ public static class FxCheck
         foreach(var s in new[]{"flame","smoke","blast","bits","signs","marks"})Ok(Fx.Sheet(s),"sheet "+s);
         Object.FindAnyObjectByType<FxAir>().enabled=false;   // the air of the place would drift through every picture
         var hall=RoomsOf(KistaWorld.Live)[0].position;Put(hall+new Vector3(0,.1f,-4),0);
-        var lamp=new GameObject("Lamp").AddComponent<Light>();lamp.type=LightType.Point;lamp.range=14;lamp.intensity=6;lamp.transform.position=hall+new Vector3(1.5f,3,-3);
+        // Everything that moves behind is stopped, so that what changes in the picture is the effect.
+        KistaWorld.Live.enabled=false;foreach(var r in Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None))if(r is ParticleSystemRenderer || r.name is "Fire" or "Coals")r.enabled=false;foreach(var x in Object.FindObjectsByType<LightLife>(FindObjectsSortMode.None))x.enabled=false;
+        var lamp=new GameObject("Lamp").AddComponent<Light>();lamp.type=LightType.Point;lamp.range=14;LightLife.Skip.Add(lamp);lamp.intensity=6;lamp.transform.position=hall+new Vector3(1.5f,3,-3);
         foreach(var _ in Wait(.5f))yield return null;
         int most=0,blank=0;float noise=0;const int W=160,H=120,Cols=12;
         // How much the fires behind change the same picture by themselves.
@@ -98,7 +100,7 @@ public static class FxCheck
                     var now=Grab(cam,W,H);var a=before.GetPixels32();var b=now.GetPixels32();float d=0;for(int q=0;q<a.Length;q+=3)d+=Mathf.Abs(a[q].r-b[q].r)+Mathf.Abs(a[q].g-b[q].g)+Mathf.Abs(a[q].b-b[q].b);
                     if(best==null || d>peak){peak=d;if(best)Object.DestroyImmediate(best);best=now;}else Object.DestroyImmediate(now);
                 }
-                if(peak<noise*1.15f){dark.Add($"{e.name} {peak:0}");blank++;}
+                if(peak<noise*1.5f+60){dark.Add($"{e.name} {peak:0}");blank++;}
                 sheet.SetPixels(i%Cols*W,(rows-1-i/Cols)*H,W,H,best.GetPixels());Object.DestroyImmediate(best);Object.DestroyImmediate(before);Object.DestroyImmediate(cam.gameObject);
                 most=Mathf.Max(most,Fx.Awake);
             }
