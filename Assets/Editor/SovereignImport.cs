@@ -116,7 +116,7 @@ public static class SovereignImport
         Add(Royal("Heart",Kind.Gem,(.012f,.215f,.900f),0,.94f,"Royal_Crystal",T(1),0,("_Inner",1)).With("_EmissionColor",.55f,2.2f,6.4f,true));
         Add(Royal("Ember",Kind.Gem,(.030f,.300f,.950f),0,.94f,"Royal_Crystal",T(1),0,("_Inner",1),("_Lit",1)).With("_EmissionColor",.60f,2.5f,7.2f,true));
         var gaze=Asset("Royal Gaze","Universal Render Pipeline/Lit");gaze.SetColor("_BaseColor",new Color(.3112f,.632f,1).gamma);gaze.SetFloat("_Metallic",0);gaze.SetFloat("_Smoothness",.6f);
-        gaze.SetColor("_EmissionColor",new Color(2.6f,5.4f,8.5f));gaze.EnableKeyword("_EMISSION");gaze.globalIlluminationFlags=MaterialGlobalIlluminationFlags.None;Add(gaze);
+        gaze.SetColor("_EmissionColor",new Color(2.6f,5.4f,8.5f));gaze.EnableKeyword("_EMISSION");gaze.globalIlluminationFlags=MaterialGlobalIlluminationFlags.BakedEmissive;Add(gaze);
         var fire=Asset("Royal Fire","Dungeon/Royal Flame");fire.SetTexture("_Map",Picture("Royal_Crystal"));fire.SetVector("_Shape",new Vector4(1.25f,1,1.05f,.40f));fire.SetColor("_Core",new(.70f,1.9f,3.4f));fire.SetColor("_Body",new(.055f,.36f,1.75f));fire.SetColor("_Rim",new(.012f,.055f,.70f));fire.SetVector("_Ends",new Vector4(.70f,.98f,3.34f,3.42f));Add(fire);
         return d;
     }

@@ -59,7 +59,7 @@ public static class CoreSet
     public static Light Glow(Transform parent,string name,Vector3 at,Color color,float range,float intensity,float flicker=0)
     {
         var o=new GameObject(name);o.transform.SetParent(parent,false);o.transform.localPosition=at;
-        var l=o.AddComponent<Light>();l.type=LightType.Point;l.color=color;l.range=range;l.intensity=intensity;l.shadows=LightShadows.None;
+        var l=o.AddComponent<Light>();l.type=LightType.Point;l.color=color;l.range=range;l.intensity=intensity;l.shadowNearPlane=.3f;   // whether it casts is chosen by ShadowBudget
         if(flicker>0){var f=o.AddComponent<FireFlicker>();f.steady=intensity;f.depth=flicker;}
         return l;
     }

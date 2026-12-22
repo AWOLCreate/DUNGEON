@@ -472,7 +472,7 @@ public sealed partial class KistaWorld
             plate.transform.localPosition=centre+new Vector3(R(-.28f,.28f),.035f+R(0,.02f),z);
             plate.transform.localRotation=Quaternion.Euler(R(-3,3),R(-35,35),R(-3,3));
             plate.transform.localScale=new Vector3(R(.45f,.95f),R(.03f,.06f),R(.4f,.9f));
-            var render=plate.GetComponent<Renderer>();render.sharedMaterial=crust;render.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
+            var render=plate.GetComponent<Renderer>();render.sharedMaterial=crust;
         }
     }
     // A chain of iron links hanging straight down from a point under the roof.
@@ -505,7 +505,6 @@ public sealed partial class KistaWorld
             link.transform.localRotation=Quaternion.Euler(0,i%2*90,0);
             link.transform.localScale=new(.16f,.26f,.06f);
             if(m)link.GetComponent<Renderer>().sharedMaterial=m;
-            link.GetComponent<Renderer>().shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
         }
     }
 }

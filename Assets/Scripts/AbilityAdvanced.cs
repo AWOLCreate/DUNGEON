@@ -355,7 +355,7 @@ public sealed partial class AbilityCaster
                 var slab=GameObject.CreatePrimitive(PrimitiveType.Cube);
                 slab.name="Frozen Barrier";slab.transform.SetPositionAndRotation(at+Vector3.up*1.15f,turn);
                 slab.transform.localScale=new Vector3(a.radius*2,2.3f,.4f);
-                var r=slab.GetComponent<Renderer>();r.sharedMaterial=Interactable.Glow(new Color(a.tint.r,a.tint.g,a.tint.b)*.8f);r.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
+                var r=slab.GetComponent<Renderer>();r.sharedMaterial=Interactable.Glow(new Color(a.tint.r,a.tint.g,a.tint.b)*.8f);
                 slab.AddComponent<Unity.AI.Navigation.NavMeshModifier>().ignoreFromBuild=true;
                 var obstacle=slab.AddComponent<UnityEngine.AI.NavMeshObstacle>();obstacle.carving=true;obstacle.shape=UnityEngine.AI.NavMeshObstacleShape.Box;obstacle.size=Vector3.one;
                 Destroy(slab,Lasting(a));

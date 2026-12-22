@@ -49,14 +49,14 @@ public sealed class GuildHall:MonoBehaviour
     {
         var o=new GameObject("Hall light");o.transform.SetParent(group,false);o.transform.localPosition=at;
         var l=o.AddComponent<Light>();l.type=LightType.Point;l.range=range;l.intensity=intensity;
-        l.color=new Color(1,.78f,.55f);l.shadows=LightShadows.None;
+        l.color=new Color(1,.78f,.55f);
     }
     void Fire(Vector3 at)
     {
         Piece("FireCup",at);
         Solid(at+Vector3.up*.7f,new Vector3(.9f,1.4f,.9f));
         var o=new GameObject("Hall fire");o.transform.SetParent(group,false);o.transform.localPosition=at+Vector3.up*1.6f;
-        var l=o.AddComponent<Light>();l.type=LightType.Point;l.range=9;l.intensity=2.2f;l.color=new Color(1,.62f,.3f);l.shadows=LightShadows.None;
+        var l=o.AddComponent<Light>();l.type=LightType.Point;l.range=11;l.intensity=7.5f;l.color=new Color(1,.62f,.3f);l.shadowNearPlane=.55f;   // as strong as a fire below, so that whoever stands by it throws a shadow
         // Flames as Kista's fires make them: small stretched spheres that rise and shrink, in a glowing unlit material.
         var ps=o.AddComponent<ParticleSystem>();ps.Stop(true,ParticleSystemStopBehavior.StopEmittingAndClear);
         var main=ps.main;main.startLifetime=.66f;main.startSpeed=1.43f;main.maxParticles=40;

@@ -144,7 +144,7 @@ public static class ExecutionPresence
             float len=Random.Range(.08f,.2f);
             b.transform.SetPositionAndRotation(at+Random.insideUnitSphere*.12f,Random.rotation);
             b.transform.localScale=i%3==0?new Vector3(.06f,.05f,.07f):new Vector3(.035f,len*.5f,.035f);
-            if(b.TryGetComponent<Renderer>(out var r)){r.SetPropertyBlock(tint);r.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;}
+            if(b.TryGetComponent<Renderer>(out var r))r.SetPropertyBlock(tint);
             var rb=b.AddComponent<Rigidbody>();
             rb.mass=.15f;
             rb.AddForce(force*Random.Range(1.2f,2.6f)+Random.insideUnitSphere*1.1f,ForceMode.Impulse);
