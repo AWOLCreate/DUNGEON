@@ -92,6 +92,8 @@ public sealed partial class DungeonParty
         p.Stance(f.low,f.slide);
         p.skidTime=p.slide>0?p.skidTime+dt:0;
         p.transform.rotation=Quaternion.Euler(0,p.yaw,0);
+        // A guest sitting at the camp fire is kept on the seat the host gave them.
+        if(p.TryGetComponent<CampfireSeat>(out var sitting) && sitting.Index>=0){p.velocity=Vector3.zero;p.grounded=true;p.holding=false;return;}
         var before=p.transform.position;
         var move=Vector3.ClampMagnitude(delta,p.credit);
         float load=p.bag.currentWeight/Mathf.Max(1,p.bag.MaxWeight);
@@ -195,6 +197,8 @@ public sealed partial class DungeonParty
             return;
         }
         if(op.action=="desk"){Desk(p,bag,op.a);return;}
+        if(op.action=="seat"){CampfireSeat.Ordered(p.GetComponent<PlayerAttack>(),op.a);return;}
+        if(op.action=="wrote"){CampfireSeat.WroteFor(p.GetComponent<PlayerAttack>());return;}
         if(op.action=="train"){if(live.scene==Camp && CampHub.Current)CampHub.Current.Ring();return;}
         if(op.action=="finish"){c.Execute();return;}
         if(op.action=="cast")

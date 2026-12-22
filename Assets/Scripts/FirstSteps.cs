@@ -11,10 +11,12 @@ public sealed class FirstSteps : MonoBehaviour
     public enum Stage{Kit,Armory,SetOut,Carve,Extract,Guild,Done}
     static string Key=>CharacterSkills.StorageKey+".FirstSteps";
     public static Stage Reached {get=>(Stage)PlayerPrefs.GetInt(Key,0);private set{if(value<=Reached)return;PlayerPrefs.SetInt(Key,(int)value);PlayerPrefs.Save();}}
-    public static void Reset(){PlayerPrefs.DeleteKey(Key);setupDone=false;}
+    public static void Reset(){PlayerPrefs.DeleteKey(Key);setupDone=SettingUp=false;}
     // Test runs skip the automatic setup unless a trial asks for it.
     public static bool ForceSetup;
     static bool setupDone;
+    // True while the first visit is being taken, seated at the fire.
+    public static bool SettingUp {get;private set;}
     static FirstSteps live;
     int pickedAtEntry=-1;bool mirrorShown;
     GUIStyle line,small;
@@ -91,12 +93,19 @@ public sealed class FirstSteps : MonoBehaviour
             if(bag){if(pickedAtEntry<0)pickedAtEntry=bag.items.Count;else if(bag.items.Count>pickedAtEntry)Reached=Stage.Extract;}
         }
         if(scene=="CampScene" && !setupDone && Time.timeSinceLevelLoad>1.5f && CharacterSkills.Preset==StartingPreset.None && (ForceSetup || !TitleScreen.Harness()))Setup();
+        if(SettingUp && (scene!="CampScene" || setupDone))
+        {
+            var skills=DungeonParty.Local<SkillsPanel>();
+            if(scene!="CampScene" || !skills || !skills.IsOpen){SettingUp=false;CampfireSeat.EndVisit(DungeonParty.Local<PlayerAttack>());}
+        }
     }
     // Appearance first, then the kits and the Armory in the Skills menu (one after the other, as each closes).
     void Setup()
     {
         var skills=DungeonParty.Local<SkillsPanel>();
         if(!skills)return;
+        // The whole of it is taken at the camp fire, already seated.
+        if(!SettingUp){SettingUp=true;CampfireSeat.Visit(DungeonParty.Local<PlayerAttack>());}
         var mirror=AppearanceMirror.Live;
         if(!mirrorShown && mirror){if(mirror.IsOpen){mirrorShown=true;return;}if(mirror.Open()){mirrorShown=true;return;}}
         if(mirror && mirror.IsOpen)return;

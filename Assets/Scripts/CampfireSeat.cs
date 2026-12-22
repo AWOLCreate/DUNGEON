@@ -23,7 +23,7 @@ public sealed class CampfireSeat : MonoBehaviour
     Transform hips,spine,chest,neck,head;
     Limb[] arms,legs;
     Transform book,left,right,page,quill,pot;
-    Vector3 stood;Quaternion faced;float eyeY,eyeSeated;
+    Vector3 stood;float eyeY,eyeSeated;
     readonly List<Renderer> away=new();
     readonly Dictionary<Transform,Quaternion>[] shapes=new Dictionary<Transform,Quaternion>[2];
     sealed class Limb
@@ -92,12 +92,16 @@ public sealed class CampfireSeat : MonoBehaviour
         copy.SetActive(false);Destroy(copy);
     }
 
+    // The pose itself, without any rule (Take is the way in).
     public bool Sit(Transform seat)
     {
         if(Seat || !seat || !Bind() || !CoreSet.Has("JournalRight"))return false;
-        Seat=seat;stood=transform.position;faced=transform.rotation;
-        if(motor){eyeY=motor.CinemachineCameraTarget.transform.localPosition.y;motor.enabled=false;}
-        body.enabled=false;body.enabled=true;
+        Seat=seat;seated=true;stood=placed=transform.position;
+        if(motor){eyeY=motor.CinemachineCameraTarget.transform.localPosition.y;drove=motor.enabled;motor.enabled=false;}
+        // The log is solid and the sitter is in its place.
+        log=seat.GetComponentsInChildren<Collider>();foreach(var c in log)Physics.IgnoreCollision(body,c,true);
+        if(!life && TryGetComponent(out life))life.DamageTaken+=Hurt;
+        if(Own(me) && me.playerCamera)SeatView.Ensure(this,me.playerCamera);
         eyeSeated=eyeY-.42f;
         book=new GameObject("Journal").transform;
         right=CoreSet.Place("JournalRight",book);left=CoreSet.Place("JournalLeft",book);page=CoreSet.Place("JournalPage",book,new Vector3(0,.0315f,0));
@@ -108,17 +112,159 @@ public sealed class CampfireSeat : MonoBehaviour
     }
     public void Stand()
     {
-        if(!Seat)return;
-        Seat=null;Weight=0;
+        if(!seated)return;
+        bool sat=Index>=0;
+        var up=carried?transform.position:Clear();
+        seated=carried=false;Index=-1;Seat=null;Weight=0;
         foreach(var o in new[]{book,quill,pot})if(o)Destroy(o.gameObject);
-        if(view)Destroy(view.gameObject);view=null;
         foreach(var r in away)if(r)r.enabled=true;
         away.Clear();
-        body.enabled=false;transform.SetPositionAndRotation(stood,faced);body.enabled=true;
-        if(motor){var t=motor.CinemachineCameraTarget.transform;var at=t.localPosition;at.y=eyeY;t.localPosition=at;motor.enabled=true;}
+        if(body)
+        {
+            bool on=body.enabled;body.enabled=false;transform.position=up;body.enabled=on;
+            if(log!=null)foreach(var c in log)if(c)Physics.IgnoreCollision(body,c,false);
+        }
+        log=null;
+        if(motor){var t=motor.CinemachineCameraTarget.transform;var at=t.localPosition;at.y=eyeY;t.localPosition=at;motor.enabled=drove;}
+        if(sat)Moved?.Invoke(this,false);
     }
-    void OnDisable()=>Stand();
+    bool seated,drove,carried;Vector3 placed;Collider[] log;
+    void OnDisable(){all.Remove(this);Broken();}
+    void OnDestroy(){if(life)life.DamageTaken-=Hurt;}
 
+    // ---- the rules of sitting ----------------------------------------------------------------------------------------
+    // A seat belongs to one player at a time and the host says whose it is. Only three things are ever sent: which seat a
+    // player sits on, that they wrote, and that they stood up; every machine shows it for itself.
+    public int Index {get;private set;}=-1;      // the seat sat on, -1 when standing
+    public int Wrote {get;private set;}          // choices written down since the game began
+    public static event System.Action<CampfireSeat,bool> Moved;
+    static int wanted=-1;static float wantedAt;  // a guest's own request, waiting for the host
+    bool visiting;                               // held by the first visit, not by a menu
+    static bool Own(PlayerAttack p)=>p && p==DungeonParty.Local<PlayerAttack>();
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    static void Install()
+    {
+        HubMenu.Began-=Began;HubMenu.Began+=Began;
+        HubMenu.Ended-=Ended;HubMenu.Ended+=Ended;
+        HubMenu.Chose-=Written;HubMenu.Chose+=Written;
+    }
+    static void Began(HubMenu m,HubStop at){if(at && at.kind==StopKind.Fire && m.TryGetComponent<PlayerAttack>(out var p) && Own(p))Ask(p);}
+    static void Ended(HubMenu m,HubStop at){if(m && m.TryGetComponent<PlayerAttack>(out var p) && Own(p))Rise(p);}
+    static void Written(HubMenu m,HubOption o)
+    {
+        if(!m || !m.TryGetComponent<CampfireSeat>(out var s) || s.Index<0)return;
+        s.Wrote++;
+        if(DungeonParty.Guest)DungeonParty.Order("wrote");
+    }
+    public static CampfireSeat On(int seat)
+    {
+        foreach(var s in all)if(s && s.Index==seat)return s;
+        return null;
+    }
+    static readonly List<CampfireSeat> all=new();
+    void OnEnable()=>all.Add(this);
+    // The nearest seat nobody has, or -1.
+    public static int Free(Vector3 from)
+    {
+        var hub=CampHub.Current;int best=-1;float near=float.PositiveInfinity;
+        if(!hub)return -1;
+        for(int i=0;i<hub.Seats.Count;i++)
+        {
+            if(!hub.Seats[i] || On(i))continue;
+            float d=(hub.Seats[i].position-from).sqrMagnitude;
+            if(d<near){near=d;best=i;}
+        }
+        return best;
+    }
+    // The player asks for the nearest free seat. A guest sits when the host has said yes; until then, and when every seat
+    // is taken, their menu simply stands open.
+    public static bool Ask(PlayerAttack p)
+    {
+        if(!p || !CampHub.Current)return false;
+        var s=For(p);
+        if(s.Index>=0)return true;
+        int seat=Free(p.transform.position);
+        if(seat<0)return false;
+        if(DungeonParty.Guest){wanted=seat;wantedAt=Time.unscaledTime;return DungeonParty.Order("seat",seat+1);}
+        return s.Take(seat);
+    }
+    public static void Rise(PlayerAttack p)
+    {
+        if(!p)return;
+        bool asked=wanted>=0;wanted=-1;
+        if(!p.TryGetComponent<CampfireSeat>(out var s))return;
+        if(s.visiting && FirstSteps.SettingUp)return;
+        s.visiting=false;
+        if((asked || s.Index>=0) && DungeonParty.Guest)DungeonParty.Order("seat",0);
+        s.Stand();
+    }
+    // The first visit is taken seated, before any menu is open.
+    public static void Visit(PlayerAttack p){if(Ask(p))For(p).visiting=true;}
+    public static void EndVisit(PlayerAttack p){if(p && p.TryGetComponent<CampfireSeat>(out var s) && s.visiting){s.visiting=false;Rise(p);}}
+    // Host: an order from a guest's machine. Anything it may not have is refused by leaving things as they are.
+    public static void Ordered(PlayerAttack pawn,int seat)
+    {
+        var s=For(pawn);
+        if(seat<=0){s.Stand();return;}
+        var hub=CampHub.Current;
+        if(!hub || seat>hub.Seats.Count || s.Index>=0)return;
+        if(Vector3.Distance(pawn.transform.position,hub.Seats[seat-1].position)>HubMenu.Reach+1.5f)return;
+        s.Take(seat-1);
+    }
+    public static void WroteFor(PlayerAttack pawn){if(pawn.TryGetComponent<CampfireSeat>(out var s) && s.Index>=0)s.Wrote++;}
+    // Guest: what the host says about anybody's seat (0: standing).
+    public static void Told(PlayerAttack p,int seat,int wrote)
+    {
+        if(!p)return;
+        p.TryGetComponent<CampfireSeat>(out var s);
+        if(Own(p))
+        {
+            if(wanted>=0 && seat==wanted+1){wanted=-1;For(p).Take(seat-1);}
+            else if(wanted>=0 && Time.unscaledTime-wantedAt>2)wanted=-1;
+            return;
+        }
+        if(seat==0){if(s)s.Stand();return;}
+        if(!s)s=For(p);
+        if(s.Index!=seat-1){s.Stand();s.Take(seat-1);}
+        s.Wrote=wrote;
+    }
+    bool Take(int seat)
+    {
+        var hub=CampHub.Current;
+        if(!hub || (uint)seat>=(uint)hub.Seats.Count || On(seat))return false;
+        if(!Sit(hub.Seats[seat]))return false;
+        Index=seat;
+        Moved?.Invoke(this,true);
+        return true;
+    }
+    Health life;
+    void Hurt(int amount){if(amount>0)Broken();}
+    // Hurt, dead, carried off or the fire gone: up at once.
+    void Broken()
+    {
+        visiting=false;
+        if(Own(me)){wanted=-1;if(DungeonParty.Guest)DungeonParty.Order("seat",0);}
+        Stand();
+    }
+    // Where to stand up: beside the log, on the side the player came from, where there is room for a body.
+    Vector3 Clear()
+    {
+        if(!Seat || !body)return stood;
+        var best=stood;float near=float.PositiveInfinity;
+        foreach(var way in new[]{Vector3.right,Vector3.left,Vector3.forward})
+        {
+            var to=Seat.position+Seat.rotation*way*(way.z!=0?.8f:1f);to.y=stood.y;
+            float r=body.radius;var c=to+body.center;var half=Vector3.up*(body.height*.5f-r);
+            bool blocked=false;
+            foreach(var hit in Physics.OverlapCapsule(c-half+Vector3.up*.08f,c+half,r*.96f,~0,QueryTriggerInteraction.Ignore))
+                if(!hit.transform.IsChildOf(transform)){blocked=true;break;}
+            float d=(to-stood).sqrMagnitude;
+            if(!blocked && d<near){near=d;best=to;}
+        }
+        // Someone who sat down from right beside the seat gets up where they stood.
+        return (stood-Seat.position).sqrMagnitude<1.7f*1.7f?stood:best;
+    }
     static void Turn(Transform joint,Vector3 from,Vector3 to)=>joint.rotation=Quaternion.FromToRotation(from,to)*joint.rotation;
     static void Reach(Limb l,Vector3 target,Vector3 pole)
     {
@@ -137,12 +283,15 @@ public sealed class CampfireSeat : MonoBehaviour
     }
     void LateUpdate()
     {
-        if(!Seat)return;
+        if(!seated)return;
+        if(!Seat || life && life.IsDead){Broken();return;}
+        // Something else has put this player somewhere: they are up, and stay where they were put.
+        if((transform.position-placed).sqrMagnitude>.36f){carried=true;Broken();return;}
         // The log's front is -z: the sitter looks that way, over the knees to the fire.
         var facing=Seat.rotation*Quaternion.Euler(0,180,0);var o=Seat.position;
         Vector3 At(Vector3 p)=>o+facing*p;
-        float lift=transform.position.y-stood.y;
         transform.SetPositionAndRotation(new Vector3(o.x,stood.y,o.z)+facing*new Vector3(0,0,.02f),facing);
+        placed=transform.position;
         var ahead=facing*Vector3.forward;var side=facing*Vector3.right;
         // The feet keep the turn they have standing; their height above the sole is measured there.
         float floor=o.y;
@@ -218,7 +367,6 @@ public sealed class CampfireSeat : MonoBehaviour
         var t=motor.CinemachineCameraTarget.transform;var at=t.localPosition;at.y=Mathf.Lerp(eyeY,eyeSeated,Weight);t.localPosition=at;
     }
     // ---- the sitter's own view ---------------------------------------------------------------------------------------
-    Transform view;
     public static float ViewScale=.62f,ViewLift=46;
     public static Vector3 ViewShift=new(0,-.075f,.24f);
     // Called by SeatView once the view's own arms are placed: the seated arms, book and quill take their place.
@@ -232,7 +380,6 @@ public sealed class CampfireSeat : MonoBehaviour
         turn=Quaternion.Euler(-ViewLift,0,0)*Quaternion.Inverse(transform.rotation);
         return true;
     }
-    public void Mirror(Transform model)=>view=model;
 }
 
 [DefaultExecutionOrder(11100)]

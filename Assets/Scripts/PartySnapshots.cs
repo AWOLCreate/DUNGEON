@@ -24,7 +24,7 @@ public sealed partial class DungeonParty
     }
     [Serializable] class Actor
     {
-        public int id,warp,hp,max,gold,revision,combo,sequence,hits,parries,slips,saidCount;
+        public int id,warp,hp,max,gold,revision,combo,sequence,hits,parries,slips,saidCount,seat,wrote;
         public float charge;
         public Vector3 pos,velocity;
         public float yaw,low,slide,pitch,t,blend,extra,bonus,energy,strain,mana,manaMax;
@@ -98,7 +98,8 @@ public sealed partial class DungeonParty
         var cc=player.GetComponent<CharacterController>();
         var c=player.GetComponent<CombatController>();
         var motor=player.GetComponent<StarterAssets.FirstPersonController>();
-        return new Actor{id=p?p.slot:0,warp=p?p.teleport:0,pos=player.transform.position,
+        player.TryGetComponent<CampfireSeat>(out var sitting);
+        return new Actor{seat=sitting?sitting.Index+1:0,wrote=sitting?sitting.Wrote:0,id=p?p.slot:0,warp=p?p.teleport:0,pos=player.transform.position,
             yaw=player.transform.eulerAngles.y,velocity=p?p.velocity:cc.velocity,floor=p?p.grounded:cc.isGrounded,
             low=p?p.low:motor?motor.Posture:0,slide=p?p.slide:motor?motor.SlideBlend:0,
             hp=hp.CurrentHealth,max=hp.maxHealth,gold=bag.gold,bonus=bag.bonusMaxWeight,revision=bag.Revision,
@@ -189,7 +190,7 @@ public sealed partial class DungeonParty
             if(a.id==own)
             {
                 float slack=local.GetComponent<CombatController>().Slack;
-                if(teleport!=a.warp || (a.pos-local.transform.position).sqrMagnitude>slack*slack)
+                if(teleport!=a.warp || !(local.TryGetComponent<CampfireSeat>(out var sat) && sat.Index>=0) && (a.pos-local.transform.position).sqrMagnitude>slack*slack)
                 {
                     var cc=local.GetComponent<CharacterController>();
                     bool active=cc.enabled;cc.enabled=false;local.transform.position=a.pos;
@@ -226,6 +227,7 @@ public sealed partial class DungeonParty
                 bag.LoadSnapshot(a.items.Select(i=>i.Read(defs)).ToList(),a.gold,a.bonus);
                 versions[a.id]=a.revision;
             }
+            CampfireSeat.Told(obj.GetComponent<PlayerAttack>(),a.seat,a.wrote);
             obj.GetComponent<Health>().Replica(a.max,a.hp);
             obj.GetComponent<CombatController>().ReceiveReserves(a.energy,a.strain,a.broken,a.sector);
             obj.GetComponent<CombatController>().ReceiveMana(a.mana,a.manaMax);
