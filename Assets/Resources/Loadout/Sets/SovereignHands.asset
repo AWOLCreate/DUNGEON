@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Sovereign Gauntlets
   description: Plated gauntlets with brass cuffs.
   rarity: Rare
-  icon: {fileID: 2800000, guid: 60a57fb1fccf7404ab26acfefd012de9, type: 2}
+  icon: {fileID: 2800000, guid: 8aca1acba9ea3264a8ece1612a12edb0, type: 3}
   category: 3
   slot: 6
   worldPrefab: {fileID: 8349224081541578081, guid: db43439765178f74cbbcf54708b83d1c, type: 3}
@@ -33,6 +33,11 @@ MonoBehaviour:
   moveset: {fileID: 0}
   damage: 0
   bonusDamage: 0
+  scaled: 0
+  strScale: 0
+  dexScale: 0
+  intScale: 0
+  faithScale: 0
   speed: 1
   reach: 1.5
   defense: 0.03
@@ -52,3 +57,70 @@ MonoBehaviour:
   divine: 0
   sound: {fileID: 0}
   impact: {fileID: 0}
+  stamina: 1
+  posture: 1
+  recovery: 1
+  armorClass: 0
+  effort: 0
+  needStrength: 0
+  needDexterity: 0
+  starterCost: -1
+  outfit: 
+  handRule: 0
+  profilesAuthored: 0
+  oneHand:
+    supported: 1
+    damage: 1
+    strScale: 0
+    dexScale: 0
+    attackSpeed: 1
+    stamina: 1
+    posture: 1
+    guard: 1
+    knockback: 1
+    critical: 1
+    execution: 1
+    charge: 1
+    recovery: 1
+    reach: 1
+    hyperarmor: 0
+    parry: 1
+    movement: 1
+    moveset: {fileID: 0}
+    animation: 
+    conductivity: 0
+    manaCost: 1
+    castSpeed: 1
+    channel: 1
+    healing: 1
+    duration: 1
+    manifestations: []
+  twoHand:
+    supported: 1
+    damage: 1
+    strScale: 0
+    dexScale: 0
+    attackSpeed: 1
+    stamina: 1
+    posture: 1
+    guard: 1
+    knockback: 1
+    critical: 1
+    execution: 1
+    charge: 1
+    recovery: 1
+    reach: 1
+    hyperarmor: 0
+    parry: 1
+    movement: 1
+    moveset: {fileID: 0}
+    animation: 
+    conductivity: 0
+    manaCost: 1
+    castSpeed: 1
+    channel: 1
+    healing: 1
+    duration: 1
+    manifestations: []
+  conduit: 0
+  stow: 0

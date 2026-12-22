@@ -178,7 +178,7 @@ public static class EquipmentSetCheck
         var worn=me.GetComponent<WornArmor>();
         var anim=me.GetComponentInChildren<Animator>();var headBone=anim?anim.GetBoneTransform(HumanBodyBones.Head):null;
         var lift=worn && headBone && worn.Worn.TryGetValue(GearSlot.Head,out var helm) && helm?SpecialArmourBuild.Extent(helm).center-headBone.position:Vector3.one*99;
-        Ok(worn && worn.Wearing(GearSlot.Head)==Piece("sovereign",GearSlot.Head) && worn.Wearing(GearSlot.Chest)==cuirass && lift.y>.1f && lift.magnitude<.5f,$"the Sovereign helm sits on the head (its middle {lift.y:0.000} m above the head bone) and the cuirass on the torso");
+        Ok(worn && worn.Wearing(GearSlot.Head)==Piece("sovereign",GearSlot.Head) && worn.Wearing(GearSlot.Chest)==cuirass && lift.y>.1f && lift.magnitude<.5f,$"the Sovereign helm sits on the head (its middle {lift.y:0.000} m above the head bone, {lift.magnitude:0.000} m from it; worn: {worn?.Wearing(GearSlot.Head)?.name}, {worn?.Wearing(GearSlot.Chest)?.name}) and the cuirass on the torso");
 
         // Drops: secret caches hold Hollowdeep pieces in the mines and Hollow Hunter pieces elsewhere; the Sovereign of Kista
         // drops a Sovereign piece about half the time; no other boss drops one. Each source keeps its own dice.

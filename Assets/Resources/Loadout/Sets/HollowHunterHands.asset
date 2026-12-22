@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Hunter's Grips
   description: Soft hide gloves with bone studs.
   rarity: Rare
-  icon: {fileID: 2800000, guid: bc59dfb90111e104cbb4249ab6920144, type: 2}
+  icon: {fileID: 2800000, guid: a6d41969d4ec3574aa96a9abecb1aa13, type: 3}
   category: 3
   slot: 6
   worldPrefab: {fileID: 5163130805522968294, guid: 526aec5857121b84f90656d85cb53d40, type: 3}
@@ -33,6 +33,11 @@ MonoBehaviour:
   moveset: {fileID: 0}
   damage: 0
   bonusDamage: 0
+  scaled: 0
+  strScale: 0
+  dexScale: 0
+  intScale: 0
+  faithScale: 0
   speed: 1
   reach: 1.5
   defense: 0.01
@@ -52,3 +57,70 @@ MonoBehaviour:
   divine: 0
   sound: {fileID: 0}
   impact: {fileID: 0}
+  stamina: 1
+  posture: 1
+  recovery: 1
+  armorClass: 0
+  effort: 0
+  needStrength: 0
+  needDexterity: 0
+  starterCost: -1
+  outfit: 
+  handRule: 0
+  profilesAuthored: 0
+  oneHand:
+    supported: 1
+    damage: 1
+    strScale: 0
+    dexScale: 0
+    attackSpeed: 1
+    stamina: 1
+    posture: 1
+    guard: 1
+    knockback: 1
+    critical: 1
+    execution: 1
+    charge: 1
+    recovery: 1
+    reach: 1
+    hyperarmor: 0
+    parry: 1
+    movement: 1
+    moveset: {fileID: 0}
+    animation: 
+    conductivity: 0
+    manaCost: 1
+    castSpeed: 1
+    channel: 1
+    healing: 1
+    duration: 1
+    manifestations: []
+  twoHand:
+    supported: 1
+    damage: 1
+    strScale: 0
+    dexScale: 0
+    attackSpeed: 1
+    stamina: 1
+    posture: 1
+    guard: 1
+    knockback: 1
+    critical: 1
+    execution: 1
+    charge: 1
+    recovery: 1
+    reach: 1
+    hyperarmor: 0
+    parry: 1
+    movement: 1
+    moveset: {fileID: 0}
+    animation: 
+    conductivity: 0
+    manaCost: 1
+    castSpeed: 1
+    channel: 1
+    healing: 1
+    duration: 1
+    manifestations: []
+  conduit: 0
+  stow: 0

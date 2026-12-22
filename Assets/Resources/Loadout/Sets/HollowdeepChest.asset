@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Deepforged Harness
   description: Riveted iron bands over dark leather; blue crystals hum at the breast.
   rarity: Rare
-  icon: {fileID: 2800000, guid: 02b53c561d0369b4fb65ccca87b2d834, type: 2}
+  icon: {fileID: 2800000, guid: e33a9b3330b2259409c1d2247bd5510d, type: 3}
   category: 3
   slot: 4
   worldPrefab: {fileID: 8212222376979927142, guid: 6ab78601340cef74eb1fbd26b267ffb8, type: 3}
@@ -33,6 +33,11 @@ MonoBehaviour:
   moveset: {fileID: 0}
   damage: 0
   bonusDamage: 0
+  scaled: 0
+  strScale: 0
+  dexScale: 0
+  intScale: 0
+  faithScale: 0
   speed: 1
   reach: 1.5
   defense: 0.08
@@ -52,3 +57,70 @@ MonoBehaviour:
   divine: 0
   sound: {fileID: 0}
   impact: {fileID: 0}
+  stamina: 1
+  posture: 1
+  recovery: 1
+  armorClass: 0
+  effort: 0
+  needStrength: 0
+  needDexterity: 0
+  starterCost: -1
+  outfit: 
+  handRule: 0
+  profilesAuthored: 0
+  oneHand:
+    supported: 1
+    damage: 1
+    strScale: 0
+    dexScale: 0
+    attackSpeed: 1
+    stamina: 1
+    posture: 1
+    guard: 1
+    knockback: 1
+    critical: 1
+    execution: 1
+    charge: 1
+    recovery: 1
+    reach: 1
+    hyperarmor: 0
+    parry: 1
+    movement: 1
+    moveset: {fileID: 0}
+    animation: 
+    conductivity: 0
+    manaCost: 1
+    castSpeed: 1
+    channel: 1
+    healing: 1
+    duration: 1
+    manifestations: []
+  twoHand:
+    supported: 1
+    damage: 1
+    strScale: 0
+    dexScale: 0
+    attackSpeed: 1
+    stamina: 1
+    posture: 1
+    guard: 1
+    knockback: 1
+    critical: 1
+    execution: 1
+    charge: 1
+    recovery: 1
+    reach: 1
+    hyperarmor: 0
+    parry: 1
+    movement: 1
+    moveset: {fileID: 0}
+    animation: 
+    conductivity: 0
+    manaCost: 1
+    castSpeed: 1
+    channel: 1
+    healing: 1
+    duration: 1
+    manifestations: []
+  conduit: 0
+  stow: 0

@@ -373,6 +373,7 @@ public sealed class WeaponHold : MonoBehaviour
         // The handle runs across the back; the thumb is on the outer side.
         var across=Vector3.ProjectOnPlane(upR.position-upL.position,chest.position-hips.position);
         var bar=turn*Vector3.right;if(Vector3.Dot(bar,across)>=0)bar=-bar;
+        if(GripSeat.Of(item).upright)bar=turn*Vector3.up;
         float bent=Bent;Bent=0;
         Meet(false,at,bar,Seat(bar,easy,Haft),FistL,Set);
         ShieldBent=Bent;Bent=bent;
@@ -802,8 +803,10 @@ public static class GripSeat
         public readonly float apart;
         // Blows are read along the held line instead of the model's own (the sabre's blade stands 75 mm beside its model's line).
         public readonly bool line;
-        public Seat(float x,float y,float z,float ex,float ey,float ez,float right,float left,float apart,bool line=false)
-        {core=new(x,y,z);turn=Quaternion.Euler(ex,ey,ez);this.right=right;this.left=left;this.apart=apart;this.line=line;}
+        // The handle on its back stands upright (the tower shield's iron grip): the fist takes it thumb up, not palm up.
+        public readonly bool upright;
+        public Seat(float x,float y,float z,float ex,float ey,float ez,float right,float left,float apart,bool line=false,bool upright=false)
+        {core=new(x,y,z);turn=Quaternion.Euler(ex,ey,ez);this.right=right;this.left=left;this.apart=apart;this.line=line;this.upright=upright;}
     }
     static readonly Seat None=new(0,0,0,0,0,0,0,0,0);
     public static Seat Of(ItemDefinition w)=>w && w.equippedModel && seats.TryGetValue(w.equippedModel.name,out var s)?s:None;
@@ -895,7 +898,7 @@ public static class GripSeat
         ["GreatshieldModel"]=new(.0884f,0,.0214f, 0,5.4f,0, 0,0, 0),
         ["GrimoireModel"]=new(-.0126f,.0151f,.0569f, 34.9f,35.1f,25.3f, 0,0, 0),
         ["WoodenShieldModel"]=new(-.018f,0,.138f, 0,180,0, 0,0, 0),
-        ["TowerShieldModel"]=new(-.003f,0,-.145f, 0,0,0, 0,0, 0),
+        ["TowerShieldModel"]=new(0,0,.022f, 0,0,0, 0,0, 0,upright:true),
         ["MirroredBucklerModel"]=new(-.0423f,.0658f,.129f, 5.9f,-141.4f,4.7f, 0,0, 0),
         ["WardModel"]=new(0,0,.146f, 0,180,0, 0,0, 0),
     };
