@@ -148,7 +148,7 @@ public static class FxCheck
         var w=KistaWorld.Live;var rooms=RoomsOf(w);var hall=rooms[0].position;Put(hall+new Vector3(0,.1f,-6),0);foreach(var _ in Wait(1))yield return null;
         var mid=hall+Vector3.up*1.1f;var eye=hall+new Vector3(.4f,1.65f,-4.6f);
         MonsterBrain Beast(string path,Vector3 at){var d=Resources.Load<MonsterDefinition>(path);var den=HuntSpawner.Place(d.tribe,at,w.transform);den.monster=d;den.count=den.maximum=1;den.triggerDistance=40;return null;}
-        IEnumerable<object> Shoot(string name,Action act,params int[] at){act();int f=0;foreach(int stop in at){for(;f<stop;f++)yield return null;var c=Eye(eye,mid,58);Save(Grab(c,1280,720), Show-{name}{(at.Length>1?"-"+stop:"")}");Object.DestroyImmediate(c.gameObject);}foreach(var _ in Wait(1.2f))yield return null;Quiet();}
+        IEnumerable<object> Shoot(string name,Action act,params int[] at){act();int f=0;foreach(int stop in at){for(;f<stop;f++)yield return null;var c=Eye(eye,mid,58);Save(Grab(c,1280,720),$"Show-{name}{(at.Length>1?"-"+stop:"")}");Object.DestroyImmediate(c.gameObject);}foreach(var _ in Wait(1.2f))yield return null;Quiet();}
         var fire=new Color(1,.45f,.15f);var frost=new Color(.55f,.85f,1);var storm=new Color(.72f,.86f,1);
         foreach(var _ in Shoot("Fireball",()=>{SpellVisual.Burst(mid,fire,2.4f,.6f);},3,8))yield return null;
         foreach(var _ in Shoot("FrostNova",()=>{SpellVisual.Nova(hall+Vector3.up*.05f,frost,3);Fx.Play("cast_frost_nova",hall+Vector3.up*.05f,frost);},6))yield return null;
