@@ -101,7 +101,7 @@ public sealed class GuildStanding:MonoBehaviour
         if(!w || w.plan==null)return;
         if(w.plan.defeated)
         {
-            string who=w.plan.destination=="hollowdeep"?"Iron Colossus":"Sovereign";
+            string who=w.plan.destination switch{"hollowdeep"=>"Iron Colossus",CathedralPlan.Id=>"Sea Bishop",_=>"Sovereign"};
             Award("boss:"+w.plan.expedition,BossFelled,who+" felled");
             Award("first:"+w.plan.destination,FirstOfBoss,"First to fell the "+who);
         }

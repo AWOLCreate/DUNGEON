@@ -47,6 +47,8 @@ public sealed partial class TrapDirector
                 if(PlacePassage(w,k,s,rng,anchors,kind)){placed++;break;}
             }
         }
+        // The Drowned Cathedral has five kinds of its own for its rooms (TrapDirectorCathedral).
+        if(CathedralPlan.Here(plan))return placed+Drowned(w,rs,r0,anchors);
         for(int i=r0;i<rs.Length && i<plan.rooms.Count && placed<tune.maxVariantsPerDay;i++)
         {
             var rng=new System.Random(unchecked(plan.seed*7121+i*39119+626));

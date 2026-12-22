@@ -121,7 +121,7 @@ public static class GuildContracts
         var b=d.biome;
         int diff=Mathf.Clamp(d.difficultyMin+rng.Next(0,d.difficultyMax-d.difficultyMin+1),1,10);
         var c=new Contract{kind=k,destination=d.id,difficulty=diff,rank=d.requiredRank,issued=cycle,expires=cycle+ContractRules.Live.lastFor,party=true,owner=Me};
-        var foes=b.residents.Where(m=>m && m.tribe!=Tribe.Mimic && m.tribe!=Tribe.Colossus).Distinct().ToList();
+        var foes=b.residents.Where(m=>m && m.tribe!=Tribe.Mimic && m.tribe is not (Tribe.Colossus or Tribe.SeaBishop)).Distinct().ToList();
         switch(k)
         {
             case ContractKind.Hunting:

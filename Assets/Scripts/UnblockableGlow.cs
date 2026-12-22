@@ -109,6 +109,8 @@ public sealed class UnblockableGlow : MonoBehaviour
         }
         return false;
     }
+    // The body has been shed for another: what was found on the old one is let go.
+    public static void Forget(Component body){if(on && body && on.glows.TryGetValue(body,out var g)){on.Detach(g);on.glows.Remove(body);}}
     void LateUpdate()
     {
         block??=new MaterialPropertyBlock();

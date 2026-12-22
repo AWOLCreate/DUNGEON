@@ -178,6 +178,7 @@ public static class CreatureAnatomy
         new(BodyPart.Head,1.4f,1.3f,1.4f),new(BodyPart.Joint,1.6f,1.8f,1.6f),new(BodyPart.Limb,.8f,.8f,.8f),new(BodyPart.Body,1,1,1)};
     public static bool Bind(MonsterVolumes v,MonsterBrain brain,MonsterMotion motion)
     {
+        if(CathedralAnatomy.Bind(v,brain,motion))return true;
         var body=brain.transform;
         Vector3 P(string n)=>motion.Point(n);
         // The middle of a frill fan: out to its own side of the head and up a little.

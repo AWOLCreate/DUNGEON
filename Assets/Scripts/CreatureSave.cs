@@ -65,7 +65,7 @@ public static class CreatureSave
         public override string ToString()=>ok?$"{dens} dens ({madeDens} made again), {living} living and {corpses} dead bodies, {records} records without a body, {eligible} with a harvest right, {sites} sites destroyed, {skipped} skipped":"refused: "+why;
     }
     public static Report Last {get;private set;}
-    static readonly string[] Folders={"Hunt/","World/Hollowdeep/Creatures/","Mimic/","Kista/"};
+    static readonly string[] Folders={"Hunt/","World/Hollowdeep/Creatures/","World/Cathedral/Creatures/","Mimic/","Kista/"};
     // "Scavenger" or "Scavenger <variant id>".
     static MonsterDefinition Kind(string name)
     {
@@ -132,7 +132,7 @@ public static class CreatureSave
         world.plan.expedition=book.expedition;
         foreach(var m in UnityEngine.Object.FindObjectsByType<MonsterBrain>(FindObjectsInactive.Include,FindObjectsSortMode.None))
         {
-            if(!m.data || !m.data.executable && m.data.hp>=500 || m.data.tribe==Tribe.Colossus || m.data.tribe==Tribe.Mimic)continue;
+            if(!m.data || !m.data.executable && m.data.hp>=500 || m.data.tribe is Tribe.Colossus or Tribe.SeaBishop || m.data.tribe==Tribe.Mimic)continue;
             m.gameObject.SetActive(false);UnityEngine.Object.Destroy(m.gameObject);
         }
         PopulationLedger.Census(true);

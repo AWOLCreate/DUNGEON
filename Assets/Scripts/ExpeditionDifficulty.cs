@@ -52,7 +52,7 @@ public static class ExpeditionDifficulty
     {
         var r=Of(t);why="";
         int campaigns=GuildDone("campaign:");
-        bool boss=GuildDone("boss:")>0 || BossVariants.Records.Defeats("kista")+BossVariants.Records.Defeats("colossus")>0;
+        bool boss=GuildDone("boss:")>0 || BossVariants.Records.Defeats("kista")+BossVariants.Records.Defeats("colossus")+BossVariants.Records.Defeats("cathedral")>0;
         bool variant=BossVariants.Records.AllRecords.Any(x=>x.variants.Count>0);
         if(GuildStanding.Current<r.rank)why=$"needs guild rank {r.rank}";
         else if(campaigns<r.campaigns)why=$"needs {r.campaigns} campaigns won";

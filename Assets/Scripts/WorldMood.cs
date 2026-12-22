@@ -67,6 +67,12 @@ public sealed class WorldMood : MonoBehaviour
         ["hollows"] =M("14293d","0d1a29","050a0f","52c8ff",.5f,"1a2e42",.015f,"e6fbff",10,14,1.6f,.3f,.05f,"001018"),
         ["foundry"] =M("33140a","1f0d05","0d0503","ff7a1c",.55f,"331a0f",.030f,"ffe0c8",18,20,1.4f,.36f,0,"1a0500"),
         ["below"]   =M("161a22","0a0b10","030305","e8f4ff",.4f,"0a0d12",.045f,"eef3ff",-24,22,.9f,.44f,.18f,"04060a"),
+        // The Drowned Cathedral: grey-green daylight on the steps, sea-blue under the glass, near-black teal in the deep.
+        ["narthex"] =M("26332f","1a2422","0a0f0e","c8e6da",.5f,"1b2a27",.022f,"ecfaf4",-4,12,.9f,.3f,0,"020807"),
+        ["nave"]    =M("173038","0f2027","060c10","7fd0e0",.5f,"0f2a33",.026f,"def6fb",6,16,1.3f,.33f,.05f,"010a0f"),
+        ["crypt"]   =M("0f1f2a","0a141c","04070a","8fe4ff",.42f,"06141c",.036f,"d6f0fb",-8,22,1.2f,.42f,.1f,"01060a"),
+        // The High Altar: the same sea, but clear enough to see across, under a pale gold light from the glass behind the altar.
+        ["altar"]   =M("17323a","12252b","060b0e","ffe9c4",.62f,"0d2a30",.016f,"eefbf5",8,18,1.5f,.36f,.08f,"010a0c"),
         ["eternal"] =M("381a0d","24100a","0d0503","ffdb9e",.6f,"40200f",.020f,"fff0dc",20,18,1.7f,.34f,.05f,"1a0500"),
     };
     public static readonly Mood Guild=M("5d5a62","5a4a3c","1c140e","ffd9a8",1.05f,"4a3a2c",.006f,"fff0dc",10,10,1.0f,.26f,0,"0c0602","8a8a90",1.2f,1.1f,.2f);

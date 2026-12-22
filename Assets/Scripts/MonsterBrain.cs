@@ -87,6 +87,9 @@ public sealed partial class MonsterBrain : MonoBehaviour
         if(said && voicePitch!=1)said.pitch*=voicePitch;
         nextVoice=Time.time+6+Mathf.Repeat(GetInstanceID()*.73f,4);
     }
+    // What it sets down: paws, boots, or four of the eight points a crab goes on.
+    static string[] Feet(MonsterDefinition d,MonsterMotion m)=>d.Body==Tribe.Hound?new[]{"PawL","PawR","HeelL","HeelR"}:
+        d.Body is Tribe.SeaBishop or Tribe.Relicback && !m.Joint("FootL")?new[]{"Toe1L","Toe2R","Toe2L","Toe1R"}:new[]{"FootL","FootR"};
     void Steps()
     {
         if(State==HuntState.Idle && Time.time>nextVoice)Voice("Idle",.17f);
@@ -98,9 +101,10 @@ public sealed partial class MonsterBrain : MonoBehaviour
             Vector3 foot=joint.position;
             float height=foot.y-Pos.y;
             float dy=height-lastHeight[i];
-            if(height<.29f && trend[i]<0 && dy>=0 && Time.time>nextFoot)
+            // The great crab is heard from the last joint of its legs, a metre above the points they stand on.
+            if(height<(data.Body==Tribe.SeaBishop && feet.Length>2?1.2f:.29f) && trend[i]<0 && dy>=0 && Time.time>nextFoot)
             {
-                float gain=data.Body==Tribe.Brute?.56f:data.Body==Tribe.Hound?.29f:.23f;
+                float gain=data.Body==Tribe.Brute || data.Body==Tribe.SeaBishop?.56f:data.Body==Tribe.Hound?.29f:.23f;
                 AudioCuePlayer.Play(footKey,foot,Bus.Footfalls,gain,false,164);
                 nextFoot=Time.time+(feet.Length>2?.09f:.135f);
             }
@@ -139,11 +143,10 @@ public sealed partial class MonsterBrain : MonoBehaviour
         // It looks about it the moment it stands there (a creature set down facing someone sees him at once); from its second
         // look on, its own beat (scanPhase), so a room full of them still never all scan in the same frame.
         nextScan=0;scanPhase=Mathf.Repeat(Mathf.Abs(GetInstanceID())*.0371f,.14f);
-        feet=data.Body==Tribe.Hound?new[]{"PawL","PawR","HeelL","HeelR"}:new[]{"FootL","FootR"};
-        lastHeight=new float[feet.Length];trend=new float[feet.Length];
         footKey=data.Voice+"Step";if(data.pitch!=1)voicePitch*=data.pitch;
         nextVoice=Time.time+2+Mathf.Repeat(GetInstanceID()*.73f,5);
         motion=new MonsterMotion(visual,data);
+        feet=Feet(data,motion);lastHeight=new float[feet.Length];trend=new float[feet.Length];
         gameObject.AddComponent<MonsterVolumes>().Bind(this,motion);
         side=Random.value<.5f?-1:1;
         if(Life.IsDead){Die();return;}
@@ -594,7 +597,7 @@ public sealed partial class MonsterBrain : MonoBehaviour
         {
             Turn(dir,data.turnSpeed);Go(Pos+transform.right*side-dir*1.4f,data.speed*.57f,false);return;
         }
-        float preferred=Size+(hound?2.4f:data.Body==Tribe.Brute?1.04f:.83f);
+        float preferred=data.standoff>0?data.standoff:Size+(hound?2.4f:data.Body==Tribe.Brute?1.04f:.83f);
         float available=0;
         foreach(var candidate in data.attacks)
             if(candidate.weight>0 && (!reuse.TryGetValue(candidate,out var when) || Time.time>=when))

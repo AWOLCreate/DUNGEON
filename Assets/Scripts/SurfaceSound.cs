@@ -22,6 +22,7 @@ public sealed class SurfaceSound : MonoBehaviour
     }
     public static string Under(Vector3 foot)
     {
+        if(CathedralTide.DepthAt(foot)>.03f)return "Water";
         return Physics.Raycast(foot+Vector3.up*.19f,Vector3.down,out var hit,.85f,
             Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore)?Of(hit.collider):"Stone";
     }

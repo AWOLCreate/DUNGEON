@@ -224,6 +224,13 @@ public sealed partial class DungeonParty
             else if(KistaWorld.Live && KistaWorld.Live.King)KistaWorld.Live.King.Invite(p.GetComponent<PlayerAttack>());
             return;
         }
+        // What a guest's hand has held the key on for long enough, and may work itself (Interactable.Shared).
+        if(op.action=="hand")
+        {
+            var hit=Aim(p);var thing=hit?hit.GetComponentInParent<Interactable>():null;
+            if(thing && thing.Shared && !thing.Use(p.GetComponent<PlayerAttack>()))p.Say("Not now");
+            return;
+        }
         if(op.action=="take")
         {
             var hit=Aim(p);

@@ -94,7 +94,7 @@ public static class ExecutionStyles
     public static BreakCause CauseOf(IExecutable t)=>t is MonsterBrain m?m.Cause:BreakCause.Pressure;
 
     // --- Section 9: what the body is ----------------------------------------------------------------------------------
-    public static bool Boss(IExecutable t)=>t is KistaSovereign || t is MonsterBrain m && m && (m.GetComponent<IronColossus>() || m.GetComponent<BossVariant>() || m.GetComponent<BroodMother>());
+    public static bool Boss(IExecutable t)=>t is KistaSovereign || t is MonsterBrain m && m && (m.GetComponent<IronColossus>() || m.GetComponent<SeaBishop>() || m.GetComponent<BossVariant>() || m.GetComponent<BroodMother>());
     static ExecutionFlourish Creature(IExecutable t)
     {
         if(Boss(t))return ExecutionFlourish.Boss;

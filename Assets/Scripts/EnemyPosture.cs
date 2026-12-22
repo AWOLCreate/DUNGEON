@@ -21,7 +21,9 @@ public sealed class EnemyPosture
         (maximum,parry,light,heavy,delay,rate,duration)=tribe switch {
             0=>(100f,25f,5f,15f,3f,8f,2.5f),1=>(120f,30f,5f,18f,2f,12f,2.2f),
             2=>(200f,40f,5f,20f,4f,7f,3.5f),3=>(240f,45f,5f,20f,4.5f,7f,3.2f),4=>(140f,32f,5f,18f,2.5f,10f,2.4f),
-            6=>(160f,34f,5f,18f,2.5f,10f,2.6f),7=>(180f,38f,6f,20f,3.5f,8f,3f),_=>(260f,55f,6f,24f,5f,7f,3.8f)};
+            6=>(160f,34f,5f,18f,2.5f,10f,2.6f),7=>(180f,38f,6f,20f,3.5f,8f,3f),
+            // The Drowned Cathedral: Relicback, Penitent, Sluice Eel, Vigil Saint, Votive; and what is in the Vigil Saint.
+            15=>(90f,30f,6f,18f,2.5f,10f,2.4f),16=>(110f,28f,5f,16f,3f,8f,3f),17=>(130f,34f,5f,18f,2.5f,11f,2.4f),18=>(230f,45f,4f,22f,5f,6f,3.6f),19=>(60f,30f,8f,20f,2f,12f,2f),20=>(170f,36f,5f,20f,3f,9f,2.8f),_=>(260f,55f,6f,24f,5f,7f,3.8f)};
         respite=tribe switch {0=>.9f,1=>.7f,2=>1.2f,_=>1f};
     }
     public void Tick()

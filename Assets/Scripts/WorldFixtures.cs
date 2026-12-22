@@ -23,6 +23,8 @@ public abstract class Interactable : MonoBehaviour
     protected virtual void OnEnable(){All.Add(this);}
     protected virtual void OnDisable(){All.Remove(this);}
     public virtual Vector3 Point=>transform.position;
+    // Whether the hand of a party's guest may do it too; anything else is for whoever leads the party.
+    public virtual bool Shared=>false;
     // What the hand would do, and one line of what can be seen or read here.
     public virtual string Verb(PlayerAttack who)=>title;
     public virtual string Clue=>"";
@@ -119,7 +121,7 @@ public sealed class InteractionHands : MonoBehaviour
         Progress=Mathf.Clamp01((Time.time-since)/Mathf.Max(.05f,Focus.holdSeconds));
         if(Progress<1)return;
         spent=true;held=null;Progress=0;
-        if(DungeonParty.Guest){AudioCuePlayer.UI("Denied");return;}
+        if(DungeonParty.Guest){if(!Focus.Shared || !DungeonParty.Order("hand"))AudioCuePlayer.UI("Denied");return;}
         if(!Focus.Use(who))AudioCuePlayer.UI("Denied");
     }
     void OnGUI()
@@ -127,7 +129,7 @@ public sealed class InteractionHands : MonoBehaviour
         if(!Focus)return;
         var who=DungeonParty.Local<PlayerAttack>();
         string verb=Focus.Verb(who),clue=Focus.Clue;
-        string text=(why!=""?why+":  ":"Hold "+ControlBindings.Label(ControlAction.Use)+"  ")+verb+(DungeonParty.Guest?"   (the host works this)":"")+(clue!=""?"\n"+clue:"");
+        string text=(why!=""?why+":  ":"Hold "+ControlBindings.Label(ControlAction.Use)+"  ")+verb+(DungeonParty.Guest && !Focus.Shared?"   (the host works this)":"")+(clue!=""?"\n"+clue:"");
         float w=Mathf.Min(560,Screen.width-40),h=clue!=""?48:28;
         var box=new Rect((Screen.width-w)/2,Screen.height*.62f,w,h);
         GUI.Box(box,text);
@@ -416,6 +418,7 @@ public sealed class TreasureChest : Interactable
     public override bool Usable(PlayerAttack who,out string why)
     {
         if(Opened){why="Empty";return false;}
+        if(CathedralTide.Holds(transform.position)){why="The water holds the lid down";return false;}
         return base.Usable(who,out why);
     }
     protected override void Act(PlayerAttack who)

@@ -568,7 +568,8 @@ public sealed partial class CombatController : MonoBehaviour
         Tribe.Brute=>("Stone",.22f),
         Tribe.Sentinel or Tribe.Colossus=>("Armor",.26f),
         Tribe.Crystalback=>("Glass",.3f),
-        Tribe.Deepcrawler=>("Bone",.28f),
+        Tribe.Deepcrawler or Tribe.Relicback=>("Bone",.28f),
+        Tribe.VigilSaint=>("Stone",.3f),
         Tribe.Mimic=>("ClashWood",.24f),
         _=>null
     };

@@ -513,12 +513,13 @@ public sealed partial class KistaWorld
 // A decorative light that only renders near the local player: the dressing adds many, the forward renderer wants few.
 public sealed class NearLight:MonoBehaviour
 {
+    [Tooltip("Metres from the camera within which it burns.")] public float within=30;
     Light lamp;float next;
     void Awake(){lamp=GetComponent<Light>();}
     void Update()
     {
         if(Time.time<next)return;next=Time.time+.3f+Random.value*.1f;
         var cam=Camera.main;
-        lamp.enabled=cam && (cam.transform.position-transform.position).sqrMagnitude<30*30;
+        lamp.enabled=cam && (cam.transform.position-transform.position).sqrMagnitude<within*within;
     }
 }

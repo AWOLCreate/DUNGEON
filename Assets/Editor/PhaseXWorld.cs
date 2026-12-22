@@ -36,6 +36,38 @@ public static class PhaseXWorld
     public const bool Charted=true;
     // Hollowdeep had no boss sites until the Iron Colossus existed (milestone 14); it does now.
     public const bool Colossus=true;
+    // The third destination. Its rooms, tide and kit come from CathedralBuild, its creatures, boss and spoils from
+    // CathedralBestiary. It goes on the expedition table, and gets its boss site, once both have been imported; set this to
+    // false to keep it off the table all the same.
+    public const bool CathedralCharted=true;
+    public static DestinationDefinition Cathedral()
+    {
+        var d=Place("Cathedral","cathedral","The Drowned Cathedral",2,3,5,GuildRank.C,
+            "A sanctuary the sea took room by room. Its glass still holds colour under the water.",
+            "High. The water rises and falls","Sacred artifacts, drowned silver and relic glass",
+            "Flooded religious sanctuary: submerged naves, stained glass, half-drowned chambers and old tidal mechanisms.",
+            new[]{"Rising and falling water","Water-dependent routes","Sluices, bells and floodgates","Statues that move unwatched","The drowned in procession","Aquatic creatures"},
+            new[]{
+                Region("narthex","The Tide Steps",0,1,"9fd6c8","Entrance stairs and porches the tide still uncovers.",CathedralRooms.Themes[0]),
+                Region("nave","The Sunken Nave",2,4,"4fb0c0","Flooded aisles under intact glass.",CathedralRooms.Themes[1]),
+                Region("crypt","The Reliquary Deep",5,5,"7fe0ff","Chambers that are only dry when the mechanisms say so.",CathedralRooms.Themes[2])},
+            "Bells sounding under water",
+            new[]{"Tide change","Sluice failure","Procession"});
+        var depths=Asset<GenerationProfile>(Dir+"CathedralDepths.asset");
+        // Alive: a boss, and residents of its own. No boss site without them.
+        bool alive=d.biome.boss && d.biome.boss.prefab && d.biome.residents.Length>=3 && d.biome.residents.All(m=>m && m.prefab && CathedralEcology.Native(m.tribe));
+        depths.spine=9;depths.additions=new[]{1,.35f,.45f};depths.opportunity=alive?new[]{.04f,.12f,.28f,.50f}:new[]{0f,0f,0f,0f};
+        EditorUtility.SetDirty(depths);d.biome.generation=depths;
+        d.biome.responses=StoneResponse.Cathedral();
+        d.playable=CathedralCharted && alive && d.biome.kit.Any(k=>k);d.preview=AssetDatabase.LoadAssetAtPath<Texture2D>(Dir+"CathedralPreview.png");
+        d.contracts=new[]{"Hunting","Exploration","Artifact Recovery","Boss Contract","Survival"};EditorUtility.SetDirty(d);
+        // Until it has creatures and treasure of its own, Kista's stand in.
+        var fortress=AssetDatabase.LoadAssetAtPath<DestinationDefinition>("Assets/Resources/Kista/Ruins.asset").biome;
+        if(d.biome.residents.Length==0)d.biome.residents=fortress.residents;
+        if(d.biome.spoils.Length==0)d.biome.spoils=fortress.spoils;
+        EditorUtility.SetDirty(d.biome);
+        return d;
+    }
     public static void Build()
     {
         if(!AssetDatabase.IsValidFolder("Assets/Resources/World"))AssetDatabase.CreateFolder("Assets/Resources","World");
@@ -79,17 +111,7 @@ public static class PhaseXWorld
         EditorUtility.SetDirty(depths);
         AssetDatabase.LoadAssetAtPath<BiomeDefinition>(Dir+"HollowdeepBiome.asset").generation=depths;
 
-        Place("Cathedral","cathedral","The Drowned Cathedral",2,3,5,GuildRank.C,
-            "A sanctuary the sea took room by room. Its glass still holds colour under the water.",
-            "High. The water rises and falls","Sacred artifacts, drowned silver and relic glass",
-            "Flooded religious sanctuary: submerged naves, stained glass, half-drowned chambers and old tidal mechanisms.",
-            new[]{"Rising and falling water","Water-dependent routes","Sacred mechanisms","Possible underwater exploration","Aquatic creatures"},
-            new[]{
-                Region("narthex","The Tide Steps",0,1,"9fd6c8","Entrance stairs and porches the tide still uncovers."),
-                Region("nave","The Sunken Nave",2,3,"4fb0c0","Flooded aisles under intact glass."),
-                Region("crypt","The Reliquary Deep",4,5,"7fe0ff","Chambers that are only dry when the mechanisms say so.")},
-            "Bells sounding under water",
-            new[]{"Tide change","Sluice failure","Procession"});
+        Cathedral();
 
         Place("Grove","grove","The Weeping Grove",3,3,5,GuildRank.C,
             "A forest that grew down instead of up. Its roots hold the ceiling, and some of what glows there is watching.",
@@ -239,7 +261,10 @@ public static class PhaseXWorld
         Ok(charted.Length>=1 && charted[0].id=="kista","Kista is first on the expedition table");
         Ok(charted[0].Available(out var why),"Kista can be entered by a new adventurer ("+why+")");
         Ok(DestinationDefinition.Active.id=="kista","with nothing selected the active destination is Kista");
-        foreach(var d in all.Where(d=>d.id is "cathedral" or "grove" or "citadel" or "abyss"))
+        var sea=all.First(d=>d.id==CathedralPlan.Id);
+        Ok(charted.Contains(sea)==(CathedralCharted && sea.biome.boss && sea.biome.kit.Any(k=>k)),"the Drowned Cathedral is on the expedition table exactly when its kit and its creatures are in ("+(sea.Built?"it is":"it is not")+")");
+        Ok(sea.requiredRank==GuildRank.C && sea.biome.regions.Length==3 && sea.biome.bossSignal!="","the Drowned Cathedral asks for rank C and carries its design definition");
+        foreach(var d in all.Where(d=>d.id is "grove" or "citadel" or "abyss"))
         {
             Ok(!charted.Contains(d),d.title+" is not shown on the expedition table");
             Ok(!d.Available(out var reason) && reason=="Uncharted",d.title+" cannot be entered ("+reason+")");

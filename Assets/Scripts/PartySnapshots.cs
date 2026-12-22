@@ -124,7 +124,14 @@ public sealed partial class DungeonParty
         foreach(var p in peers)if(p.pawn)players.Add(PlayerState(p.pawn.GetComponent<PlayerAttack>(),p.pawn));
         var entities=new List<Entity>();
         foreach(var b in FindObjectsByType<MonsterBrain>())
-            if(b.enabled && b.data)entities.Add(Beast(b.transform,b.data.name,b.Life,b.posture,b.Motion,b.State.ToString(),b.Target));
+            if((b.enabled || CathedralEcology.Shown(b)) && b.data && !b.TryGetComponent<SeaBishop>(out _))entities.Add(Beast(b.transform,b.data.name,b.Life,b.posture,b.Motion,b.TryGetComponent<VigilSaint>(out var vigil)?vigil.Wire:b.State.ToString(),b.Target));
+        // The Sea Bishop is one life in two bodies: a guest is shown each as a thing of its own.
+        if(SeaBishop.Live)foreach(var (body,kind,move,how) in SeaBishop.Live.Bodies())
+        {
+            var b=SeaBishop.Live.Brain;var e=Beast(body,kind,b.Life,b.posture,move,how,b.Target);var carver=b.GetComponent<Carvable>();
+            if(how!=SeaBishop.Hornless && carver && carver.CanCarve)e.carve=carver.Progress;
+            entities.Add(e);
+        }
         if(w && w.King)
         {
             var k=w.King;
@@ -145,6 +152,9 @@ public sealed partial class DungeonParty
         public GameObject obj;
         public MonsterMotion motion;
         public Entity state;
+        // A statue that may come apart, and the fire in what is inside.
+        public VigilSaint saint;
+        public LavaGlow fire;
         // The Unbound light on a guest's copy of the King.
         public GameObject glow;
         public List<GameObject> seams;
@@ -235,6 +245,8 @@ public sealed partial class DungeonParty
         foreach(var e in s.entities)
         {
             keep.Add(e.id);
+            // The same life in another body: the statue is gone, and what was in it stands there.
+            if(objects.TryGetValue(e.id,out var former) && former.obj && former.motion!=null && former.state.monster!=e.monster && !string.IsNullOrEmpty(e.monster)){Destroy(former.obj);objects.Remove(e.id);}
             if(!objects.TryGetValue(e.id,out var x) || !x.obj)
             {
                 x=new Copy();
@@ -245,6 +257,8 @@ public sealed partial class DungeonParty
                     var b=x.obj.GetComponent<MonsterBrain>();
                     if(b)b.enabled=false;
                     x.motion=new MonsterMotion(b?b.visual:x.obj,d);
+                    if(b && b.visual && b.visual.TryGetComponent<TideSway>(out var sway))sway.Bind(b.visual);
+                    x.obj.TryGetComponent(out x.saint);if(b && b.visual)b.visual.TryGetComponent(out x.fire);
                 }
                 else
                 {
@@ -277,7 +291,10 @@ public sealed partial class DungeonParty
             t.position=Vector3.Lerp(t.position,e.pos,ease);
             t.rotation=Quaternion.Slerp(t.rotation,e.rot,ease);
             if(!string.IsNullOrEmpty(e.clip))x.motion?.Play(e.clip,e.progress);
+            if(x.saint)x.saint.Mirror(e.state,e.clip);
+            if(x.fire){if(e.hp<=0)x.fire.Die(4.5f);else x.fire.Flare=Mathf.MoveTowards(x.fire.Flare,e.clip!=null && e.clip.StartsWith("Immured")?.8f:.1f,Time.deltaTime*4);}
             if(e.monster=="@king")DressKing(x);
+            if(e.monster=="Crab")SeaBishop.Unhorn(x.motion,e.state==SeaBishop.Hornless);
         }
     }
     void Meters()
@@ -290,7 +307,7 @@ public sealed partial class DungeonParty
             var screen=local.playerCamera.WorldToScreenPoint(e.pos+Vector3.up*1.9f);
             if(screen.z<=0)continue;
             var r=new Rect(screen.x-85,Screen.height-screen.y,170,27);
-            if(e.hp>0){if(e.monster!="@king")GUI.Box(r,$"{e.hp}/{e.max}   |   {e.posture:0}/{e.limit:0}");}
+            if(e.hp>0){if(e.monster!="@king" && e.state!=SeaBishop.Hornless)GUI.Box(r,$"{e.hp}/{e.max}   |   {e.posture:0}/{e.limit:0}");}
             else if(e.carve>=0)GUI.Box(r,$"Hold {ControlBindings.Label(ControlAction.Use)}   {e.carve:P0}");
         }
     }

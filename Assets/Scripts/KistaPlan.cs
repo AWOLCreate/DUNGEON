@@ -521,6 +521,8 @@ public class KistaPlan
                 }
             }
         }
+        // The Drowned Cathedral uses only rooms of its own, so Kista's stair gallery is never one of them.
+        if(CathedralPlan.Here(this))foreach(var r in rooms)if(r.theme=="Gallery")r.theme="Cloister";
         Descent();
         placementAttempts=0;opportunitySite=-1;
         if(boss>=0 || defeated || candidates.Count==0)return;

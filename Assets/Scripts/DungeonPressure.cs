@@ -60,6 +60,7 @@ public sealed partial class DungeonDirector
         if(room<=0 || room>=plan.rooms.Count || room==plan.boss)return false;
         var r=plan.rooms[room];
         if(r.azure || r.theme=="Throne" || r.theme=="Gate")return false;
+        if(CathedralPlan.Here(plan) && !CathedralDens.Suits(kind.tribe,plan,room))return false;
         var rules=PressureTuning.Live;
         return Mathf.Min(r.width,r.length)>=(kind.tribe==Tribe.Brute?rules.bruteRoom:rules.smallRoom);
     }

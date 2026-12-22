@@ -1,7 +1,9 @@
 using UnityEngine;
 
 // New kinds are added at the end: the numbers are serialized.
-public enum Tribe { Scavenger, Hound, Brute, Crystalback, Burrower, Sentinel, Deepcrawler, Mimic, Colossus, Skeleton, Spider, Knight, Bat, Broodmother }
+public enum Tribe { Scavenger, Hound, Brute, Crystalback, Burrower, Sentinel, Deepcrawler, Mimic, Colossus, Skeleton, Spider, Knight, Bat, Broodmother,
+    // The Drowned Cathedral: its boss (both its bodies), the hermit crabs, the drowned, the eels, the statues and the lights.
+    SeaBishop, Relicback, Penitent, SluiceEel, VigilSaint, Votive, Immured }
 public enum Defense { Either, WeaponOnly, UnarmedOnly, None }
 
 [System.Serializable]
@@ -81,6 +83,8 @@ public sealed class MonsterDefinition : ScriptableObject
     // Holds this radius round its den: warns an intruder first, and does not follow one out of it. Zero: no ground of its own.
     [Min(0)] public float territory;
     [Min(0)] public float warnSeconds=2.5f,warnRange=7;
+    // How near it cares to come before it strikes, in metres from its middle. Zero: arm's length for its size.
+    [Min(0)] public float standoff;
     // Slips behind cover at first sight and springs once the quarry is known to be within this many metres. Zero: never lies in wait.
     [Min(0)] public float ambush;
     [Min(0)] public float ambushSeconds=10;

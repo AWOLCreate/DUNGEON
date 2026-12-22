@@ -43,6 +43,10 @@ public static class BossVariants
             "Sets the struck alight, breaches early and vents heat when it rests. Punish it from range."),
         new("crystal","colossus","The Crystal Colossus","Grown Through with Light",true,new Color(.6f,.85f,1.1f),new Color(.45f,.8f,1),"BossVariants/PrismHeart",380,
             "Crystal growths armour its plate. Lightning and frost shatter them; fire barely marks them. Rare."),
+        new("undrained","cathedral","The Undrained Chapel","The Tide That Stays",false,new Color(.62f,.86f,.95f),new Color(.3f,.75f,1),SeaBishop.Folder+"UndrainedPearl",340,
+            "Both wheels are grown shut and the hall never drains. The water itself goes for whoever stands still in it."),
+        new("gilded","cathedral","The Gilded Bishop","Crowned in Drowned Gold",true,new Color(1.3f,1.1f,.66f),new Color(1,.85f,.45f),SeaBishop.Folder+"GildedMitre",620,
+            "Molts early. His waves come in threes and carry lightning. Rare."),
     };
     public static Variant Get(string id)=>All.FirstOrDefault(v=>v.id==id);
     public const string Force="Dungeon.BossVariant.Force";
@@ -133,11 +137,11 @@ public static class BossVariants
             Save();
             if(v!=null)GuildStanding.Award("variant:"+v.id,v.rare?120:60,"Defeated "+v.name);
         }
-        public static void Forget(){book=new Book();PlayerPrefs.DeleteKey(StorageKey+".Records");foreach(var k in new[]{"kista","colossus"})PlayerPrefs.DeleteKey(StorageKey+".Request."+k);}
+        public static void Forget(){book=new Book();PlayerPrefs.DeleteKey(StorageKey+".Records");foreach(var k in new[]{"kista","colossus","cathedral"})PlayerPrefs.DeleteKey(StorageKey+".Request."+k);}
     }
     public static string Describe(Record r)
     {
-        string name=r.boss=="kista"?"The Sovereign of Kista":"The Iron Colossus";
+        string name=r.boss switch{"kista"=>"The Sovereign of Kista","cathedral"=>"The Sea Bishop",_=>"The Iron Colossus"};
         var lines=new List<string>{$"{name}: felled {r.defeats} time(s), best fight {r.bestGuards} perfect guard(s), armour broken {r.armorBroken} time(s)"};
         if(r.weakPoints.Count>0)lines.Add("   Weak points found: "+string.Join(", ",r.weakPoints));
         if(r.variants.Count>0)lines.Add("   Variants defeated: "+string.Join(", ",r.variants.Select(id=>Get(id)?.name??id)));
@@ -166,6 +170,7 @@ public sealed class BossVariant:MonoBehaviour
     KistaWorld world;
     KistaSovereign king;
     IronColossus colossus;
+    SeaBishop bishop;
     readonly List<Health> watched=new();
     sealed class Zone{public GameObject go;public Vector3 at;public float radius,from,until,damage,tick;public StatusKind? status;public bool once,fired;public string kind;}
     readonly List<Zone> zones=new();
@@ -179,7 +184,7 @@ public sealed class BossVariant:MonoBehaviour
     public void Bind(string key,KistaWorld w,BossVariants.Variant v)
     {
         Boss=key;world=w;Variant=v;
-        king=GetComponent<KistaSovereign>();colossus=GetComponent<IronColossus>();
+        king=GetComponent<KistaSovereign>();colossus=GetComponent<IronColossus>();bishop=GetComponent<SeaBishop>();
         Life=king?king.Life:colossus&&colossus.Brain?colossus.Brain.Life:GetComponent<Health>();
         if(v!=null)
         {
@@ -193,6 +198,7 @@ public sealed class BossVariant:MonoBehaviour
             {
                 if(v.id=="overheated"){colossus.breachAt=.65f;colossus.coreBonus=.8f;}
             }
+            if(bishop && v.id=="gilded")bishop.moltAt=.62f;
             if(v.id=="crystal")Grow();
             if(w)w.HallFoe=v.name;
             AbilityMastery.Cast+=Cast;
@@ -202,10 +208,12 @@ public sealed class BossVariant:MonoBehaviour
     void OnDestroy(){AbilityMastery.Cast-=Cast;foreach(var h in watched)if(h)h.Impact-=Struck;foreach(var z in zones)if(z.go)Destroy(z.go);}
 
     static Material Unlit(Color c){unlit??=Resources.Load<Material>("ExpeditionUnlit");var m=unlit?new Material(unlit):new Material(Shader.Find("Universal Render Pipeline/Unlit"));m.color=c;return m;}
-    void Look()
+    // The look of it on a body: the one it was bound to, and any it changes into (the Sea Bishop's second).
+    public void Dress(GameObject body)
     {
+        if(Variant==null || !body)return;
         var block=new MaterialPropertyBlock();
-        foreach(var r in GetComponentsInChildren<Renderer>(true))
+        foreach(var r in body.GetComponentsInChildren<Renderer>(true))
         {
             if(r is ParticleSystemRenderer || r.name is "Gaze" or "Ember" or "Edge" || !r.sharedMaterial)continue;
             // Each surface of the body keeps its own colour under the tint.
@@ -220,6 +228,10 @@ public sealed class BossVariant:MonoBehaviour
                 r.SetPropertyBlock(block,i);
             }
         }
+    }
+    void Look()
+    {
+        Dress(gameObject);
         var l=new GameObject("Variant light").AddComponent<Light>();l.transform.SetParent(transform,false);
         l.transform.localPosition=Vector3.up*2.6f;l.type=LightType.Point;l.color=Variant.light;l.range=6;l.intensity=1.6f;l.shadows=LightShadows.None;
     }
@@ -298,10 +310,13 @@ public sealed class BossVariant:MonoBehaviour
                 nextHazard=Time.time+11;
                 if(Growths>0){Mark(target.transform.position,1.8f,1.1f,.2f,16,StatusKind.Frostbite,true,new Color(.5f,.85f,1),"shard");}
                 break;
+            case "undrained":
+                nextHazard=Time.time+7;if(bishop)Pools+=bishop.Upwell();
+                break;
         }
     }
-    bool Fighting=>king?(king.Phase!="Throne" && king.Phase!="Rise" && !king.Fallen && !Life.IsDead):colossus?(colossus.Now==IronColossus.Phase.Fighting || colossus.Now==IronColossus.Phase.Uncontained):!Life.IsDead;
-    int Broken()=>king?king.posture.Breaks:colossus?colossus.Broken+Shattered:0;
+    bool Fighting=>king?(king.Phase!="Throne" && king.Phase!="Rise" && !king.Fallen && !Life.IsDead):colossus?(colossus.Now==IronColossus.Phase.Fighting || colossus.Now==IronColossus.Phase.Uncontained):bishop?(bishop.Now==SeaBishop.Phase.Chapel || bishop.Now==SeaBishop.Phase.Bishop):!Life.IsDead;
+    int Broken()=>king?king.posture.Breaks:colossus?colossus.Broken+Shattered:bishop?bishop.Fells+bishop.Strands:0;
 
     // A blow from the boss itself.
     void Struck(CombatImpact hit)

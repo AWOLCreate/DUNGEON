@@ -123,7 +123,8 @@ public sealed partial class TrapDirector : MonoBehaviour
     static bool Excluded(KistaPlan plan,int i)
     {
         var r=plan.rooms[i];
-        return i==0 || r.azure || i==plan.boss || r.theme=="Throne" || r.theme=="Vigil" || r.theme=="Gate";
+        // A pit cut through a cathedral floor would open onto the tide under it.
+        return CathedralPlan.Here(plan) || i==0 || r.azure || i==plan.boss || r.theme=="Throne" || r.theme=="Vigil" || r.theme=="Gate";
     }
     List<Site> PitSites(KistaWorld w,Transform[] rs,int i,TrapAnchors anchors,out bool eligible)
     {

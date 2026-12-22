@@ -87,10 +87,12 @@ public sealed class BuildPerf : MonoBehaviour
             cycle++;
             yield return Load("CampScene",$"cycle {cycle}: camp");
             yield return Sample($"cycle {cycle}: camp, standing",5);
-            foreach(var place in new[]{"kista","hollowdeep"})
+            foreach(var place in new[]{"kista","hollowdeep",CathedralPlan.Id})
             {
                 if(Time.realtimeSinceStartup>=until)break;
-                DestinationDefinition.Selected=DestinationDefinition.All().FirstOrDefault(d=>d.id==place);
+                var where=DestinationDefinition.All().FirstOrDefault(d=>d.id==place);
+                if(!where || !where.Built)continue;
+                DestinationDefinition.Selected=where;
                 yield return Load("DungeonScene",$"cycle {cycle}: {place}");
                 yield return Play($"cycle {cycle}: {place}, playing",60);
             }
@@ -178,6 +180,16 @@ public sealed class BuildPerf : MonoBehaviour
         yield return Tour("Hollowdeep, touring every hall",20);
         float pulse=0;
         yield return Sample("Hollowdeep, heavy tremors every 2 s",8,()=>{if(Time.realtimeSinceStartup>pulse){pulse=Time.realtimeSinceStartup+2;var p=DungeonParty.Local<PlayerAttack>();if(p)Tremor.Emit(p.transform.position,3,p.transform);}});
+        // The Drowned Cathedral, once it is charted: with its basins empty, and with every one of them full.
+        var sea=DestinationDefinition.All().FirstOrDefault(d=>d.id==CathedralPlan.Id);
+        if(sea && sea.Built)
+        {
+            DestinationDefinition.Selected=sea;
+            yield return Load("DungeonScene","Drowned Cathedral generated");
+            CathedralTide.Force=0;yield return Tour("Drowned Cathedral at the ebb, touring every hall",20);
+            CathedralTide.Force=1;yield return Tour("Drowned Cathedral at the flood, touring every hall",20);
+            CathedralTide.Force=-1;
+        }
         // Long-session stability: repeated generation and scene changes.
         long start=Profiler.GetTotalAllocatedMemoryLong();
         for(int k=0;k<4;k++)

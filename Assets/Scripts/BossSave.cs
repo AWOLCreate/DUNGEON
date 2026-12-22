@@ -25,11 +25,12 @@ public static class BossSave
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     static void Reset()=>Laid=0;
 
+    static GameObject Of(KistaWorld world)=>world.Bishop?world.Bishop.gameObject:world.Colossus?world.Colossus.gameObject:world.King?world.King.gameObject:null;
     public static State Take(KistaWorld world)
     {
         var s=new State();
         if(!world || world.plan==null || world.plan.boss<0)return s;
-        GameObject boss=world.Colossus?world.Colossus.gameObject:world.King?world.King.gameObject:null;
+        GameObject boss=Of(world);
         s.known=boss || world.plan.defeated;s.fallen=world.plan.defeated;s.body=boss && boss.activeInHierarchy;
         if(!boss){s.paid=s.variantPaid=true;return s;}
         s.at=boss.transform.position;s.yaw=boss.transform.eulerAngles.y;
@@ -48,7 +49,7 @@ public static class BossSave
     {
         if(s==null || !s.fallen || !world || world.plan==null || world.plan.boss<0)return false;
         world.plan.defeated=true;world.plan.awake=false;
-        GameObject boss=world.Colossus?world.Colossus.gameObject:world.King?world.King.gameObject:null;
+        GameObject boss=Of(world);
         if(boss)
         {
             if(s.right)
@@ -57,7 +58,7 @@ public static class BossSave
                 r.Restore(s.life,s.playerDamage,s.otherDamage,s.firstBy,s.lastBy,s.playerKill,s.granted,true);
             }
             if(boss.TryGetComponent<BossVariant>(out var extra))extra.Lay(s.variantPaid);
-            if(world.Colossus)world.Colossus.Lay(s);else world.King.Lay(s);
+            if(world.Bishop)world.Bishop.Lay(s);else if(world.Colossus)world.Colossus.Lay(s);else world.King.Lay(s);
         }
         Laid++;
         return true;
@@ -94,6 +95,18 @@ public sealed partial class IronColossus
         transform.SetPositionAndRotation(s.at,Quaternion.Euler(0,s.yaw,0));
         Brain.Life.Invulnerable=false;Brain.Life.ConfigureState(Brain.Life.maxHealth,0,false);
         Brain.enabled=true;Brain.LieDead();
+    }
+}
+
+public sealed partial class SeaBishop
+{
+    internal void Lay(BossSave.State s)
+    {
+        Now=Phase.Fallen;FellAt=Time.time-60;sunk=true;bound.Clear();
+        // Carved already: nothing is left of him.
+        if(!s.body || s.granted){gameObject.SetActive(false);return;}
+        transform.SetPositionAndRotation(s.at,Quaternion.Euler(0,s.yaw,0));Shed();
+        Life.Invulnerable=false;Life.ConfigureState(Life.maxHealth,0,false);Brain.enabled=true;Brain.LieDead();
     }
 }
 

@@ -184,11 +184,11 @@ public sealed class AudioCuePlayer : MonoBehaviour
         if(!KistaWorld.Live)return "Dungeon";
         var who=DungeonParty.Local<PlayerAttack>();
         if(!who || !KistaWorld.Live.Indoors(who.transform.position))return "Field";
-        return KistaWorld.Live.plan!=null && KistaWorld.Live.plan.destination=="hollowdeep"?"Mines":"Kista";
+        return KistaWorld.Live.plan==null?"Kista":KistaWorld.Live.plan.destination=="hollowdeep"?"Mines":KistaWorld.Live.plan.destination==CathedralPlan.Id && Has("Cathedral")?"Cathedral":"Kista";
     }
     void FollowPlace()
     {
-        if(bedKey!="Dungeon" && bedKey!="Field" && bedKey!="Mines" && bedKey!="Kista")return;
+        if(bedKey!="Dungeon" && bedKey!="Field" && bedKey!="Mines" && bedKey!="Kista" && bedKey!="Cathedral")return;
         string want=PlaceBed();
         if(want==bedKey){Blue();return;}
         if(old)old.Stop();

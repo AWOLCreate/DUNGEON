@@ -118,7 +118,7 @@ public static class CampWorks
     {
         foreach(var r in BossVariants.Records.AllRecords.Where(r=>r.defeats>0))
         {
-            yield return (r.boss=="kista"?"The Sovereign's crown":"The Colossus's furnace door")+$" (felled {r.defeats})";
+            yield return (r.boss switch{"kista"=>"The Sovereign's crown","cathedral"=>"The Sea Bishop's mitre",_=>"The Colossus's furnace door"})+$" (felled {r.defeats})";
             foreach(var v in r.variants)yield return "Trophy of "+(BossVariants.Get(v)?.name??v);
         }
         foreach(var b in ExpeditionJournal.Beasts.Where(b=>b.felled>=10))yield return $"Mounted {b.title} ({b.felled} felled)";

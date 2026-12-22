@@ -24,11 +24,11 @@ public static class Professions
     public const int ChaplainFee=60,UncurseMana=25,VenomBlows=8;
     // Ingredients by kind: any of these will do. Every dungeon gives some of each but crystal (Hollowdeep).
     public static readonly Dictionary<string,string[]> Groups=new(){
-        {"hide",new[]{"hunt.Tattered","hunt.Beast","hunt.Thick","hollowdeep.burrower.hide","variant.ShadowPelt"}},
-        {"bone",new[]{"hunt.Crude","hunt.Hollow","hunt.Claw","hunt.Bone","hunt.Horn","mimic.fang","hollowdeep.burrower.claw","hollowdeep.deepcrawler.mandible"}},
-        {"humor",new[]{"hunt.Ear","mimic.bark","mimic.tongue","hollowdeep.burrower.frill","variant.CursedMarrow"}},
+        {"hide",new[]{"hunt.Tattered","hunt.Beast","hunt.Thick","hollowdeep.burrower.hide","cathedral.eel.skin","variant.ShadowPelt"}},
+        {"bone",new[]{"hunt.Crude","hunt.Hollow","hunt.Claw","hunt.Bone","hunt.Horn","mimic.fang","hollowdeep.burrower.claw","hollowdeep.deepcrawler.mandible","cathedral.relicback.claw"}},
+        {"humor",new[]{"hunt.Ear","mimic.bark","mimic.tongue","hollowdeep.burrower.frill","cathedral.penitent.candle","cathedral.votive.thread","variant.CursedMarrow"}},
         {"crystal",new[]{"hollowdeep.crystal.fragment","hollowdeep.crystalback.scale","hollowdeep.azure"}}};
-    public static readonly Dictionary<string,string> GroupName=new(){{"hide","hide"},{"bone","bone, fang or claw"},{"humor","soft part (ear, tongue, frill, bark)"},{"crystal","crystal"}};
+    public static readonly Dictionary<string,string> GroupName=new(){{"hide","hide"},{"bone","bone, fang or claw"},{"humor","soft part (ear, tongue, frill, bark, tallow or thread)"},{"crystal","crystal"}};
     static CraftRecipe R(string id,string name,string product,string branch,string skill,int makes,int gold,string text,params (string,int)[] inputs)=>
         new(){id=id,name=name,product=product,branch=branch,skill=skill,makes=makes,gold=gold,text=text,inputs=inputs};
     public static readonly CraftRecipe[] Recipes={

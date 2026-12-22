@@ -65,12 +65,13 @@ The full list is in game under **K**, then the Controls tab. Every key marked *r
    - Collapses and machinery puzzles.
    - Creatures: Crystalbacks, Burrowers, Sentinels and Deepcrawlers, which hunt by vibration, so try sneaking.
    - The Iron Colossus in the Eternal Foundry: break its armour, and watch it go dark at half health and start again.
-5. **Several nights in one expedition:** sleep, and the dungeon grows overnight without being regenerated. Depleted seams stay depleted.
-6. **Abilities:**
+5. **The Drowned Cathedral** (after its import, see Part 4 below): a sea that comes and goes, statues that only stand still while you look at them, and a crab with a chapel on its back.
+6. **Several nights in one expedition:** sleep, and the dungeon grows overnight without being regenerated. Depleted seams stay depleted.
+7. **Abilities:**
    - 50 abilities in ten disciplines, bought at the guild or found as Skill Shards.
    - Mastery grows with real use.
    - Equipment sets give bonuses when you wear several pieces.
-7. **Difficulty and modifiers:** the **[** and **]** keys at the expedition table, plus signed expedition modifiers.
+8. **Difficulty and modifiers:** the **[** and **]** keys at the expedition table, plus signed expedition modifiers.
 
 ## Please note while playing
 
@@ -128,7 +129,12 @@ Mark each line **fine**, **too loud**, **too quiet**, **wrong** (it does not fit
 | Deepcrawlers | The hiss before the drop, calls | |
 | Sentinels | Waking, calls, hits on iron | |
 | Iron Colossus | Limp and hammer scrape, plates breaking, the silence before the restart, shutters snapping, the jet, foundry rumble | |
-| Traps | Tripwires, false floors, spikes | |
+| Drowned Cathedral: Vigil Saint | Breathing behind the stone when you stand close; candle lit, guttering, going out; the knocks from inside and the break | |
+| Drowned Cathedral: the Immured | Steps on all fours, calls, blows, the thrown halo, hissing in water | |
+| Drowned Cathedral: other creatures | Penitents singing, eel in the water, Relicback's vessel, Votive's sting | |
+| Drowned Cathedral: Walking Chapel and Sea Bishop | Legs, bell, the molt, trident, waves, both pieces of music | |
+| Drowned Cathedral: water | The bells before the flood, the flood itself, wheels, wading | |
+| Traps | Tripwires, false floors, spikes; in the Cathedral the floodgate, toll wire, undertow, censer and window | |
 | Mine works | Pickaxe, levers, lifts, minecarts, collapses | |
 | Doors and items | Doors, picking up, dropping, opening the pack, equipping | |
 | Kista bells and gate | The toll, the distant bell, the portcullis | |
@@ -137,6 +143,26 @@ Mark each line **fine**, **too loud**, **too quiet**, **wrong** (it does not fit
 | Ambience: guild | | |
 | Ambience: Kista | | |
 | Ambience: Hollowdeep | | |
+| Ambience: Drowned Cathedral | | |
+
+### Part 4: the Drowned Cathedral
+
+Its models, clips and sounds have to be imported once before it can be played: in the Unity editor, **Dungeon > Drowned Cathedral > Import everything**, then make the test build. Start the build with `-destination cathedral`, or choose it at the expedition table (guild rank C; F6 ignores the rank in a development build). `Art/Cathedral/README.md` says how each thing is meant to work: read it after your first visit, so that the first questions below stay honest.
+
+- [ ] **The tide:** do the bells under the water tell you in time that it is coming in? Is wading slow enough to matter without being a chore? ______
+- [ ] **The saint that walks:** did you work out by yourself that it moves when nobody looks? Did you ever see it move, or hear it? ______
+- [ ] **Being caught:** it strikes after standing behind you unseen for about four seconds. Fair, too soon, too late? ______
+- [ ] **The candle:** did you find out that a candle lit at its feet holds it? Did you have one when you needed it? Are two minutes right, and did you hear it gutter? ______
+- [ ] **The break:** when it is struck, does it look like something getting out, and not like the statue changing? Are six seconds too long? ______
+- [ ] **The Immured:** can you see each blow coming? In motion, do the hair, the cloth and the glow of the cracks look right? ______
+- [ ] **Statues that are only statues:** did they make you nervous? Is it right that nothing tells them apart from the one that walks? ______
+- [ ] **The other four:** did you learn to let the Penitents by, to open a wheel on an eel, to break the vessel off a Relicback, to keep a Votive away from the water? ______
+- [ ] **Traps:** which of the five caught you without a sign you could have seen? ______
+- [ ] **The Walking Chapel:** is it clear what its legs and its bell are for, and when to come in close? ______
+- [ ] **The molt (half health):** does it read as somebody climbing out of the shell? Too long, too short? ______
+- [ ] **The Sea Bishop:** can you tell his waves from his thrusts in time, and did you use the two wheels? ______
+- [ ] **Breakage:** anything stuck, clipping or floating? Does it stutter when several statues break at once, or when the hall floods? ______
+- [ ] **Result:** how far did you get, what killed you, and roughly how long was each boss fight? ______
 
 **Anything else you noticed:** ______
 
