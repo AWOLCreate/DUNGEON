@@ -61,6 +61,7 @@ public sealed class MineLift:MonoBehaviour,IWorldSynced
         float before=Position;
         if(Moving)
         {
+            FxWorks.Lift(this,cage);
             float step=speed/rise*dt;
             float next=Mathf.MoveTowards(Position,Target,step);
             // Never crush: a body under a descending cage or over a rising one stops it, then it goes back to the floor.

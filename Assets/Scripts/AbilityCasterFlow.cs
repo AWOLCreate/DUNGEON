@@ -364,6 +364,7 @@ public sealed partial class AbilityCaster
             t.charge=Mathf.Clamp01((Time.time-t.windupEnds)/Mathf.Max(.01f,t.rule.chargeTime));
             // Held to the full, it goes by itself: a charge is never stranded.
             if(t.charge<1)return;
+            FxCast.Ready(this,a);
         }
         Commit(t);
     }

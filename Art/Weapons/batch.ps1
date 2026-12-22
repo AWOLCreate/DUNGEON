@@ -8,7 +8,7 @@ $tree=Split-Path (Split-Path $PSScriptRoot)
 $gen='C:\Users\Titan\Documents\Dungeon-weapons-gen'
 $py='C:\Users\Titan\AppData\Local\Comfy-Desktop\ComfyUI-Installs\ComfyUI\ComfyUI\.venv\Scripts\python.exe'
 # fit overrides found by review: a named turn of the head, and how to press a puffed or doubled shell flat
-$Force=@{IronGlaive='a2n0,shaft,flat';StormSpear='a2n2,shaft,flat';TowerShield='longz,keepbend,thinboard';Orb='headup';Relic='headup';HeavyCrossbow='boxfit';Greatshield='boxfit';OakheartStaff='headup,shaft,trimpole';IronScimitar='swapbend';IronSabre='keepbend,onebow'}
+$Force=@{IronGlaive='a2n0,shaft,flat';StormSpear='a2n2,shaft,flat';TowerShield='longz,keepbend,thinboard';Orb='headup';Claws='islandfirst';Relic='headup';HeavyCrossbow='boxfit';Greatshield='boxfit,backgrip';WoodenShield='rimcrop,turnface,quarter,shifty=0.037';Ward='rimcrop,turnface,backgrip';MirroredBuckler='rimcrop,shifty=0.011';OakheartStaff='headup,shaft,trimpole';IronScimitar='swapbend';IronSabre='keepbend,onebow'}
 $blender='C:\Program Files (x86)\Steam\steamapps\common\Blender\blender.exe'
 $S="$tree\Assets\Resources\Starter\StarterArms.fbx";$A="$tree\Assets\Resources\Loadout\Armory.fbx";$G="$tree\Assets\Resources\Loadout\StartGear.fbx"
 # Long hafts get a finer remesh grid so the head keeps its detail; small pieces keep the template grid.

@@ -296,7 +296,7 @@ public sealed partial class MonsterBrain
     public int Balked {get;private set;}
     float nextDoor,doorSince=-1;
     // Its voice, for an event that wants the party to hear it coming.
-    public void Bay(){Voice("Alert",.7f);}
+    public void Bay(){Voice("Alert",.7f);FxBeast.Howl(this);}
     void Doors()
     {
         if(Time.time<nextDoor || DungeonGate.Gates.Count==0 || DungeonParty.Guest)return;

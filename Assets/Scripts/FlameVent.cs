@@ -31,7 +31,7 @@ public sealed class FlameVent : TrapVariant
         var main=flame.main;main.startLifetime=.7f;main.startSpeed=5;main.startSize=.5f;main.maxParticles=300;main.playOnAwake=false;main.startColor=new Color(1,.55f,.15f,.9f);
         var em=flame.emission;em.rateOverTime=160;var sh=flame.shape;sh.shapeType=ParticleSystemShapeType.Cone;sh.angle=8;sh.radius=.25f;
         o.transform.localRotation=Quaternion.Euler(-90,0,0);
-        var m=Resources.Load<Material>("ExpeditionUnlit");if(m)o.GetComponent<ParticleSystemRenderer>().sharedMaterial=m;
+        if(!FxFire.Jet(flame)){var m=Resources.Load<Material>("ExpeditionUnlit");if(m)o.GetComponent<ParticleSystemRenderer>().sharedMaterial=m;}
         glow=new GameObject("Glow").AddComponent<Light>();glow.transform.SetParent(transform,false);glow.transform.localPosition=Vector3.up*1.2f;
         glow.type=LightType.Point;glow.color=StatusZone.Flame;glow.range=6;glow.intensity=3;glow.shadows=LightShadows.None;glow.enabled=false;
         valve=Handle(transform,new Vector3(wall-.6f,1,0),"valve","Close the valve",2);

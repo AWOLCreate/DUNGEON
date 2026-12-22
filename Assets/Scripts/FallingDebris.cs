@@ -38,7 +38,7 @@ public sealed class FallingDebris : TrapVariant
         dust=o.AddComponent<ParticleSystem>();dust.Stop(true,ParticleSystemStopBehavior.StopEmittingAndClear);
         var main=dust.main;main.startLifetime=3;main.startSpeed=.05f;main.startSize=.05f;main.maxParticles=80;main.loop=false;main.playOnAwake=false;main.gravityModifier=.12f;main.startColor=new Color(.7f,.68f,.62f,.6f);
         var em=dust.emission;em.rateOverTime=0;var sh=dust.shape;sh.shapeType=ParticleSystemShapeType.Box;sh.scale=new Vector3(r,.02f,r);
-        var m=Resources.Load<Material>("ExpeditionUnlit");if(m)o.GetComponent<ParticleSystemRenderer>().sharedMaterial=m;
+        if(!FxFire.Grit(dust)){var m=Resources.Load<Material>("ExpeditionUnlit");if(m)o.GetComponent<ParticleSystemRenderer>().sharedMaterial=m;}
         shore=Handle(prop,new Vector3(-.6f,.8f,0),"prop","Shore up the prop",2);
         Pose(State);
     }

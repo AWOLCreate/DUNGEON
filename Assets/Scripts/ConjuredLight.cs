@@ -53,7 +53,7 @@ public sealed class ConjuredLight : MonoBehaviour
     {
         All.Remove(this);
         if(Source)Source.Set(false);
-        HuntCue.Burst(transform.position,Source && Source.Lamp?Source.Lamp.color:Color.white,6,Vector3.up);
+        FxWorks.LightOut(transform.position,Source && Source.Lamp?Source.Lamp.color:Color.white);
         Destroy(gameObject);
     }
     void OnEnable(){All.Add(this);born=Time.time;}

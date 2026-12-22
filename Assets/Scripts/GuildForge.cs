@@ -137,7 +137,7 @@ public static class GuildForge
             message=$"Made: {made.displayName}.";
         }
         Crafted++;
-        AudioCuePlayer.UI("Fitting",.34f);
+        AudioCuePlayer.UI("Fitting",.34f);FxWorks.Forged(bag);
         Debug.Log($"Forge: {r.name} ({Cost(r)}). {message}");
         return true;
     }

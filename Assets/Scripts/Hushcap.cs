@@ -46,7 +46,7 @@ public sealed class Hushcap : TrapVariant
         cloud=o.AddComponent<ParticleSystem>();cloud.Stop(true,ParticleSystemStopBehavior.StopEmittingAndClear);
         var main=cloud.main;main.startLifetime=3.5f;main.startSpeed=.6f;main.startSize=1.3f;main.maxParticles=220;main.playOnAwake=false;main.startColor=new Color(.72f,.72f,.68f,.35f);
         var em=cloud.emission;em.rateOverTime=55;var sh=cloud.shape;sh.shapeType=ParticleSystemShapeType.Sphere;sh.radius=CloudRadius*.55f;
-        var m=Resources.Load<Material>("ExpeditionUnlit");if(m)o.GetComponent<ParticleSystemRenderer>().sharedMaterial=m;
+        if(!FxFire.Cloud(cloud,.7f)){var m=Resources.Load<Material>("ExpeditionUnlit");if(m)o.GetComponent<ParticleSystemRenderer>().sharedMaterial=m;}
         hands=Handle(cluster,new Vector3(0,.25f,0),"hands","Pinch off the caps",1.9f);
         Pose(State);
     }

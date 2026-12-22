@@ -30,7 +30,7 @@ public sealed class AlarmBell : MonoBehaviour
         if(t!=wire || now!=TrapState.Triggered || DungeonParty.Guest)return;
         Rings++;
         var at=wire.Slack.transform.position;
-        AudioCuePlayer.Play("Metal",at,Bus.Environment,.75f);
+        AudioCuePlayer.Play("Metal",at,Bus.Environment,.75f);FxWorks.Bell(at);
         Stimulus.Emit(at,null,NoiseKind.Mechanism,95,1.5f);
         if(group==null)return;
         // Tripped by a player: those who hear it go for that player (from where the line was crossed).

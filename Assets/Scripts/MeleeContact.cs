@@ -244,7 +244,8 @@ public sealed class MeleeContact
         if(blade && pathCount<pathPoints.Length)
             pathPoints[pathCount++]=Model.TransformPoint(GripSeat.Edge(weapon,weapon.sweepEnd));
         if(!active){EndTrail();tracking=false;return;}
-        if(blade && AudioCuePlayer.Enabled(3))
+        if(blade && AudioCuePlayer.Enabled(3) && FxBlade.On(Model,weapon) is FxBlade arc)arc.Cut(new Color(.80f,.89f,1),move.heavy?1.5f:1);
+        else if(blade && AudioCuePlayer.Enabled(3))
         {
             if(!ribbon)
             {

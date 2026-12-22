@@ -177,7 +177,7 @@ public sealed class StatusBearer : MonoBehaviour
         foreach(var r in rules.reactions)
         {
             if(r.gets!=kind || !Has(r.has))continue;
-            Reactions++;LastReaction=r.name;Tell(r.name);
+            Reactions++;LastReaction=r.name;Tell(r.name);FxBody.React(this,r.name);
             Drop(r.has);
             if(r.result==ReactionResult.Remove)return false;
             if(r.result==ReactionResult.Consume)return false;
@@ -185,7 +185,7 @@ public sealed class StatusBearer : MonoBehaviour
             break;
         }
         var h=Find(kind);
-        if(h==null){h=new Held{rule=rule,nextTick=Time.time+rule.tick};held.Add(h);Begin(rule);}
+        if(h==null){h=new Held{rule=rule,nextTick=Time.time+rule.tick};held.Add(h);Begin(rule);FxBody.Gain(this,rule);}
         h.until=Mathf.Max(h.until,Time.time+seconds);
         h.stacks=Mathf.Min(rule.stacks,h.stacks+add);
         if(!string.IsNullOrEmpty(Cause))h.source=Cause;
@@ -199,6 +199,7 @@ public sealed class StatusBearer : MonoBehaviour
     {
         int n=0;
         for(int i=held.Count-1;i>=0;i--)if(held[i].rule.harmful){Drop(held[i].rule.kind);n++;}
+        if(n>0)FxBody.Cleansed(this);
         return n;
     }
     public static int Cleanse(Component who){var b=Of(who,false);return b?b.Cleanse():0;}
@@ -211,7 +212,7 @@ public sealed class StatusBearer : MonoBehaviour
     }
     void Drop(StatusKind kind)
     {
-        held.RemoveAll(h=>h.rule.kind==kind);
+        held.RemoveAll(h=>h.rule.kind==kind);FxBody.Leave(this,kind);
         if(kind==StatusKind.Frostbite && brain)brain.ClearSlow();
         Pace();
     }
@@ -266,11 +267,14 @@ public sealed class StatusBearer : MonoBehaviour
                 if(life.IsDead)return;
             }
         }
+        // Each status has a look of its own while it lasts (FxBody); the coloured flecks below are the fallback.
+        if(Fx.On && Application.isPlaying){foreach(var h in held)FxBody.Carry(this,h.rule,h.stacks);return;}
         if(Time.time<nextMark || held.Count==0 || !Application.isPlaying)return;
         nextMark=Time.time+.45f;
         // Each status shows in its own colour on the body that carries it, one after another.
         var show=held[(int)(Time.time/.45f)%held.Count].rule;
-        HuntCue.Burst(transform.position+Vector3.up*(brain?brain.data.height*.6f:1.1f),show.colour,3,Vector3.up);
+        var body=transform.position+Vector3.up*(brain?brain.data.height*.6f:1.1f);
+        HuntCue.Burst(body,show.colour,3,Vector3.up);
     }
     // A blow has landed on a creature: what its statuses add to the posture it costs. True when that alone broke it.
     public static bool Struck(MonsterBrain m,CombatImpact hit)
@@ -287,7 +291,7 @@ public sealed class StatusBearer : MonoBehaviour
             more+=rules.shatter-1;
             b.Reactions++;b.LastReaction="Shattered";
             b.Drop(StatusKind.Frostbite);
-            HuntCue.Burst(hit.point,rules.For(StatusKind.Frostbite).colour,16,-hit.direction);
+            if(!FxBody.Shattered(hit.point,hit.direction))HuntCue.Burst(hit.point,rules.For(StatusKind.Frostbite).colour,16,-hit.direction);
             if(striker)striker.Notice("Shattered");
         }
         return more>0 && m.posture.Add((striker && striker.ComboIndex<0?m.posture.heavy:m.posture.light)*hit.pressure*more,hit.point);
@@ -339,9 +343,9 @@ public sealed class StatusZone : MonoBehaviour
     // Who lit it (a caster), when anyone did.
     public Transform owner;
     float until,next;
-    Light glow;
+    Light glow;object wall;
     void OnEnable(){All.Add(this);if(kind==ZoneKind.Fire && seconds>0)until=Time.time+seconds;}
-    void OnDisable(){All.Remove(this);}
+    void OnDisable(){All.Remove(this);Fx.Forget(this);}
     public static readonly Color Flame=new(1,.5f,.12f);
     StatusKind Gives=>kind==ZoneKind.Water?StatusKind.Wet:kind==ZoneKind.Oil?StatusKind.Oiled:StatusKind.Burning;
     bool Inside(Vector3 at){var d=at-transform.position;return new Vector2(d.x,d.z).sqrMagnitude<=radius*radius && Mathf.Abs(d.y)<2;}
@@ -372,6 +376,7 @@ public sealed class StatusZone : MonoBehaviour
     }
     void Update()
     {
+        if(kind==ZoneKind.Fire && Application.isPlaying){FxMagic.Stand(this,transform.position,Flame,radius);if(name=="Flame Wall")FxCast.Area(wall??=new object(),"flame_wall",transform.position,radius*.8f,Flame);}   // flames over the whole of it, for everyone
         if(DungeonParty.Guest)return;
         if(kind==ZoneKind.Fire && Time.time>=until){LightProbe.Refresh();Destroy(gameObject);return;}
         if(Time.time<next)return;
@@ -392,7 +397,7 @@ public sealed class StatusZone : MonoBehaviour
             try{StatusBearer.Apply(life,Gives);}finally{StatusBearer.Owner=outer;}
         }
         if(lit)Ignite();
-        if(kind==ZoneKind.Fire && Application.isPlaying)HuntCue.Burst(transform.position+Vector3.up*.3f,Flame,6,Vector3.up);
+        if(kind==ZoneKind.Fire && Application.isPlaying && !Fx.On)HuntCue.Burst(transform.position+Vector3.up*.3f,Flame,6,Vector3.up);
     }
     public static StatusZone Make(Transform parent,string id,Vector3 at,ZoneKind kind,float radius=1.8f)
     {

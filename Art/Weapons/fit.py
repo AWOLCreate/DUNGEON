@@ -116,6 +116,25 @@ for o in [o for o in sc.objects if o is not new]:
     b.data.objects.remove(o, do_unlink=True)
 new.parent = None
 b.ops.object.transform_apply(location=True, rotation=True, scale=True)
+# glTF arrives split at every UV seam (thousands of islands). Weld the coincident points first: otherwise the loose-part
+# split below sees islands, and the budget cut moves each side of a seam on its own, which tears the surface open.
+# 'islandfirst': drop floating crumbs among the unwelded islands first, then weld (a model whose welded body reaches a
+# stray sliver, the claws, would otherwise keep it and lose its fit).
+
+
+def weld(o):
+    bm = bmesh.new()
+    bm.from_mesh(o.data)
+    nv0 = len(bm.verts)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-6)
+    bm.to_mesh(o.data)
+    o.data.update()
+    print('FIT welded %d -> %d points, open edges %d' % (nv0, len(bm.verts), sum(1 for e in bm.edges if e.is_boundary)))
+    bm.free()
+
+
+if 'islandfirst' not in force:
+    weld(new)
 # floating crumbs (a speck above a mace head): split into loose parts, drop those under 0.3% of the vertices, rejoin
 b.ops.object.select_all(action='DESELECT')
 new.select_set(True)
@@ -149,6 +168,8 @@ b.context.view_layer.objects.active = keep[0]
 if len(keep) > 1:
     b.ops.object.join()
 new = b.context.view_layer.objects.active
+if 'islandfirst' in force:
+    weld(new)
 # A reference drawn at a slant gives a slanted mesh, and the turns below are all right angles: first turn the mesh
 # so its long axis (principal axis of the surface) lies on the nearest coordinate axis. Round things are left alone.
 S0 = surface(new)
@@ -286,6 +307,7 @@ if 'onebow' in force or 'onebowneg' in force:
     bm.from_mesh(new.data)
     cut = [v for v in bm.verts if v.co.z < zg - L * .005 and side * (gx - v.co.x) > gr]
     bmesh.ops.delete(bm, geom=cut, context='VERTS')
+    bmesh.ops.holes_fill(bm, edges=bm.edges, sides=200)   # close the cut (the model is welded)
     bm.to_mesh(new.data)
     bm.free()
     new.data.update()
@@ -405,6 +427,7 @@ if 'trimpole' in force:
     bm.from_mesh(new.data)
     bm.verts.ensure_lookup_table()
     bmesh.ops.delete(bm, geom=[bm.verts[i] for i in np.where(cut_)[0]], context='VERTS')
+    bmesh.ops.holes_fill(bm, edges=bm.edges, sides=200)   # close the cut (the model is welded)
     bm.to_mesh(new.data)
     bm.free()
     new.data.update()
@@ -419,6 +442,68 @@ if 'boxfit' in force:
     new.data.vertices.foreach_set('co', co.ravel())
     new.data.update()
     print('FIT boxfit: stretched to the old box', np.round(ohi - olo, 3))
+# Round shields. The silhouette match cannot tell a disc's face from its back, and three came out with the boss toward
+# the bearer. 'rimcrop' cuts what sticks out past the old shield's rim (a grip rod that ran on past the edge);
+# 'turnface' turns the shield half round about its upright middle line through the board, so the face looks out
+# (-Y) and the hand keeps its distance from the board; 'quarter' turns it a quarter about its face normal (a grip bar
+# that ran across now runs upright, like the other shields' handles).
+SC = ((P[:, 0].min() + P[:, 0].max()) / 2, (P[:, 2].min() + P[:, 2].max()) / 2)
+if 'rimcrop' in force:
+    co = np.array([v.co[:] for v in new.data.vertices])
+    R = max(np.ptp(P[:, 0]), np.ptp(P[:, 2])) / 2
+    out_ = np.hypot(co[:, 0] - SC[0], co[:, 2] - SC[1]) > R * 1.04
+    bm = bmesh.new()
+    bm.from_mesh(new.data)
+    bm.verts.ensure_lookup_table()
+    bmesh.ops.delete(bm, geom=[bm.verts[i] for i in np.where(out_)[0]], context='VERTS')
+    bmesh.ops.holes_fill(bm, edges=bm.edges, sides=200)
+    bm.to_mesh(new.data)
+    bm.free()
+    new.data.update()
+    print('FIT rimcrop: %d points past radius %.3f cut' % (out_.sum(), R * 1.04))
+def backcrop():
+    # backcrop=<y>[:<z>]: cut what lies behind y (toward the bearer), only below z when given
+    mb = re.search(r'backcrop=(-?[\d.]+)(?::(-?[\d.]+))?', force)
+    if not mb:
+        return
+    # a strap flap curling off a buckler's back toward the bearer: cut everything behind this y, close the cut
+    co = np.array([v.co[:] for v in new.data.vertices])
+    out_ = co[:, 1] > float(mb.group(1))
+    if mb.group(2):
+        out_ &= co[:, 2] < float(mb.group(2))
+    bm = bmesh.new()
+    bm.from_mesh(new.data)
+    bm.verts.ensure_lookup_table()
+    bmesh.ops.delete(bm, geom=[bm.verts[i] for i in np.where(out_)[0]], context='VERTS')
+    bmesh.ops.holes_fill(bm, edges=bm.edges, sides=200)
+    bm.to_mesh(new.data)
+    bm.free()
+    new.data.update()
+    print('FIT backcrop: %d points behind y %s cut' % (out_.sum(), mb.group(1)))
+if 'turnface' in force:
+    co = np.array([v.co[:] for v in new.data.vertices])
+    yc = float(np.median(co[:, 1]))
+    co[:, 0] = 2 * SC[0] - co[:, 0]
+    co[:, 1] = 2 * yc - co[:, 1]
+    new.data.vertices.foreach_set('co', co.ravel())
+    new.data.update()
+    print('FIT turnface: turned about x %.3f y %.3f' % (SC[0], yc))
+if 'quarter' in force:
+    co = np.array([v.co[:] for v in new.data.vertices])
+    x, z = co[:, 0] - SC[0], co[:, 2] - SC[1]
+    co[:, 0], co[:, 2] = SC[0] + z, SC[1] - x
+    new.data.vertices.foreach_set('co', co.ravel())
+    new.data.update()
+    print('FIT quarter turn about its face normal')
+backcrop()   # measured in the final frame, after the turns
+ms_ = re.search(r'shifty=(-?[\d.]+)', force)
+if ms_:
+    # move the whole thing toward (+) or away from (-) the hand, so its own grip bar lands in the closed hand
+    co = np.array([v.co[:] for v in new.data.vertices])
+    co[:, 1] += float(ms_.group(1))
+    new.data.vertices.foreach_set('co', co.ravel())
+    new.data.update()
+    print('FIT shifty %s' % ms_.group(1))
 TOUCH = 'touch' in force
 if TOUCH and 'nogeo' not in force:
     # Blender touch-up: image-to-3D leaves blades and axe heads soft and puffy. On every flat slice along the length
@@ -550,6 +635,76 @@ lod.data.name = name + '_LOD1'
 sc.collection.objects.link(lod)
 t0 = cut(new, tris)
 t1 = cut(lod, lodtris)
+
+
+def back_grip(o):
+    # 'backgrip': a shield whose back is bare gets the tower shield's handle: an upright iron bar through the hand
+    # point (origin), 1.6 cm in front of it (toward the board, -Y), 15 cm tall, held off the board by two posts.
+    # Its UVs sit in a small smooth patch of the shield's own iron, so no texture changes.
+    from mathutils.bvhtree import BVHTree
+    tree = BVHTree.FromPolygons([v.co[:] for v in o.data.vertices], [p.vertices[:] for p in o.data.polygons])
+    r, rp, hz, seg = .011, .008, .075, 12
+    ends = []
+    for z in (-hz, hz):
+        h = tree.ray_cast(V((0, 1, z)), V((0, -1, 0)))
+        yb = h[0].y if h[0] is not None else -.04
+        ends.append((z, yb, max(-.016, yb + r + .012)))
+    # a quiet iron texel: metal, grey, darkish, least varied around it
+    met, lum = mask[..., 0], base_px[..., :3].mean(-1)
+    sat = base_px[..., :3].max(-1) - base_px[..., :3].min(-1)
+    ok = (met > .5) & (sat < .08) & (lum > .1) & (lum < .3)
+    if not ok.any():
+        ok = (sat < .1) & (lum < .35)
+    k = 4
+    p = np.pad(lum, k, mode='edge')
+    var = np.var(np.stack([p[i:i + TEX, j:j + TEX] for i in range(0, 2 * k + 1, 2) for j in range(0, 2 * k + 1, 2)]), axis=0)
+    var[~ok] = 9
+    var[:8, :], var[-8:, :], var[:, :8], var[:, -8:] = 9, 9, 9, 9
+    py_, px_ = np.unravel_index(np.argmin(var), var.shape)
+    u0, v0, du = (px_ + .5) / TEX, (py_ + .5) / TEX, 3.0 / TEX
+    bm = bmesh.new()
+    uvl = bm.loops.layers.uv.new(o.data.uv_layers.active.name)
+
+    def tube(a, c, rad):
+        # a closed cylinder from a to c
+        a, c = V(a), V(c)
+        ax = (c - a).normalized()
+        e1 = ax.orthogonal().normalized()
+        e2 = ax.cross(e1)
+        rings = []
+        for q in (a, c):
+            rings.append([bm.verts.new(q + (e1 * math.cos(2 * math.pi * i / seg) + e2 * math.sin(2 * math.pi * i / seg)) * rad) for i in range(seg)])
+        fs = [bm.faces.new((rings[0][i], rings[0][(i + 1) % seg], rings[1][(i + 1) % seg], rings[1][i])) for i in range(seg)]
+        fs.append(bm.faces.new(rings[0][::-1]))
+        fs.append(bm.faces.new(rings[1]))
+        for f in fs:
+            for lp in f.loops:
+                # spread over a 3-texel square of the iron patch (no degenerate UVs for the tangents)
+                i = rings[0].index(lp.vert) if lp.vert in rings[0] else rings[1].index(lp.vert)
+                lp[uvl].uv = (u0 + du * (i / seg - .5), v0 + du * ((lp.vert in rings[1]) - .5))
+    (za, yba, ya), (zc, ybc, yc) = ends
+    tube((0, ya, za - rp), (0, yc, zc + rp), r)
+    for z, yb, y in ends:
+        tube((0, yb - .004, z), (0, y, z), rp)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    me = b.data.meshes.new('grip')
+    bm.to_mesh(me)
+    bm.free()
+    g = b.data.objects.new('grip', me)
+    sc.collection.objects.link(g)
+    me.materials.append(o.data.materials[0] if o.data.materials else None)
+    b.ops.object.select_all(action='DESELECT')
+    g.select_set(True)
+    o.select_set(True)
+    b.context.view_layer.objects.active = o
+    b.ops.object.join()
+    print('FIT back grip on %s: board back y %.3f/%.3f, bar y %.3f/%.3f, iron texel %d,%d' % (o.name, yba, ybc, ya, yc, px_, py_))
+
+
+if 'backgrip' in force:
+    for o in (new, lod):
+        back_grip(o)
+    t0, t1 = len(new.data.polygons), len(lod.data.polygons)
 for o in (new, lod):
     for p in o.data.polygons:
         p.use_smooth = True
