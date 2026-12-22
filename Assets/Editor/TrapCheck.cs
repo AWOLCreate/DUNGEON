@@ -64,6 +64,7 @@ public static class TrapCheck
         EditorApplication.Exit(errors>0?1:0);
     }
     static IEnumerable Wait(float s){float until=Time.time+s;while(Time.time<until)yield return null;}
+    static IEnumerable Tap(ControlAction a){ControlBindings.SimPress(a);yield return null;yield return null;ControlBindings.SimRelease(a);yield return null;}
     static IEnumerable Frames(int n){for(int i=0;i<n;i++)yield return null;}
     static PlayerAttack p;static Health hp;static CharacterController cc;static StarterAssets.FirstPersonController fpc;
     static void Put(Vector3 feet){bool was=cc.enabled;cc.enabled=false;p.transform.position=feet;cc.enabled=was;Physics.SyncTransforms();}
@@ -109,7 +110,7 @@ public static class TrapCheck
             int pits1=d1.Count(t=>t is SpikePit sp && !sp.FalseFloor),wires1=d1.Count(t=>t is Tripwire),rooms1=w.Rooms.Length;
             string rejectTop=string.Join("; ",dir.Log.Where(l=>l.StartsWith($"TRAP reject seed {seed} day")).Select(l=>l.Substring(l.IndexOf(':',l.IndexOf("day"))+2)).Take(3));
             if(pits1>tune.maxPitsPerDay || wires1>tune.maxWiresPerDay)overCap++;
-            // Every pit: off the protected rooms and doorways, a ladder with a landing, at least two visual clues and the hollow one.
+            // Every pit: off the protected rooms and doorways, no ladder but a climb out with a landing, at least two visual clues and the hollow one.
             foreach(var t in d1)
             {
                 if(t is SpikePit pit)
@@ -117,7 +118,7 @@ public static class TrapCheck
                     bool prot=TrapAnchors.Protected(w,pit.transform.position,tune.doorClear*.6f,out var why);
                     if(prot){badSpot++;badList+=$" {pit.id}({why})";}
                     // A false floor (section 41 lower route) has no ladder: its way on is the tunnel it drops into.
-                    bool way=pit.FalseFloor?TrapAnchors.Walk(pit.transform.position+Vector3.down*pit.depth,w.Rooms[0].position,2):pit.ladder && TrapAnchors.Support(pit.ladder.TopExit,out _,.4f,.4f);
+                    bool way=pit.FalseFloor?TrapAnchors.Walk(pit.transform.position+Vector3.down*pit.depth,w.Rooms[0].position,2):pit.ladder && pit.ladder.pit==pit && !pit.GetComponentsInChildren<Transform>(true).Any(x=>x.name=="Ladder") && TrapAnchors.Support(pit.ladder.TopExit,out _,.4f,.4f);
                     if(pit.clues.Length<3 || !pit.clues.Contains("hollow") || !way)noClue++;
                 }
                 if(t is Tripwire wire)
@@ -156,7 +157,7 @@ public static class TrapCheck
         Ok(seedsWithPit>=seeds-1 && seedsWithWire>=seeds-1,$"day 1 of nearly every seed has both: pits on {seedsWithPit}/{seeds}, wires on {seedsWithWire}/{seeds}");
         Ok(overCap==0,$"density limits hold every night (at most {tune.maxPitsPerDay} pits and {tune.maxWiresPerDay} wires a night)");
         Ok(badSpot==0,$"none in the entrance, boss hall, vigils, azure rooms or a doorway's landing zone{badList}");
-        Ok(noClue==0,$"every pit has a hollow sound plus two visual clues and a ladder with a landing; every wire a glinting cord, two pegs, a payload and a slack peg reachable on foot ({noClue} short)");
+        Ok(noClue==0,$"every pit has a hollow sound plus two visual clues, no ladder, and a climb out with a landing; every wire a glinting cord, two pegs, a payload and a slack peg reachable on foot ({noClue} short)");
         Ok(blocked==0,$"with every pit open, every room can still be walked to and from the entrance ({blocked} seeds cut a room off)");
         Ok(rolled==0,$"a night with the pits open still grows the ruins (rebake and reachability check pass) ({rolled} rolled back)");
         int kindsSeen=kinds.Count(k=>k.Value>0);
@@ -304,6 +305,15 @@ public static class TrapCheck
         bool coverHit=Physics.Raycast(top+Vector3.up,Vector3.down,out var c0,3,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore) && Mathf.Abs(c0.point.y-pit.FloorY)<.06f;
         bool navTop=NavMesh.SamplePosition(top,out var n0,.3f,NavMesh.AllAreas) && Mathf.Abs(n0.position.y-pit.FloorY)<.3f;
         Ok(coverHit && navTop && pit.coverHull.GetComponent<SurfaceSound>().material==SurfaceSound.Surface.Wood,"an intact cover is solid floor, part of the walkable mesh (unknown covers look traversable) and sounds hollow");
+        if(p.GetComponent<CombatController>().MenuOpen){p.GetComponent<SkillsPanel>()?.Close();typeof(CombatController).GetProperty("MenuOpen").GetSetMethod(true).Invoke(p.GetComponent<CombatController>(),new object[]{false});}
+        // At the rim of a covered pit there is nothing to climb: Use at its landing does nothing (it carried people through the cover).
+        Put(pit.ladder.TopExit);
+        foreach(var _ in Frames(5))yield return null;
+        foreach(var _ in Tap(ControlAction.Use))yield return null;
+        foreach(var _ in Tap(ControlAction.Jump))yield return null;
+        foreach(var _ in Wait(1))yield return null;
+        Ok(!fpc.Climbing && !pit.ladder.Offered && Feet>pit.FloorY-.2f && pit.Live,$"at the rim, the cover shut: Use and Jump lead nowhere down (feet {Feet:F2}, floor {pit.FloorY:F2})");
+        ControlBindings.SimClear();
         pit.threshold=TrapTuning.Live.sturdyCover;
         var light=Spawn("Scavenger",top);
         for(float t=0;t<1;t+=Time.deltaTime){light.transform.position=top;yield return null;}
@@ -321,20 +331,39 @@ public static class TrapCheck
         Ok(mineP.Count==1 && mineP[0].damage==pit.fallDamage+pit.spikeDamage && mineP[0].kind=="spike pit",$"fall and stakes strike once: {mineP.Count} blow(s), {(mineP.Count>0?mineP[0].damage:0)} damage (fall {pit.fallDamage} + stakes {pit.spikeDamage})");
         foreach(var _ in Wait(1.5f))yield return null;
         Ok(hits.Count(h=>h.victim==hp)==1,"standing among the stakes afterwards adds no second blow");
-        bool floorHit=Physics.Raycast(top+Vector3.up,Vector3.down,out var c1,5,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore) && Mathf.Abs(c1.point.y-pit.BottomY)<.15f;
+        // Whoever lies in the pit does not count as its floor.
+        var c1=Physics.RaycastAll(top+Vector3.up,Vector3.down,5,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore).Where(h=>!h.collider.transform.IsChildOf(p.transform)).OrderBy(h=>h.distance).FirstOrDefault();
+        bool floorHit=c1.collider && Mathf.Abs(c1.point.y-pit.BottomY)<.15f;
         // Not only at the middle: at points near each corner of the opening too, a ray falls to the floor of the pit.
         foreach(var (cx,cz) in new[]{(-1,-1),(1,-1),(-1,1),(1,1)}){var q=pit.transform.TransformPoint(cx*(pit.half.x-.25f),1,cz*(pit.half.y-.25f));if(!Physics.Raycast(q,Vector3.down,out var cq,5,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore) || cq.point.y>pit.FloorY-1){floorHit=false;Debug.Log($"TRAP DIAG corner {cx},{cz} stops on {(cq.collider?cq.collider.name:"nothing")} at {cq.point.y:F2}");}}
         bool navGone=!NavMesh.SamplePosition(top,out var n1,.25f,NavMesh.AllAreas) || n1.position.y<pit.FloorY-1;
         bool stonesDown=pit.stones.All(s=>s.GetComponent<Renderer>().bounds.max.y<pit.FloorY-.2f);
+        Data($"pit rays: middle on {(c1.collider?c1.collider.name+"<"+c1.collider.transform.parent?.name:"nothing")} at {c1.point.y:F2}, mesh gone {navGone}, stones down {stonesDown}, carved {pit.carve.enabled}");
         Ok(floorHit && navGone && stonesDown && pit.carve.enabled,$"render, collision and navigation agree: the cover stones lie in the pit, a ray falls to the pit floor ({(floorHit?c1.point.y:float.NaN):F2} vs {pit.BottomY:F2}), the walkable mesh is carved over the opening");
-        // Out by the ladder.
-        bool began=fpc.BeginClimb(pit.ladder,false);fpc.ClimbAxisOverride=1;
-        for(float t=0;t<6 && fpc.Climbing;t+=Time.deltaTime)yield return null;
-        fpc.ClimbAxisOverride=null;
-        foreach(var _ in Frames(5))yield return null;
+        // Out by the broken wall, on Jump alone: from each corner of the pit and from its middle, looking any way.
+        if(p.GetComponent<CombatController>().MenuOpen){Data("a menu was open at the start: shut");p.GetComponent<SkillsPanel>()?.Close();typeof(CombatController).GetProperty("MenuOpen").GetSetMethod(true).Invoke(p.GetComponent<CombatController>(),new object[]{false});}
+        int outs=0;string stuck="";
+        for(int k=0;k<5;k++)
+        {
+            // Set down there again from the rim is a new fall, with its own blow: only the way out is tried here.
+            hp.ConfigureState(1000,1000,false);ControlBindings.SimClear();
+            Put(pit.transform.TransformPoint(k==4?0:(k%2*2-1)*(pit.half.x-.45f),.05f-pit.depth,k==4?0:(k/2*2-1)*(pit.half.y-.45f)));
+            p.transform.rotation=Quaternion.Euler(0,k*77,0);
+            // The blow of that fall staggers for a moment; the way out is there as soon as the player is their own again.
+            foreach(var _ in Wait(.3f))yield return null;
+            for(float t=0;t<2 && !pit.ladder.Offered;t+=Time.deltaTime)yield return null;
+            bool offered=pit.ladder.Offered;
+            foreach(var _ in Tap(ControlAction.Jump))yield return null;
+            bool went=false;
+            for(float t=0;t<8;t+=Time.deltaTime){went|=fpc.Climbing;if(went && !fpc.Climbing)break;yield return null;}
+            foreach(var _ in Frames(5))yield return null;
+            if(offered && went && !fpc.Climbing && Feet>pit.FloorY-.15f && fpc.ClimbAxisOverride==null)outs++;else stuck+=$" {k}(holds {pit.Holds(p.transform.position)} style '{pit.style}' phase {p.GetComponent<CombatController>().Phase} can {p.GetComponent<CombatController>().CanInteract} menu {p.GetComponent<CombatController>().MenuOpen} ladder {(bool)fpc.Ladder} at {p.transform.position-pit.transform.position:F2} offered {offered}, climbed {went}, feet {Feet-pit.FloorY:F2})";
+        }
+        bool began=outs==5;hp.ConfigureState(1000,1000,false);
+        Ok(began,$"Jump takes the player out from every corner and the middle ({outs} of 5{stuck})");
         var outside=pit.transform.InverseTransformPoint(p.transform.position);
         Ok(began && !fpc.Climbing && Feet>pit.FloorY-.15f && (Mathf.Abs(outside.x)>pit.half.x || Mathf.Abs(outside.z)>pit.half.y) && TrapAnchors.Walk(p.transform.position,pit.transform.parent.position,2),
-            $"the ladder takes the survivor out onto the rim, from where the room can be walked (feet {Feet:F2}, floor {pit.FloorY:F2})");
+            $"the climb takes the survivor out onto the rim, from where the room can be walked (feet {Feet:F2}, floor {pit.FloorY:F2})");
         // Down again: break off the stakes; from then on a fall costs only the fall.
         Put(new Vector3(top.x,pit.BottomY+.05f,top.z));
         foreach(var _ in Frames(3))yield return null;
@@ -358,6 +387,15 @@ public static class TrapCheck
         Ok(pit.Open && pit.State==TrapState.Disabled,"left alone the opening stays open");
         bool refused=!pit.Repair("player",out var why2);
         bool covered=dir.CoverPit(pit,"Scavenger",out _);
+        // Nobody is covered over: with someone at the bottom the cover is not laid.
+        if(covered)
+        {
+            pit.Break("test");foreach(var _ in Frames(3))yield return null;
+            Put(new Vector3(top.x,pit.BottomY+.05f,top.z));foreach(var _ in Frames(3))yield return null;
+            Ok(!dir.CoverPit(pit,"Scavenger",out string why3) && pit.Open,$"a group does not lay the cover over someone below ({why3})");
+            Put(pit.ladder.TopExit+(pit.ladder.TopExit-pit.transform.position).normalized*1.5f);foreach(var _ in Frames(3))yield return null;
+            covered=dir.CoverPit(pit,"Scavenger",out _);
+        }
         Ok(refused && covered && pit.State==TrapState.Reset && pit.coverHull.enabled && !pit.carve.enabled,$"the player cannot cover it ({why2}); its group lays a new cover over the cavity (Reset)");
         // The group's own cover is known to it; a creature that does not know is caught and the kill is the trap's.
         pit.threshold=TrapTuning.Live.weakCover;
@@ -383,7 +421,7 @@ public static class TrapCheck
         hardy.Life.ConfigureState(400,400,false);
         int climbed=pit.Climbed;
         for(float t=0;t<pit.crack+8;t+=Time.deltaTime){if(pit.Live)hardy.transform.position=top;if(pit.Climbed>climbed)break;yield return null;}
-        Ok(TrapDamage.Last(hardy.Life,out var hh) && hh.trapId==pit.id && !hardy.Life.IsDead && pit.Climbed>climbed && hardy.transform.position.y>pit.FloorY-.3f,$"a Hound that survives the fall climbs out by the ladder ({pit.Climbed-climbed} climbed, at {hardy.transform.position.y-pit.FloorY:F2} m from the floor)");
+        Ok(TrapDamage.Last(hardy.Life,out var hh) && hh.trapId==pit.id && !hardy.Life.IsDead && pit.Climbed>climbed && hardy.transform.position.y>pit.FloorY-.3f,$"a Hound that survives the fall climbs out by the broken wall ({pit.Climbed-climbed} climbed, at {hardy.transform.position.y-pit.FloorY:F2} m from the floor)");
         Object.Destroy(hardy.gameObject);
         dir.CoverPit(pit,"Scavenger",out _);pit.owner="";
         var brute=Spawn("Brute",top);
@@ -420,7 +458,10 @@ public static class TrapCheck
         // A rebuild lays each room's clutter round whatever creatures stand there at the time (RoomClutter), so a room
         // trap's site can differ; within an expedition tiles are never rebuilt (the night below is the real case).
         var lost=saved.Keys.Where(k=>!rebuilt.Any(t=>t.id==k)).ToList();
-        bool same=saved.Where(kv=>!lost.Contains(kv.Key)).All(kv=>rebuilt.Count(t=>t.id==kv.Key)==1 && rebuilt.First(t=>t.id==kv.Key).State==kv.Value);
+        // A trap that sets itself again by its own timer may fire or re-arm in the frames between: for it the two are one.
+        TrapState Settled(TrapMechanism t,TrapState s)=>t is TrapVariant && s==TrapState.Triggered?TrapState.Reset:s;
+        foreach(var kv in saved)foreach(var t in rebuilt.Where(t=>t.id==kv.Key && t.State!=kv.Value))Data($"rebuilt {t.id}: was {kv.Value}, is {t.State}");
+        bool same=saved.Where(kv=>!lost.Contains(kv.Key)).All(kv=>rebuilt.Count(t=>t.id==kv.Key)==1 && Settled(rebuilt.First(t=>t.id==kv.Key),rebuilt.First(t=>t.id==kv.Key).State)==Settled(rebuilt.First(t=>t.id==kv.Key),kv.Value));
         var pit2=rebuilt.OfType<SpikePit>().FirstOrDefault(x=>x.id==pit.id);var wire2=rebuilt.OfType<Tripwire>().FirstOrDefault(x=>x.id==wire.id);
         Ok(same && pit2 && wire2 && pit2.Open && pit2.carve.enabled && !pit2.Live && !wire2.Live && lost.Count==0,$"rebuilt from the same plan (re-entering the tiles), every trap comes back once in its saved state, the opened pit and tripped wire included: {string.Join(", ",rebuilt.Select(t=>t.id+" "+t.State))}{(lost.Count>0?$"; NOT rebuilt: {string.Join(",",lost)}":"")}");
         var before2=rebuilt.ToDictionary(t=>t.id,t=>t.State);

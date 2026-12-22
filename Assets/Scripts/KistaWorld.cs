@@ -449,6 +449,7 @@ public sealed partial class KistaWorld : MonoBehaviour
     void Update()
     {
         SealHall();
+        WayOut();
         if(!player)player=DungeonParty.Local<PlayerAttack>();
         if(!player)return;
         Portal(player.transform.position);

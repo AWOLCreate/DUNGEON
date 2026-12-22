@@ -86,14 +86,22 @@ public static partial class UiGuild
     static Color Lin(Color c)=>QualitySettings.activeColorSpace==ColorSpace.Linear?new Color(Mathf.GammaToLinearSpace(c.r),Mathf.GammaToLinearSpace(c.g),Mathf.GammaToLinearSpace(c.b),c.a):c;
     static void Corner(float x,float y){var p=matrix.MultiplyPoint3x4(new Vector3(x,y,0));GL.Vertex3(p.x,p.y,0);}
     public static Matrix4x4 Matrix{get=>offscreen?matrix:GUI.matrix;set{if(offscreen)matrix=value;else GUI.matrix=value;}}
+    // Unity's own calls turn about the pivot as if the page were not itself scaled: on a scaled page (the skill page, a small
+    // window) the painted marks slid away from what they mark. Here the turn comes first and the page's scale after it.
+    static void About(Vector2 pivot,Quaternion turn,Vector3 size)
+    {
+        var page=GUI.matrix;
+        GUI.matrix=Matrix4x4.identity;Vector3 at=GUIUtility.GUIToScreenPoint(pivot);
+        GUI.matrix=page*Matrix4x4.TRS(at,turn,size)*Matrix4x4.TRS(-at,Quaternion.identity,Vector3.one);
+    }
     public static void Rotate(float degrees,Vector2 pivot)
     {
-        if(!offscreen){GUIUtility.RotateAroundPivot(degrees,pivot);return;}
+        if(!offscreen){About(pivot,Quaternion.Euler(0,0,degrees),Vector3.one);return;}
         matrix=matrix*Matrix4x4.TRS(pivot,Quaternion.Euler(0,0,degrees),Vector3.one)*Matrix4x4.TRS(-pivot,Quaternion.identity,Vector3.one);
     }
     public static void Scale(float by,Vector2 pivot)
     {
-        if(!offscreen){GUIUtility.ScaleAroundPivot(Vector2.one*by,pivot);return;}
+        if(!offscreen){About(pivot,Quaternion.identity,new Vector3(by,by,1));return;}
         matrix=matrix*Matrix4x4.TRS(pivot,Quaternion.identity,Vector3.one)*Matrix4x4.Scale(new Vector3(by,by,1))*Matrix4x4.TRS(-pivot,Quaternion.identity,Vector3.one);
     }
 

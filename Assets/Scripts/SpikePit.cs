@@ -11,7 +11,9 @@ using UnityEngine.AI;
 //   Payload    a real hole: the floor's collider is cut round it, the cavity has walls and a floor, stakes stand at the
 //              bottom, and the navigation mesh is carved over the opening once it is open (and baked so the next night).
 //              Fall and stakes strike each body once per fall.
-//   Escape     an old ladder against the side nearest the room's middle; a creature that survives climbs out by it.
+//   Escape     a stretch of broken wall on the side nearest the room's middle, stones standing out of it: whoever fell in
+//              scrambles up it (Jump, from anywhere in the pit), a creature that survives does the same. No ladder, and no
+//              way down it from the rim.
 //   Evidence   a hollow knock underfoot and under a blade (the cover is tagged Wood for footsteps and strikes), and two of:
 //              a hairline seam on part of the edge, clean stones in dusty surroundings, a slightly darker tone, one stone
 //              sunk a few millimetres, an old stain at the edge, a bone left by someone who found it first, dust breathing
@@ -167,16 +169,21 @@ public sealed class SpikePit : TrapMechanism
         var hand=pit.stakes.gameObject.AddComponent<BoxCollider>();hand.isTrigger=true;hand.size=new Vector3(2*hx-.2f,.6f,2*hz-.2f);hand.center=new Vector3(0,.3f,0);
         pit.stakes.gameObject.AddComponent<Unity.AI.Navigation.NavMeshModifier>().ignoreFromBuild=true;
         var breaker=pit.stakes.gameObject.AddComponent<SpikePitStakes>();breaker.pit=pit;breaker.id=id+".stakes";breaker.title="stakes";breaker.range=2.2f;breaker.holdSeconds=2.5f;
-        // 4. The way out: an old ladder on the side toward the room's middle, its rails below the cover.
+        // 4. The way out: the wall toward the room's middle is broken, and stones stand out of it all the way up.
         var toMiddle=-root.localPosition;toMiddle.y=0;
         Vector3 n2=Mathf.Abs(toMiddle.x)/Mathf.Max(.01f,hx)>Mathf.Abs(toMiddle.z)/Mathf.Max(.01f,hz)?new Vector3(Mathf.Sign(toMiddle.x),0,0):new Vector3(0,0,Mathf.Sign(toMiddle.z));
         float reach=Mathf.Abs(n2.x)>0?hx:hz;
-        var foot=new GameObject("Ladder").transform;foot.SetParent(root,false);
+        var foot=new GameObject("Broken wall").transform;foot.SetParent(root,false);
         foot.localPosition=n2*(reach-.06f)+Vector3.down*depth;foot.localRotation=Quaternion.LookRotation(-n2,Vector3.up);
         foot.gameObject.AddComponent<Unity.AI.Navigation.NavMeshModifier>().ignoreFromBuild=true;
-        foreach(int s in new[]{-1,1})Part(foot,PrimitiveType.Cube,new Vector3(s*.24f,(depth-.32f)*.5f,.05f),new Vector3(.06f,depth-.32f,.06f),"Bark");
-        for(float y=.3f;y<depth-.35f;y+=.3f)Part(foot,PrimitiveType.Cube,new Vector3(0,y,.05f),new Vector3(.5f,.04f,.05f),"Bark");
-        pit.ladder=foot.gameObject.AddComponent<LadderClimb>();
+        // Dice of its own, so that the rest of the pit is laid as it always was for this seed.
+        var rough=new System.Random(unchecked(seed*13+5));float Any(float a,float b)=>Mathf.Lerp(a,b,(float)rough.NextDouble());
+        int side=rough.Next(2)*2-1;
+        for(float y=.32f;y<depth-.35f;y+=Any(.26f,.36f),side=-side)
+            Part(foot,PrimitiveType.Cube,new Vector3(side*Any(.13f,.3f),y,Any(.02f,.05f)),new Vector3(Any(.24f,.4f),Any(.09f,.15f),Any(.16f,.24f)),"Masonry",false,new Vector3(Any(-9,9),Any(-14,14),Any(-10,10))).name="Broken stone";
+        for(int k=0;k<4;k++)
+            Part(foot,PrimitiveType.Cube,new Vector3(Any(-.6f,.6f),Any(.05f,.1f),Any(.1f,.32f)),new Vector3(Any(.14f,.3f),Any(.1f,.18f),Any(.12f,.22f)),"Masonry",false,new Vector3(Any(-20,20),Any(0,90),Any(-20,20))).name="Fallen stone";
+        pit.ladder=foot.gameObject.AddComponent<LadderClimb>();pit.ladder.pit=pit;
         pit.ladder.height=depth;pit.ladder.topLocal=new Vector3(0,depth+.02f,-.62f);pit.ladder.stand=.48f;
         // 5. Navigation: carved over the opening once it is open. Never below the rim, so the cavity floor keeps its mesh.
         var cut2=new GameObject("Carve");cut2.transform.SetParent(root,false);
@@ -389,6 +396,17 @@ public sealed class SpikePit : TrapMechanism
         }
     }
     // ---- Running ------------------------------------------------------------------------------------------------------
+    // Whether a point (someone's feet) is down in the cavity, or in a chamber off it: under the rim and not in a passage below.
+    public bool Holds(Vector3 feet)
+    {
+        if(FalseFloor || feet.y>FloorY-.6f || feet.y<BottomY-1)return false;
+        return InHole(feet,-.05f) || alcove && (feet-alcove.position).sqrMagnitude<2.2f*2.2f;
+    }
+    bool Occupied()
+    {
+        foreach(var h in RoyalHazard.Party())if(h && !h.IsDead && Holds(h.transform.position))return true;
+        return false;
+    }
     bool InHole(Vector3 world,float inset=0)
     {
         var p=transform.InverseTransformPoint(world);
@@ -520,7 +538,7 @@ public sealed class SpikePit : TrapMechanism
         if(all){dropAt=-1;AudioCuePlayer.Play("Heavy",transform.TransformPoint(0,-depth,0),Bus.Environment,.55f);}
     }
     // Bodies over or in the open pit: creatures fall (they are not physics bodies), every body is struck once per fall,
-    // survivors climb out by the ladder, and nothing ever ends up under the pit's floor.
+    // survivors climb out by the broken wall, and nothing ever ends up under the pit's floor.
     void Bodies()
     {
         if(dropAt>=0)Drop();
@@ -552,7 +570,7 @@ public sealed class SpikePit : TrapMechanism
         // Back up at floor level (climbed, lifted, carried): the next drop is a new fall.
         if(f!=null && f.damaged && feet>FloorY-.2f){falls.Remove(h);f=null;}
         // A creature down in the pit stays in it (its own stepping would walk it through the cavity walls) until it
-        // climbs out by the ladder.
+        // climbs out.
         if(brain && f!=null && feet<FloorY-.5f && !(FalseFloor && f.damaged))
         {
             var local=transform.InverseTransformPoint(h.transform.position);
@@ -595,7 +613,7 @@ public sealed class SpikePit : TrapMechanism
                 Set(TrapState.Destroyed,TrapWeight.Name(h));
             }
         }
-        // A creature that lives climbs out by the ladder after a moment.
+        // A creature that lives climbs out by the broken wall after a moment.
         // Through a false floor it is in the passage below and goes on from there on its own feet.
         if(brain && f.damaged && !h.IsDead && f.climb<0 && Time.time-f.landed>2.5f && !FalseFloor){f.climb=Time.time;f.from=h.transform.position;}
     }
@@ -629,6 +647,7 @@ public sealed class SpikePit : TrapMechanism
         why="";
         if(Live){why="already covered";return false;}
         if(by=="player"){why="laying a cover takes stones and hands the player does not have";return false;}
+        if(Occupied()){why="someone is down there";return false;}
         // A new cover over the existing cavity: the stones laid again, the stakes stood up, the carve lifted.
         for(int k=0;k<stones.Count;k++)
         {

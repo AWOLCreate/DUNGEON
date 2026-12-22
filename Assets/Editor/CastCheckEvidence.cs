@@ -91,8 +91,9 @@ public static partial class CastCheck
                 else
                 {
                     bool learned=CharacterSkills.Knows(s.id);
-                    Text(24,62,400,20,"EQUIPPED   (click a slot to empty it)",Small);
-                    for(int i=0;i<CharacterSkills.Slots;i++){var a=AbilityLibrary.Get(CharacterSkills.Slot(i));Button(24+i*210,84,202,36,$"{i+1}   {a?.displayName??"Empty"}",a!=null);}
+                    int on=Mathf.Max(0,Enumerable.Range(0,CharacterSkills.Slots).ToList().FindIndex(i=>CharacterSkills.Slot(i)==s.id));
+                    Text(24,62,836,20,SkillsPanel.SlotsHelp,Small);
+                    for(int i=0;i<CharacterSkills.Slots;i++){var a=AbilityLibrary.Get(CharacterSkills.Slot(i));Button(24+i*210,84,206,38,$"{AbilityBindings.Label(i)}   {a?.displayName??"Empty"}",i==on);}
                     var list=AbilityLibrary.All;int first=Mathf.Clamp(list.ToList().IndexOf(s)-5,0,Mathf.Max(0,list.Count-11));
                     for(int i=first;i<Mathf.Min(list.Count,first+11);i++)
                     {
@@ -107,7 +108,7 @@ public static partial class CastCheck
                     var sr=SkillsPanel.StatsRect;var br=SkillsPanel.BoundRect;
                     Text(sr.x,sr.y,sr.width,sr.height,SkillsPanel.SpellStats(s),Label);
                     Text(br.x,br.y,br.width,br.height,SkillsPanel.SpellBound(s,learned,learned?caster.Unusable(s):null),Small);
-                    if(learned){Text(404,SkillsPanel.EquipY,456,20,"EQUIP TO SLOT",Small);for(int i=0;i<CharacterSkills.Slots;i++)Button(404+i*114,SkillsPanel.EquipY+20,108,32,(i+1).ToString(),CharacterSkills.Slot(i)==s.id);}
+                    if(learned)Button(404,SkillsPanel.EquipY,456,38,SkillsPanel.EquipLine(s,on));
                 }
             }
             finally{HudPaint.End();}

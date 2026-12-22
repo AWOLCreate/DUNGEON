@@ -179,6 +179,7 @@ public static class BossResumeCheck
         Ok(BossVariants.Records.Defeats(key)==Mathf.Max(1,seen.defeats) && (Case=="falling" || GuildStanding.Reputation==seen.reputation),$"the defeat is counted once (records {BossVariants.Records.Defeats(key)}, were {seen.defeats}; reputation {GuildStanding.Reputation}, was {seen.reputation})");
         var carve=!gone && Body(w)?Body(w).GetComponent<Carvable>():null;
         Ok(Case=="carved"?!carve || !carve.CanCarve:carve && carve.CanCarve,Case=="carved"?"a body already carved gives nothing more":"the body can still be carved");
+        Ok(w.Waygate && w.Waygate.Standing && w.InHall(w.Waygate.transform.position,1),"the way back to the entrance stands in his hall");
         // Saved again: the same record. And another night does not bring him back.
         ExpeditionSave.Store();var again=ExpeditionSave.Read();
         Ok(again!=null && again.boss.fallen && again.boss.paid && again.boss.variantPaid,$"saved again he is still fallen and paid ({again?.boss.fallen}, {again?.boss.paid})");

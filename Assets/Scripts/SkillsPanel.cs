@@ -72,8 +72,9 @@ public sealed class SkillsPanel : MonoBehaviour
     }
     bool Button(Rect rect,string text,bool active=false,bool enabled=true)
     {
-        if(active && enabled)return GuildSheet.Tab(rect,text,true);
-        Fill(rect,!enabled?UiGuild.Ink:rect.Contains(Event.current.mousePosition)?UiGuild.Lapis:new Color(.13f,.15f,.22f));
+        // What is chosen or on is a flat blue field with a gold edge, inside its own box: many of these stand side by side here.
+        Fill(rect,!enabled?UiGuild.Ink:active || rect.Contains(Event.current.mousePosition)?UiGuild.Lapis:new Color(.13f,.15f,.22f));
+        if(active && enabled)Fill(new Rect(rect.x,rect.yMax-3,rect.width,3),UiGuild.Sun);
         GUI.Label(new Rect(rect.x+8,rect.center.y-10,rect.width-12,22),text,enabled?label:dim);
         bool clicked=GUI.Button(rect,"",GUIStyle.none) && enabled;
         if(clicked)AudioCuePlayer.UI("Select",.18f);
@@ -372,26 +373,61 @@ public sealed class SkillsPanel : MonoBehaviour
         if(!known && Button(new Rect(404,498,224,26),"Redeem",true))Say(SkillShards.Redeem(bag,index,out notice),notice);
         if(Button(new Rect(known?404:636,498,224,26),$"Sell for {item.definition.value} gold"))Say(SkillShards.SellDuplicate(bag,index,out notice),notice);
     }
+    // ---- The slots ----------------------------------------------------------------------------------------------------
+    int slot;
+    public const string SlotsHelp="YOUR SKILLS   (pick a slot, then a skill below)";
+    static int SlotOf(string id){for(int i=0;i<CharacterSkills.Slots;i++)if(CharacterSkills.Slot(i)==id)return i;return -1;}
+    // A skill chosen in the list points at the slot it is in; one that is in none, at the first empty slot if the chosen one is taken.
+    void Aim(AbilityDefinition a,bool known)
+    {
+        int at=SlotOf(a.id);
+        if(at>=0){slot=at;return;}
+        if(!known || string.IsNullOrEmpty(CharacterSkills.Slot(slot)))return;
+        for(int i=0;i<CharacterSkills.Slots;i++)if(string.IsNullOrEmpty(CharacterSkills.Slot(i))){slot=i;return;}
+    }
+    void Reveal(int row)=>scroll.y=Mathf.Clamp(scroll.y,row*34-350,row*34);
+    // What the button does, in full: into which slot, and what leaves it.
+    public static string EquipLine(AbilityDefinition s,int slot)
+    {
+        if(CharacterSkills.Slot(slot)==s.id)return $"Take out of slot {slot+1}";
+        var other=AbilityLibrary.Get(CharacterSkills.Slot(slot));
+        int from=SlotOf(s.id);
+        if(from>=0)return other==null?$"Move to slot {slot+1}":$"Swap with {other.displayName} in slot {slot+1}";
+        return other==null?$"Equip in slot {slot+1}":$"Equip in slot {slot+1}, in place of {other.displayName}";
+    }
+    bool SlotBox(Rect r,int i,bool chosen)
+    {
+        var a=AbilityLibrary.Get(CharacterSkills.Slot(i));
+        bool over=r.Contains(Event.current.mousePosition);
+        Fill(r,chosen?UiGuild.Lapis:over?new Color(.18f,.24f,.4f):Slate);
+        if(chosen)Fill(new Rect(r.x,r.y,4,r.height),UiGuild.Sun);
+        GUI.Label(new Rect(r.x+12,r.y+9,24,22),AbilityBindings.Label(i),small);
+        GUI.Label(new Rect(r.x+38,r.y+8,r.width-42,22),a?.displayName??"Empty",a!=null?label:dim);
+        return GUI.Button(r,GUIContent.none,GUIStyle.none);
+    }
     void Library()
     {
         bool canEquip=CharacterSkills.CanChangeLoadout;
         bool guild=merchant && SceneManager.GetActiveScene().name=="GuildScene";
         GUI.Label(new Rect(236,26,212,24),$"{(bag?bag.gold:0)} gold   Mana {Mathf.FloorToInt(combat.Mana)}/{combat.MaxMana:0}",label);
-        GUI.Label(new Rect(24,62,400,20),canEquip?"EQUIPPED   (click a slot to empty it)":"EQUIPPED   (change at camp or the guild)",small);
-        for(int i=0;i<CharacterSkills.Slots;i++)
-        {
-            var a=AbilityLibrary.Get(CharacterSkills.Slot(i));
-            if(Button(new Rect(24+i*210,84,202,36),$"{i+1}   {a?.displayName??"Empty"}",a!=null,canEquip) && a!=null)
-                Say(CharacterSkills.Equip(i,null,out notice),notice);
-        }
         var list=AbilityLibrary.All;
         selected=Mathf.Clamp(selected,0,list.Count-1);
+        // The one set of skills there is: four slots, each with its key. A click picks the slot (and shows what is in it); the
+        // button under the skill's page then fills it or empties it.
+        GUI.Label(new Rect(24,62,836,20),canEquip?SlotsHelp:"YOUR SKILLS   (change them at camp or the guild)",small);
+        for(int i=0;i<CharacterSkills.Slots;i++)
+            if(SlotBox(new Rect(24+i*210,84,206,38),i,slot==i && canEquip))
+            {
+                slot=i;AudioCuePlayer.UI("Select",.18f);
+                for(int k=0;k<list.Count;k++)if(list[k].id==CharacterSkills.Slot(i)){selected=k;Reveal(k);}
+            }
         scroll=GUI.BeginScrollView(new Rect(24,134,360,384),scroll,new Rect(0,0,340,list.Count*34));
         for(int i=0;i<list.Count;i++)
         {
             var a=list[i];
             bool known=CharacterSkills.Knows(a.id);
-            string state=known?"Learned":a.unavailable!=null?"Unavailable":!a.lectern?"Shard":$"{a.price} g";
+            int at=SlotOf(a.id);
+            string state=at>=0?"Slot "+(at+1):known?"Learned":a.unavailable!=null?"Unavailable":!a.lectern?"Shard":$"{a.price} g";
             var row=new Rect(0,i*34,340,30);
             bool current=selected==i;
             Fill(row,current?UiGuild.Lapis:row.Contains(Event.current.mousePosition)?new Color(.18f,.24f,.4f):Slate);
@@ -399,7 +435,7 @@ public sealed class SkillsPanel : MonoBehaviour
             GUI.Label(new Rect(9,row.y+5,157,22),a.displayName,label);
             GUI.Label(new Rect(170,row.y+5,90,22),a.School,current?label:dim);
             GUI.Label(new Rect(262,row.y+5,78,22),state,known?small:dim);
-            if(GUI.Button(row,GUIContent.none,GUIStyle.none)){selected=i;AudioCuePlayer.UI("Select",.18f);}
+            if(GUI.Button(row,GUIContent.none,GUIStyle.none)){selected=i;Aim(a,known);AudioCuePlayer.UI("Select",.18f);}
         }
         GUI.EndScrollView();
         var s=list[selected];
@@ -418,10 +454,12 @@ public sealed class SkillsPanel : MonoBehaviour
         }
         if(learned)
         {
-            GUI.Label(new Rect(404,EquipY,456,20),"EQUIP TO SLOT",small);
-            for(int i=0;i<CharacterSkills.Slots;i++)
-                if(Button(new Rect(404+i*114,EquipY+20,108,32),(i+1).ToString(),CharacterSkills.Slot(i)==s.id,canEquip))
-                    Say(CharacterSkills.Equip(i,s.id,out notice),notice==""?s.displayName+" in slot "+(i+1):notice);
+            bool there=CharacterSkills.Slot(slot)==s.id;
+            if(Button(new Rect(404,EquipY,456,38),canEquip?EquipLine(s,slot):"Change skills at camp or the guild",!there,canEquip))
+            {
+                bool ok=CharacterSkills.Equip(slot,there?null:s.id,out notice);
+                Say(ok,ok?there?$"Slot {slot+1} is empty.":$"{s.displayName} is in slot {slot+1}.":notice);
+            }
         }
         else if(s.unavailable==null && !s.lectern)GUI.Label(new Rect(404,432,456,38),"Not taught at the lectern: learn it from a Skill Shard.",label);
         else if(s.unavailable==null)

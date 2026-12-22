@@ -359,12 +359,12 @@ public sealed partial class TrapDirector : MonoBehaviour
         if(!TrapAnchors.Clear(world+Vector3.down*(d*.5f+.4f),new Vector3(hx+.35f,d*.5f+.05f,hz+.35f),rot,out _))return "solid ground or a room below";
         var cell=new KistaPlan.Cell{center=w.transform.InverseTransformPoint(world)+Vector3.down*(d*.5f+.2f),size=new Vector3(2*hx+.8f,d+.4f,2*hz+.8f),yaw=r.yaw,id="pit"};
         foreach(var other in w.plan.cells)if(other.id!=r.id && cell.Overlaps(other))return "volume "+other.id+" below";
-        // A way out: the ladder's landing on the rim, toward the middle of the room, can be stood on and walked from.
+        // A way out: the climber's landing on the rim, toward the middle of the room, can be stood on and walked from.
         var mid=-c;mid.y=0;
         var n=Mathf.Abs(mid.x)/hx>Mathf.Abs(mid.z)/hz?new Vector3(Mathf.Sign(mid.x),0,0):new Vector3(0,0,Mathf.Sign(mid.z));
         var exit=room.TransformPoint(c+n*((Mathf.Abs(n.x)>0?hx:hz)+.56f));
-        if(!TrapAnchors.Support(exit,out float ey,.4f,.4f) || !TrapAnchors.Headroom(new Vector3(exit.x,ey,exit.z),.4f,1.8f))return "no landing for the ladder";
-        if(!TrapAnchors.Walk(exit,room.position,2))return "no walk from the ladder to the room";
+        if(!TrapAnchors.Support(exit,out float ey,.4f,.4f) || !TrapAnchors.Headroom(new Vector3(exit.x,ey,exit.z),.4f,1.8f))return "no landing for a climber";
+        if(!TrapAnchors.Walk(exit,room.position,2))return "no walk from the landing to the room";
         // The clue can be seen from an approach: from at least one doorway at eye height.
         bool seen=false;
         foreach(var p in ports)if(TrapAnchors.Sight(p+Vector3.up*1.6f,world+Vector3.up*.08f)){seen=true;break;}
