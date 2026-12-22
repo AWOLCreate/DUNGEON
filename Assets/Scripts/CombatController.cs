@@ -571,7 +571,7 @@ public sealed partial class CombatController : MonoBehaviour
         return !weapon?"Punch":heavy?"Heavy":"Slash";
     }
     // The same, for the eye: an effect of the book for each kind of body.
-    public static string Matter(Health body)=>!body || !body.TryGetComponent<MonsterBrain>(out var m) || !m.data?"flesh":m.data.tribe switch
+    public static string Matter(Health body)=>body && body.TryGetComponent<KistaSovereign>(out _)?"metal":!body || !body.TryGetComponent<MonsterBrain>(out var m) || !m.data?"flesh":m.data.tribe switch
     {
         Tribe.Brute=>"stone",
         Tribe.Sentinel or Tribe.Colossus or Tribe.Knight=>"metal",
