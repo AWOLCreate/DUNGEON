@@ -34,7 +34,7 @@ def cast(n, r):
     return g * .05 - p * .22 + s * .16, g * .25 - p * 1.2 - s * .3, 1.3, -p * .25 + g * .03 + s * .1, p * .55, '4d7a68'
 def forged(n, r):
     g = noise(n, 90, 400, r); h = noise(n, 18, 40, r); p = spots(n, 900, 1.5, 5, r); s = scratches(n, 120, 90, r)
-    return g * .05 + h * .02 - p * .18 + s * .2, h * .22 + g * .15 - p * 1.0 - s * .25, 1.4, -p * .25 + g * .03 + s * .12, p * .6, '5c3c28'
+    return g * .05 + h * .02 - p * .18 + s * .2, h * .22 + g * .15 - p * 1.0 - s * .25, 1.4, -p * .25 + g * .03 + s * .12, p * .4, '5c4030'
 def brushed(n, r):
     g = noise(n, 60, 500, r, (.12, 1)); p = spots(n, 420, 1.2, 3.2, r); s = scratches(n, 260, 150, r)
     return g * .035 - p * .25 + s * .1, g * .14 - p * .9 - s * .3, .9, g * .035 - p * .25 - s * .05, p * .4, '4a3c22'

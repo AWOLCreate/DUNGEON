@@ -1,23 +1,20 @@
 # The sealed mechanism: a free-standing round vault with working clockwork, every moving part its own object.
-#   python Art/SealedMechanism/textures.py        (once: writes Textures/)
-#   python Art/SealedMechanism/sealed.py          (or: blender -b -P Art/SealedMechanism/sealed.py)   writes the FBX and motion.json
+# Made by this code alone: solid.py is the geometry kit, tracer.cpp the ray work. No modelling program is used.
+#   python Art/SealedMechanism/textures.py      once: writes Textures/
+#   python Art/SealedMechanism/sealed.py        writes SealedMechanism.obj, SealedMechanism.mtl and motion.json
 #   check.py measures meshing and clipping, preview.py draws the pictures; both load this file.
-# Needs numpy and shapely beside bpy. Metres, Blender z up, origin at the floor's centre, cog sockets toward -y (Unity +z).
-import bpy, bmesh, json, os, sys, random
-import numpy as np
-from math import sin, cos, tan, pi, radians as rad, degrees as deg, atan, atan2, acos, sqrt, hypot, floor
-from mathutils import Vector as V, Matrix
-from mathutils.geometry import tessellate_polygon, delaunay_2d_cdt
-from shapely.geometry import Polygon, LineString, Point, box as rect
-from shapely.geometry.polygon import orient
+# Needs numpy, shapely, Pillow and g++. Metres, z up, x right, origin at the floor's centre, cog sockets toward -y (Unity +z).
+import json, os, sys, random
+from math import tan, radians as rad, degrees as deg, atan, atan2, acos, floor
+from shapely.geometry import LineString, box as rect
 from shapely.ops import unary_union
 from shapely import affinity
-here = os.path.dirname(os.path.abspath(__file__))
+from solid import *
+import solid
 PAL = {k: v for k, v in json.load(open(os.path.join(here, 'palette.json'))).items() if k[0] != '_'}
-MATS = list(PAL); STONE, BRONZE, IRON, BRASS, STEEL = range(5)
-METRES = [PAL[k]['metres'] for k in MATS]
+MATS = list(PAL); STONE, BRONZE, IRON, BRASS, STEEL = range(5); Part.metres = [PAL[k]['metres'] for k in MATS]; Part.rnd = random.Random(77)
 
-# ---- Mesh building -------------------------------------------------------------------------------------------------------
+# ---- Frames and outlines -------------------------------------------------------------------------------------------------
 # A frame maps local (u, v, w) to the world and is right-handed: a shape is drawn in (u, v) and pushed along w.
 def zframe(x=0, y=0, z=0, a=0):
     c, s = cos(a), sin(a); return lambda u, v, w: (x + c * u - s * v, y + s * u + c * v, z + w)
@@ -30,117 +27,6 @@ def radial(a, z=0, r=0):                       # looking at the axis from outsid
 def tangent(a, r, z):                          # axis along the rim: w tangent, u outward... kept right-handed
     c, s = cos(a), sin(a); return lambda u, v, w: (c * (r + v) - s * w, s * (r + v) + c * w, z + u)
 
-class Part:
-    def __init__(self, name, pivot=(0, 0, 0)): self.name, self.pivot = name, V(pivot); self.v, self.f, self.m, self.uv = [], [], [], []
-    def add(self, verts, faces, mat, uvs=None, flat=None):
-        """uvs: one (u, v) per corner per face; otherwise boxes are mapped in the unrolled space `flat`."""
-        key, idx = {}, []
-        for p in verts:
-            k = tuple(round(c * 2e6) for c in p)
-            if k not in key: key[k] = len(self.v); self.v.append(tuple(p))
-            idx.append(key[k])
-        flat = flat or verts; k = 1 / METRES[mat]; ox, oy = random.random(), random.random()
-        for fi, f in enumerate(faces):
-            g = [idx[i] for i in f]; keep = [i for i in range(len(g)) if g[i] != g[i - 1]]
-            if len({g[i] for i in keep}) < 3: continue
-            if uvs: uv = [uvs[fi][i] for i in keep]; uv = [(a * k + ox, b * k + oy) for a, b in uv]
-            else:
-                ps = [V(flat[f[i]]) for i in range(len(f))]; n = V()
-                for a, b in zip(ps, ps[1:] + ps[:1]): n += a.cross(b)
-                ax = max(range(3), key=lambda i: abs(n[i])); q = [((p.y, p.z), (p.x, p.z), (p.x, p.y))[ax] for p in ps]
-                uv = [(q[i][0] * k + ox, q[i][1] * k + oy) for i in keep]
-            self.f.append([g[i] for i in keep]); self.m.append(mat); self.uv.append(uv)
-    def slab(self, region, w0, w1, frame, mat, bevel=.002, seg=1, back=True, bevel_back=True, caps=True, near=False):
-        """A flat shape with holes, pushed from w0 to w1, its edges rounded."""
-        loops = region if isinstance(region, list) else rings(region)
-        if LOD: bevel = 0; seg = 0
-        for one in ([loops] if isinstance(region, list) else loops):
-            steps = [(bevel * (1 - sin(i / seg * pi / 2)), bevel * (1 - cos(i / seg * pi / 2))) for i in range(seg, -1, -1)] if bevel else [(0, 0)]
-            # steps run from the wall (no inset, full depth in) to the cap (inset, at the surface)
-            steps = [(b_, a_) for a_, b_ in steps][::-1] if bevel else steps
-            rows = []
-            if bevel and bevel_back: rows += [(i, w0 + d) for i, d in steps[::-1]]
-            else: rows += [(0, w0)]
-            rows += [(i, w1 - d) for i, d in steps]
-            verts, flat, faces, start = [], [], [], []
-            for loop in one:
-                n = len(loop); base = len(verts); start.append((base, n)); nrm = mitres(loop)
-                for ins, w in rows:
-                    for (x, y), (nx, ny) in zip(loop, nrm): p = (x + nx * ins, y + ny * ins, w); flat.append(p); verts.append(frame(*p))
-                for r in range(len(rows) - 1):
-                    for i in range(n): j = (i + 1) % n; a = base + r * n; faces.append((a + i, a + j, a + n + j, a + n + i))
-            for r, flip in ((len(rows) - 1, False), (0, True)):
-                if flip and not back: continue
-                if not caps: continue
-                ix = [b + r * n + i for b, n in start for i in range(n)]
-                tris = fill([[flat[b + r * n + i][:2] for i in range(n)] for b, n in start]) if near else tessellate_polygon([[V((flat[b + r * n + i][0], flat[b + r * n + i][1], 0)) for i in range(n)] for b, n in start])
-                for t in tris:
-                    a, b_, c = [ix[k] for k in t]; A, B, C = flat[a], flat[b_], flat[c]; s = (B[0] - A[0]) * (C[1] - A[1]) - (B[1] - A[1]) * (C[0] - A[0])
-                    if abs(s) < 1e-12: continue
-                    faces.append((a, b_, c) if (s > 0) != flip else (a, c, b_))
-            self.add(verts, faces, mat, flat=flat)
-    def lathe(self, prof, frame, mat, seg=24, a0=0, a1=2 * pi, closed=False):
-        """prof: (r, h) running anticlockwise (out along the bottom, up the outside, back along the top)."""
-        seg = max(6, int(seg * (.36 if LOD else .72))) if seg >= 12 else (6 if LOD else seg)
-        if LOD and len(prof) > 7 and not closed: prof = [prof[0]] + prof[1:-1][::2] + [prof[-1]]
-        full = abs(a1 - a0 - 2 * pi) < 1e-6; prof = list(prof) + ([prof[0]] if closed else []); n = len(prof); L = [0]
-        for p, q in zip(prof, prof[1:]): L.append(L[-1] + hypot(q[0] - p[0], q[1] - p[1]))
-        rm = max(p[0] for p in prof); verts, faces, uvs = [], [], []
-        for i in range(seg + 1):
-            a = a0 + (a1 - a0) * (i % seg if full else i) / seg
-            verts += [frame(r * cos(a), r * sin(a), h) for r, h in prof]
-        for i in range(seg):
-            for j in range(n - 1):
-                faces.append((i * n + j, (i + 1) * n + j, (i + 1) * n + j + 1, i * n + j + 1)); s0, s1 = (a1 - a0) * i / seg * rm, (a1 - a0) * (i + 1) / seg * rm
-                uvs.append(((s0, L[j]), (s1, L[j]), (s1, L[j + 1]), (s0, L[j + 1])))
-        self.add(verts, faces, mat, uvs)
-        if not full and closed:
-            for i, fl in ((0, False), (seg, True)):
-                ix = [i * n + j for j in range(n - 1)]; self.add(verts, [ix if fl else ix[::-1]], mat)
-    def tube(self, path, mat, seg=8):
-        """path: (x, y, z, radius); round ends."""
-        if LOD: seg = max(5, seg // 2)
-        P = [V(p[:3]) for p in path]; verts, faces = [], []; up = V((0, 0, 1)) if abs((P[1] - P[0]).normalized().z) < .9 else V((1, 0, 0))
-        for i, p in enumerate(P):
-            d = (P[min(i + 1, len(P) - 1)] - P[max(i - 1, 0)]).normalized(); a = d.cross(up).normalized(); b = d.cross(a)
-            verts += [tuple(p + (a * cos(k * 2 * pi / seg) + b * sin(k * 2 * pi / seg)) * path[i][3]) for k in range(seg)]
-        for i in range(len(P) - 1):
-            for k in range(seg): j = (k + 1) % seg; faces.append((i * seg + k, i * seg + j, (i + 1) * seg + j, (i + 1) * seg + k))
-        faces.append(tuple(range(seg))[::-1]); faces.append(tuple(range((len(P) - 1) * seg, len(P) * seg))); self.add(verts, faces, mat)
-    def make(self):
-        me = bpy.data.meshes.new(self.name); p = self.pivot
-        me.from_pydata([(x - p.x, y - p.y, z - p.z) for x, y, z in self.v], [], self.f)
-        used = sorted(set(self.m)); slot = {m: i for i, m in enumerate(used)}
-        for m in used: me.materials.append(material(m))
-        me.polygons.foreach_set('material_index', [slot[m] for m in self.m]); me.polygons.foreach_set('use_smooth', [True] * len(self.f))
-        uv = me.uv_layers.new(name='UVMap'); uv.data.foreach_set('uv', [c for f in self.uv for q in f for c in q])
-        me.update(); me.set_sharp_from_angle(angle=rad(50)); o = bpy.data.objects.new(self.name, me); bpy.context.scene.collection.objects.link(o); o.location = p
-        w = o.modifiers.new('W', 'WEIGHTED_NORMAL'); w.keep_sharp = True; w.weight = 60; t = o.modifiers.new('T', 'TRIANGULATE'); t.keep_custom_normals = True
-        done = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); o.modifiers.clear(); o.data = done; done.name = self.name; bpy.data.meshes.remove(me)
-        return o
-
-def fill(loops):
-    """Triangles that join neighbouring points only, for shapes about to be bent round the drum."""
-    p = [V(q) for l in loops for q in l]; e, b = [], 0
-    for l in loops: e += [(b + i, b + (i + 1) % len(l)) for i in range(len(l))]; b += len(l)
-    v, _, t, orig, *_r = delaunay_2d_cdt(p, e, [], 0, 1e-7); shape = Polygon(loops[0], loops[1:]).buffer(0)
-    own = [o[0] if o else min(range(len(p)), key=lambda k: (p[k] - v[i]).length) for i, o in enumerate(orig)]
-    return [[own[i] for i in q] for q in t if shape.contains(Point(*(sum((v[i] for i in q), V((0, 0))) / 3)))]
-def rings(g):
-    out = []
-    for p in (g.geoms if hasattr(g, 'geoms') else [g]):
-        if p.geom_type != 'Polygon' or p.area < 1e-7: continue
-        p = orient(p); out.append([clean(r.coords) for r in [p.exterior] + list(p.interiors)])
-    return out
-def clean(c):
-    c = [tuple(p[:2]) for p in c][:-1]; return [p for i, p in enumerate(c) if hypot(p[0] - c[i - 1][0], p[1] - c[i - 1][1]) > 2e-4]
-def mitres(loop):
-    n = len(loop); out = []
-    for i in range(n):
-        (ax, ay), (bx, by), (cx, cy) = loop[i - 1], loop[i], loop[(i + 1) % n]; l0, l1 = hypot(bx - ax, by - ay) or 1, hypot(cx - bx, cy - by) or 1
-        n0, n1 = (-(by - ay) / l0, (bx - ax) / l0), (-(cy - by) / l1, (cx - bx) / l1); d = 1 + n0[0] * n1[0] + n0[1] * n1[1]; d = max(d, .35)
-        out.append(((n0[0] + n1[0]) / d, (n0[1] + n1[1]) / d))
-    return out
 def polar(r, a): return (r * cos(a), r * sin(a))
 def circle(r, n=None, x=0, y=0, hole=False):
     n = n or 24
@@ -160,20 +46,6 @@ def densify(g, ds):
     return Polygon(go([p[:2] for p in g.exterior.coords]), [go([p[:2] for p in r.coords]) for r in g.interiors])
 def hump(r, w, h=0):     # a rivet, low dome
     return [(r, h), (r * .72, h + w * .8), (0, h + w)]
-
-def material(i):
-    k = MATS[i]; m = bpy.data.materials.get(k)
-    if m: return m
-    p = PAL[k]; m = bpy.data.materials.new(k); m.use_nodes = True; nt = m.node_tree; b = nt.nodes['Principled BSDF']
-    def tex(s, non):
-        t = nt.nodes.new('ShaderNodeTexImage'); t.image = bpy.data.images.load(os.path.join(here, 'Textures', k + s + '.png'), check_existing=True)
-        if non: t.image.colorspace_settings.name = 'Non-Color'
-        return t
-    c, n, g = tex('', False), tex('_N', True), tex('_M', True); g.image.alpha_mode = 'CHANNEL_PACKED'
-    nt.links.new(c.outputs[0], b.inputs['Base Color']); nm = nt.nodes.new('ShaderNodeNormalMap'); nm.inputs[0].default_value = .8
-    nt.links.new(n.outputs[0], nm.inputs[1]); nt.links.new(nm.outputs[0], b.inputs['Normal']); nt.links.new(g.outputs[0], b.inputs['Metallic'])
-    inv = nt.nodes.new('ShaderNodeMath'); inv.operation = 'SUBTRACT'; inv.inputs[0].default_value = 1; nt.links.new(g.outputs[1], inv.inputs[1]); nt.links.new(inv.outputs[0], b.inputs['Roughness'])
-    return m
 
 # ---- Gearing -------------------------------------------------------------------------------------------------------------
 M = .019; ALPHA = rad(25); ADD, DED, LASH = .88 * M, 1.12 * M, .075 * M     # one module for every wheel
@@ -205,10 +77,10 @@ def windows(r0, r1, n, spoke, corner=.012, turn=0, fine=False):
         if g.area > 1e-5: out.append(clean(orient(g).exterior.coords)[::-1])
     return out
 def circle_(r, n): return [(r * cos(i * 2 * pi / n), r * sin(i * 2 * pi / n)) for i in range(n)]
-def wheel(p, z, fr, w, t, mat, bore, spokes=5, spoke=.02, rim=.02, hub=.035, hubmat=None, trim=True, hubup=.008, hubdown=.006, seg=1, bevel=.0022, n=2, bb=False):
+def wheel(p, z, fr, w, t, mat, bore, spokes=5, spoke=.02, rim=.02, hub=.035, hubmat=None, trim=True, hubup=.008, hubdown=.006, bevel=.0022, n=2, bb=False):
     """A toothed wheel centred on w, t thick, on its own shaft hole."""
     r = z * M / 2; root = r - DED; rin = root - rim; holes = windows(hub * 1.02, rin, spokes, spoke) if spokes and not LOD else []
-    p.slab([outline(z, n=n)] + ([circle(bore, 14, hole=True)] if bore > .02 else []) + holes, w - t / 2, w + t / 2, fr, mat, bevel, seg, bevel_back=bb)
+    p.slab([outline(z, n=n)] + ([circle(bore, 14, hole=True)] if bore > .02 else []) + holes, w - t / 2, w + t / 2, fr, mat, bevel, bevel_back=bb)
     if trim and not LOD and rin > .05:
         a, b = w - t / 2 - .003, w + t / 2 + .003; p.lathe([(rin + rim * .2, a), (root - rim * .2, a), (root - rim * .2, b), (rin + rim * .2, b)], fr, mat, 40, closed=True)
     a, b = w - t / 2 - hubdown, w + t / 2 + hubup
@@ -291,10 +163,8 @@ def base():
     for c0, c1 in zip(cuts, cuts[1:]): piece += rings(lining.intersection(rect(c0, 0, c1, 2)))
     for loops in piece:
         for face, w, fl in (('out', .764 if not LOD else .782, 0), ('in', .68, 1)):
-            for t in tessellate_polygon([[V((x, y, 0)) for x, y in l] for l in loops]):
-                P = [[q for l in loops for q in l][k] for k in t]; ar = (P[1][0] - P[0][0]) * (P[2][1] - P[0][1]) - (P[1][1] - P[0][1]) * (P[2][0] - P[0][0])
-                if abs(ar) < 1e-10: continue
-                if (ar > 0) == bool(fl): P = P[::-1]
+            for t in fill(loops):
+                P = [[q for l in loops for q in l][k] for k in t]; P = P[::-1] if fl else P
                 p.add([bent(WALL)(x, y, w) for x, y in P], [(0, 1, 2)], STONE, [[(x, y) for x, y in P]])
     for o in opens:     # the depth of each opening
         c = clean(orient(densify(o, (cuts[1] - cuts[0]))).exterior.coords); n = len(c)
@@ -310,15 +180,15 @@ def base():
                 g = q.intersection(rect(xs[i], z0, xs[i + 1], z1)).buffer(-.0028, join_style='mitre')
                 for h in (g.geoms if hasattr(g, 'geoms') else [g]):
                     if h.area < .0006: continue
-                    p.slab(densify(h.simplify(.0005), ds), .762, .7815 + R.uniform(-.003, .0035), bent(WALL), STONE, near=True, bevel=R.uniform(.006, .010), back=False, bevel_back=False)
+                    p.slab(densify(h.simplify(.0005), ds), .762, .7815 + R.uniform(-.003, .0035), bent(WALL), STONE, R.uniform(.006, .010), back=False, bevel_back=False)
     for o in opens:
         f = bent(WALL)
-        p.slab(densify(o.buffer(.040, join_style='mitre').difference(o.buffer(-.004, join_style='mitre')), ds), .752, .790, f, BRONZE, near=True, bevel=.004, back=False, bevel_back=False)
-        if not LOD: p.slab(densify(o.buffer(.026, join_style='mitre').difference(o.buffer(.008, join_style='mitre')), ds), .788, .797, f, BRONZE, near=True, bevel=.003, back=False, bevel_back=False)
-        x = o.centroid.x; p.slab(densify(rect(x - .262, .428, x + .262, .464), ds), .76, .812, f, BRONZE, near=True, bevel=.006)      # sill
+        p.slab(densify(o.buffer(.040, join_style='mitre').difference(o.buffer(-.004, join_style='mitre')), ds), .752, .790, f, BRONZE, .004, back=False, bevel_back=False)
+        if not LOD: p.slab(densify(o.buffer(.026, join_style='mitre').difference(o.buffer(.008, join_style='mitre')), ds), .788, .796, f, BRONZE, 0, back=False, bevel_back=False)
+        x = o.centroid.x; p.slab(densify(rect(x - .262, .428, x + .262, .464), ds), .76, .812, f, BRONZE, .006)      # sill
         p.slab(affinity.translate(Polygon([(-.024, 1.216), (.024, 1.216), (.032, 1.292), (-.032, 1.292)]), x, 0), .77, .812, f, BRONZE, .005)         # keystone
     for z, h in ((.345, .040), (1.362, .044)):     # iron hoops
-        p.slab(densify(rect(s(A0) + .01, z - h / 2, s(A1) - .01, z + h / 2), ds), .77, .794, bent(WALL), IRON, near=True, bevel=.004, back=False, bevel_back=False)
+        p.slab(densify(rect(s(A0) + .01, z - h / 2, s(A1) - .01, z + h / 2), ds), .77, .794, bent(WALL), IRON, .004, back=False, bevel_back=False)
         if not LOD:
             for k in range(16): a = A0 + 4 + k * (A1 - A0 - 8) / 15; p.lathe(hump(.0095, .008), radial(rad(a), z, .7935), IRON, 6)
     # The floor and roof of the clock room, the core's shaft, and the bearings of the upright shafts
@@ -511,14 +381,20 @@ def core():
         if not LOD: p.lathe([(0, -.009), (.0065, -.0065), (.009, 0), (.0065, .0065), (0, .009)], zframe(q[0], q[1], q[2]), BRASS, 7)
     return p
 
-def build(lod=0):
+def build(lod=0, cull=True):
+    """Every part, near (0) or far (1). cull: triangles no eye could ever reach, in any pose, are left out of the parts nobody holds."""
     global LOD
-    LOD = lod; random.seed(77); parts = [base(), cog()] + gears() + [escapement(), pendulum()] + dials() + [bolt(k) for k in range(6)] + [petal(k) for k in range(8)] + [core()]
-    objs = {}
-    for p in parts:
-        n = p.name; o = p.make(); o.name = n + ('_LOD1' if lod else ''); o.data.name = o.name; objs[n] = o
-    return objs
-LOD = 0
+    LOD = Part.lod = lod; Part.rnd = random.Random(77); S = {p.name: p.done() for p in [base(), cog()] + gears() + [escapement(), pendulum()] + dials() + [bolt(k) for k in range(6)] + [petal(k) for k in range(8)] + [core()]}
+    PIVOT.update({k: tuple(o.pivot) for k, o in S.items()})
+    if cull:
+        for k in ['Base', 'RingOuter', 'RingInner', 'Core'] + ['Gear' + g for g in 'ABCDEFGHIJKLM']:
+            o = S[k]; see = np.zeros(len(o.f), np.uint8)
+            for t, cogs in ((0, False), (2.2, True), (4.4, True), (5.0, True), (6, True)) if k[0] != 'G' else [(0, False)] + [(1.6 + .137 * i, i % 3 > 0) for i in range(13)]:
+                P = pose(t); rest_ = [S[p].corners(m) for n, (p, m) in P.items() if p != k and (cogs or p != 'Cog')] + ([S['Base'].corners()] if k != 'Base' else []); me = o.corners(P[k][1] if k in P else None)
+                a = np.ascontiguousarray(np.concatenate([me] + rest_), np.float32); lib().seen(ptr(a), len(a), 0, len(me), 90, ptr(see))
+            HIDDEN[k + '_LOD1' * lod] = o.keep(see > 0) and int((see == 0).sum())
+    return S
+LOD = 0; PIVOT, HIDDEN = {}, {}
 
 # ---- Motion --------------------------------------------------------------------------------------------------------------
 T_SEAT = [(0., .55), (.25, .80), (.5, 1.05)]; T_TRAIN = (1.05, 3.75); T_BOLT = 3.45; T_PETAL = (4.0, 5.15); T_CORE = (4.75, 6.0); DURATION = 6.0
@@ -531,7 +407,7 @@ def tick(t):       # the escape wheel moves half a tooth each time the pendulum 
 def pose(t):
     """Every moving instance at time t: name -> (part, matrix that carries the rest mesh, already at its pivot, into place)."""
     out = {}
-    def turn(name, part, piv, axis, a, off=(0, 0, 0)): out[name] = (part, Matrix.Translation(V(piv) + V(off)) @ Matrix.Rotation(rad(a), 4, V(axis)))
+    def turn(name, part, piv, axis, a, off=(0, 0, 0)): out[name] = (part, turning(axis, rad(a), V(piv) + V(off)))
     FY, UP = (0, -1, 0), (0, 0, 1); th = drive(t)
     for i, (x, z) in enumerate(SOCKET): turn('Cog%d' % (i + 1), 'Cog', (x, -PLANE, z), FY, deg(rest['Cog%d' % (i + 1)]) + th * ratio['Cog%d' % (i + 1)], (0, -.14 * (1 - ease(t, *T_SEAT[i])), 0))
     for k in 'ABCDE': turn('Gear' + k, 'Gear' + k, PIVOT['Gear' + k], FY, th * ratio[k])
@@ -541,10 +417,9 @@ def pose(t):
     for k in range(6): a = rad(90 + 60 * k); d = BOLT_TRAVEL * ease(t, T_BOLT + .08 * k, T_BOLT + .08 * k + .35); turn('Bolt%d' % (k + 1), 'Bolt%d' % (k + 1), PIVOT['Bolt%d' % (k + 1)], UP, 0, (d * cos(a), d * sin(a), 0))
     for k in range(8): a = rad(-90 + 45 * k); turn('Petal%d' % (k + 1), 'Petal%d' % (k + 1), PIVOT['Petal%d' % (k + 1)], (-sin(a), cos(a), 0), PETAL_OPEN * ease(t, *T_PETAL))
     turn('Core', 'Core', PIVOT['Core'], UP, 0, (0, 0, CORE_RISE * ease(t, *T_CORE))); return out
-PIVOT = {}
 def motion():
     def R(v, n=5): return [round(float(c), n) + 0. for c in v]
-    def U(v): return R((-v[0], v[2], -v[1]))             # a point or a slide, Blender to Unity
+    def U(v): return R((-v[0], v[2], -v[1]))             # a point or a slide, ours to Unity
     def UA(v): return R((v[0], -v[2], v[1]))             # a turning axis: the same positive degrees in Quaternion.AngleAxis
     def part(name, kind, axis=None, **k):
         d = dict(kind=kind, pivot=R(PIVOT[name]), pivotUnity=U(PIVOT[name]))
@@ -566,19 +441,17 @@ def motion():
     ev += [dict(start=round(T_BOLT + .08 * k, 3), end=round(T_BOLT + .08 * k + .35, 3), part='Bolt%d' % (k + 1), action='slide', to=BOLT_TRAVEL) for k in range(6)]
     ev += [dict(start=T_PETAL[0], end=T_PETAL[1], part='Petal1-8', action='hinge', to=PETAL_OPEN), dict(start=T_CORE[0], end=T_CORE[1], part='Core', action='slide', to=CORE_RISE)]
     return dict(about='Sealed mechanism motion. Distances in metres, angles in degrees, times in seconds.',
-        convention=dict(blender='x right, y back, z up; sockets face -y. A positive angle is right-handed (anticlockwise seen with the axis pointing at you).',
-            unity='pivotUnity, slides and axisUnity are ready to use in the imported FBX: sockets face +z. localRotation = restRotation * Quaternion.AngleAxis(angle, axisUnity) with the same signed angle. Unity = (-x, z, -y) for points; axisUnity already carries the handedness flip.',
+        convention=dict(model='x right, y back, z up; sockets face -y. A positive angle is right-handed (anticlockwise seen with the axis pointing at you).',
+            unity='pivotUnity, slides and axisUnity are ready to use as they stand: sockets face +z. SealedMechanism.obj is already in these axes. localRotation = Quaternion.AngleAxis(angle, axisUnity) with the same signed angle. Unity = (-x, z, -y) for points; axisUnity already carries the handedness flip.',
             ratio='angle = drive * ratio, where drive is the angle of GearA. Every part except Cog is modelled in its resting phase, so all angles are 0 at rest.'),
         ease='smoothstep x*x*(3-2x) on every event', duration=DURATION, drive=dict(part='GearA', degrees=round(DRIVE, 4)), beforeRepair='Only Escapement and Pendulum move.', module=M, pressureAngle=25, parts=P, timeline=ev, meshes=TRAIN)
 
-def tris(o): return sum(len(p.vertices) - 2 for p in o.data.polygons)
-def fresh(lod=0):
-    bpy.ops.wm.read_factory_settings(use_empty=True); o = build(lod); PIVOT.update({k: tuple(v.location) for k, v in o.items()}); return o
 if __name__ == '__main__':
-    hi = fresh(); lo = build(1); used3 = lambda s: sum(tris(o) * (3 if k == 'Cog' else 1) for k, o in s.items())
-    for k in hi: print('SEALED %-11s %6d %6d' % (k, tris(hi[k]), tris(lo[k])))
-    print('SEALED TOTAL with three cogs: LOD0 %d  LOD1 %d' % (used3(hi), used3(lo)))
+    hi, lo = build(0), build(1); used3 = lambda S: sum(len(o.f) * (3 if k == 'Cog' else 1) for k, o in S.items())
+    for k in hi: print('SEALED %-11s %6d %6d' % (k, len(hi[k].f), len(lo[k].f)))
+    print('SEALED TOTAL with three cogs: near %d, far %d; hidden triangles left out: %s' % (used3(hi), used3(lo), HIDDEN))
+    for o in lo.values(): o.name += '_LOD1'
+    write_obj(os.path.join(here, 'SealedMechanism.obj'), list(hi.values()) + list(lo.values()), MATS, 'The sealed mechanism, written by sealed.py. Metres, Unity axes as they stand: left-handed, y up, cog sockets toward +z.\nEach object is one part (<part>, <part>_LOD1) with its points measured from its own pivot, unrotated; motion.json has the pivots (pivotUnity).\nCorners run so that cross(b - a, c - a) is the outward normal, as in a Unity Mesh.')
+    with open(os.path.join(here, 'SealedMechanism.mtl'), 'w', newline='\n') as o:
+        for k in MATS: o.write('newmtl %s\nKd 1 1 1\nmap_Kd Textures/%s.png\nmap_Bump Textures/%s_N.png\n\n' % (k, k, k))
     json.dump(motion(), open(os.path.join(here, 'motion.json'), 'w'), indent=1)
-    # As in Art/Cathedral, but the front already faces -y, which is Unity's +z, so no half turn
-    bpy.ops.object.select_all(action='SELECT')
-    bpy.ops.export_scene.fbx(filepath=os.path.join(here, 'SealedMechanism.fbx'), object_types={'MESH'}, bake_space_transform=True, add_leaf_bones=False, bake_anim=False, apply_scale_options='FBX_SCALE_ALL', path_mode='STRIP')

@@ -1,8 +1,8 @@
 {
  "about": "Sealed mechanism motion. Distances in metres, angles in degrees, times in seconds.",
  "convention": {
-  "blender": "x right, y back, z up; sockets face -y. A positive angle is right-handed (anticlockwise seen with the axis pointing at you).",
-  "unity": "pivotUnity, slides and axisUnity are ready to use in the imported FBX: sockets face +z. localRotation = restRotation * Quaternion.AngleAxis(angle, axisUnity) with the same signed angle. Unity = (-x, z, -y) for points; axisUnity already carries the handedness flip.",
+  "model": "x right, y back, z up; sockets face -y. A positive angle is right-handed (anticlockwise seen with the axis pointing at you).",
+  "unity": "pivotUnity, slides and axisUnity are ready to use as they stand: sockets face +z. SealedMechanism.obj is already in these axes. localRotation = Quaternion.AngleAxis(angle, axisUnity) with the same signed angle. Unity = (-x, z, -y) for points; axisUnity already carries the handedness flip.",
   "ratio": "angle = drive * ratio, where drive is the angle of GearA. Every part except Cog is modelled in its resting phase, so all angles are 0 at rest."
  },
  "ease": "smoothstep x*x*(3-2x) on every event",
