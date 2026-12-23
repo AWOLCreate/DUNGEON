@@ -31,8 +31,9 @@ public static class FirstPersonCheck
     const int Layer=31;
     // The palm lies on the handle; past this it holds air.
     public const float HoldGap=.015f;
-    // A wrist holds 70 degrees at rest, is thrown a little further in a blow and further still as the blow runs out; a body leans 15 cm into one.
-    const float WristMost=70,WristBlow=75,WristAfter=85,LeanMost=.15f,EdgeMost=35;
+    // How far a wrist is bent, as a share of what is easy for it (1: 48 degrees to the palm, 55 to the back, 25 to the thumb, 45 to the little finger): at rest, going into
+    // a blow, in it, and as it runs out; a body leans 15 cm into one.
+    const float WristMost=1.1f,WristInto=1.3f,WristBlow=1.6f,WristAfter=1.6f,LeanMost=.15f,EdgeMost=35;
     // One frame at 60 a second. The fastest hands there are, a boxer's, go about 9 metres a second: 15 cm. A quick sword is turned about
     // 2700 degrees a second at the wrist: 45 degrees. More than that in one frame is a jump, not a movement.
     // A punch and the hand that lets an arrow go are meant to be quicker than the eye: up to 27 cm (16 metres a second).
@@ -299,9 +300,10 @@ public static class FirstPersonCheck
             }
             if(on || InPicture(own,arms.Bones[arm.hand]))
             {
-                bool blow=a!=null || where.EndsWith("after");float wrist=!blow?WristMost:a==null || c.Progress>a.active.y?WristAfter:WristBlow;
-                W("bent "+side,arm.wristBent,at);W(blow?"lean":"lean hold",arm.short_,$"{side} {at}");
-                if(arm.wristBent>wrist)Over($"{side} wrist {arm.wristBent:0} (over {wrist:0}) at {at}");
+                bool blow=a!=null || where.EndsWith("after");float wrist=!blow?where.StartsWith("into")?WristInto:WristMost:a==null || c.Progress>a.active.y?WristAfter:WristBlow;
+                W("bent "+side,arm.strain,at);W(blow?"lean":"lean hold",arm.short_,$"{side} {at}");
+                if(arm.strain>wrist && side=="right")Debug.Log($"FPTRACE {(c.Weapon?c.Weapon.name:"")} {at} wrist: {view.Trace}");
+                if(arm.strain>wrist)Over($"{side} wrist {arm.strain:0.00} (over {wrist:0.00}) at {at}");
                 if(arm.short_>LeanMost)Over($"{side} arm leans in {Cm(arm.short_)} cm at {at}");
             }
             // The arm stops at the shoulder: that end is never to be seen.
@@ -319,6 +321,7 @@ public static class FirstPersonCheck
             if(runs && lastCopy[s]==copy)
             {
                 float turn=Quaternion.Angle(lastTurn[s],q);W("turn",turn,$"{side} {at}");
+                if(turn>TurnMost && s==1)Debug.Log($"FPTRACE {(c.Weapon?c.Weapon.name:"")} {at} turn {turn:0}: {view.Trace}");
                 if(turn>TurnMost)Over($"{side} weapon turns {turn:0} degrees in a frame at {at}");
                 bool strikes=Time.time-floored>.12f && active && lastActive && a==lastBlow && (a.source==StrikeSource.LeftHand)==(s==0) && a.source is StrikeSource.Equipped or StrikeSource.LeftHand;
                 if(strikes)
@@ -327,7 +330,7 @@ public static class FirstPersonCheck
                     // Slower than this the blade is not cutting but stopping, and which way it goes means nothing.
                     if(kind==FirstPersonMove.Kind.Cut && swept.magnitude/dt>2)
                     {
-                        float off=Vector3.Angle(q*g.edge+lastTurn[s]*g.edge,swept);edges.Add(off);W("edge",off,at);
+                        float off=Vector3.Angle(q*g.edge+lastTurn[s]*g.edge,swept);edges.Add(off);if(off>EdgeMost && s==1)Debug.Log($"FPTRACE {(c.Weapon?c.Weapon.name:"")} {at} edge {off:0} at {swept.magnitude/dt:0.0}/s, lands {a.active.x:0.00}-{a.active.y:0.00}, {view.Trace}");W("edge",off,at);
                     }
                     if(kind==FirstPersonMove.Kind.Thrust && (tip-lastTip[s]).magnitude/dt>.8f)
                     {
@@ -466,13 +469,13 @@ public static class FirstPersonCheck
             }
             if(worst.ContainsKey("gap") || worst.ContainsKey("gap2"))
                 Ok(Good("palm"),$"{n}: every hand on a weapon is on its handle (its own hand at most {Cm(V("gap"))} cm beyond the handle"+(worst.ContainsKey("gap2")?$", the second hand {Cm(V("gap2"))} cm, free of it in {joinedFree} of {joinedSeen} frames":"")+")"+Bad("palm"));
-            Ok(Good("wrist"),$"{n}: no wrist is bent past {WristMost:0} degrees, {WristBlow:0} in a blow and {WristAfter:0} as it runs out (left {V("bent left"):0} at {At("bent left")}; right {V("bent right"):0} at {At("bent right")})"+Bad("wrist"));
+            Ok(Good("wrist"),$"{n}: no wrist is strained past {WristMost:0.0} (1: {FirstPersonArms.Little:0} degrees to the little finger, {FirstPersonArms.Thumb:0} to the thumb, {FirstPersonArms.Flex:0} to the palm or {FirstPersonArms.Back:0} back), {WristBlow:0.0} in a blow and {WristAfter:0.00} as it runs out (left {V("bent left"):0.00} at {At("bent left")}; right {V("bent right"):0.00} at {At("bent right")})"+Bad("wrist"));
             Ok(Good("leans in"),$"{n}: the body leans no further than {Cm(LeanMost)} cm into what an arm reaches for (in blows {Cm(V("lean"))} cm: {At("lean")}; otherwise {Cm(V("lean hold"))} cm: {At("lean hold")})"+Bad("leans in"));
             Ok(Good("open end"),$"{n}: the open end of neither arm comes into the picture ({V("open")*100:0}% of its rim at most{(V("open")>0?": "+At("open"):"")})"+Bad("open end"));
             Ok(Good("jumps") && Good("turns"),$"{n}: nothing jumps through {blows} blows, a string of them, steps, guard, feint and changes of weapon (hand {Cm(V("step"))} cm in a frame at most: {At("step")}; weapon {V("turn"):0} degrees: {At("turn")})"+Bad("jumps")+Bad("turns"));
             foreach(var s in new[]{"left","right"})if(V("bent "+s)>bentAll){bentAll=V("bent "+s);bentAt=$"{n} {s} {At("bent "+s)}";}
         }
-        Note($"the most any wrist was bent: {bentAll:0} degrees ({bentAt})");
+        Note($"the most any wrist was strained: {bentAll:0.00} ({bentAt})");
     }
 
     // ---- the fight without the view ----------------------------------------------------------------------------------------------

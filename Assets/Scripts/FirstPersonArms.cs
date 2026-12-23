@@ -35,7 +35,9 @@ public sealed class FirstPersonArms
         public float swivel;public bool settled;
         // Results, for whoever hangs something on the arm and for trials.
         public Vector3 elbowAt,wristAt,shoulderAt;public Quaternion handTurn=Quaternion.identity,foreTurn=Quaternion.identity,upperTurn=Quaternion.identity;
-        public float wristBent,short_;
+        public float wristBent,short_,rolled,strain,within,tuck;public Quaternion given=Quaternion.identity;
+        // The hand as it was asked for before it gave way: the elbow goes where that would be easiest, and the hand has less to give.
+        public Quaternion wish=Quaternion.identity;public bool wished;
         // Where a hand slipping round a handle was the frame before.
         // 1 at rest: the elbow then comes back to where it hangs, wherever the last blow left it.
         public float slantMost=20,calm;
@@ -133,6 +135,28 @@ public sealed class FirstPersonArms
         wrist=grip-turn*(at-a.wrist);
         return turn;
     }
+    // ---- The wrist -------------------------------------------------------------------------------------------------------------
+    // What a wrist does easily, degrees: closed on something it folds toward the palm and back some way, but tips sideways only a little, and further to the
+    // little finger's side than the thumb's. Strain is a bend measured against those four: 1 at the edge of what is easy.
+    public const float Flex=48,Back=55,Thumb=25,Little=45;
+    public static float Strain(Side a,Vector3 fore,Quaternion hand,out float flex,out float side)
+    {
+        // The hand is bent the other way from where the forearm lies in it.
+        var f=Quaternion.Inverse(hand)*fore.normalized;
+        flex=Mathf.Atan2(Vector3.Dot(f,a.back),Vector3.Dot(f,a.fingers))*Mathf.Rad2Deg;
+        side=-Mathf.Asin(Mathf.Clamp(Vector3.Dot(f,a.thumb),-1,1))*Mathf.Rad2Deg;
+        float x=flex/(flex>0?Flex:Back),y=side/(side>0?Thumb:Little);
+        return Mathf.Sqrt(x*x+y*y);
+    }
+    public static float Strain(Side a,Vector3 fore,Quaternion hand)=>Strain(a,fore,hand,out _,out _);
+    // The least turn that brings a hand within so much strain, the forearm staying where it is.
+    public static Quaternion Give(Side a,Vector3 fore,Quaternion hand,float limit)
+    {
+        float s=Strain(a,fore,hand,out float flex,out float side);if(s<=limit)return Quaternion.identity;
+        flex*=limit/s*Mathf.Deg2Rad;side*=limit/s*Mathf.Deg2Rad;
+        return Quaternion.FromToRotation(hand*((a.fingers*Mathf.Cos(flex)+a.back*Mathf.Sin(flex))*Mathf.Cos(side)-a.thumb*Mathf.Sin(side)),fore.normalized);
+    }
+    public static float Over(Side a,Vector3 fore,Quaternion hand,float limit)=>Quaternion.Angle(Quaternion.identity,Give(a,fore,hand,limit));
     // ---- The arm --------------------------------------------------------------------------------------------------------------
     static readonly float[] tries=MakeTries();
     static readonly float[] deeper={1.5f,2};
@@ -151,33 +175,38 @@ public sealed class FirstPersonArms
         var u=to/far;float cos=Mathf.Clamp((la*la+far*far-lb*lb)/(2*la*far),-1,1),ring=la*Mathf.Sqrt(1-cos*cos);
         var centre=shoulder+u*(la*cos);
         var down=Vector3.ProjectOnPlane(pole,u);if(down.sqrMagnitude<1e-4f)down=Vector3.ProjectOnPlane(Vector3.down,u);down.Normalize();
-        var line=hand*a.fingers;
+        var wish=a.wished?a.wish:hand;a.wished=false;
         float best=float.MaxValue,pick=0,soft=Mathf.Lerp(2600,1200,a.calm);
         foreach(float w in tries)
         {
             var elbow=centre+Quaternion.AngleAxis(w,u)*down*ring;var fore=(wrist-elbow)/lb;
-            float bent=Vector3.Angle(fore,line),cost=bent*bent/900+w*w/soft;
+            float bent=Strain(a,fore,wish),cost=bent*bent*3+w*w/soft;
             // Past what a wrist can do it is no longer a matter of taste.
-            if(bent>55)cost+=(bent-55)*.35f;
+            if(bent>.9f)cost+=(bent-.9f)*14;
             // An elbow in the picture is an arm across the picture.
             if(elbow.z>.05f){float up=elbow.y/(elbow.z*half.y)+1.25f;if(up>0)cost+=up*up*14;}
             // Nor may a forearm lie flat across the foot of it: the elbow hangs below the hand.
-            float flat=.15f-(wrist.y-elbow.y);if(flat>0)cost+=flat*flat*650;
+            float flat=.15f-(wrist.y-elbow.y);if(flat>0)cost+=flat*flat*Mathf.Lerp(260,650,a.calm);
             float roll=Roll(a,fore,elbow,shoulder,hand);
-            if(Mathf.Abs(roll)>95)cost+=(Mathf.Abs(roll)-95)*.06f;
+            if(Mathf.Abs(roll)>90)cost+=(Mathf.Abs(roll)-90)*.09f;
             if(cost<best){best=cost;pick=w;}
         }
         // Where the wrist is near its end the elbow is quick about it.
-        float hard=a.settled?Vector3.Angle(wrist-centre-Quaternion.AngleAxis(a.swivel,u)*down*ring,line):0;
-        a.swivel=a.settled?Mathf.Lerp(a.swivel,pick,1-Mathf.Exp(-Mathf.Lerp(13,45,Mathf.InverseLerp(62,76,hard))*dt)):pick;a.settled=true;
+        float hard=a.settled?Strain(a,wrist-centre-Quaternion.AngleAxis(a.swivel,u)*down*ring,wish):0;
+        bool ran=a.settled;
+        a.swivel=a.settled?Mathf.Lerp(a.swivel,pick,1-Mathf.Exp(-Mathf.Lerp(Mathf.Lerp(20,13,a.calm),45,Mathf.InverseLerp(1,1.3f,hard))*dt)):pick;a.settled=true;
         var at=centre+Quaternion.AngleAxis(a.swivel,u)*down*ring;
         Vector3 upper=(at-shoulder)/la,lower=(wrist-at)/lb;
         var crease=-(at-centre);if(crease.sqrMagnitude<1e-6f)crease=-down;
         a.upperTurn=Quaternion.LookRotation(upper,crease);
         var plain=Quaternion.LookRotation(lower,crease);
-        float turn=Roll(a,lower,at,shoulder,hand)+Middle(a);
+        // How far round the hand is, followed on from where it was; what a forearm cannot twist the whole arm turns with it, from the shoulder.
+        float round=Roll(a,lower,at,shoulder,hand);if(ran)round=a.rolled+Mathf.DeltaAngle(a.rolled,round);if(Mathf.Abs(round)>270)round-=360*Mathf.Sign(round);a.rolled=round;
+        float held=Mathf.Clamp(round*a.s,-100,90)*a.s;a.within=ran?Mathf.MoveTowards(a.within,held,900*dt):held;
+        var spin=Quaternion.AngleAxis(round-a.within,Vector3.forward);plain*=spin;a.upperTurn*=Quaternion.Slerp(Quaternion.identity,spin,.6f);
+        float turn=a.within+Middle(a);
         a.foreTurn=plain*Quaternion.AngleAxis(turn*.16f,Vector3.forward);
-        a.elbowAt=at;a.wristAt=wrist;a.shoulderAt=shoulder;a.handTurn=hand;a.wristBent=Vector3.Angle(lower,line);
+        a.elbowAt=at;a.wristAt=wrist;a.shoulderAt=shoulder;a.handTurn=hand;a.wristBent=Vector3.Angle(lower,hand*a.fingers);a.strain=Strain(a,lower,hand);
         Put(a.upper,a.upperTurn,shoulder);
         Put(a.lower,a.foreTurn,at);
         if(a.help>=0)Put(a.help,Quaternion.Slerp(a.upperTurn,a.foreTurn,.5f),at);
@@ -265,7 +294,7 @@ public sealed class FirstPersonArms
     {
         float k=1-Mathf.Exp(-rate*dt);
         for(int d=0;d<5;d++)for(int j=0;j<3;j++)a.bend[d,j]=Mathf.Lerp(a.bend[d,j],a.want[d,j],k);
-        a.spread[0]=Mathf.Lerp(a.spread[0],a.wantSpread,k);a.gather=Mathf.Lerp(a.gather,a.wantGather,k);a.turned=Mathf.Lerp(a.turned,a.wantTurned,k);a.under=Mathf.Lerp(a.under,a.wantUnder,1-Mathf.Exp(-2.5f*rate*dt));a.row=Mathf.Lerp(a.row,a.wantRow,k);
+        a.spread[0]=Mathf.Lerp(a.spread[0],a.wantSpread,k);a.gather=Mathf.Lerp(a.gather,a.wantGather,k);a.turned=Mathf.Lerp(a.turned,a.wantTurned,k);a.under=Mathf.Lerp(a.under,a.wantUnder,1-Mathf.Exp(-6*rate*dt));a.row=Mathf.Lerp(a.row,a.wantRow,k);
     }
     // ---- A fist ---------------------------------------------------------------------------------------------------------------------
     // Closes a hand on a handle as a hand does: all four fingers go round it together, each joint as far from its middle line as the finger is
