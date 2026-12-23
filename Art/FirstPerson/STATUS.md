@@ -1,3 +1,5 @@
+**2026-12-23:** the arms are now made by `forge/` (no Blender); see `forge/STATUS.md`. `body.py` and `armlib.py` still give their measures.
+
 # First-person arms: status
 
 **The hands are the body's own (2026-12-22, asked for by the person: "make the first person hands match the third person hands").** `body.py` (`BodyArm`) is the shape: the player body's hand and forearm at 3/4 of their size, broad palm, short round fingers, no nails, creases or tendons. It lies 1.3 mm from the body's surface on average, 7 mm at worst (in the web of the thumb). `sh b.sh build.py` builds it. Topology, weights and the cut of the skin are still `armlib.py`'s, so everything below about bones holds.
