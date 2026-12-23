@@ -64,7 +64,7 @@ light2 light3 heavy charge air parry draw aim sheathe lookdown lookup acts casts
 - Fist weapons are shown on the right hand only, as the body wears them.
 - The halberd only thrusts: that is its moveset, not the view's choice.
 - The torch, the lantern and the pickaxes are the game's own models and are plainer than the hands beside them.
-- Not tried in a built game, and not with two players.
+- Only started in a built game (camp, guild and dungeon load, no errors), not fought with by hand there, and not tried with two players.
 - Results on the final version: `Moves` 137 of 137, `Grips` 28 of 28, `Rates` 21 of 21, `Combat` 20 of 20, `Life` 22 of 22, `Scenes` 7 of 7,
   `GuardBowCheck` 27 of 27, `Cost` 5 of 6 (the garbage above; first use of a weapon 6 ms at most, 28 before). `Moves` and `Rates` were run in halves.
 - Two checks were changed along the way: the edge of a blade is not judged for 0.12 s after it strikes the floor, and `Rates` leaves out the
