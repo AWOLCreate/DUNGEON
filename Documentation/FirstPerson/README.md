@@ -48,7 +48,19 @@ Presentation only. When a blow starts, when it can land, what it costs and what 
 `FirstPersonSheet.Run` takes pictures of any weapon in any state (`-only`, `-group key|all`, `-states idle walk sprint crouch guard light
 light2 light3 heavy charge air parry draw aim sheathe lookdown lookup acts casts dodge suits special hurt`, `-armour`, `-outside` (with `-close`: at every moment, close about both hands), `-fov`, `-size`,
 `-outside`, `-measure`, `-singles`). `FirstPersonCheck` measures: `Combat` (the fight is the same with the view on, off and absent),
-`Moves` (wrists, jumps, reach, what covers the picture), `Rates`, `Life`, `Scenes`, `Cost`, `Grips` (how far each finger is from the handle, through three blows).
+`Moves` (wrists, jumps, reach, what covers the picture), `Rates`, `Life`, `Scenes`, `Cost`, `Grips` (how far each finger is from the handle, through three blows, and whether the
+hand is a closed fist: each knuckle bent 45 degrees or more, all within 40 of each other, no gap over 4 mm between fingers).
+`FirstPersonFist.Run` photographs a grip from five sides in about twenty seconds.
+
+## The fist
+
+The hand closes as one fist, not finger by finger (`FirstPersonArms.Closed`). Each finger is laid on a circle round the handle, the
+knuckles are drawn together (`Gather`), the short little finger's knuckle comes in under the palm until it reaches (`under`), and the
+thumb is searched for so that it lies over the forefinger. The handle lies deep in the palm (`Deep`, `PalmAt`) and square across it: hardly
+slanted at rest, more in a blow, most in a thrust (`Lay`). A diagonal handle opens the forefinger and spreads the hand, and the fingers then
+look like tentacles however well they touch. So blades are carried more upright at rest than they were. Handles are shown 11 to 14 mm in half
+thickness, and a knuckle bow is turned to the knuckles and set out over them (`FirstPersonGrip.Bow`). That is done to the view's own copy
+while the game runs: no model file is changed.
 
 ## Known limits
 
@@ -58,14 +70,12 @@ light2 light3 heavy charge air parry draw aim sheathe lookdown lookup acts casts
   frames a second. That doubles the view's own cost to 0.11 to 0.16 ms a frame.
 - A weapon is measured, and the fingers closed on it, beside the game (`FirstPersonGrip.Ready`, `Fingers`). A weapon never held before
   comes up a few frames later than a known one, and a hand keeps its nearest known shape until the exact one is ready.
-- The second hand's thumb is lifted over the handle while it goes from one bend to the next (`FirstPersonArms.Over`). For a frame or two of a
-  few cuts its middle is still level with the handle's surface, 1 mm under it at the most.
 - About one small piece of garbage every five frames is left while a blow recovers. Which step leaves it was not found.
 - Fist weapons are shown on the right hand only, as the body wears them.
 - The halberd only thrusts: that is its moveset, not the view's choice.
 - The torch, the lantern and the pickaxes are the game's own models and are plainer than the hands beside them.
 - Only started in a built game (camp, guild and dungeon load, no errors), not fought with by hand there, and not tried with two players.
-- Results on the final version: `Moves` 137 of 137, `Grips` 28 of 28, `Rates` 21 of 21, `Combat` 20 of 20, `Life` 22 of 22, `Scenes` 7 of 7,
-  `GuardBowCheck` 27 of 27, `Cost` 5 of 6 (the garbage above; first use of a weapon 6 ms at most, 28 before). `Moves` and `Rates` were run in halves.
+- Results on the final version: `Moves` 161 of 161, `Grips` 50 of 50, `Rates` 19 of 19, `Combat` 20 of 20, `Life` 22 of 22, `Scenes` 7 of 7,
+  `GuardBowCheck` 27 of 27, `Cost` 5 of 6 (the garbage above; first use of a weapon 11 ms at most). `Moves`, `Rates` and `Grips` were run in parts.
 - Two checks were changed along the way: the edge of a blade is not judged for 0.12 s after it strikes the floor, and `Rates` leaves out the
   jolt of striking the floor, whose moment is the strike's to say. `Grips` now also measures the second hand's thumb from the middle line.

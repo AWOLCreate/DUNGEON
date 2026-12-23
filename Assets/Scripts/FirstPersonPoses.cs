@@ -42,9 +42,9 @@ public sealed class ViewHandling
     // Where on the held part the weapon hand sits: metres down from its upper end, or up from its lower end when negative. NaN: where the body has it.
     public float seat=float.NaN;
     // How the handle slants across each palm, how far each hand is rolled round it, and the thickest a handle is shown.
-    public float slant=20,offSlant=16,roll,offRoll,most=.0175f;
+    public float slant=6,offSlant=6,roll,offRoll,most=.0175f;
     // The furthest it may come to slant as the weapon is reached out with.
-    public float lay=46;
+    public float lay=24;
     // 0 a dagger, 1 the heaviest: how much it lags, how deep it winds up, how long it takes to settle.
     public float weight=.35f;
     // A swing's hand travel (metres) and how far ahead it reaches when it lands.
@@ -61,60 +61,60 @@ public static class ViewHandlings
     public static readonly ViewHandling
     Sword=new(){name="sword",weight=.35f,arc=.22f,seat=.050f,
         low=P(.225f,-.232f,.47f, -.14f,.50f,.86f, -.62f,-.62f,.38f),
-        ready=P(.200f,-.168f,.47f, -.16f,.70f,.70f, -.74f,-.42f,.42f),
+        ready=P(.200f,-.176f,.47f, -.20f,.83f,.52f, -.74f,-.42f,.42f),
         guard=P(.185f,-.125f,.43f, -.80f,.54f,.26f, -.10f,-.72f,.62f).L(-.20f,-.24f,.36f, .35f,.85f,.1f, .25f,.35f,.9f).Rolled(42),
         sprint=P(.235f,-.205f,.44f, -.34f,.34f,.88f, -.45f,-.85f,.2f)},
-    Rapier=new(){name="rapier",weight=.2f,arc=.17f,reach=.12f,seat=.048f,slant=18,lay=28,rise=6,
+    Rapier=new(){name="rapier",weight=.2f,arc=.17f,reach=.12f,seat=.048f,slant=9,lay=32,rise=6,
         low=P(.225f,-.255f,.48f, -.12f,.34f,.93f, -.45f,-.85f,.2f),
-        ready=P(.19f,-.20f,.50f, -.17f,.36f,.92f, -.55f,-.75f,.25f),
+        ready=P(.19f,-.195f,.485f, -.20f,.77f,.60f, -.55f,-.75f,.25f),
         guard=P(.18f,-.10f,.44f, -.62f,.62f,.48f, .1f,-.5f,.85f).L(-.20f,-.24f,.36f, .35f,.85f,.1f, .25f,.35f,.9f),
         sprint=P(.235f,-.21f,.45f, -.28f,.28f,.92f, -.35f,-.9f,.1f)},
-    Dagger=new(){name="dagger",weight=.08f,arc=.23f,reach=.12f,seat=.046f,slant=16,most=.0145f,
+    Dagger=new(){name="dagger",weight=.08f,arc=.23f,reach=.12f,seat=.046f,most=.0145f,
         low=P(.225f,-.245f,.44f, -.30f,.55f,.78f, -.6f,-.6f,.3f),
-        ready=P(.185f,-.172f,.45f, -.34f,.62f,.71f, -.68f,-.45f,.45f),
+        ready=P(.185f,-.176f,.45f, -.34f,.76f,.55f, -.68f,-.45f,.45f),
         guard=P(.12f,-.10f,.40f, -.78f,.60f,.16f, .3f,.15f,.94f).L(-.18f,-.20f,.36f, .35f,.85f,.1f, .25f,.35f,.9f),
         sprint=P(.225f,-.205f,.41f, -.30f,.42f,.86f, -.5f,-.8f,.2f)},
-    Pair=new(){name="pair",pair=true,weight=.1f,arc=.21f,reach=.12f,seat=.046f,slant=16,offSlant=16,most=.0145f,
+    Pair=new(){name="pair",pair=true,weight=.1f,arc=.21f,reach=.12f,seat=.046f,most=.0145f,
         low=P(.225f,-.245f,.44f, -.28f,.55f,.78f, -.6f,-.6f,.3f).L(-.225f,-.255f,.42f, .28f,.55f,.78f, .6f,-.6f,.3f),
-        ready=P(.19f,-.175f,.43f, -.32f,.64f,.70f, -.68f,-.45f,.45f).L(-.185f,-.182f,.47f, .32f,.62f,.72f, .68f,-.45f,.45f),
+        ready=P(.19f,-.179f,.43f, -.32f,.77f,.55f, -.68f,-.45f,.45f).L(-.185f,-.186f,.47f, .32f,.76f,.57f, .68f,-.45f,.45f),
         guard=P(.095f,-.10f,.40f, -.66f,.74f,.12f, .35f,.15f,.92f).L(-.095f,-.115f,.42f, .66f,.74f,.12f, -.35f,.15f,.92f),
-        sprint=P(.225f,-.205f,.40f, -.28f,.40f,.87f, -.5f,-.8f,.2f).L(-.225f,-.215f,.43f, .28f,.40f,.87f, .5f,-.8f,.2f)},
-    Blunt=new(){name="blunt",weight=.5f,arc=.24f,seat=float.NaN,slant=14,rise=22,most=.0165f,
+        sprint=P(.225f,-.205f,.40f, -.28f,.60f,.75f, -.5f,-.8f,.2f).L(-.225f,-.215f,.43f, .28f,.64f,.71f, .5f,-.8f,.2f)},
+    Blunt=new(){name="blunt",weight=.5f,arc=.24f,seat=float.NaN,slant=5,rise=22,most=.0165f,
         low=P(.24f,-.262f,.47f, .02f,.62f,.78f, -.55f,-.62f,.5f),
         ready=P(.215f,-.195f,.47f, .02f,.86f,.51f, -.62f,-.38f,.66f),
         guard=P(.175f,-.125f,.42f, -.72f,.66f,.20f, .30f,.05f,.95f).L(-.20f,-.24f,.36f, .35f,.85f,.1f, .25f,.35f,.9f),
         sprint=P(.24f,-.21f,.44f, -.20f,.52f,.83f, -.4f,-.8f,.3f)},
     TwoSword=new(){name="twosword",joined=true,weight=.5f,gap=.10f,seat=.052f,arc=.20f,offRoll=18,
         low=P(.130f,-.225f,.46f, -.14f,.50f,.86f, -.66f,-.62f,.30f),
-        ready=P(.120f,-.160f,.46f, -.13f,.68f,.72f, -.74f,-.46f,.42f),
+        ready=P(.120f,-.170f,.46f, -.16f,.82f,.55f, -.74f,-.46f,.42f),
         guard=P(.160f,-.090f,.43f, -.84f,.48f,.26f, -.10f,-.70f,.64f).Rolled(40),
         sprint=P(.165f,-.195f,.44f, .26f,.66f,.70f, -.75f,-.1f,.55f)},
     Great=new(){name="great",joined=true,weight=.85f,gap=.115f,seat=.055f,arc=.22f,offRoll=18,most=.0185f,rise=16,
         low=P(.130f,-.225f,.48f, -.12f,.50f,.86f, -.70f,-.55f,.45f),
-        ready=P(.125f,-.155f,.49f, -.14f,.64f,.75f, -.76f,-.30f,.55f),
+        ready=P(.125f,-.165f,.49f, -.18f,.80f,.57f, -.76f,-.30f,.55f),
         guard=P(.170f,-.085f,.44f, -.85f,.46f,.26f, -.10f,-.66f,.68f).Rolled(36),
         sprint=P(.170f,-.195f,.45f, .34f,.70f,.63f, -.75f,-.05f,.6f)},
-    Haft=new(){name="haft",joined=true,weight=.8f,gap=.17f,arc=.22f,slant=14,offRoll=20,most=.0175f,rise=22,
+    Haft=new(){name="haft",joined=true,weight=.8f,gap=.17f,arc=.22f,slant=5,offRoll=20,most=.0175f,rise=22,
         low=P(.155f,-.185f,.49f, -.20f,.54f,.82f, -.60f,-.52f,.55f),
-        ready=P(.145f,-.115f,.50f, -.22f,.68f,.70f, -.66f,-.34f,.68f),
+        ready=P(.145f,-.125f,.50f, -.24f,.78f,.58f, -.66f,-.34f,.68f),
         guard=P(.205f,-.105f,.50f, -.80f,.40f,.44f, .40f,-.02f,.92f),
         sprint=P(.20f,-.205f,.44f, .08f,.66f,.75f, -.7f,-.05f,.7f)},
-    Spear=new(){name="spear",joined=true,weight=.5f,gap=-.25f,seat=-.20f,arc=.16f,reach=.15f,slant=14,offSlant=20,roll=-42,offRoll=-128,most=.0160f,rise=4,
+    Spear=new(){name="spear",joined=true,weight=.5f,gap=-.25f,seat=-.20f,arc=.155f,reach=.14f,slant=10,offSlant=10,lay=27,roll=-42,offRoll=-128,most=.0160f,rise=4,
         low=P(.225f,-.225f,.33f, -.38f,.16f,.91f, -.1f,-.98f,.15f),
         ready=P(.215f,-.180f,.33f, -.36f,.17f,.92f, -.1f,-.98f,.15f),
         guard=P(.190f,-.155f,.36f, -.76f,.42f,.48f, .1f,-.7f,.7f),
         sprint=P(.24f,-.22f,.32f, -.22f,.55f,.80f, -.2f,-.8f,.5f)},
-    SpearOne=new(){name="spearone",weight=.45f,arc=.16f,reach=.15f,slant=20,lay=38,roll=-15,most=.0160f,rise=5,
+    SpearOne=new(){name="spearone",weight=.45f,arc=.16f,reach=.15f,slant=8,lay=26,roll=-15,most=.0160f,rise=5,
         low=P(.235f,-.235f,.44f, -.16f,.20f,.96f, -.1f,-.98f,.15f),
         ready=P(.225f,-.185f,.44f, -.14f,.18f,.97f, -.1f,-.98f,.15f),
         guard=P(.21f,-.12f,.42f, -.62f,.60f,.50f, .1f,-.6f,.8f).L(-.20f,-.24f,.36f, .35f,.85f,.1f, .25f,.35f,.9f),
         sprint=P(.25f,-.23f,.42f, -.18f,.60f,.78f, -.2f,-.8f,.5f)},
-    Staff=new(){name="staff",weight=.4f,arc=.20f,slant=10,most=.0165f,rise=20,
+    Staff=new(){name="staff",weight=.4f,arc=.20f,slant=5,lay=21,most=.0165f,rise=20,
         low=P(.255f,-.225f,.50f, -.14f,.60f,.79f, -.55f,-.6f,.5f),
-        ready=P(.235f,-.175f,.50f, -.20f,.62f,.76f, -.55f,-.55f,.6f),
+        ready=P(.235f,-.175f,.50f, -.22f,.76f,.61f, -.55f,-.55f,.6f),
         guard=P(.19f,-.12f,.47f, -.66f,.55f,.51f, .3f,-.3f,.9f).L(-.20f,-.22f,.38f, .35f,.85f,.1f, .25f,.35f,.9f),
         sprint=P(.26f,-.22f,.44f, .02f,.62f,.78f, -.5f,-.5f,.6f)},
-    StaffTwo=new(){name="stafftwo",joined=true,weight=.5f,gap=.34f,arc=.20f,slant=14,offRoll=20,most=.0165f,rise=20,
+    StaffTwo=new(){name="stafftwo",joined=true,weight=.5f,gap=.34f,arc=.20f,slant=5,offRoll=20,most=.0165f,rise=20,
         low=P(.17f,-.175f,.49f, -.18f,.60f,.78f, -.6f,-.5f,.5f),
         ready=P(.155f,-.125f,.50f, -.27f,.62f,.74f, -.6f,-.45f,.6f),
         guard=P(.205f,-.105f,.50f, -.78f,.44f,.45f, .36f,-.1f,.92f),
@@ -124,26 +124,26 @@ public static class ViewHandlings
         ready=P(.197f,-.177f,.52f, -.20f,.95f,.22f, .50f,-.10f,.86f),
         guard=P(.12f,-.10f,.50f, -.35f,.93f,.10f, 0,-.1f,.99f),
         sprint=P(.24f,-.205f,.47f, -.45f,.70f,.55f, .45f,-.35f,.8f)},
-    Crossbow=new(){name="crossbow",joined=true,bow=true,weight=.55f,gap=-.22f,seat=float.NaN,slant=30,offSlant=14,roll=-48,offRoll=-138,most=.018f,arc=.14f,
+    Crossbow=new(){name="crossbow",joined=true,bow=true,weight=.55f,gap=-.22f,seat=float.NaN,slant=12,offSlant=10,roll=-48,offRoll=-138,most=.018f,arc=.14f,
         low=P(.150f,-.215f,.32f, -.22f,.12f,.96f, 0,-1,.1f),
         ready=P(.135f,-.170f,.33f, -.16f,.10f,.98f, 0,-1,.1f),
         guard=P(.12f,-.17f,.34f, -.45f,.45f,.77f, 0,-1,.4f),
         sprint=P(.19f,-.23f,.34f, -.55f,.35f,.76f, -.1f,-.9f,.4f)},
     Fists=new(){name="fists",fists=true,weight=.05f,arc=.2f,reach=.2f,most=.016f,
         low=P(.225f,-.247f,.45f, -.55f,.62f,.45f, -.25f,-.35f,.9f).L(-.230f,-.256f,.45f, .55f,.62f,.45f, .25f,-.35f,.9f),
-        ready=P(.150f,-.165f,.38f, -.88f,.44f,-.16f, -.14f,.56f,.80f).L(-.140f,-.150f,.43f, .88f,.44f,-.16f, .14f,.56f,.80f),
+        ready=P(.153f,-.166f,.38f, -.88f,.44f,-.16f, -.14f,.56f,.80f).L(-.140f,-.150f,.43f, .88f,.44f,-.16f, .14f,.56f,.80f),
         guard=P(.105f,-.115f,.34f, -.84f,.50f,-.22f, -.12f,.66f,.72f).L(-.105f,-.108f,.38f, .84f,.50f,-.22f, .12f,.66f,.72f),
         sprint=P(.19f,-.205f,.41f, -.35f,.90f,.1f, -.2f,.1f,.95f).L(-.19f,-.21f,.41f, .35f,.90f,.1f, .2f,.1f,.95f)},
     // A pickaxe: held low on its haft like a mace, however the body holds it.
-    Pick=new(){name="pick",weight=.45f,arc=.2f,reach=.12f,seat=-.12f,slant=16,most=.0165f,
+    Pick=new(){name="pick",weight=.45f,arc=.2f,reach=.12f,seat=-.12f,slant=6,most=.0165f,
         low=P(.225f,-.265f,.44f, -.42f,.72f,.55f, -.35f,-.35f,.85f),
         ready=P(.205f,-.225f,.46f, -.36f,.80f,.48f, -.40f,-.30f,.86f),
         guard=P(.17f,-.20f,.44f, -.72f,.62f,.30f, .1f,.0f,.98f),
         sprint=P(.23f,-.25f,.43f, -.45f,.68f,.58f, -.35f,-.35f,.85f)},
     // Things carried in the hand that are not swung as a rule: a wand, a chime, a symbol, an orb, a book.
-    Charm=new(){name="charm",weight=.1f,slant=16,lay=26,most=.014f,arc=.18f,reach=.14f,
+    Charm=new(){name="charm",weight=.1f,slant=6,lay=22,most=.014f,arc=.18f,reach=.13f,
         low=P(.225f,-.245f,.46f, -.16f,.60f,.78f, -.55f,-.6f,.4f),
-        ready=P(.195f,-.172f,.47f, -.16f,.66f,.73f, -.62f,-.45f,.5f),
+        ready=P(.195f,-.176f,.47f, -.18f,.80f,.57f, -.62f,-.45f,.5f),
         guard=P(.13f,-.10f,.42f, -.52f,.82f,.2f, .1f,.1f,.98f).L(-.18f,-.20f,.36f, .35f,.85f,.1f, .25f,.35f,.9f),
         sprint=P(.23f,-.21f,.44f, -.2f,.50f,.85f, -.45f,-.7f,.4f)};
 
@@ -224,7 +224,7 @@ public readonly struct FirstPersonMove
         ["Overhand"]=F(false,270,.24f),["StepInUppercut"]=F(false,90,.24f),["StepHookR"]=F(false,180,.26f),["StepHookL"]=F(true,0,.26f),["SlipHookR"]=F(false,180,.24f),
         ["SlipHookL"]=F(true,0,.24f),["RisingUppercut"]=F(false,90,.28f),["RisingPower"]=F(false,90,.30f),["RiposteCross"]=F(false,0,0),["RetreatJab"]=F(true,0,0),
         ["DivePunch"]=F(false,270,.22f),["Counterpunch"]=F(false,0,.05f),["BoxFinisher"]=F(false,225,.3f),["BodyShot"]=F(true,0,.12f,-.12f),["BackCross"]=F(false,180,.12f),
-        ["AirSmash"]=F(false,270,.32f),["Superman"]=F(false,250,.12f),["SlideKick"]=new(Kind.Kick,0),["Drive"]=new(Kind.Bash,0),["ShieldCharge"]=new(Kind.Bash,0),
+        ["AirSmash"]=F(false,270,.29f),["Superman"]=F(false,250,.12f),["SlideKick"]=new(Kind.Kick,0),["Drive"]=new(Kind.Bash,0),["ShieldCharge"]=new(Kind.Bash,0),
     };
     public static FirstPersonMove Of(AttackDefinition a)
     {
@@ -331,7 +331,7 @@ public readonly struct FirstPersonMove
             {
                 float push=Run(t,-.2f,-.75f,.25f,1,.95f,.40f,.05f),bow=Run(t,.1f,.65f,.95f,.35f,-.25f,-.45f,-.1f);
                 float s=left?-1:1;float w=way*Mathf.Deg2Rad;var travel=new Vector3(Mathf.Cos(w),Mathf.Sin(w),0);
-                var from=left?h.ready.off:h.ready.grip;var to=new Vector3(s*.025f,-.055f+y,.645f);
+                var from=left?h.ready.off:h.ready.grip;var to=new Vector3(s*.025f,-.052f+y,.624f);
                 var p=push>=0?Vector3.Lerp(from,to,push):from+new Vector3(s*.03f,-.01f,-.12f)*-push*deep;
                 p-=travel*(curl*bow);
                 // A straight turns over as it lands; a hook keeps its thumb up; an uppercut's palm faces back.

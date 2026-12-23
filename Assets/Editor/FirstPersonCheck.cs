@@ -676,8 +676,25 @@ public static class FirstPersonCheck
             }
             for(int side=h.joined && !h.bow?0:1;side<2;side++)
             {
-                var a=b.Of(side);string s="";for(int d=0;d<5;d++)s+=$" {names[d]} {Off(a,d,copy,g)*1000:0} ({a.bend[d,0]:0} {a.bend[d,1]:0} {a.bend[d,2]:0})";s+=$" cup {a.cup:0.0}";
+                var a=b.Of(side);string s="";for(int d=0;d<5;d++)s+=$" {names[d]} {Off(a,d,copy,g)*1000:0} ({a.bend[d,0]:0} {a.bend[d,1]:0} {a.bend[d,2]:0})";
                 Note($"{n} {(side==0?"left":"right")} thick {g.radius*2000:0} mm, off by mm (bends):{s}");
+            }
+            // A fist: every finger well bent at its knuckle and all of them about alike, each lying against the next and none in another.
+            for(int side=h.joined && !h.bow?0:1;side<2;side++)
+            {
+                var a=b.Of(side);float least=999,mostBent=0,wide=-1,deep=1;string s="";
+                for(int d=1;d<5;d++){least=Mathf.Min(least,a.bend[d,0]);mostBent=Mathf.Max(mostBent,a.bend[d,0]);}
+                for(int d=1;d<4;d++)
+                {
+                    float gap=1;Vector3 At(int f,int j)=>j<3?b.Bones[a.joint[f,j]].localPosition:b.Point(a.joint[f,2],a.tip[f]);
+                    for(int j=1;j<3;j++)for(int i=0;i<=8;i++)
+                    {
+                        var x=Vector3.Lerp(At(d,j),At(d,j+1),i/8f);
+                        for(int j2=1;j2<3;j2++){var u=At(d+1,j2);var way=At(d+1,j2+1)-u;gap=Mathf.Min(gap,(x-u-way*Mathf.Clamp01(Vector3.Dot(x-u,way)/way.sqrMagnitude)).magnitude);}
+                    }
+                    gap-=new[]{0,.0125f,.0135f,.0130f,.0112f}[d]+new[]{0,.0125f,.0135f,.0130f,.0112f}[d+1];wide=Mathf.Max(wide,gap);deep=Mathf.Min(deep,gap);s+=$" {gap*1000:0.0}";
+                }
+                Ok(least>=45 && mostBent-least<=40 && wide<.004f && deep>-.009f,$"{n}: the {(side==0?"left":"right")} hand is a closed fist (knuckles bent {least:0} to {mostBent:0} degrees; between the fingers, mm:{s})");
             }
             if(!h.bow)foreach(var (name,atk) in Of(c.Style).Take(3))
             {
@@ -721,7 +738,7 @@ public static class FirstPersonCheck
             if(sample!=null && sample.GetParameters().Length==4){var into=new List<Vector3>();var with=new object[]{model,into,.012f,GripSeat.Of(item).core.y};watch.Restart();sample.Invoke(null,with);watch.Stop();gathered=watch.Elapsed.TotalMilliseconds;points=into.Count;}
             FirstPersonGrip.Forget();watch.Restart();var g=Grip(item,model);watch.Stop();double measured=watch.Elapsed.TotalMilliseconds;
             watch.Restart();var copy=Object.Instantiate(model.gameObject);watch.Stop();double copied=watch.Elapsed.TotalMilliseconds;copy.SetActive(false);Object.Destroy(copy);
-            double closed=0;if(g.handle){watch.Restart();g.Fingers(view.Arms,view.Arms.Right,(g.lo+g.hi)*.5f,view.Held.slant,view.Held.roll,true);watch.Stop();closed=watch.Elapsed.TotalMilliseconds;}
+            double closed=0;if(g.handle){watch.Restart();g.Fingers(view.Arms,view.Arms.Right,view.Held.slant,true);watch.Stop();closed=watch.Elapsed.TotalMilliseconds;}
             return $" (measuring it {measured:0.0}, of which gathering {points} points of its surface {gathered:0.0}; closing one hand on it {closed:0.0}, copying its model {copied:0.0})";
         }
         var swaps=new List<(double ms,string n)>();var typical=new List<double>();var litter=new List<double>();double first=0;string firstAt="";double worstLater=0;string worstLaterAt="";
