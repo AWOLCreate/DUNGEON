@@ -29,7 +29,7 @@ def grim_cover(d):
 GRIM = Mark(cover, (.0060, .0915), .068, 0, 1.26, px=900)
 
 
-@arm('Grimoire', {'cover': grim_cover, 'page': st.paper('cdb98e', '4c3820'), 'iron': st.steel(tone=.36, hue='b4aca0', dark='171513', rough=.42, scale=.8, rust=.12, pits=.4, edge=0), 'gold': st.gilt('gold', tarnish=.7), 'eye': st.gem('9a4ad8', '1c0830', light='b45cff', power=1.0), 'ribbon': st.cloth('6a1c22', '1e0709'), 'strap': st.leather('2a1a12', '0b0604', '5c4232')}, near=(-.01, .19), far=(.05, .19), own=(.0160, -.0225, .0510))
+@arm('Grimoire', {'cover': grim_cover, 'page': st.paper('cdb98e', '4c3820'), 'iron': st.steel(tone=.36, hue='b4aca0', dark='171513', rough=.42, scale=.8, rust=.12, pits=.4, edge=0), 'gold': st.gilt('gold', tarnish=.7), 'eye': st.gem('9a4ad8', '1c0830', light='b45cff', power=1.0), 'ribbon': st.cloth('6a1c22', '1e0709'), 'strap': st.leather('2a1a12', '0b0604', '5c4232')}, near=(-.01, .19), far=(.05, .19))
 def grimoire(w):
     """A bound book in both senses: tooled hide over boards, iron corners, a clasped strap, and a lidless violet eye set in the cover that would rather you did not open it."""
     x0, x1, y0, y1, z0, z1 = -.0290, .0150, .0065, .1765, -.0660, .0780        # boards; spine at +z, fore edge at -z
@@ -110,7 +110,7 @@ def saint(line):
     for x, b in ((-.24, -.30), (-.12, -.40), (.0, -.38), (.13, -.40), (.24, -.36)): line([(x, b), (x * 1.18 + .02, -.64), (x * 1.24, -.90)], .024)
 
 
-@arm('Relic', {'brass': st.gilt('brass', tarnish=.6), 'panel': st.gilt('gold', tarnish=.75, engrave=lambda d: ((k := np.max([SAINT(dict(P=np.stack([d['P'][:, 2], d['P'][:, 1], d['P'][:, 0]], 1), N=d['N'])) * (np.abs(d['N'][:, 0]) > .6)], 0)), -2.6e-4 * k)), 'crystal': st.gem('8fb0be', '22343e', light='fff0c4', power=.22), 'enamel': st.paint_over(st.gilt('brass', tarnish=.6), '1c3a5c', hold=1.25, chip=.12, rough=.42), 'bone': st.bone(), 'silver': st.gilt('silver')}, near=(.015, .165), far=(.09, .165), own=(-.0587, -.0060, .0165))
+@arm('Relic', {'brass': st.gilt('brass', tarnish=.6), 'panel': st.gilt('gold', tarnish=.75, engrave=lambda d: ((k := np.max([SAINT(dict(P=np.stack([d['P'][:, 2], d['P'][:, 1], d['P'][:, 0]], 1), N=d['N'])) * (np.abs(d['N'][:, 0]) > .6)], 0)), -2.6e-4 * k)), 'crystal': st.gem('8fb0be', '22343e', light='fff0c4', power=.22), 'enamel': st.paint_over(st.gilt('brass', tarnish=.6), '1c3a5c', hold=1.25, chip=.12, rough=.42), 'bone': st.bone(), 'silver': st.gilt('silver')}, near=(.015, .165), far=(.09, .165))
 def relic(w):
     """A saint's reliquary in the shape of a chapel: gabled brass roof with a crest, corner buttresses, saints chased on the side walls and a rock-crystal window with a finger bone behind it."""
     x0, x1, z0, z1, y0, y1 = -.0360, .0400, -.0500, .0100, .0320, .1130; cx, cz = (x0 + x1) / 2, (z0 + z1) / 2; hx, hz = (x1 - x0) / 2, (z1 - z0) / 2

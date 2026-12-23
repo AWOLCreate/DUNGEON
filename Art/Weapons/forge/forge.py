@@ -208,4 +208,11 @@ class Weapon:
             b = s.mesh(tol1, drop=.012)
             if len(b['f']) <= most[1]: break
             tol1 *= 1.25
-        s.lod = (a, b); return s
+        s.lod = (mend(a), mend(b)); return s
+
+
+def mend(m):
+    """Where thinning has folded a small face away from its shading, the face gets corners of its own that look the way it does."""
+    v, n, f = m['v'], m['n'], m['f'].copy(); e = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]); l = np.linalg.norm(e, axis=1, keepdims=True); e = e / np.maximum(l, 1e-20); bad = np.flatnonzero((np.einsum('ij,ikj->ik', e, n[f]).min(1) < .02) & (l[:, 0] > 1e-14))
+    if not len(bad): return m
+    k = f[bad].ravel(); out = {q: np.concatenate([x, x[k]]) if isinstance(x, np.ndarray) and len(x) == len(v) and q != 'f' else x for q, x in m.items()}; out['n'][len(v):] = np.repeat(e[bad], 3, 0); f[bad] = np.arange(len(k)).reshape(-1, 3) + len(v); out['f'] = f; return out

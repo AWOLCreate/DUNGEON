@@ -5,7 +5,7 @@ import fbx
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..'))
 RES = ROOT + '/Assets/Resources/'
 
-PREFABS = {**{n: f'Starter/{n}Model' for n in '''ApprenticeStaff IronBattleaxe IronBroadsword IronDagger IronGlaive IronGreataxe
+PREFABS = {**{n: f'Starter/{n}Model' for n in '''ApprenticeStaff IronBattleaxe IronBroadsword IronDagger IronDirk IronGlaive IronGreataxe
 IronGreatsword IronHalberd IronKatana IronLongsword IronMace IronRapier IronSabre IronScimitar IronShortsword IronSpear IronSword
 IronWarhammer PilgrimsScepter WoodenBow WoodenShield IronArrow'''.split()},
     **{n: f'Loadout/{n}Model' for n in 'BastardSword Battleaxe Dagger Greatsword Longbow Mace Spear Staff Symbol Ward Warhammer Arrow'.split()},
