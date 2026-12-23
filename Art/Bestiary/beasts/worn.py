@@ -1,0 +1,230 @@
+# The variants: what six of the creatures wear over the body they share. Each piece is made in the creature's own space, standing as it was
+# sculpted, and belongs to one bone; the game hands it to that bone as it is (CreatureVariants.cs). The hide under it takes the variant's tint.
+import sys, os, importlib
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'forge'))
+from parts import *
+import mats
+def lying(body, rows, lift=0., turns=9):
+    # Rows of places brought down onto a surface, and held off it by this much.
+    P = np.asarray(rows, float); p, n = body.on(P.reshape(-1, 3), turns); l = np.broadcast_to(np.asarray(lift, float), P.shape[:2]).reshape(-1, 1); return (p + n * l).reshape(P.shape), n.reshape(P.shape)
+def leaf(P, half, thick=.003, side=None, ends=(1, 1, .9, .55, .06), dish=.25, ragged=0., seed=0, cols=5):
+    # A hanging strip, feather or tatter along a line of places P with sides given by side: broad, dished, drawn to an end.
+    P = np.asarray(P, float); P = np.stack([np.interp(np.linspace(0, 1, 7), np.linspace(0, 1, len(P)), P[:, i]) for i in range(3)], 1); T = np.gradient(P, axis=0); r = np.random.default_rng(seed); S = np.asarray(side, float); S = np.broadcast_to(S, P.shape); S = S - T * ((S * T).sum(1) / np.maximum((T * T).sum(1), 1e-12))[:, None]; S = S / np.maximum(np.linalg.norm(S, axis=1, keepdims=True), 1e-9); N = np.cross(T, S); N /= np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-9)
+    w = np.interp(np.linspace(0, 1, 7), np.linspace(0, 1, len(ends)), ends) * half; u = np.linspace(-1, 1, cols); Q = P[:, None] + S[:, None] * (u[None, :, None] * w[:, None, None]) * (1 + ragged * r.normal(0, .25, (7, cols)))[..., None] - N[:, None] * (dish * u ** 2)[None, :, None] * w[:, None, None]
+    if ragged: Q[-1] += T[-1] / max(np.linalg.norm(T[-1]), 1e-9) * (r.uniform(-1, .4, cols) * ragged * half * 1.6)[:, None]
+    return orient(sheet(Q, np.linspace(thick, thick * .5, 7)[:, None] * np.ones(cols)))
+def bell(at, r, axis=(0, 0, 1)): return lathe([(0, -1.05), (.35, -1.02), (.72, -.78), (.98, -.30), (1.0, .05), (.90, .12), (1.0, .18), (.98, .30), (.72, .74), (.34, .98), (.26, 1.02), (.26, 1.22), (0, 1.24)], at, axis, 12) if r == 1 else (lambda m: ((m[0] - np.asarray(at, np.float32)) * r + np.asarray(at, np.float32), m[1]))(bell(at, 1, axis))
+
+
+# ---- The Scavenger in plate ------------------------------------------------------------------------------------------------------
+def armored():
+    import scavenger as S; h, J, bd = S.h, S.J, S.body(); HA = np.array(S.HA); out = {k: [] for k in ('ScavHelm__Head', 'ScavPlate__Chest', 'ScavPauldronL__ArmL', 'ScavPauldronR__ArmR')}
+    steel, black, brass = mats.metal('8a8985', .55, .42), mats.metal('4b4a4c', .70, .34, '1d1c1e'), mats.metal('a8803c', .12, .5, '3a2a12', '3f4a2c'); lea = mats.leather('33241a', '140d09', '7d5f42'); lining = mats.cloth('5b4a37', '211a12', '87745a', dirt=.8)
+    put = lambda k, n, m, mat, **q: out[k].append(Piece(n, *m, mat, k.split('__')[1], **q)); make = lambda k, n, g, mat, f, **q: out[k].append(Piece.of(n, g, mat, f, k.split('__')[1], **q))
+    # A man's helmet on a goblin: slots hacked for the ears, the face cut away for the nose, and the crown burst by whatever killed its first owner.
+    K = 'ScavHelm__Head'; s = Sculpt(.03); s.ball('Head', h(0, .004, .078), (.108, .124, .100), .02, axes=HA); s.limb('Head', [(*h(0, .0, .08), .108, .116), (*h(0, -.010, .02), .112, .118), (*h(0, -.030, -.045), .124, .134)], .03)
+    r = Sculpt(.01).box('Head', h(0, -.01, .09), (.2, .2, .15), .01, axes=HA); X = V(*HA[1]); U = V(*HA[2])
+    r.box(None, h(0, .12, .010), (.044, .10, .068), .018, op=1, axes=HA); r.ball(None, h(.046, .13, .072), (.044, .06, .026), .008, op=1, axes=HA, sym=True); r.ball(None, h(0, .13, .055), (.036, .08, .040), .014, op=1, axes=HA)     # the face
+    for sg in (1, -1): r.limb(None, [(sg * .06, -.10, 1.095, .036, .042), (sg * .20, -.085, 1.125, .050, .050)], .01, op=1)                                                                  # the ears
+    q = [(-.050, .040), (-.018, .056), (.012, .036), (.036, .050), (.040, -.030), (.020, -.090), (-.012, -.106), (-.040, -.070), (-.030, -.020)]; r.limb(None, [(*h(.0, .034, .20), .026, .10), (*h(.004, -.040, .21), .036, .10), (*h(-.004, -.110, .19), .024, .10)], .006, op=1, wide=(1, 0, 0)); [r.ball(None, h(x, f, .175), (.013, .016, .05), .003, op=1, axes=HA) for x, f in q]     # the burst crown
+    r.under(h(0, .0, -.040), V(0, 0, -1) + X * .10, .01, 2)
+    def ex(P, d, e):
+        l = P - J('Head'); f, u = l @ X, l @ U; bend = .016 * smooth(np.min([np.hypot(l[:, 0] - x, f - y) for x, y in q], 0), .034, .012) * smooth(u, .13, .165); band = .0035 * smooth(abs(u - .100), .015, .011); hem = .006 * smooth(abs(u + .012), .006, .002) + .004 * smooth(abs(u + .024), .004, .001)
+        return bend + band - hem * .4 - .006 * smooth(np.linalg.norm(P - h(-.085, .055, .125), axis=1), .036, .004) - .005 * smooth(np.linalg.norm(P - h(.075, -.06, .135), axis=1), .030, .004) + .0008 * fbm(P * 30, 3, 4)
+    make(K, 'helm', plate(s, r, .008, .0042, .0026, .0030, .0085, ex), steel, 4200)
+    for i in range(18):
+        a = i * 2 * pi / 18 + .17; p, n = s.on([h(.2 * sin(a), .2 * cos(a), .100)]); p, n = p[0], n[0]
+        if r.at([p])[0] < -.006: put(K, 'rivet', stud(p + n * .0150, n, .0048, .0030, 7), brass)
+    nb = [h(0, .104, .150), h(0, .128, .120), h(0, .134, .100), h(.001, .139, .084)]; m = swept([(*(p + X * .016), w, .0036) for p, w in zip(nb, (.010, .013, .0145, .010))], 8, (1, 0, 0), 9); put(K, 'nasal', m, steel); [put(K, 'rivet', stud(h(x, .137, .108), X, .0036, .0026, 7), brass) for x in (-.007, .007)]
+    for sg in (1, -1): p, n = s.on([h(sg * .11, .055, .000)]); p, n = p[0] + n[0] * .013, n[0]; put(K, 'chin', leaf([p + n * .004, p + V(-sg * .006, -.004, -.040), p + V(-sg * .022, -.006, -.078), p + V(-sg * .036, .0, -.104)], .0085, .0036, (0, 1, 0), (1, 1, 1, .8, .4), .1), lea); put(K, 'chinrivet', stud(p + n * .006, n, .006, .0036, 8), brass)
+    p, n = s.on([h(-.085, -.035, .055)]); 
+    # Breastplate: keeled and rolled, holed once and mended with a brass patch, two lames below it, hung on straps that were never made for it.
+    K = 'ScavPlate__Chest'; b = bd.copy(); b.limb('Chest', [(0, .035, .62, .092, .078), (0, .040, .72, .108, .090), (0, .040, .82, .118, .092), (0, .035, .88, .100, .075)], .03)
+    r = Sculpt(.02).box('Chest', (0, -.05, .752), (.150, .110, .105), .02); r.limb(None, [(.17, .02, .90, .062, .09), (.19, .03, .80, .058, .09)], .015, op=1, sym=True); r.ball(None, (0, -.09, .905), (.082, .10, .062), .012, op=1); r.under((0, .045, .75), (0, 1, 0), .01, 2)
+    def ex(P, d, e): x, y, z = P.T; return .010 * smooth(abs(x), .034, .002) * smooth(z, .66, .74) + .003 * smooth(abs(abs(x) - .055 - (z - .72) * .25), .0055, .002) * smooth(z, .67, .69) * smooth(z, .84, .82) - .008 * smooth(np.linalg.norm(P - V(-.055, -.085, .775), axis=1), .034, .004) + .0008 * fbm(P * 30, 3, 5)
+    make(K, 'breast', plate(b, r, .013, .0048, .003, .0038, .010, ex), steel, 3600)
+    for i, (z0, z1, o) in enumerate(((.626, .668, .0105), (.588, .636, .0070))): r = Sculpt(.01).box('Chest', (0, -.05, (z0 + z1) / 2), (.135 - .006 * i, .11, (z1 - z0) / 2), .006); r.under((0, .040, .7), (0, 1, 0), .01, 2); make(K, 'lame', plate(b, r, o, .0042, .003, .0026, .007, lambda P, d, e, z0=z0: .006 * smooth(P[:, 2], z0 + .022, z0)), steel, 1300); g = [b.on([(sg * x, -.2, z0 + .017)]) for sg in (1, -1) for x in (.045, .095)]; [put(K, 'rivet', stud(p[0] + n[0] * (o + .008), n[0], .0046, .003, 7), brass) for p, n in g]
+    r = Sculpt(.01).box('Chest', (.056, -.10, .770), (.036, .08, .030), .008, axes=(unit((1, 0, .35)), (0, 1, 0), unit((-.35, 0, 1)))); make(K, 'patch', plate(b, r, .0165, .0034, .0025, .001, .004), brass, 420)
+    for a, c in ((-1, -1), (1, -1), (1, 1), (-1, 1)): p, n = b.on([V(.056, -.13, .770) + unit((1, 0, .35)) * a * .028 + unit((-.35, 0, 1)) * c * .022]); put(K, 'rivet', stud(p[0] + n[0] * .0200, n[0], .0042, .003, 7), steel)
+    for sg in (1, -1):
+        line = [(sg * .078, -.055, .845), (sg * .088, -.030, .905), (sg * .088, .035, .935), (sg * .076, .095, .905), (sg * .060, .135, .840)]; m, p, d, t = strap(b, line, .0125, .0042, .0125, 26); put(K, 'strap', m, lea); put(K, 'buckle', buckle(p[7], d[7], t[7], .0175, .0145, .0025), brass)
+        for z in (.70, .775): m, p, d, t = strap(b, [(sg * .105, -.035, z), (sg * .128, .020, z + .004), (sg * .120, .075, z + .008), (sg * .085, .125, z + .010)], .0105, .0038, .0125, 22); put(K, 'strap', m, lea); put(K, 'buckle', buckle(p[6], d[6], t[6], .015, .0125, .0023), brass)
+    # Shoulders from two different suits: the left great and spiked, over the pot lid; the right three black lames.
+    K = 'ScavPauldronL__ArmL'; a = J('ArmL'); t = unit((.52, -.10, .85)); x = unit(np.cross((0, 1, 0), t)); y = np.cross(t, x); A = (x, y, t); c = a + t * .024; cap = Sculpt(.02).ball('ArmL', c, (.098, .106, .078), .02, axes=A); cap.limb('ArmL', [(*(c + x * .03), .094, .098), (*(a + V(.075, .022, -.085)), .066, .074)], .03)
+    for i, (lo, hi, o) in enumerate(((.012, .2, .012), (-.026, .030, .0075), (-.066, -.012, .003))): r = Sculpt(.01).box('ArmL', c + t * (lo + hi) / 2 + x * .02, (.17, .125 - .008 * i, (hi - lo) / 2), .006, axes=A); r.under(c - x * (.050 if i == 0 else .006), -x, .012, 2); make(K, f'lame{i}', plate(cap, r, o, .0044, .003, .0030, .009, lambda P, d, e, i=i, lo=lo: .009 * smooth((P - c) @ t, lo + .026, lo) + (.010 * smooth(abs((P - c) @ y), .022, .003) if i == 0 else 0) - .007 * smooth(np.linalg.norm(P - c - x * .055 + y * .05 - t * .05, axis=1), .030, .004) + .0008 * fbm(P * 30, 3, i)), steel, (2400, 1300, 1200)[i]); g = [cap.on([c + t * (lo + .012) + (x * cos(q) + y * sin(q)) * .2]) for q in np.linspace(-1.35, 1.35, 7)] if i else []; [put(K, 'rivet', stud(p[0] + n[0] * (o + .013), n[0], .0044, .003, 7), brass) for p, n in g]
+    p, n = cap.on([c + t * .2 + x * .04]); p, n = p[0] + n[0] * .020, n[0]; put(K, 'spikebase', lathe([(0, -.008), (.021, -.008), (.0225, .0), (.018, .006), (.0135, .009), (0, .009)], p, n, 12), black); put(K, 'spike', swept([(*(p + n * z), w) for z, w in ((0, .0125), (.022, .0105), (.050, .0058), (.078, .0006))], 8, (0, 1, 0), 6), steel)
+    for q, u in ((1.9, .7), (-1.9, .7)): p, n = cap.on([c + t * .02 * u + (x * cos(q * .62) + y * sin(q * .62)) * .2]); p, n = p[0] + n[0] * .016, n[0]; put(K, 'spike', swept([(*(p + n * z), w) for z, w in ((-.004, .0095), (.016, .0075), (.044, .0005))], 7, (0, 0, 1), 5), steel)
+    m, *_ = strap(cap, [c + (x * cos(q) * .2 + y * sin(q) * .2) - t * .082 for q in np.linspace(-1.9, 1.9, 9)], .010, .0036, .0020, 30); put(K, 'strap', m, lea)
+    K = 'ScavPauldronR__ArmR'; a = J('ArmR'); t = unit((-.60, -.06, .80)); x = unit(np.cross((0, -1, 0), t)); y = np.cross(t, x); A = (x, y, t); c = a + t * .006; cap = Sculpt(.02).ball('ArmR', c, (.072, .078, .062), .02, axes=A); cap.limb('ArmR', [(*(c + x * .02), .070, .072), (*(a + V(-.070, .040, -.120)), .050, .058)], .03)
+    for i, (lo, hi, o) in enumerate(((.006, .2, .0105), (-.030, .022, .0065), (-.070, -.016, .0025))): r = Sculpt(.01).box('ArmR', c + t * (lo + hi) / 2 + x * .02, (.14, .092 - .006 * i, (hi - lo) / 2), .006, axes=A); r.under(c - x * (.036 if i == 0 else .004), -x, .012, 2); make(K, f'lame{i}', plate(cap, r, o, .0042, .003, .0028, .008, lambda P, d, e, i=i, lo=lo: .008 * smooth((P - c) @ t, lo + .024, lo) + (.004 * smooth(np.sin((P - c) @ y * 230), .1, .9) * smooth((P - c) @ t, .030, .040) if i == 0 else 0) + .0008 * fbm(P * 30, 3, 7 + i)), black, (2000, 1100, 1000)[i]); g = [cap.on([c + t * (lo + .011) + (x * cos(q) + y * sin(q)) * .2]) for q in np.linspace(-1.2, 1.2, 6)] if i else []; [put(K, 'rivet', stud(p[0] + n[0] * (o + .012), n[0], .0042, .003, 7), brass) for p, n in g]
+    m, *_ = strap(cap, [c + (x * cos(q) * .2 + y * sin(q) * .2) - t * .084 for q in np.linspace(-1.9, 1.9, 9)], .009, .0034, .0020, 28); put(K, 'strap', m, lea); return out
+
+
+# ---- The Trickster ---------------------------------------------------------------------------------------------------------------
+def trickster():
+    import scavenger as S; h, J, bd = S.h, S.J, S.body(); HA = np.array(S.HA); out = {k: [] for k in ('TrickHood__Head', 'TrickMantle__Chest')}; rn = np.random.default_rng(4)
+    def motley(m):       # two colours meeting down the middle, lozenges worn into both, patches
+        P = m['P']; a, b = mats.cloth('5a4a78', '1f1930', '8d7ea6')(m), mats.cloth('8a6a24', '35260c', 'b89a58')(m); s = np.sin(P[:, 0] * 95 + P[:, 2] * 60) * np.sin(P[:, 0] * 95 - P[:, 2] * 60); k = smooth(s * np.where(P[:, 0] > 0, 1, -1) + .0, -.05, .05); return {q: mix(a[q], b[q], k) if np.ndim(a[q]) else a[q] for q in a}
+    violet, ochre, black, rope, brass, feather, bone_ = mats.cloth('5a4a78', '1f1930', '8d7ea6'), mats.cloth('8a6a24', '35260c', 'b89a58'), mats.cloth('2c2a30', '100f12', '57535c'), mats.cloth('8d774f', '3a2d1a', 'b8a274', 1500, .5), mats.metal('b08a42', .06, .6, '3a2a12', '3f4a2c'), mats.plain('16151b', .42), mats.bone('c8bd9e', '5a4a30')
+    put = lambda k, n, m, mat, **q: out[k].append(Piece(n, *m, mat, k.split('__')[1], **q)); make = lambda k, n, g, mat, f, **q: out[k].append(Piece.of(n, g, mat, f, k.split('__')[1], **q))
+    # The hood: deep over the brow, holes for the ears, its long point flopped over to one side with a bell in the end.
+    K = 'TrickHood__Head'; s = Sculpt(.03); s.ball('Head', h(0, .012, .100), (.116, .128, .112), .02, axes=HA); s.limb('Head', [(*h(0, .0, .09), .114, .122), (*h(0, -.020, .02), .112, .118), (*h(0, -.040, -.050), .100, .112)], .03); tip = [h(0, -.02, .165), h(-.012, -.085, .235), h(-.050, -.165, .245), h(-.105, -.215, .185), h(-.140, -.225, .100)]; s.limb('Head', [(*p, w) for p, w in zip(tip, (.100, .062, .040, .026, .015))], .03, n=30)
+    for i in range(9): a = i / 8; s.line([h(-.115, .02 - .10 * a, .05 + .05 * a), h(-.06, -.03 - .10 * a, .145 + .06 * a), h(.06, -.04 - .09 * a, .150 + .05 * a), h(.115, .01 - .08 * a, .06 + .05 * a)], .010, .0045 * (-1) ** i, sym=False)
+    for i in range(5): q = curve(np.array([(*p, 0) for p in tip]), 26)[7 + 4 * i, :3]; s.ring('Head', q, .050 - .008 * i, .005, unit(V(-.3, -.6, .4 - .3 * i)), .010, op=3, deep=.004) if False else None
+    r = Sculpt(.01).box('Head', h(-.03, -.07, .11), (.22, .26, .19), .01, axes=HA); r.limb(None, [(*h(0, .16, .045), .076, .066), (*h(0, .05, .010), .070, .062), (*h(0, .02, -.08), .062, .070)], .02, op=1, wide=(1, 0, 0)); r.under(h(0, 0, -.062), V(0, 0, -1), .012, 2)
+    for sg in (1, -1): r.limb(None, [(sg * .06, -.10, 1.095, .034, .042), (sg * .20, -.085, 1.125, .050, .050)], .01, op=1)
+    make(K, 'hood', plate(s, r, .004, .0055, .003, .0035, .009, lambda P, d, e: .0025 * fbm(P * 16, 3, 3) + .0008 * fbm(P * 60, 2, 3)), motley, 4600)
+    e = tip[-1] - V(0, 0, .020); put(K, 'bell', bell(e, .017, (.15, .05, 1)), brass); put(K, 'tie', swept([(*(tip[-1] + V(cos(q), sin(q), 0) * .0185 + V(0, 0, .006)), .0034) for q in np.linspace(0, 2 * pi, 11)[:-1]], 5, (0, 0, 1), closed=True), rope)
+    # A patch, its stitches; a rook's feathers and two teeth stuck through the side.
+    r = Sculpt(.008).box('Head', h(.07, .02, .165), (.030, .034, .05), .006, axes=HA); make(K, 'patch', plate(s, r, .0088, .0030, .0025, .0006, .003), black, 420)
+    for a in np.linspace(0, 2 * pi, 15)[:-1]: u, v = cos(a), sin(a); k = 1 / max(abs(u), abs(v)); p, n = s.on([h(.07 + .029 * u * k, .02 + .033 * v * k, .175)]); d = unit(V(u, 0, 0) + V(*HA[1]) * v); d = unit(d - n[0] * (d @ n[0])); q = p[0] + n[0] * .0125; put(K, 'stitch', swept([(*(q - d * .006), .0011), (*(q + n[0] * .0012), .0014), (*(q + d * .006), .0011)], 4, np.cross(d, n[0])), rope)
+    for i in range(4): p, n = s.on([h(-.10, .045 - .012 * i, .115 - .006 * i)]); p, n = p[0] + n[0] * .010, n[0]; d = unit(V(-.35, .55, .85 - .22 * i)); L = .150 - .022 * i; put(K, 'feather', leaf([p + d * L * u + n * .020 * sin(pi * u) + V(0, .02, -.03) * u * u for u in np.linspace(0, 1, 6)], .0135, .0016, np.cross(d, n), (.18, .9, 1, .85, .1), .18), feather, dense=.9); put(K, 'quill', swept([(*(p - d * .012), .0022), (*(p + d * L * .5 + n * .0215), .0014), (*(p + d * L * .93 + n * .006 + V(0, .017, -.026)), .0006)], 4), bone_)
+    p, n = s.on([h(-.10, .030, .105)]); put(K, 'toggle', lathe([(0, -.004), (.013, -.004), (.0145, 0), (.012, .004), (.004, .0045), (0, .003)], p[0] + n[0] * .014, n[0], 12), bone_)
+    # The mantle: two courses of tatters and rook's feathers over a cape that ends at the elbows, a cord of stolen trinkets across it.
+    K = 'TrickMantle__Chest'; c = Sculpt(.04); c.limb('Chest', [(0, .020, .955, .096, .092), (0, .028, .925, .118, .108), (0, .042, .885, .176, .128), (0, .050, .835, .206, .146), (0, .052, .790, .212, .154)], .03, n=40); 
+    for i in range(13): a = i * 2 * pi / 13 + .2; d = V(sin(a), -cos(a), 0); c.line([V(0, .02, .94) + d * (.10, .10, 0), V(0, .04, .88) + d * (.17, .125, 0), V(0, .05, .80) + d * (.215, .155, 0)], .016, .0065, sym=False)
+    r = Sculpt(.01).box('Chest', (0, .04, .885), (.30, .26, .068), .008); r.limb(None, [(0, -.16, .97, .030, .10), (.004, -.17, .88, .022, .10), (.004, -.18, .78, .050, .10)], .01, op=1); r.ball(None, (0, .02, .965), (.094, .090, .040), .01, op=1); [r.ball(None, (.235 * sin(a), .05 - .175 * cos(a), .815), (.020, .020, .013 + .008 * (i % 3)), .004, op=1) for i, a in enumerate(np.linspace(.4, 2 * pi - .4, 17))]
+    make(K, 'cape', plate(c, r, -.0035, .0060, .0034, .0028, .008, lambda P, d, e: .0020 * fbm(P * 18, 3, 3)), violet, 3600)
+    for row, (z, L, w, o, m) in enumerate(((.846, .110, .027, .0065, 1), (.900, .082, .023, .0105, 0))):
+        n_ = (22, 17)[row]
+        for i in range(n_):
+            a = .34 + (2 * pi - .68) * (i + .5 * row) / (n_ - 1 + .5 * row); d = V(sin(a), -cos(a), 0); rx, ry = (.200, .144) if row == 0 else (.158, .122); p0 = V(0, .046, z) + d * (rx, ry, 0); l = L * rn.uniform(.8, 1.2); ln = [p0 + d * (.16, .12, 0) * u * .55 * l / .1 * .5 + V(0, 0, -l * u) for u in np.linspace(0, 1, 6)]; P, N = lying(c, [ln], o); q = P[0]; q[2:] += (N[0] * V(1, 1, .3))[2:] * np.linspace(.001, .014, 4)[:, None]; sd = V(cos(a), sin(a), 0); fth = (i + row) % 3 == 1
+            if fth: put(K, 'feather', leaf(q, w * .62, .0018, sd, (.5, .9, 1, .8, .08), .2), feather); put(K, 'quill', swept([(*(q[0] + N[0][0] * .002), .0016), (*(q[3] + N[0][3] * .0022), .0012), (*q[5], .0006)], 4), bone_)
+            else: put(K, 'tatter', leaf(q, w, .0032, sd, (.95, 1, .95, .85, .55), .12, .45, i + 40 * row), (black, ochre, violet)[(i // 2 + row) % 3])
+    cl = [(.034, -.115, .925), (.055, -.100, .940), (.092, -.040, .952), (.10, .04, .955), (.0, .125, .950), (-.10, .04, .955), (-.092, -.040, .952), (-.055, -.100, .940), (-.034, -.115, .925)]; put(K, 'collar', swept([(*p, .0165 + .003 * (-1) ** i, .012) for i, p in enumerate(cl)], 9, (0, 0, 1), 34), black)
+    put(K, 'clasp', lathe([(0, -.005), (.021, -.005), (.0235, 0), (.020, .0045), (.014, .003), (.010, .006), (0, .0075)], (0, -.128, .912), (0, -1, .35), 18), brass); put(K, 'pin', swept([(-.034, -.130, .902, .0022), (0, -.139, .913, .0026), (.040, -.128, .926, .0006)], 5), bone_)
+    cord = lying(c, [[(-.115, -.10, .900), (-.075, -.16, .850), (-.02, -.18, .828), (.045, -.18, .838), (.095, -.14, .872), (.120, -.09, .905)]], .020)[0][0]; cq = curve(np.c_[cord, np.full(len(cord), .0026)], 40); put(K, 'cord', swept(cq, 5), rope)
+    for i, k in enumerate((4, 9, 14, 19, 24, 29, 34)):
+        p = cq[k, :3] - V(0, .004, .012)
+        if i % 3 == 0: put(K, 'bell', bell(p, .0105), brass)
+        elif i % 3 == 1: put(K, 'coin', lathe([(0, -.0012), (.0125, -.0012), (.0135, 0), (.0125, .0012), (.010, .0006), (0, .0010)], p - V(0, .003, .004), (.1, -1, .15), 14), brass)
+        else: put(K, 'tooth', fang(p + V(0, 0, .006), (.05, -.1, -1), .032, .0062, (0, .15, 0)), bone_)
+    return out
+
+
+# ---- The pack's leader -----------------------------------------------------------------------------------------------------------
+def alpha():
+    import hound as H; h, J = H.h, H.J; bd = H.hide(False); out = {k: [] for k in ('AlphaMane__Withers', 'AlphaRidge__Spine', 'AlphaCrest__Skull')}; rn = np.random.default_rng(9); j = lambda k=1.: k * rn.uniform(-1, 1)
+    put = lambda k, n, m, mat, **q: out[k].append(Piece(n, *m, mat, k.split('__')[1], **q))
+    horn = mats.bone('b8a888', '2c2018', 1.15, 1.); red = lambda m: (lambda r: {**r, 'col': mix(r['col'], srgb('5d2f2b'), .55 * smooth(m['P'][:, 2], .60, .72))})(H.fur_stuff(m))
+    # A mane that stands up over the shoulders, longest at the withers, and falls down both sides of the chest as a ruff.
+    for i in range(150):
+        u = rn.uniform(0, 1); a = rn.uniform(-1, 1); y = -.33 + .34 * u; top = 1 - abs(a); x = a * .13; q, n = bd.on([(x * 1.2, y, np.interp(abs(a), [0, .5, 1], [.80, .70, .54]))]); q, n = q[0], n[0]; L = (.085 + .095 * top) * rn.uniform(.75, 1.2) * (1 - .35 * abs(2 * u - 1)); d = n * (.45 + .75 * top ** 2) + V(j(.18), .85 - .3 * (1 - top), .25 * top - .75 * (1 - top)); put('AlphaMane__Withers', 'mane', tuft(q - n * .003, d, L, .0175 * rn.uniform(.8, 1.2), .55, np.cross(n, d) + V(.01, 0, 0), .32, 6, 5, j(.22)), red if a * j() > -.4 else H.fur_stuff, thin=True)
+    # Old spines broken out of the backbone, each with the split skin risen round it.
+    for i, (y, L) in enumerate(((-.030, .115), (.020, .135), (.072, .120), (.122, .098), (.172, .080), (.222, .062))):
+        q, n = bd.on([(0, y, .80)]); q = q[0]; d = unit((j(.12), .55 + .05 * i, 1)); w = .0150 - .0010 * i; pts = [(*(q - d * .022), w * 1.25, w * 1.5), (*(q + d * L * .10), w * 1.12, w * 1.45), (*(q + d * L * .28), w * .86, w * 1.25), (*(q + d * L * .55 + V(0, .012, -.002)), w * .62, w * .92), (*(q + d * L * .80 + V(0, .026, -.006)), w * .36, w * .55), (*(q + d * L + V(0, .042, -.012)), w * .05, w * .07)]; m = swept(pts, 9, (1, 0, 0), 12); v = m[0]; m = (v + (normals(v, m[1]) * (fbm(v * (70, 70, 34), 3, i) * .0030)[:, None]).astype(np.float32), m[1]); put('AlphaRidge__Spine', 'spine', m, horn)
+        for sg in (1, -1):
+            for k in range(2): p, n = bd.on([(sg * (.020 + .012 * k), y + .014 - .020 * k, .75)]); put('AlphaRidge__Spine', 'barb', fang(p[0], n[0] * .6 + V(sg * .5, .7, .5), .040 - .012 * k - .002 * i, .0068, (0, .10, -.12), 6), horn)
+    for i in range(26): y = rn.uniform(-.06, .24); q, n = bd.on([(j(.030), y, .75)]); put('AlphaRidge__Spine', 'hackle', tuft(q[0], n[0] * .35 + V(j(.25), 1, .25), .060 * rn.uniform(.7, 1.3), .0115, .6, (1, .2, 0), .32, 5, 5, j(.3)), H.fur_stuff, thin=True)
+    # A crown of bone: three plates down the keel of the skull, a pair of spurs swept back over the ears, one broken; a scarred brow.
+    K = 'AlphaCrest__Skull'; sk = Sculpt(.02); H.head(sk)
+    for i, (f, L, w) in enumerate(((.060, .046, .0125), (.022, .066, .0145), (-.020, .072, .0140))): q, n = sk.on([h(0, f, .12)]); d = unit(H.HU * 1. - H.HF * (.55 + .25 * i)); q = q[0]; m = swept([(*(q - d * .014), w * .9, w * 1.7), (*(q + d * L * .15), w * .62, w * 1.55), (*(q + d * L * .5 - H.HF * .004), w * .42, w * 1.05), (*(q + d * L * .85 - H.HF * .014), w * .22, w * .5), (*(q + d * L - H.HF * .022), w * .04, w * .06)], 9, (1, 0, 0), 11); put(K, 'plate', m, horn)
+    for sg in (1, -1):
+        pts = [h(.030, .058, .046), h(.044, .040, .078), h(.058, -.006, .110), h(.066, -.068, .128), h(.064, -.132, .130), h(.052, -.188, .150)]; ws = [.0165, .0155, .0130, .0100, .0062, .0008]
+        if sg < 0: pts, ws = pts[:4], [.0165, .0155, .0130, .0112]
+        c = curve(np.array([(*(p * (sg, 1, 1)), w) for p, w in zip(pts, ws)]), 34 if sg > 0 else 24); l = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(c[:, :3], axis=0), axis=1))]); c[:, 3] *= 1 + .10 * np.abs(np.sin(l * 260)) - .05; m = swept([(x, y, z, w, w * .82) for x, y, z, w in c], 10, (0, 0, 1)); v = m[0]
+        if sg < 0: e = v[:, 1] > c[-1, 1] - .004; v[e] += (rn.normal(0, .0035, (e.sum(), 3))).astype(np.float32)
+        put(K, 'spur', m, horn); q, n = sk.on([h(sg * .046, .098, .055)]); [put(K, 'burr', fang(sk.on([h(sg * (.030 + .008 * k), .086 - .022 * k, .06)])[0][0], H.HU * .8 - H.HF * .6 + V(sg * .5, 0, 0), .024 - .003 * k, .0062, sides=6), horn) for k in range(3)]
+    return out
+
+
+# ---- The hound nobody sees -------------------------------------------------------------------------------------------------------
+def shadow():
+    import hound as H; h, J = H.h, H.J; K = 'ShadowEyes__Skull'; out = {K: []}; put = lambda n, m, mat, **q: out[K].append(Piece(n, *m, mat, 'Skull', **q)); sk = Sculpt(.02); H.head(sk); cold = srgb('a8ecff'); C0 = H.EYE
+    def fire(m):          # white at the heart, blue where it thins
+        P = m['P'] * (np.sign(m['P'][:, :1]) * (1, 0, 0) + (0, 1, 1)); d = np.linalg.norm(P - C0, axis=1); n = fbm(P * 90, 3, 2); k = np.clip(1.15 - d / .10 + n * .5, .10, 1.4); return dict(col=np.tile(srgb('0b1418'), (len(P), 1)), rough=.4, glow=mix(srgb('2f8fd0') * .9, cold * 2.4, smooth(k, .35, 1.0)) * (.35 + k)[:, None])
+    # Each eye burns: an almond of light set in the socket, a slit in it, and the light drawn back off it like breath in the cold. Two lesser pairs open behind.
+    for sg in (1, -1):
+        m1 = V(sg, 1, 1); c = C0 * m1; o = unit(H.HF * .5 + V(sg * .8, 0, 0)); side = unit(H.HF * .85 - V(sg * .5, 0, 0) - H.HU * .35); up = np.cross(o, side); up = up if up[2] > 0 else -up
+        g = 9; Q = np.zeros((g, 5, 3))
+        for i, u in enumerate(np.linspace(-1, 1, g)):
+            for k, v in enumerate(np.linspace(-1, 1, 5)): Q[i, k] = c + o * (.0128 - .0045 * u * u - .0020 * v * v) + side * u * .0205 + up * v * .0085 * (1 - abs(u) ** 2.2) ** .8 + up * .0035 * (-u)
+        put('eye', orient(sheet(Q, .0022)), fire, dense=2.)
+        put('slit', swept([(*(c + o * .0150 + up * z), w, w * .5) for z, w in ((-.0072, .0004), (0, .0016), (.0072, .0004))], 6, side, 7), mats.plain('020304', .3))
+        for i, (a, L, w, b) in enumerate(((.8, .125, .0052, .030), (.2, .092, .0040, .016), (-.5, .070, .0032, .004), (1.3, .070, .0030, .040))):
+            p = c + o * .0110 - side * .015 + up * .003 * a; pts = []
+            for t in np.linspace(0, 1, 8): q = p - H.HF * L * t + V(sg * .010 * sin(pi * t), 0, 0) + H.HU * (b * t + .006 * sin(5 * t + i)); s0, n0 = sk.on([q]); hold = sk.at([q])[0]; q = q + n0[0] * max(0, .0045 - hold); pts.append((*q, w * (1 - t) ** .8 * (1 + .35 * sin(9 * t + i)) + .0002, (w * (1 - t) ** .8 + .0002) * .55))
+            put('wisp', swept(pts, 6, H.HU, 16), fire)
+        for i, (f, x, u, z) in enumerate(((.045, .058, .046, .0062), (.012, .056, .058, .0046))): q, n = sk.on([h(sg * x, f, u)]); q, n = q[0], n[0]; s1 = unit(H.HF - n * (H.HF @ n)); u1 = np.cross(n, s1); Q = np.array([[q + n * (.0030 - .0018 * a * a) + s1 * a * z * 1.5 + u1 * b * z * .62 * (1 - a * a) ** .7 for b in np.linspace(-1, 1, 4)] for a in np.linspace(-1, 1, 7)]); put('lesser', orient(sheet(Q, .0016)), fire, dense=2.)
+    return out
+
+
+# ---- The Brute the hill grew over ------------------------------------------------------------------------------------------------
+def rock(b, at, r, seed, flat=.62, up=(0, 0, 1), step=.011):
+    # A field stone: struck flat on several sides, its edges worn round.
+    g = np.random.default_rng(seed); u = unit(up); x = unit(np.cross(u, (.3, 1, .1))); s = Sculpt(.03).ball(b, at, V(r, r * g.uniform(.78, .98), r * flat), .02, axes=(x, np.cross(u, x), u))
+    for i in range(9): d = unit(g.normal(0, 1, 3)); R = r * (flat if abs(d @ u) > .6 else 1); s.under(np.asarray(at) + d * R * g.uniform(.66, .86), d, r * .10, 2)
+    f = s.field(step); n = abs(f.g) < .05; P = f.points()[n]; f.g[n] += .010 * fbm(P * 9, 4, seed) * (r / .15) + .003 * fbm(P * 32, 3, seed + 1); return f
+def ancient():
+    import brute as R; J, bd = R.J, R.body(); keys = ('AncientCairnL__ArmL', 'AncientCairnR__ArmR', 'AncientCrown__Head', 'AncientSpine__Chest'); out = {k: [] for k in keys}; g = np.random.default_rng(12)
+    st = mats.stone('7b7a68', '33342c', 'aeab95', 1.2, .8, None, '55682c', .5); men = mats.stone('8a8778', '3d3c35', 'bcb8a6', 1.5, 1., None, '4f6129', .5); root = mats.wood('4a3a28', '191109', (0, 0, 1), '84704f', 1.6)
+    def lich(m): n = fbm(m['P'] * 40, 4, 2); return dict(col=mix(srgb('6d7a34'), srgb('2b3714'), np.clip(.45 + n - m['cv'] * .5, 0, 1)[:, None]), rough=.95, H=.003 * n)
+    put = lambda k, n, m, mat, **q: out[k].append(Piece(n, *m, mat, k.split('__')[1], **q)); make = lambda k, n, gr, mat, f, **q: out[k].append(Piece.of(n, gr, mat, f, k.split('__')[1], **q))
+    def moss(k, p, n, r, sd): s = Sculpt(.02); b = k.split('__')[1]; q = np.random.default_rng(sd); t = unit(np.cross(n, (.2, 1, .3))); o = np.cross(n, t); [s.ball(b, np.asarray(p) + t * q.uniform(-r, r) + o * q.uniform(-r, r) - n * .008, V(1, 1, .55) * r * q.uniform(.35, .6), .02, axes=(t, o, n)) for _ in range(6)]; f = s.field(.009); z = abs(f.g) < .03; P = f.points()[z]; f.g[z] += .009 * fbm(P * 28, 3, sd); make(k, 'moss', f, lich, 420)
+    def roots(k, start, seed, n=4, L=.40, w=.016):
+        q = np.random.default_rng(seed); b = k.split('__')[1]
+        for i in range(n):
+            p = np.asarray(start, float) + q.uniform(-.07, .07, 3) * (1, 1, .2); d = unit((q.uniform(-.8, .8), q.uniform(-.8, .8), -1)); pts = []
+            for t in np.linspace(0, 1, 11): s0, n0 = bd.on([p]); p1 = s0[0] + n0[0] * .010; pts.append((*p1, w * (1 - t * .85) * q.uniform(.85, 1.15))); d = unit(d + q.normal(0, .28, 3) + (0, 0, -.12)); p = p1 + (d - n0[0] * (d @ n0[0])) * L / 10
+            put(k, 'root', swept(pts, 6, (0, 0, 1), 20), root); e = pts[5]; put(k, 'root', swept([(*e[:3], w * .45), (*(np.array(e[:3]) + V(q.uniform(-.06, .06), q.uniform(-.05, .05), -.05)), w * .3), (*(np.array(e[:3]) + V(q.uniform(-.12, .12), q.uniform(-.06, .06), -.10)), w * .06)], 5), root)
+    # Cairns on both shoulders, piled by people who hoped that it would stay down.
+    for k, sg, pile in ((keys[0], 1, ((.66, -.06, 2.255, .150, .62), (.76, .10, 2.235, .125, .66), (.60, .13, 2.285, .115, .62), (.67, .02, 2.385, .128, .52), (.70, .05, 2.480, .098, .50), (.675, .02, 2.555, .074, .50), (.69, .03, 2.615, .050, .60), (.84, -.07, 2.155, .085, .7), (.70, -.20, 2.190, .085, .7))), (keys[1], -1, ((.62, -.04, 2.265, .135, .62), (.75, -.13, 2.200, .110, .66), (.66, .13, 2.275, .110, .62), (.64, -.02, 2.375, .105, .52), (.655, .02, 2.450, .078, .55), (.82, .08, 2.160, .090, .7), (.68, -.20, 2.190, .075, .7)))):
+        for i, (x, y, z, r, f) in enumerate(pile): make(k, f'rock{i}', rock(k.split('__')[1], (sg * x, y, z), r, i + (sg > 0) * 20, f, (g.uniform(-.2, .2), g.uniform(-.2, .2), 1)), st, 620 if r > .1 else 380, dense=.9)
+        roots(k, (sg * .68, -.02, 2.25), 3 + sg, 5, .55, .017)
+        for i, (x, y, z, r) in enumerate(((.60, -.13, 2.265, .055), (.78, .02, 2.275, .050), (.71, -.03, 2.44, .036))): moss(k, (sg * x, y, z), V(0, 0, 1), r, i + 5 * (sg > 0))
+    # A ring of standing stones round its brow, two with their lintel still on.
+    k = keys[2]; c = V(0, -.36, 2.30); tops = {}
+    for i, a in enumerate(np.linspace(-1.95, 1.95, 8)):
+        d = V(sin(a), -cos(a), 0); q, n = bd.on([c + d * (.24, .26, 0) + V(0, 0, .03 + .04 * (abs(a) > 1.3))]); hh = (.105, .125, .150, .175, .175, .135, .155, .095)[i]; w = (.034, .036, .038, .036, .036, .037, .036, .034)[i]; up = unit(V(0, 0, 1) + d * .24); f = unit(d - up * (d @ up)); x = np.cross(f, up); p = q[0] - up * .035 + n[0] * .010; s = Sculpt(.012).box('Head', p + up * hh * .5, (w, .021, hh * .5 + .018), .010, axes=(x, f, up)); s.under(p + up * (hh + .010), up + x * g.uniform(-.35, .35) * (i not in (3, 4)), .012, 2); gr = s.field(.0062); m = abs(gr.g) < .03; P = gr.points()[m]; gr.g[m] += .007 * fbm(P * 13, 4, i) + .002 * fbm(P * 45, 3, i); make(k, f'stone{i}', gr, men, 420); tops[i] = (p + up * hh, f)
+    a, b = tops[3][0], tops[4][0]; m = (a + b) / 2 + V(0, 0, .020); x = unit(b - a); f = unit(tops[3][1] + tops[4][1]); s = Sculpt(.01).box('Head', m, (np.linalg.norm(b - a) / 2 + .040, .026, .021), .010, axes=(x, f, np.cross(x, f))); gr = s.field(.0062); z = abs(gr.g) < .03; P = gr.points()[z]; gr.g[z] += .007 * fbm(P * 13, 4, 33) + .002 * fbm(P * 45, 3, 3); make(k, 'lintel', gr, men, 420); moss(k, m + V(.02, 0, .018), V(0, 0, 1), .026, 44)
+    ring = [bd.on([c + V(sin(a) * .26, -cos(a) * .26, .015)])[0][0] + V(sin(a), -cos(a), 0) * .012 for a in np.linspace(-2.2, 2.2, 15)]; [put(k, 'root', swept([(*(p + V(0, 0, .010 * sin(i * 1.4 + o))), .0105 + .002 * sin(i + o)) for i, p in enumerate(ring)], 7, (0, 0, 1), 44), root) for o in (0, 2.4)]
+    # Down its back, an avenue: menhirs leaning either side of the spine, turf between them.
+    k = keys[3]
+    for i, (x, y, z, L, w, lean) in enumerate(((-.12, .30, 2.36, .46, .080, (-.10, .55, 1)), (.17, .28, 2.34, .38, .072, (.22, .50, 1)), (-.36, .24, 2.20, .33, .066, (-.45, .60, 1)), (.38, .30, 1.80, .30, .066, (.40, .95, .75)), (-.22, .36, 1.86, .36, .074, (-.25, 1.0, .75)), (.14, .40, 1.58, .28, .064, (.15, 1.1, .5)), (-.14, .38, 1.50, .24, .058, (-.1, 1.1, .45)))):
+        up = unit(lean); q, n = bd.on([(x, y, z)]); f = unit(np.cross(up, (1, .2 * (-1) ** i, 0))); x_ = np.cross(f, up); p = q[0] - up * .07; s = Sculpt(.03).limb('Chest', [(*p, w * 1.05, w * .62), (*(p + up * L * .35), w * 1.08, w * .60), (*(p + up * L * .75), w * .86, w * .50), (*(p + up * (L + .03)), w * .52, w * .34)], .02, wide=x_); r2 = np.random.default_rng(i); [s.under(p + up * L * r2.uniform(.3, .8) + d * w * r2.uniform(.45, .78), d, .014, 2) for d in (unit(f * r2.choice([-1, 1]) + x_ * r2.uniform(-.8, .8)) for _ in range(5))]; s.under(p + up * (L + .015), unit(up + x_ * r2.uniform(-.6, .6)), .015, 2); gr = s.field(.0092); m = abs(gr.g) < .04; P = gr.points()[m]; gr.g[m] += .012 * fbm(P * 8, 4, i) + .003 * fbm(P * 30, 3, i); make(k, f'menhir{i}', gr, men, 760, dense=.85); moss(k, q[0] + n[0] * .010 + V(.05, 0, -.03), n[0], .060, 50 + i)
+    roots(k, (0, .36, 2.05), 8, 6, .75, .020); return out
+
+
+# ---- The Brute with the wrong thing in it ----------------------------------------------------------------------------------------
+def shard(at, d, L, w, seed, sides=6, twist=0.):
+    # A crystal: a six-sided bar of uneven faces with a slanted point, and a waist where it comes out of the rock.
+    g = np.random.default_rng(seed); d = unit(d); x = unit(np.cross(d, (.2, .3, 1) if abs(d[2]) < .9 else (1, 0, .1))); y = np.cross(d, x); at = np.asarray(at, float); k = g.uniform(.78, 1.18, sides); a = np.arange(sides) * 2 * pi / sides + g.uniform(-.14, .14, sides) + twist; ring = lambda z, s, sl=0.: [at + d * (z + sl * cos(q - 1)) + (x * cos(q) + y * sin(q)) * w * s * m for q, m in zip(a, k)]; tip = at + d * L + x * w * g.uniform(-.3, .3)
+    P = [ring(-.10 * L, .80), ring(.06 * L, .92), ring(.46 * L, 1.), ring(.68 * L, .92, .05 * L), ring(.72 * L, .80, .07 * L)]; F = []; v = []
+    def quad(p): i = len(v); v.extend(p); F.append((i, i + 1, i + 2)); F.append((i, i + 2, i + 3)) if len(p) == 4 else None
+    for r0, r1 in zip(P, P[1:]): [quad([r0[i], r0[(i + 1) % sides], r1[(i + 1) % sides], r1[i]]) for i in range(sides)]
+    [quad([P[-1][i], P[-1][(i + 1) % sides], tip]) for i in range(sides)]; [quad([P[0][(i + 1) % sides], P[0][i], at - d * L * .10]) for i in range(sides)]; return np.array(v, np.float32), np.array(F, np.int32)
+def cursed():
+    import brute as R; J, bd = R.J, R.body(); keys = ('CursedShards__Chest', 'CursedBrand__Head'); out = {k: [] for k in keys}; g = np.random.default_rng(6); vio = srgb('b46bff')
+    put = lambda k, n, m, mat, **q: out[k].append(Piece(n, *m, mat, k.split('__')[1], **q))
+    def glass(root, L):   # lit from its root: runes of brighter light inside, dark at the edges
+        def f(m):
+            P = m['P']; t = np.clip(np.linalg.norm(P - root, axis=1) / L, 0, 1); n, v = fbm(P * 9, 4, 3), smooth(abs(fbm(P * 11, 3, 5)), .045, .0); k = np.clip(1.05 - t * .95 + n * .5, .04, 1.3) * .55 + v * .75 * (1 - .6 * t); e = smooth(m['cv'], .1, .8); return dict(col=mix(srgb('2a1140'), srgb('9a62d8'), np.clip(.25 + n * .6 + e * .7, 0, 1)), rough=np.clip(.14 + .14 * n, .06, .5), H=.0015 * n, glow=mix(vio, srgb('f0dcff'), np.clip(k - .6, 0, 1)) * (k * 1.05)[:, None])
+        return f
+    def seam(m): n = fbm(m['P'] * 26, 3, 2); return dict(col=np.tile(srgb('1c0a2a'), (len(n), 1)), rough=.4, glow=mix(vio, srgb('ffe8ff'), np.clip(n, 0, 1)) * np.clip(.9 + n * 1.2, .15, 2)[:, None])
+    scab = mats.stone('3a3444', '141018', '7a6e8c', 1.0, 1.)
+    # Rune-glass driven through from inside: a fan of blades over the hump, lesser ones down the back, the hide split round each root.
+    k = keys[0]; J1 = lambda s: g.uniform(-s, s)
+    fan = (((-.06, .22, 2.40), (-.10, .55, 1), .72, .082), ((.16, .20, 2.38), (.30, .45, 1), .56, .070), ((-.30, .18, 2.32), (-.62, .45, 1), .54, .066), ((.36, .16, 2.28), (.80, .40, 1), .40, .054), ((.04, .36, 2.18), (.05, 1.0, .80), .58, .072), ((-.24, .36, 2.02), (-.45, 1.1, .55), .46, .060), ((.24, .36, 1.94), (.50, 1.1, .50), .42, .056), ((-.05, .40, 1.72), (-.08, 1.2, .30), .36, .052), ((.17, .36, 1.52), (.30, 1.2, .15), .24, .040))
+    for i, (at, d, L, w) in enumerate(fan):
+        q, n = bd.on([at]); q, n = q[0], n[0]; dd = unit(d); mt = glass(q, L); put(k, 'shard', shard(q - dd * .05, dd, L, w, i), mt, dense=.9)
+        for j in range(4): a = j * 1.7 + i; t = unit(np.cross(dd, (.3, .2, 1))); o = np.cross(dd, t); s = (t * cos(a) + o * sin(a)); q2, n2 = bd.on([q + s * w * 1.25]); put(k, 'splinter', shard(q2[0] - dd * .02, unit(dd + s * .65), L * g.uniform(.22, .42), w * g.uniform(.24, .40), 10 * i + j, 5), glass(q2[0], L * .4), dense=.9)
+        s = Sculpt(.02); [s.ball('Chest', bd.on([q + (np.cross(n, (.1, .3, 1)) * cos(a) + np.cross(n, np.cross(n, (.1, .3, 1))) * sin(a)) * w * 1.35])[0][0], V(1, 1, 1) * w * g.uniform(.30, .48), .012) for a in np.linspace(0, 2 * pi, 8)[:-1]]; gr = s.field(.0095); z = abs(gr.g) < .04; P = gr.points()[z]; gr.g[z] += .012 * fbm(P * 16, 4, i); out[k].append(Piece.of('crust', gr, scab, 420, 'Chest', dense=.8))
+        for j in range(3):          # the light running out along the cracks
+            a = g.uniform(0, 2 * pi); t = unit(np.cross(n, (.1, .3, 1))); d2 = t * cos(a) + np.cross(n, t) * sin(a); p = q + d2 * w; pts = []
+            for u in np.linspace(0, 1, 8): s0, n0 = bd.on([p]); pts.append((*(s0[0] + n0[0] * .0075), .0085 * (1 - u) ** .7 + .001, .006 * (1 - u) + .001)); d2 = unit(d2 + g.normal(0, .55, 3)); p = s0[0] + (d2 - n0[0] * (d2 @ n0[0])) * .032
+            put(k, 'seam', swept(pts, 5, n), seam)
+    # The brand: an eye within a broken ring, burnt into the brow and still alight; glass grown out of the right temple.
+    k = keys[1]; F = lambda x, z: bd.on([(x, -.80, z)]); b0 = V(0, 0, 2.292)
+    def burn(line, w): 
+        q = []; 
+        for x, z in line: p, n = bd.on([(x, -.56 + abs(x) * .5, z + .02)], 12); q.append((*(p[0] + n[0] * .0055), w, w * .6))
+        put(k, 'brand', swept(q, 6, (0, 0, 1), max(8, len(q) * 2)), seam, dense=1.4)
+    for a0, a1 in ((.5, 2.7), (3.6, 5.9)): burn([(.062 * sin(a), 2.300 + .052 * cos(a)) for a in np.linspace(a0 + .4, a1 + .3, 9)], .0070)
+    burn([(-.040, 2.300), (-.020, 2.317), (0, 2.322), (.020, 2.317), (.040, 2.300)], .0058); burn([(-.040, 2.300), (-.020, 2.283), (0, 2.279), (.020, 2.283), (.040, 2.300)], .0058); burn([(0, 2.312), (0, 2.288)], .0080); burn([(0, 2.345), (.002, 2.372), (-.004, 2.398)], .0062); burn([(.085, 2.30), (.118, 2.312), (.150, 2.300)], .0056); burn([(-.085, 2.30), (-.118, 2.312), (-.150, 2.300)], .0056)
+    for i, (at, d, L, w) in enumerate((((-.10, -.44, 2.38), (-.18, -.42, 1), .24, .030), ((-.05, -.36, 2.41), (-.02, -.05, 1), .30, .034), ((-.145, -.40, 2.33), (-.75, -.50, .9), .17, .024), ((.03, -.42, 2.40), (.22, -.30, 1), .17, .023), ((.075, -.36, 2.38), (.40, .05, 1), .13, .019))): q, n = bd.on([at]); put(k, 'shard', shard(q[0] - unit(d) * .02, d, L, w, 60 + i), glass(q[0], L))
+    s = Sculpt(.02); [s.ball('Head', bd.on([(x, y, 2.42)])[0][0], V(1, 1, .8) * r, .012) for x, y, r in ((-.12, -.42, .026), (-.08, -.49, .020), (-.04, -.42, .026), (.02, -.45, .020), (.06, -.38, .022), (-.02, -.33, .024), (-.10, -.36, .026))]; gr = s.field(.0065); z = abs(gr.g) < .03; P = gr.points()[z]; gr.g[z] += .006 * fbm(P * 30, 4, 3); out[k].append(Piece.of('crust', gr, scab, 420, 'Head')); return out
+
+
+# name -> base, maker, tint, how much of it, how big the game makes it, texture size, and where to look from (as the base is looked at)
+ALL = dict(armored=('scavenger', armored, None, 0, 1, 1024), trickster=('scavenger', trickster, None, 0, .92, 1024), alpha=('hound', alpha, (.5, .42, .4), .45, 1.32, 1024), shadow=('hound', shadow, (.07, .06, .1), .9, 1, 512), ancient=('brute', ancient, (.42, .47, .36), .5, 1, 2048), cursed=('brute', cursed, (.3, .16, .42), .55, 1, 2048))
+NEAR = dict(armored=[((-1.4, -3, 1.3), (0, -.10, 1.02), .62), ((2.4, -2.4, 1.1), (.04, -.03, .84), .62)], trickster=[((-2.4, -2.6, 1.5), (-.02, -.06, 1.07), .66), ((2.2, 3, 1.5), (0, .02, 1.0), .72)], alpha=[((-2.4, -1.8, 1.4), (0, -.52, .82), .62), ((-2.4, 1.6, 1.6), (0, -.02, .72), .80)], shadow=[((-2, -2.2, 1.0), (0, -.62, .77), .45), ((.4, -3, .9), (0, -.62, .77), .40)], ancient=[((-1.6, -4, 3.0), (0, -.25, 2.34), 1.7), ((3.0, 4.4, 3.0), (0, .15, 2.1), 1.9)], cursed=[((-1.8, -3.4, 2.7), (0, -.36, 2.30), 1.2), ((-3.0, 4.4, 3.0), (0, .15, 2.1), 1.9)])
