@@ -35,7 +35,7 @@ Presentation only. When a blow starts, when it can land, what it costs and what 
 - **A new weapon** needs nothing here if its moveset is in `ViewHandlings.byStyle`. A new blow needs its clip's name in `FirstPersonMove.Table`.
 - **New gloves or sleeves**: a model on the arms' bones in `Resources/FirstPerson/Gear`, named for the worn model without "Model".
 - **Settings**: field of view and arms view (Controls), weapon sway and arm bob (Accessibility). The camera itself never moves for effect.
-- **What is worn on the fist** (cestus, gauntlet, claws) is a piece on the arms, `Gear/Fist_<Name>_Right`, not a copy of the weapon.
+- **What is worn on the fist** (cestus, gauntlet, claws) is pieces on the arms, `Gear/Fist_<Name>_Right` and `_Left`, not a copy of the weapon. On the body the left one is the item's `equippedLeft`.
 - **The hands** are the same as the body's: same proportions, same plain skin, at three quarters of the size. Measured, they lie 1.3 mm apart on average. How they are made is in `Art/FirstPerson/STATUS.md`. `FirstPersonArms.FistHalf` and `Broad` are what the code knows of their size. A finger that would close past the handle looks for the bend that lays it on (`Lay`); the little finger's knuckle also comes in under the palm (`Cup`) and bends no further than 78 degrees, past which a ridge of skin stands on the back of the hand. Where no handle is left under it, it closes beside the ring finger.
 - **The string hand** hooks the string in the last joint of its first two fingers (`InHook`), with the arrow between them.
 - **Torch flames** are carried along with the torch's head, whatever moves it (`Cord`).
@@ -72,7 +72,7 @@ while the game runs: no model file is changed.
 - A weapon is measured, and the fingers closed on it, beside the game (`FirstPersonGrip.Ready`, `Fingers`). A weapon never held before
   comes up a few frames later than a known one, and a hand keeps its nearest known shape until the exact one is ready.
 - About one small piece of garbage every five frames is left while a blow recovers. Which step leaves it was not found.
-- Fist weapons are shown on the right hand only, as the body wears them.
+- A fist weapon is worn on both hands, in both views. The left one is hidden while that hand holds something else (shield, torch, conduit). It is for show: blows, reach and damage are unchanged.
 - The halberd only thrusts: that is its moveset, not the view's choice.
 - The torch, the lantern and the pickaxes are the game's own models and are plainer than the hands beside them.
 - Only started in a built game (camp, guild and dungeon load, no errors), not fought with by hand there, and not tried with two players.
@@ -80,3 +80,16 @@ while the game runs: no model file is changed.
   `GuardBowCheck` 27 of 27, `Cost` 5 of 6 (the garbage above; first use of a weapon 11 ms at most). `Moves`, `Rates` and `Grips` were run in parts.
 - Two checks were changed along the way: the edge of a blade is not judged for 0.12 s after it strikes the floor, and `Rates` leaves out the
   jolt of striking the floor, whose moment is the strike's to say. `Grips` now also measures the second hand's thumb from the middle line.
+
+## The body's hands on its weapons (2026-12-23)
+
+- `Resources/GripFingers.txt` holds how far each finger is bent on each weapon model (`L`, `R`, and `R2` for the right hand of two). It is
+  measured, not written by hand: `FingerFit.Run -fit` (`-look Name` for one weapon) writes `Logs/GripFingers.txt` in the copy it runs in;
+  copy that over, then run it once more without `-fit`. The count printed during a fit is still against the old table.
+- A fit may curl a finger that has no handle under it right into the palm (shares of -0.3) or split two neighbours. Look at the pictures of
+  `HoldSheet.Run -hands` and even such a finger out with its neighbour by hand.
+- The body's little finger stands off its hand. `DungeonGait.Tuck` brings it in: 16 mm back in an empty or armed fist, beside the ring
+  finger on a handle (`LittleTuck`, `LittleOnHandle`). Change either and the table must be fitted again.
+- `GripSeat` in `WeaponHold.cs` says how thick each model is where it is held. A new model needs its row.
+- `Moves` fails one line for the claws at rest: it counts what is worn on the fist as arm, and the claws' tips reach into the outer part of
+  the picture's middle fifth. The very middle stays clear (looked at).
