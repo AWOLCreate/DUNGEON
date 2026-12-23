@@ -184,7 +184,7 @@ public static class BestiaryImport
         {
             var brain=root.GetComponent<MonsterBrain>();var old=brain.visual;
             var body=(GameObject)PrefabUtility.InstantiatePrefab(model,root.transform);PrefabUtility.UnpackPrefabInstance(body,PrefabUnpackMode.Completely,InteractionMode.AutomatedAction);
-            body.name=old?old.name:"Body";body.transform.localPosition=Vector3.zero;body.transform.localRotation=Quaternion.identity;body.layer=old?old.layer:root.layer;
+            body.name=old?old.name:"Body";body.transform.localPosition=Vector3.up*d.aloft;body.transform.localRotation=Quaternion.identity;body.layer=old?old.layer:root.layer;
             foreach(var t in body.GetComponentsInChildren<Transform>())t.gameObject.layer=body.layer;
             foreach(var r in body.GetComponentsInChildren<SkinnedMeshRenderer>())
             {
