@@ -767,7 +767,7 @@ public static class FirstPersonCheck
                 if(calmB>0)
                 {
                     var steps=new List<string>();float dt=Time.deltaTime;FirstPersonPose pose=default;
-                    void Step(string name,Type kind,Func<Delegate,Action> with){var m=typeof(FirstPersonViewModel).GetMethod(name,Any);if(m==null)return;Delegate d;try{d=Delegate.CreateDelegate(kind,view,m);}catch(ArgumentException){return;}int made=Pieces(with(d));if(made>0)steps.Add($"{name} {made}");}
+                    void Step(string name,Type kind,Func<Delegate,Action> with){var m=typeof(FirstPersonViewModel).GetMethod(name,Any,null,kind.GetMethod("Invoke").GetParameters().Select(p=>p.ParameterType).ToArray(),null);if(m==null)return;Delegate d;try{d=Delegate.CreateDelegate(kind,view,m);}catch(ArgumentException){return;}int made=Pieces(with(d));if(made>0)steps.Add($"{name} {made}");}
                     Step("Equip",typeof(Action<bool>),d=>{var f=(Action<bool>)d;return ()=>f(true);});Step("Lens",typeof(Action),d=>(Action)d);Step("Dress",typeof(Action),d=>(Action)d);
                     Step("Compose",typeof(Func<float,FirstPersonPose>),d=>{var f=(Func<float,FirstPersonPose>)d;return ()=>pose=f(dt);});Step("Lay",typeof(Action<FirstPersonPose,float>),d=>{var f=(Action<FirstPersonPose,float>)d;return ()=>f(pose,dt);});
                     Note($"{n}: garbage by step of the frame: {(steps.Count>0?string.Join(", ",steps):"none of Equip, Lens, Dress, Compose, Lay")}");

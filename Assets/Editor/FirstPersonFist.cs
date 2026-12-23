@@ -26,6 +26,7 @@ public static class FirstPersonFist
         var rows=new List<List<Texture2D>>();string slants=Arg("-slant");
         foreach(var n in names)
         {
+            if(n=="bare"){rows.Add(Bare(eye));continue;}
             var item=all.FirstOrDefault(d=>d.name==n)??all.FirstOrDefault(d=>d.name.Contains(n));if(!item){Debug.Log("FPFIST no "+n);continue;}
             var h=Style(item);var root=new GameObject("View").transform;var arms=new FirstPersonArms(root);
             var model=UnityEngine.Object.Instantiate(item.equippedModel).transform;model.SetParent(root,false);model.localPosition=Vector3.zero;model.localRotation=Quaternion.identity;
@@ -94,6 +95,17 @@ public static class FirstPersonFist
         string n=d.name;
         return n.Contains("Rapier")?ViewHandlings.Rapier:n.Contains("Wand")?ViewHandlings.Charm:n.Contains("Dirk") || n.Contains("Dagger")?ViewHandlings.Dagger:n.Contains("Greatsword")?ViewHandlings.Great:n.Contains("Longsword")?ViewHandlings.TwoSword:
             n.Contains("Battleaxe")?ViewHandlings.Haft:n.Contains("Spear")?ViewHandlings.Spear:n.Contains("Mace")?ViewHandlings.Blunt:n.Contains("Staff")?ViewHandlings.StaffTwo:ViewHandlings.Sword;
+    }
+    // An empty fist, held out: from the player's side, the front, its underside, over the thumb and from the little finger's side.
+    static List<Texture2D> Bare(Camera eye)
+    {
+        var root=new GameObject("View").transform;var arms=new FirstPersonArms(root);var a=arms.Right;var shape=FirstPersonArms.Fist;var row=new List<Texture2D>();
+        FirstPersonArms.Shape(a,shape);FirstPersonArms.Ease(a,1000,1);
+        var hand=Quaternion.identity;var wrist=new Vector3(.12f,-.12f,.36f);for(int i=0;i<40;i++)arms.Lay(a,new Vector3(.185f,-.265f,-.07f),wrist,hand,new Vector3(.55f,-1,-.25f),new Vector2(.9f,.51f),.05f);
+        Vector3 fw=a.handTurn*a.fingers,th=a.handTurn*a.thumb,back=a.handTurn*a.back,fist=a.wristAt+fw*.075f-back*.02f;
+        Debug.Log("FPFIST bare: "+string.Join(" ",shape.Select(x=>x.ToString("0.0"))));
+        foreach(var v in new[]{back-fw*.6f,fw+back*.35f+th*.25f,-back+fw*.45f+th*.3f,back+fw*.2f+th*.9f,-th+fw*.3f+back*.25f})Shoot(row,eye,fist+v.normalized*.45f,fist,Vector3.Angle(v,back)<40?fw:back,28,true);
+        UnityEngine.Object.DestroyImmediate(root.gameObject);return row;
     }
     static void Shoot(List<Texture2D> row,Camera eye,Vector3 from,Vector3 at,Vector3 up,float lens,bool lit=false)
     {
