@@ -107,7 +107,7 @@ while the game runs: no model file is changed.
 
 ## Handles, shields and what hangs on the back (2026-12-23)
 
-- 19 weapons and 5 shields were made longer, thicker or deeper so that the fist fits. A shield's boards stand 6 cm before its bar, or the knuckles
+- 22 things (17 weapons and conduits, 5 shields) were made longer, thicker or deeper so that the fist fits. A shield's boards stand 6 cm before its bar, or the knuckles
   come through the front.
 - `FingerFit.Run` and `HoldSheet.Run` now also take what lies under `Resources/World` (picks, trident); `-item 'Pick,Dagger'` picks by name.
 - The seat's thickness is not simply the handle's: where a finger stays off the handle, try the seat a few millimetres thinner, fit, and look.
