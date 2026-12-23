@@ -183,8 +183,17 @@ public static class BestiaryImport
         try
         {
             var brain=root.GetComponent<MonsterBrain>();var old=brain.visual;
+            // The new bodies are made as large as they are to stand. The Broodmother's prefab still blew up a Grave Spider half as large again, and would do
+            // it to her a second time: her scale goes into her capsule, and she stands at one.
+            float blown=root.transform.localScale.x;
+            if(Mathf.Abs(blown-1)>.001f)
+            {
+                root.transform.localScale=Vector3.one;
+                foreach(var c in root.GetComponents<CapsuleCollider>()){c.radius*=blown;c.height*=blown;c.center*=blown;}
+                Debug.Log($"BESTIARY note: {d.title}'s prefab was scaled {blown:0.00} times, and is not any more: her body is made at its own size");
+            }
             var body=(GameObject)PrefabUtility.InstantiatePrefab(model,root.transform);PrefabUtility.UnpackPrefabInstance(body,PrefabUnpackMode.Completely,InteractionMode.AutomatedAction);
-            body.name=old?old.name:"Body";body.transform.localPosition=Vector3.zero;body.transform.localRotation=Quaternion.identity;body.layer=old?old.layer:root.layer;
+            body.name=old?old.name:"Body";body.transform.localPosition=Vector3.up*d.aloft;body.transform.localRotation=Quaternion.identity;body.layer=old?old.layer:root.layer;
             foreach(var t in body.GetComponentsInChildren<Transform>())t.gameObject.layer=body.layer;
             foreach(var r in body.GetComponentsInChildren<SkinnedMeshRenderer>())
             {

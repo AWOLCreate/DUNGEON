@@ -6,6 +6,7 @@ import sys, os
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'forge'))
 from parts import *
 import mats
+import calm
 from walker import *
 NAME = 'Mimic'
 W, D, H0, OA = 1.16, .76, .31, 38          # how wide and deep, how high its floor is carried, how far open it is bound

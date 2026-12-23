@@ -761,7 +761,7 @@ public sealed partial class MonsterBrain : MonoBehaviour
         {
             float ratio=Velocity.magnitude/data.speed;
             string gait=Gait(ratio,out float pace);
-            motion.Play(gait,-1,Mathf.Clamp(pace>0?Velocity.magnitude/pace:ratio>.58f?ratio*1.25f:ratio*2.75f,.65f,1.65f));
+            motion.Play(gait,-1,Mathf.Clamp(pace>0?Velocity.magnitude/pace:Footfall(ratio),.65f,1.9f));
         }
         else if(Target && Vector3.Angle(transform.forward,Flat(last-Pos))>38)
             motion.Play(Vector3.Dot(transform.right,last-Pos)>0?"TurnRight":"TurnLeft");

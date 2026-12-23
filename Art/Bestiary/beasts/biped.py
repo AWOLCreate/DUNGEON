@@ -8,18 +8,9 @@ class Steady(Rig):
     # a circle its knees and elbows no longer swing over to the other side, and an elbow or a knee never leaps round between two frames.
     def solve(s, n, l, c, R, T, A):
         # '<limb>.side': where the elbow is to stand, seen from the breast.
-        s.solve_(n, l, c, R, T, A); w = c.get(n + '.side')
+        Rig.solve(s, n, l, c, R, T, A); w = c.get(n + '.side')
         if w is None: return
-        a = unit(T[l.c[2]] - A); e = T[l.c[1]] - A; w = R['Chest'] @ np.asarray(w, float); c = {**c, n + '.pole': np.ravel(c.get(n + '.pole', 0.))[:1] + degrees(atan2(np.cross(e, w) @ a, e @ w - (e @ a) * (w @ a)))}; s.solve_(n, l, c, R, T, A)
-    def solve_(s, n, l, c, R, T, A):
-        y = float(np.ravel(c.get(s.root, (0, 0, 0)))[1]); a = (y + 180) % 360 - 180; spin = y - (a if abs(a) <= 90 else copysign(180, a) - a)
-        if abs(spin) < 1e-6: return Rig.solve(s, n, l, c, R, T, A)
-        Z = rz(radians(spin)).T; c2 = dict(c); R2, T2 = {k: Z @ x for k, x in R.items()}, {k: Z @ x for k, x in T.items()}
-        if n + '.pull' in c: c2[n + '.pull'] = Z @ np.asarray(c[n + '.pull'], float)
-        if not l.space: g0 = s.B[l.c[-1]][0] if l.grip is None else np.asarray(l.grip, float); c2[n] = Z @ (g0 + np.asarray(c.get(n, (0, 0, 0)), float)[:3]) - g0; t = np.array(c.get(n + '.turn', (0, 0, 0)), float); t[1] -= spin; c2[n + '.turn'] = t
-        Rig.solve(s, n, l, c2, R2, T2, Z @ A)
-        for b in l.c: R[b], T[b] = Z.T @ R2[b], Z.T @ T2[b]
-        T[n + '.wants'] = Z.T @ T2[n + '.wants']
+        a = unit(T[l.c[2]] - A); e = T[l.c[1]] - A; w = R['Chest'] @ np.asarray(w, float); c = {**c, n + '.pole': np.ravel(c.get(n + '.pole', 0.))[:1] + degrees(atan2(np.cross(e, w) @ a, e @ w - (e @ a) * (w @ a)))}; Rig.solve(s, n, l, c, R, T, A)
     trunk = None; near, over = -.12, .70
     def clip(s, name, length, keys=None, layer=None, loop=False, **k):
         # trunk: rows of (height, half width, front, back) in the breast's own resting frame. With it no arm goes through the breast.
