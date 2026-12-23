@@ -294,7 +294,7 @@ public sealed class FirstPersonArms
                 float cos=Mathf.Clamp((len*len+away*away-ring*ring)/(2*len*Mathf.Max(1e-4f,away)),-1,1);
                 float way=Mathf.Atan2(v.y,v.x)*Mathf.Rad2Deg-Mathf.Acos(cos)*Mathf.Rad2Deg;
                 float bend=way-flat-(turned-rest);
-                bend=Mathf.Clamp(Mathf.DeltaAngle(0,bend),j==0?0:12,j==0?d==4?84:90:j==1?112:76);
+                bend=Mathf.Clamp(Mathf.DeltaAngle(0,bend),j==0?0:12,j==0?90:j==1?112:76);
                 // Round nothing the fingers fold as far as the skin was shaped for: tips in the palm.
                 if(empty)bend=Folded[d*3+j];
                 shape[d*3+j]=bend;turned+=bend+(flat-rest);rest=flat;
