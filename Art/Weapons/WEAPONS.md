@@ -58,10 +58,10 @@ The gauntlet's finger plates and the claws' palm and cuff were corrected after t
 | Zweihander | 22,514 / 3,954 | 2048 | 46 x 202 x 15 cm | 84 |  |
 | IronWarhammer | 22,646 / 1,944 | 2048 | 27 x 148 x 5 cm | 85 | changed since |
 | Warhammer | 22,269 / 3,057 | 2048 | 43 x 149 x 22 cm | 84 | changed since |
-| IronMace | 21,602 / 3,580 | 2048 | 12 x 85 x 12 cm | 79 | changed since |
+| IronMace | 21,874 / 3,752 | 2048 | 13 x 100 x 13 cm | 79 | changed since |
 | Mace | 24,065 / 3,712 | 2048 | 15 x 86 x 15 cm | 81 |  |
-| PilgrimsScepter | 20,224 / 1,361 | 1024 | 10 x 67 x 9 cm | 84 | changed since |
-| PickBasic | 12,164 / 1,435 | 2048 | 56 x 82 x 6 cm | 80 |  |
+| PilgrimsScepter | 20,464 / 1,347 | 1024 | 10 x 84 x 9 cm | 84 | changed since |
+| PickBasic | 12,224 / 1,459 | 2048 | 56 x 94 x 6 cm | 80 | changed since |
 | PickReinforced | 19,662 / 2,166 | 2048 | 64 x 95 x 11 cm | 82 |  |
 | PickAdvanced | 22,874 / 2,888 | 2048 | 49 x 106 x 8 cm | 85 |  |
 | IronSpear | 20,733 / 2,528 | 2048 | 18 x 239 x 7 cm | 79 |  |
@@ -86,8 +86,8 @@ The gauntlet's finger plates and the claws' palm and cuff were corrected after t
 | IronBroadsword | 16,182 / 1,221 | 2048 | 12 x 93 x 4 cm | 83 |  |
 | IronLongsword | 22,214 / 1,250 | 2048 | 25 x 120 x 5 cm | 82 | changed since |
 | BastardSword | 22,519 / 3,614 | 2048 | 25 x 130 x 9 cm | 84 |  |
-| IronRapier | 24,394 / 2,732 | 2048 | 21 x 114 x 7 cm | 84 |  |
-| IronSabre | 10,113 / 1,081 | 2048 | 10 x 91 x 3 cm | 83 |  |
+| IronRapier | 24,322 / 2,748 | 2048 | 21 x 119 x 7 cm | 84 | changed since |
+| IronSabre | 10,601 / 1,111 | 2048 | 12 x 97 x 3 cm | 83 | changed since |
 | IronScimitar | 8,375 / 903 | 2048 | 15 x 87 x 4 cm | 78 |  |
 | IronKatana | 11,862 / 3,275 | 2048 | 8 x 102 x 7 cm | 83 | changed since |
 | Wayfarer | 18,079 / 2,176 | 2048 | 21 x 108 x 5 cm | 84 | changed since |
@@ -288,9 +288,9 @@ Gravel Maul: a boulder cut to two striking faces and caged in forged straps, wed
 ### IronMace
 A foot soldier's studded mace: an iron barrel set with three rings of filed studs, all-iron shaft with a hand stop, grip wrapped tight.
 - Made by: `forge/arms/hammers.py`. In the project: `Assets/WeaponArt/IronMace/`, prefab `Assets/Resources/Starter/IronMaceModel.prefab`, inventory picture `Assets/Resources/Starter/IronMaceIcon.asset`.
-- Triangles 21,602 near and 3,580 far, 59 parts, one material (iron, leather, steel painted in one 2048 texture), 34 texels a centimetre, 12 x 85 x 12 cm.
+- Triangles 21,874 near and 3,752 far, 59 parts, one material (iron, leather, steel painted in one 2048 texture), 32 texels a centimetre, 13 x 100 x 13 cm.
 - Reviewer: silhouette 8, construction 8, detail 8, materials 7.5, close to the eye 8: **79 of 100**. Collared studs and forged bands, a real gain; stud tips look like glass.
-- Changed after that mark: handle 2.5 cm longer for the second hand. Looked at by its maker only.
+- Changed after that mark: handle 2.5 cm longer for the second hand; head 14 cm further out and a little larger. Looked at by its maker only.
 
 ### Mace
 A blessed flanged mace: seven swept wings like the rays of a sun round a caged core of light, gilt collars, a white hide grip polished by prayer.
@@ -301,15 +301,16 @@ A blessed flanged mace: seven swept wings like the rays of a sun round a caged c
 ### PilgrimsScepter
 A travelling cleric's rod: walnut banded in brass, swelling to a full grip, topped by an open crown of leaves about a pale stone, a red prayer cord knotted below the hand.
 - Made by: `forge/arms/hammers.py`. In the project: `Assets/WeaponArt/PilgrimsScepter/`, prefab `Assets/Resources/Starter/PilgrimsScepterModel.prefab`, inventory picture `Assets/Resources/Starter/PilgrimsScepterIcon.asset`.
-- Triangles 20,224 near and 1,361 far, 18 parts, one material (brass, cord, stone, wood painted in one 1024 texture, with light), 25 texels a centimetre, 10 x 67 x 9 cm.
+- Triangles 20,464 near and 1,347 far, 18 parts, one material (brass, cord, stone, wood painted in one 1024 texture, with light), 23 texels a centimetre, 10 x 84 x 9 cm.
 - Reviewer: silhouette 8.5, construction 8.5, detail 8.5, materials 8.5, close to the eye 8: **84 of 100**. Crown and finial solve the fault; one bar still crosses the stone.
-- Changed after that mark: shaft thicker where the hand closes. Looked at by its maker only.
+- Changed after that mark: shaft thicker where the hand closes; 16 cm longer, crown a little larger. Looked at by its maker only.
 
 ### PickBasic
 A miner's own tool: bowed iron head with a point and a chisel end, eye wedged onto an ash haft swelling at the foot.
 - Made by: `forge/arms/picks.py`. In the project: `Assets/WeaponArt/PickBasic/`, prefab `Assets/Resources/World/Hollowdeep/Tools/PickBasicModel.prefab`, inventory picture `Assets/Resources/World/Hollowdeep/Tools/PickBasicIcon.png`.
-- Triangles 12,164 near and 1,435 far, 10 parts, one material (iron, leather, wood painted in one 2048 texture), 36 texels a centimetre, 56 x 82 x 6 cm.
+- Triangles 12,224 near and 1,459 far, 10 parts, one material (iron, leather, wood painted in one 2048 texture), 35 texels a centimetre, 56 x 94 x 6 cm.
 - Reviewer: silhouette 8, construction 8, detail 8, materials 8, close to the eye 8: **80 of 100**. Honest tool.
+- Changed after that mark: haft 12 cm longer, so the head is where it hits. Looked at by its maker only.
 
 ### PickReinforced
 Steel for hard seams: a heavier ridged head with a diamond point, side cheeks, and long brass langets bolted down a walnut haft.
@@ -471,14 +472,16 @@ A knight's sword of better make: triple-fullered blade etched at the root, blued
 ### IronRapier
 All point: a stiff needle of a blade behind a swept cage of forged bars that wraps the fingers, wire-bound grip, long pommel to bring the balance back to the hand.
 - Made by: `forge/arms/swords.py`. In the project: `Assets/WeaponArt/IronRapier/`, prefab `Assets/Resources/Starter/IronRapierModel.prefab`, inventory picture `Assets/Resources/Starter/IronRapierIcon.asset`.
-- Triangles 24,394 near and 2,732 far, 18 parts, one material (iron, leather, steel, wire painted in one 2048 texture), 57 texels a centimetre, 21 x 114 x 7 cm.
+- Triangles 24,322 near and 2,748 far, 18 parts, one material (iron, leather, steel, wire painted in one 2048 texture), 52 texels a centimetre, 21 x 119 x 7 cm.
 - Reviewer: silhouette 9, construction 8.5, detail 8.5, materials 8, close to the eye 8: **84 of 100**. Strong hilt and fine blade.
+- Changed after that mark: hand guard wider and grip longer, clear of the knuckles. Looked at by its maker only.
 
 ### IronSabre
 A rider's sabre: long shallow curve, broad fuller under a thick back, stirrup guard sweeping into a knuckle bow, ribbed grip under a backstrap.
 - Made by: `forge/arms/swords.py`. In the project: `Assets/WeaponArt/IronSabre/`, prefab `Assets/Resources/Starter/IronSabreModel.prefab`, inventory picture `Assets/Resources/Starter/IronSabreIcon.asset`.
-- Triangles 10,113 near and 1,081 far, 16 parts, one material (brass, iron, leather, steel painted in one 2048 texture), 57 texels a centimetre, 10 x 91 x 3 cm.
+- Triangles 10,601 near and 1,111 far, 16 parts, one material (brass, iron, leather, steel painted in one 2048 texture), 51 texels a centimetre, 12 x 97 x 3 cm.
 - Reviewer: silhouette 8.5, construction 8.5, detail 8, materials 8, close to the eye 8: **83 of 100**. Clean closed point.
+- Changed after that mark: hand guard wider and grip longer, clear of the knuckles. Looked at by its maker only.
 - Note: Under 1 in 100 of its texture area is shared by two small faces.
 
 ### IronScimitar

@@ -321,7 +321,7 @@ public static partial class GripArmsBuild
                 case "Greatstaff":
                     Weapon(d,staff);d.id="dungeon.conduit.greatstaff";d.displayName="Ironbound Greatstaff";d.conduit=ConduitKind.Greatstaff;d.handRule=HandRule.TwoHanded;
                     d.description="A Magic Conduit: a tall iron-banded staff crowned with crystal, too heavy for one hand. Heavy dedicated casting; Fireball becomes a wide, slow blast. Magic Conductivity 145% in both hands.";
-                    d.weapon=WeaponClass.Polearm;d.twoHanded=true;d.moveset=Load("MovesStaffTwo");d.damage=18;d.speed=.85f;d.reach=2.2f;d.weight=5;d.durability=180;d.value=110;d.arcane=.25f;
+                    d.weapon=WeaponClass.Polearm;d.twoHanded=true;d.moveset=Load("MovesStaffTwo");d.damage=18;d.speed=.85f;d.reach=2.5f;d.weight=5;d.durability=180;d.value=110;d.arcane=.25f;
                     d.clash=1;d.sweepStart=staff.sweepStart*1.25f;d.sweepEnd=staff.sweepEnd*1.25f;break;
                 case "Chime":
                     OffHand(d);d.id="dungeon.conduit.chime";d.displayName="Temple Chime";d.conduit=ConduitKind.Chime;

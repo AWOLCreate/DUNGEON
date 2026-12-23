@@ -27,7 +27,7 @@ MonoBehaviour:
     chain: {x: 0.76, y: 0.91}
     movement: 0.43
     rotation: 0.65
-    range: 1.62
+    range: 1.75
     radius: 0.077
     knockback: 0.45
     stagger: 0.2
@@ -53,7 +53,7 @@ MonoBehaviour:
     chain: {x: 0.76, y: 0.91}
     movement: 0.33
     rotation: 0.65
-    range: 1.62
+    range: 1.75
     radius: 0.077
     knockback: 0.45
     stagger: 0.2
@@ -77,7 +77,7 @@ MonoBehaviour:
     chain: {x: 0.76, y: 0.91}
     movement: 0.39
     rotation: 0.65
-    range: 1.62
+    range: 1.75
     radius: 0.077
     knockback: 0.45
     stagger: 0.2
@@ -99,7 +99,7 @@ MonoBehaviour:
     duration: 0.7333333333333333
     damageScale: 1.17
     stamina: 15
-    range: 1.62
+    range: 1.75
     radius: 0.077
     movement: 0.9
     rotation: 0.52
@@ -127,7 +127,7 @@ MonoBehaviour:
     duration: 0.9333333333333333
     damageScale: 1.63
     stamina: 24
-    range: 1.62
+    range: 1.75
     radius: 0.077
     movement: 0.84
     rotation: 0.27
@@ -159,7 +159,7 @@ MonoBehaviour:
     chain: {x: 0.76, y: 0.91}
     movement: 0.18
     rotation: 0.25
-    range: 1.62
+    range: 1.75
     radius: 0.077
     knockback: 2.3
     stagger: 1.1
@@ -197,7 +197,7 @@ MonoBehaviour:
     movingBody: 0.75
     fullBody: 0
     rises: 0
-    range: 1.62
+    range: 1.75
     radius: 0.077
     knockback: 0.45
     stagger: 0.2
@@ -235,7 +235,7 @@ MonoBehaviour:
     movingBody: 0.75
     fullBody: 0
     rises: 0
-    range: 1.62
+    range: 1.75
     radius: 0.077
     knockback: 0.45
     stagger: 0.2
@@ -273,7 +273,7 @@ MonoBehaviour:
     movingBody: 0.75
     fullBody: 0
     rises: 0
-    range: 1.62
+    range: 1.75
     radius: 0.077
     knockback: 0.45
     stagger: 0.2
@@ -311,7 +311,7 @@ MonoBehaviour:
     movingBody: 0.75
     fullBody: 0
     rises: 0
-    range: 1.62
+    range: 1.75
     radius: 0.077
     knockback: 0.45
     stagger: 0.2
@@ -349,7 +349,7 @@ MonoBehaviour:
     movingBody: 0.75
     fullBody: 0
     rises: 0
-    range: 1.62
+    range: 1.75
     radius: 0.077
     knockback: 0.45
     stagger: 0.2
@@ -387,7 +387,7 @@ MonoBehaviour:
     movingBody: 1
     fullBody: 1
     rises: 0
-    range: 1.62
+    range: 1.75
     radius: 0.077
     knockback: 0.45
     stagger: 0.2
@@ -420,7 +420,7 @@ MonoBehaviour:
     movingBody: 1
     fullBody: 1
     rises: 1
-    range: 1.62
+    range: 1.75
     radius: 0.077
     knockback: 1.8
     stagger: 0.9
@@ -453,7 +453,7 @@ MonoBehaviour:
     movingBody: 1
     fullBody: 1
     rises: 0
-    range: 1.62
+    range: 1.75
     radius: 0.077
     knockback: 1.0
     stagger: 0.5
@@ -486,7 +486,7 @@ MonoBehaviour:
     movingBody: 1
     fullBody: 1
     rises: 0
-    range: 1.62
+    range: 1.75
     radius: 0.077
     knockback: 1.0
     stagger: 0.5
@@ -519,7 +519,7 @@ MonoBehaviour:
     movingBody: 1
     fullBody: 1
     rises: 0
-    range: 1.62
+    range: 1.75
     radius: 0.077
     knockback: 2.2
     stagger: 1.1
@@ -552,7 +552,7 @@ MonoBehaviour:
     movingBody: 0.6
     fullBody: 0
     rises: 0
-    range: 1.62
+    range: 1.75
     radius: 0.077
     knockback: 0.45
     stagger: 0.2
@@ -585,7 +585,7 @@ MonoBehaviour:
     movingBody: 0.86
     fullBody: 0
     rises: 0
-    range: 1.62
+    range: 1.75
     radius: 0.077
     knockback: 0.45
     stagger: 0.2
@@ -618,7 +618,7 @@ MonoBehaviour:
     movingBody: 0.86
     fullBody: 0
     rises: 0
-    range: 1.62
+    range: 1.75
     radius: 0.077
     knockback: 0.45
     stagger: 0.2
@@ -651,7 +651,7 @@ MonoBehaviour:
     movingBody: 0.86
     fullBody: 0
     rises: 0
-    range: 1.62
+    range: 1.75
     radius: 0.077
     knockback: 0.45
     stagger: 0.2
@@ -684,7 +684,7 @@ MonoBehaviour:
     movingBody: 0.86
     fullBody: 0
     rises: 0
-    range: 1.62
+    range: 1.75
     radius: 0.077
     knockback: 0.45
     stagger: 0.2
@@ -717,7 +717,7 @@ MonoBehaviour:
     movingBody: 0.86
     fullBody: 0
     rises: 0
-    range: 1.62
+    range: 1.75
     radius: 0.077
     knockback: 0.45
     stagger: 0.2
@@ -750,7 +750,7 @@ MonoBehaviour:
     movingBody: 0.86
     fullBody: 0
     rises: 0
-    range: 1.62
+    range: 1.75
     radius: 0.077
     knockback: 0.45
     stagger: 0.2
@@ -783,7 +783,7 @@ MonoBehaviour:
     movingBody: 0.86
     fullBody: 0
     rises: 0
-    range: 1.62
+    range: 1.75
     radius: 0.077
     knockback: 1.2
     stagger: 0.8
@@ -816,7 +816,7 @@ MonoBehaviour:
     movingBody: 0.86
     fullBody: 0
     rises: 0
-    range: 1.62
+    range: 1.75
     radius: 0.077
     knockback: 1.0
     stagger: 0.7
@@ -849,7 +849,7 @@ MonoBehaviour:
     movingBody: 0.86
     fullBody: 0
     rises: 1
-    range: 1.62
+    range: 1.75
     radius: 0.077
     knockback: 0.6
     stagger: 1

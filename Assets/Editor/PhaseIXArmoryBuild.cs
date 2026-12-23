@@ -122,7 +122,7 @@ public static class PhaseIXArmoryBuild
                 Each(a=>
                 {
                     bool thrust=a.clip=="Stab" || a.clip=="LungeThrust" || a.clip=="Lunge";
-                    a.range=thrust?2.7f:2.3f;a.radius=.06f;
+                    a.range=thrust?2.7f:2.5f;a.radius=.06f;
                     if(thrust)a.postureScale=Posture(a)*.8f;else a.damageScale*=.8f;
                 });
                 m.mitigation=.5f;m.guardArc=100;
@@ -182,7 +182,7 @@ public static class PhaseIXArmoryBuild
                 m.combo=new[]{As(S("Stab"),AttackContext.Standing,AttackDirection.None,false,.9f),As(S("Sweep"),AttackContext.Standing,AttackDirection.None,false,1),
                     As(S("Stab"),AttackContext.Standing,AttackDirection.None,false,1.15f)};
                 m.heavy=As(S("Sweep"),AttackContext.Standing,AttackDirection.None,true,1.6f);m.heavy.charge=false;
-                Each(a=>{a.range=1.9f;a.radius=.055f;a.stamina*=.85f;a.postureScale=Posture(a)*.8f;a.knockback=Mathf.Max(a.knockback*1.3f,.4f);a.hitStop=.02f;});
+                Each(a=>{a.range=2.5f;a.radius=.055f;a.stamina*=.85f;a.postureScale=Posture(a)*.8f;a.knockback=Mathf.Max(a.knockback*1.3f,.4f);a.hitStop=.02f;});
                 m.mitigation=.45f;m.guardArc=130;m.parryWindow=.16f;
                 break;
             case "Longbow":
