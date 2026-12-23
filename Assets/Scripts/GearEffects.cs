@@ -30,7 +30,9 @@ public enum EnchantKind
     Resolve,    // an enemy's posture break nearby fortifies the bearer
     Tideborn,   // water slows the bearer less
     Knell,      // a perfect guard rings out: what is near is drenched and loses posture
-    Undertow    // more damage to anything wet
+    Undertow,   // more damage to anything wet
+    // On armour, rolled or worked in at the forge.
+    Warding     // turns away part of one kind of damage (DamageTypes)
 }
 
 [System.Serializable]
@@ -43,6 +45,8 @@ public class EnchantDefinition
     public float amount,seconds,cooldown;
     public StatusKind status;
     public Tribe tribe;
+    // Warding: what it turns away.
+    public DamageType against;
     // Where it may sit.
     public bool weapon,armour;
     // Its price, if it has one: louder steps, dearer strikes, more weight.
@@ -99,6 +103,12 @@ public class EnchantTuning
         new(){id="beacon",name="of the Beacon",kind=EnchantKind.Beacon,amount=1.4f,armour=true,description="Gives off light while its bearer is below half health."},
         new(){id="bulwark",name="of the Bulwark",kind=EnchantKind.Bulwark,amount=1,cooldown=12,armour=true,description="A blow taken fortifies its bearer, at most once every 12 seconds."},
         new(){id="plated",name="Plated",prefix=true,kind=EnchantKind.Plated,amount=.06f,weight=4,noise=1.25f,armour=true,description="Turns 6% more of every blow; 4 lb heavier and a quarter louder."},
+        new(){id="ward.fire",name="of the Hearth",kind=EnchantKind.Warding,against=DamageType.Fire,amount=.15f,armour=true,description="Turns away 15% of fire damage; burns go out sooner."},
+        new(){id="ward.frost",name="of the Thaw",kind=EnchantKind.Warding,against=DamageType.Frost,amount=.15f,armour=true,description="Turns away 15% of frost damage; frostbite passes sooner."},
+        new(){id="ward.lightning",name="of Grounding",kind=EnchantKind.Warding,against=DamageType.Lightning,amount=.15f,armour=true,description="Turns away 15% of lightning damage; shocks pass sooner."},
+        new(){id="ward.magic",name="of the Null",kind=EnchantKind.Warding,against=DamageType.Magic,amount=.15f,armour=true,description="Turns away 15% of magic damage; curses lift sooner."},
+        new(){id="ward.poison",name="of the Antidote",kind=EnchantKind.Warding,against=DamageType.Poison,amount=.2f,armour=true,description="Turns away 20% of poison damage; poison passes sooner."},
+        new(){id="ward.bleed",name="of Staunching",kind=EnchantKind.Warding,against=DamageType.Bleed,amount=.2f,armour=true,description="Wounds bleed for a fifth less time."},
     };
     public UniqueDefinition[] uniques=
     {
@@ -360,6 +370,15 @@ public sealed class GearEffects : MonoBehaviour
     }
     // The pace water leaves this bearer, from the pace it leaves anybody (1: not slowed at all).
     public static float Wade(Component who,float pace){var g=Of(who);return g && g.wade>0?Mathf.Lerp(pace,1,g.wade):pace;}
+    // The kind of damage that runs along this bearer's weapon, if any: a fire infusion first, then the likeliest mark on it.
+    public static DamageType? Infusion(Component who)
+    {
+        if(who.TryGetComponent<AbilityCaster>(out var c) && c.Infused)return DamageType.Fire;
+        var g=Of(who);if(!g || g.marks.Count==0)return null;
+        DamageType? best=null;float most=0;
+        foreach(var m in g.marks)if(m.Value>most && DamageKinds.Elemental(DamageKinds.Of(m.Key))){most=m.Value;best=DamageKinds.Of(m.Key);}
+        return best;
+    }
     public static float Linger(Component who){var g=Of(who);return g?1+g.linger:1;}
     public static float Guard(Inventory bag)
     {

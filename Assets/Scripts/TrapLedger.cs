@@ -125,7 +125,7 @@ public static class TrapDamage
             // body takes it whole: a fall onto stakes cannot be parried or dodged.
             if(victim.TryGetComponent<MonsterBrain>(out _))
                 victim.ReceiveHit(new CombatImpact(trap.transform,point,trap.id,Source,amount,stagger,push,null,victim.transform.position-point));
-            else victim.TakeDamage(amount);
+            else victim.TakeDamage(DamageKinds.Felt(victim,DamageKinds.Trap(trap.Kind),amount));
         }
         finally{Current=null;}
         int dealt=Mathf.Max(0,before-victim.CurrentHealth);

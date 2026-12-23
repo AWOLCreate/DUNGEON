@@ -42,6 +42,10 @@ public static class GuildForge
         // Advanced armour.
         W("temper","Temper armour","plated",false,30,"Deepstone plates riveted over the piece: it turns more of a blow.",("deepstone",2),("iron",2)),
         W("line","Hollowsteel lining","porter",false,30,"Light hollowsteel straps: carry more.",("hollowsteel",1),("copper",1)),
+        W("ward.fire","Ember lining","ward.fire",false,30,"Emberstone under the plates drinks the heat: resists fire.",("ember",1),("copper",1)),
+        W("ward.frost","Azure lining","ward.frost",false,30,"Azure crystal at the seams: resists frost.",("azure",2)),
+        W("ward.lightning","Grounding wire","ward.lightning",false,30,"Copper run down to the heel: resists lightning.",("copper",2)),
+        W("ward.magic","Null studs","ward.magic",false,40,"Resonant crystal set in deepstone: resists magic.",("resonant",1),("deepstone",1)),
         // The Hollowdeep set: crystal catalysts on mine-forged iron.
         M("deep.head","Forge a Deepforged Cap","Loadout/Sets/HollowdeepHead",40,"Hollowdeep set: helm.",("hollowsteel",2),("azure",1)),
         M("deep.chest","Forge a Deepforged Harness","Loadout/Sets/HollowdeepChest",80,"Hollowdeep set: chest, with its catalyst.",("hollowsteel",3),("azure",2),("resonant",1)),

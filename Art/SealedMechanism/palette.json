@@ -1,0 +1,8 @@
+{
+  "_about": "Sealed mechanism palette, same keys as Art/Cathedral/palette.json: hex is the surface colour; metres is what one texture repeat covers; texture names a recipe in textures.py; glow is an emission multiplier. smoothness and metallic are the averages of <name>_M.png (R metallic, A smoothness, the URP Lit metallic map).",
+  "VaultStone":  {"hex": "3b3c3d", "texture": "stone",  "metres": 1.0, "metallic": 0.0,  "smoothness": 0.20, "glow": 0},
+  "VaultBronze": {"hex": "664f33", "texture": "cast",   "metres": 0.5, "metallic": 0.85, "smoothness": 0.46, "glow": 0},
+  "VaultIron":   {"hex": "4d5055", "texture": "forged", "metres": 0.5, "metallic": 0.80, "smoothness": 0.40, "glow": 0},
+  "VaultBrass":  {"hex": "a88344", "texture": "brushed","metres": 0.4, "metallic": 0.90, "smoothness": 0.60, "glow": 0},
+  "VaultSteel":  {"hex": "85888b", "texture": "brushed","metres": 0.4, "metallic": 0.90, "smoothness": 0.62, "glow": 0}
+}

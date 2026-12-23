@@ -87,7 +87,7 @@ public static class ObjectiveCheck
         Ok(r!=null && r.kind=="mechanism" && site.Mechanism,$"the first night: a sealed mechanism ({ExpeditionObjectives.Describe(r)})");
         if(r==null)yield break;
         Ok(site.Pieces.Count==0,"its cogs are not in the first night's halls");
-        Put(site.Mechanism.position);
+        Put(site.Mechanism.position+site.Mechanism.forward*1.7f);
         foreach(var _ in Wait(.5f))yield return null;
         Ok(!r.restored,"without the cogs the mechanism stays sealed");
         string room=r.room;int needed=r.needed;
@@ -107,8 +107,11 @@ public static class ObjectiveCheck
             Ok(Cogs()==r.Found && r.pieces.All(p=>p.taken),$"the cogs are recovered ({Cogs()} of {needed})");
         }
         Ok(Cogs()>=needed,$"all {needed} cogs found over the nights");
-        Put(site.Mechanism.position);
+        Put(site.Mechanism.position+site.Mechanism.forward*1.7f);
         foreach(var _ in Wait(1))yield return null;
+        Ok(r.restored && !r.rewarded && Cogs()==0 && ExpeditionObjectives.Load(r.destination,r.expedition).restored,"the cogs go in, and that is kept while it is still opening");
+        foreach(var _ in TrialWait.RealUntil(()=>r.rewarded,40f))yield return null;
+        Ok(site.Vault.Open,"the reward waits until the vault stands open");
         Ok(r.restored && r.rewarded && site.Drops>=2 && Cogs()==0,$"brought back, they restore the mechanism and open the chamber ({site.Drops} rewards)");
         Ok(PlayerPrefs.GetString(GuildStanding.StorageKey+".Done","").Contains("objective:"),"the reward is one guild transaction");
         Ok(ExpeditionJournal.Current!=null && ExpeditionJournal.Current.notable.Any(n=>n.Contains("mechanism")),"the journal remembers it");

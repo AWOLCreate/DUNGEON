@@ -231,7 +231,7 @@ public sealed partial class InventoryPanel
         // An enchanted thing says what its enchantments do in place of the long description.
         // Weapons show the damage the character would deal with them now, and every worn thing its condition (WeaponScaling.Brief).
         string brief=WeaponScaling.Brief(item,bag);
-        return detailFor=(item.grade>0?EnchantTuning.Describe(item):def?def.description:"Dungeon salvage")+(brief!=""?"\n"+brief:"")+EquipmentSets.Line(bag,def);
+        return detailFor=(item.grade>0?EnchantTuning.Describe(item):def?def.description:"Dungeon salvage")+(DamageKinds.Line(item) is {Length:>0} resists?"\n"+resists:"")+(item.equipped && def && def.category==ItemKind.Armor && DamageKinds.Worn(bag) is {Length:>0} all?"\nAll you wear: "+all.ToLowerInvariant()+".":"")+(brief!=""?"\n"+brief:"")+EquipmentSets.Line(bag,def);
     }
     string HandState(LootItemData item)=>item==null?"":item.sheathed?"stowed":item.twoHands || Grips.MustTwoHand(item.definition) && !item.definition.paired?"two hands":"";
 

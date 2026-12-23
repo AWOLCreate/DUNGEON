@@ -236,8 +236,8 @@ public sealed class ExpeditionJournal:MonoBehaviour
         foreach(var b in Data.beasts)
         {
             GUI.Label(new Rect(0,y,r.width-20,26),b.title,head);
-            var def=Resources.LoadAll<MonsterDefinition>("Hunt").FirstOrDefault(m=>m.tribe.ToString()==b.id);
-            string weak=b.felled>=3 && def?$"Toughness {def.hp}; turns aside {def.resist:P0} of a blow's posture"+(b.variants.Count>0?"; variants resist: "+string.Join(", ",b.variants.Select(Resists)):""):"Weaknesses: fell it three times to learn them.";
+            var def=Known(b.id);
+            string weak=b.felled>=3 && def?$"Toughness {def.hp}; turns aside {def.resist:P0} of a blow's posture"+(DamageKinds.Creature(def.tribe) is {Length:>0} kinds?". "+kinds:"")+(b.variants.Count>0?"; variants resist: "+string.Join(", ",b.variants.Select(Resists)):""):"Weaknesses: fell it three times to learn them.";
             GUI.Label(new Rect(0,y+26,r.width-20,120),
                 $"Habitat: {b.habitat}\nMet {b.seen}, felled {b.felled}, carved {b.carved}\n"+
                 "Blows seen: "+(b.attacks.Count>0?string.Join(", ",b.attacks):"none yet")+"\n"+
@@ -246,6 +246,13 @@ public sealed class ExpeditionJournal:MonoBehaviour
             y+=150;
         }
         GUI.EndScrollView();
+    }
+    // Every kind's own data, wherever it is kept: the first dungeon's, the Hollowdeep's, the cathedral's.
+    static MonsterDefinition[] beasts;
+    static MonsterDefinition Known(string id)
+    {
+        beasts??=new[]{"Hunt","World/Hollowdeep/Creatures","World/Cathedral/Creatures","Mimic"}.SelectMany(p=>Resources.LoadAll<MonsterDefinition>(p)).ToArray();
+        return beasts.FirstOrDefault(m=>m && m.tribe.ToString()==id);
     }
     static string Resists(string title)
     {

@@ -172,6 +172,8 @@ public sealed class StatusBearer : MonoBehaviour
         // Section 31: a player's worn armour shortens a wound (Inventory defense 0..0.8, up to InjuryTuning.armourBleed).
         if(kind==StatusKind.Bleeding && combat && TryGetComponent<Inventory>(out var worn))
             keep*=1-Mathf.Clamp(worn.Defense,0,.8f)*InjuryTuning.Live.armourBleed;
+        // What a player wears against its kind shortens it, or draws it out (DamageTypes).
+        if(combat && rule.harmful)keep*=DamageKinds.Feels(this,DamageKinds.Of(kind));
         float seconds=rule.seconds*scale*keep;int add=1;
         // One reaction at most for each application, and a reaction never applies anything further: nothing can chain.
         foreach(var r in rules.reactions)
