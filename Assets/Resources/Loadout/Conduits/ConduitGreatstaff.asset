@@ -41,7 +41,7 @@ MonoBehaviour:
   intScale: 5
   faithScale: 0
   speed: 0.85
-  reach: 2.2
+  reach: 2.5
   defense: 0
   blockBonus: 0
   durability: 180
@@ -50,7 +50,7 @@ MonoBehaviour:
   gripEuler: {x: 77, y: 180, z: 0}
   gripRoll: 90
   sweepStart: 0.5625
-  sweepEnd: 1.7
+  sweepEnd: 1.9
   light: 0
   thrown: 0
   teaches: 

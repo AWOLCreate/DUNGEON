@@ -124,6 +124,20 @@ public sealed class FirstPersonGrip
             var slice=new List<float>[n];foreach(var p in all)(slice[(int)((p.y-bottom)/Bin)]??=new()).Add(new Vector2(p.x-core.x,p.z-core.z).magnitude);
             for(int i=0;i<n;i++)if(slice[i]!=null){slice[i].Sort();r[i]=slice[i][slice[i].Count*6/10];}
         }
+        // A wide knuckle bow stands off the handle all the way along it, with air between: the handle is what is on the near side of the air.
+        else if(!bow && held && !book && !orb)
+        {
+            int c=Mathf.Clamp((int)((core.y-bottom)/Bin),0,n-1),wideAt=0,seen=0;for(int i=Mathf.Max(0,c-4);i<=Mathf.Min(n-1,c+4);i++)if(r[i]>0){seen++;if(r[i]>.055f)wideAt++;}
+            if(wideAt*2>seen)
+            {
+                var slice=new List<float>[n];foreach(var p in all)(slice[(int)((p.y-bottom)/Bin)]??=new()).Add(new Vector2(p.x-core.x,p.z-core.z).magnitude);
+                for(int i=0;i<n;i++)if(slice[i]!=null)
+                {
+                    var l=slice[i];l.Sort();if(l[0]>.03f)continue;
+                    for(int k=1;k<l.Count;k++)if(l[k]-l[k-1]>.012f){r[i]=l[k-1];break;}
+                }
+            }
+        }
         for(int i=1;i<n;i++)if(r[i]==0)r[i]=r[i-1];
         int at=Mathf.Clamp((int)((core.y-bottom)/Bin),0,n-1);
         var near=new List<float>();for(int i=Mathf.Max(0,at-4);i<=Mathf.Min(n-1,at+4);i++)near.Add(r[i]);near.Sort();

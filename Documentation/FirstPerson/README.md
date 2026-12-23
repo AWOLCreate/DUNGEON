@@ -66,8 +66,8 @@ while the game runs: no model file is changed.
 
 ## Known limits
 
-- The second hand on a two-handed weapon slips round the handle to spare its wrist (`Slip`) and tips on it by up to 15 degrees. No
-  blow now bends a wrist past the check's 75 degrees.
+- The second hand on a two-handed weapon slips round the handle to spare its wrist (`Slip`) and tips on it by up to 36 degrees for a moment. How far
+  a wrist may bend is under "Wrists".
 - Each frame is gone through in one to six short steps (`LateUpdate`), so the hands are within 2 cm of the same place at 30, 60 and 144
   frames a second. That doubles the view's own cost to 0.11 to 0.16 ms a frame.
 - A weapon is measured, and the fingers closed on it, beside the game (`FirstPersonGrip.Ready`, `Fingers`). A weapon never held before
@@ -77,10 +77,17 @@ while the game runs: no model file is changed.
 - The halberd only thrusts: that is its moveset, not the view's choice.
 - The torch, the lantern and the pickaxes are the game's own models and are plainer than the hands beside them.
 - Only started in a built game (camp, guild and dungeon load, no errors), not fought with by hand there, and not tried with two players.
-- Results on the final version: `Moves` 161 of 161, `Grips` 50 of 50, `Rates` 19 of 19, `Combat` 20 of 20, `Life` 22 of 22, `Scenes` 7 of 7,
+- Results on 2026-12-23, with the wrists held to what is easy: `Moves` 136 of 145 (single frames of staff, one-handed spear, dirk and rapier just past a limit, and the claws' picture), `Grips` 49 of 50 (the longsword's left little finger 9 mm off for one frame). Before that: `Rates` 19 of 19, `Combat` 20 of 20, `Life` 22 of 22, `Scenes` 7 of 7,
   `GuardBowCheck` 27 of 27, `Cost` 5 of 6 (the garbage above; first use of a weapon 11 ms at most). `Moves`, `Rates` and `Grips` were run in parts.
 - Two checks were changed along the way: the edge of a blade is not judged for 0.12 s after it strikes the floor, and `Rates` leaves out the
   jolt of striking the floor, whose moment is the strike's to say. `Grips` now also measures the second hand's thumb from the middle line.
+
+## Bigger small blades (2026-12-23)
+
+The daggers, dirks and the shortsword were made longer so that the player need not stand against a foe. `BladeReachCheck.Run` measures from how far
+off each still strikes, now and with the old numbers: light blow of the iron dagger 0.86 m (was 0.79), dirk 0.86 (0.79), dagger 0.89 (0.81),
+shortsword 1.04 (0.97), iron sword 1.09; heavy blows 7 to 11 cm further. It also notes how far off every blow of a string lands: a dagger's jab
+and hook are still short (0.66 and 0.50 m), its last thrust long (1.06 m).
 
 ## The body's hands on its weapons (2026-12-23)
 
@@ -117,3 +124,23 @@ while the game runs: no model file is changed.
   `EquipFiveCheck` 30 of 30, `FistStyleCheck` 45 of 45, `Grips` 50 of 50, `FingerFit` 106 of 113. What `FingerFit` still counts: the little finger 1 to 3 mm over
   its 4 mm on the iron dagger and the dirk, about as little on the great hammer and one Wayfarer finger, the Wayfarer's left little finger over
   the narrow neck of its lantern, the torch's middle finger in the thick of its head, and the grimoire, which lies open on the hand.
+
+## Wrists (2026-12-23)
+A wrist is not judged by one angle. It bends easily about 48 degrees to the palm, 55 back, 45 toward the little finger and only 25 toward the
+thumb. `FirstPersonArms.Strain` measures a hand against those four: 1 is the end of what is easy. Before this, resting swords stood at 46 to
+53 degrees toward the little finger and most blows, sprints and thrusts at 60 to 75.
+
+- **The elbow** (`Lay`) goes where the wrist is straightest, not only where it is out of the picture, and is quicker about it near the limit.
+- **The weapon gives way** (`Relax`). What the wrist cannot do, the weapon does not do: it turns back with the hand. The limit is 1 at rest,
+  1.35 to 1.5 while a blow lands (`bears`), 1.45 in a thrust. It gives way at a wrist's speed and stays on the side it is on.
+- **The forearm rolls over** (`RollOver`). Before a cut lands and after it, the weapon turns about its own length to where the wrist is
+  straight: a cut carried through turns its knuckles up. While it can land the edge leads, so there is no roll at all then.
+- **The hands are carried on** with a cut as it lands (`FirstPersonPoses`, Kind.Cut), and the point goes a little less far past them.
+- **Two hands**: what the second asks for (`Yield`) is never paid for with the first one's wrist.
+- `FirstPersonCheck.Moves` fails above 1.1 at rest, 1.3 in the first moments of a guard or step that breaks a blow off, and 1.6 in a blow
+  (about 70 degrees to the little finger, for the frame or two in which a cut lands). It writes `FPTRACE` lines for every frame in which an
+  edge does not lead, a wrist is past its limit or a weapon turns more than 45 degrees.
+- `FirstPersonSheet.Wrists` goes through every movement of every kind of weapon and photographs the worst moment of each.
+
+A knuckle guard that stands off a handle all along it (the rapier) was once measured as the handle itself, so the hand did not close and the
+edge was lost. `FirstPersonGrip.Measure` now leaves out what is beyond a gap of air.

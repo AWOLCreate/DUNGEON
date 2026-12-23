@@ -122,7 +122,7 @@ public static class PhaseIXArmoryBuild
                 Each(a=>
                 {
                     bool thrust=a.clip=="Stab" || a.clip=="LungeThrust" || a.clip=="Lunge";
-                    a.range=thrust?2.7f:2.3f;a.radius=.06f;
+                    a.range=thrust?2.7f:2.5f;a.radius=.06f;
                     if(thrust)a.postureScale=Posture(a)*.8f;else a.damageScale*=.8f;
                 });
                 m.mitigation=.5f;m.guardArc=100;
@@ -146,7 +146,7 @@ public static class PhaseIXArmoryBuild
                 Each(a=>
                 {
                     bool left=a.source==StrikeSource.LeftHand;
-                    a.range=left?1.1f:1.15f;if(!left)a.radius=.06f;
+                    a.range=1.35f;if(!left)a.radius=.06f;
                     a.duration*=.8f;a.stamina*=.6f;a.postureScale=Posture(a)*.6f;a.movement=Mathf.Min(1,a.movement*1.35f);a.knockback*=.6f;
                     if(a.context==AttackContext.PerfectDodge)a.damageScale*=1.35f;
                     if(a.context==AttackContext.Evasive)a.damageScale*=1.15f;
@@ -182,7 +182,7 @@ public static class PhaseIXArmoryBuild
                 m.combo=new[]{As(S("Stab"),AttackContext.Standing,AttackDirection.None,false,.9f),As(S("Sweep"),AttackContext.Standing,AttackDirection.None,false,1),
                     As(S("Stab"),AttackContext.Standing,AttackDirection.None,false,1.15f)};
                 m.heavy=As(S("Sweep"),AttackContext.Standing,AttackDirection.None,true,1.6f);m.heavy.charge=false;
-                Each(a=>{a.range=1.9f;a.radius=.055f;a.stamina*=.85f;a.postureScale=Posture(a)*.8f;a.knockback=Mathf.Max(a.knockback*1.3f,.4f);a.hitStop=.02f;});
+                Each(a=>{a.range=2.5f;a.radius=.055f;a.stamina*=.85f;a.postureScale=Posture(a)*.8f;a.knockback=Mathf.Max(a.knockback*1.3f,.4f);a.hitStop=.02f;});
                 m.mitigation=.45f;m.guardArc=130;m.parryWindow=.16f;
                 break;
             case "Longbow":
@@ -271,7 +271,7 @@ public static class PhaseIXArmoryBuild
                     d.weapon=WeaponClass.Hammer;d.damage=26;d.speed=.7f;d.reach=1.8f;d.clash=1.9f;d.weight=10;d.durability=300;d.value=110;d.sweepStart=.85f;d.sweepEnd=1.1f;break;
                 case "Dagger":
                     d.displayName="Twin Fangs";d.description="A pair of daggers, one in each hand. Five quick strikes, right and left by turns, cheap on breath and strong after a dodge. Short reach, little posture damage and a thin guard.";
-                    d.weapon=WeaponClass.Dagger;d.paired=true;d.damage=11;d.speed=1.35f;d.reach=1.15f;d.clash=.55f;d.weight=1.6f;d.durability=110;d.value=95;d.sweepStart=.08f;d.sweepEnd=.36f;break;
+                    d.weapon=WeaponClass.Dagger;d.paired=true;d.damage=11;d.speed=1.35f;d.reach=1.32f;d.clash=.55f;d.weight=1.6f;d.durability=110;d.value=95;d.sweepStart=.08f;d.sweepEnd=.52f;break;
                 case "Battleaxe":
                     d.displayName="Bearded Axe";d.description="A long axe with one bearded blade. Two sweeps into an overhead cut, quicker than a greatsword, and one wound in three bleeds; but it is shorter, guards worse and has no thrust.";
                     d.weapon=WeaponClass.Axe;d.damage=28;d.speed=.84f;d.reach=1.85f;d.clash=1.45f;d.weight=7.5f;d.durability=220;d.value=115;d.sweepStart=.6f;d.sweepEnd=1.02f;

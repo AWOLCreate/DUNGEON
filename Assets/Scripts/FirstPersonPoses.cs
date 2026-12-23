@@ -264,10 +264,10 @@ public readonly struct FirstPersonMove
             {
                 float w=way*Mathf.Deg2Rad;var travel=new Vector3(Mathf.Cos(w),Mathf.Sin(w),0);
                 float back=this.back*deep*Mathf.Lerp(.92f,1.06f,h.weight),through=this.through*Mathf.Lerp(.76f,.84f,h.weight)*(travel.y<0?1-.5f*travel.y*travel.y:1)*(travel.x>0 && !h.joined?1-.4f*travel.x:1);
-                float turn=Run(t,-back*.45f,-back,-back*.60f,0,through*.62f,through,through*.9f);
+                float turn=Run(t,-back*.45f,-back,-back*.60f,0,through*.46f,through*(h.joined?.80f:.72f),through*(h.joined?.5f:.45f));
                 // A backhand is led by the hand: the arm opens from the elbow and the blade trails it, coming level with it only as it ends.
                 float open=travel.x>0?travel.x*(h.joined?.55f:1):0;
-                turn=Mathf.Lerp(turn,Run(t,-back*.45f,-back,-back*.72f,-30,through*.18f,through*.62f,through*.58f),open);
+                turn=Mathf.Lerp(turn,Run(t,-back*.45f,-back,-back*.72f,-30,through*.18f,through*(h.joined?.45f:.62f),through*(h.joined?.2f:.5f)),open);
                 // The hand goes ahead of the point on the way in and is overtaken by it: weight at the end of an arm.
                 float hand=Mathf.Lerp(Run(t,-.35f,-1,-.42f,.12f,.62f,.86f,.72f),Run(t,-.35f,-1,-.30f,.40f,.95f,1.15f,.95f),open);
                 float ahead=Run(t,0,-.55f,.45f,1,.75f,.30f,.15f);
@@ -294,8 +294,12 @@ public readonly struct FirstPersonMove
                 var centre=new Vector3(middle+x+.055f*steep,-.155f+y+.035f*steep,.45f+.03f*steep);
                 pose.grip=centre+new Vector3(travel.x*h.arc*hand,travel.y*h.arc*(hand<0?travel.y>0?.38f:.95f:.46f)*hand,h.reach*ahead);
                 if(hand<0)pose.grip.y-=.055f*side*hand;
+                // The hands are carried on with the blade as it lands: the forearm comes round behind it, where the wrist alone would have to bend.
+                pose.grip+=new Vector3(travel.x*.05f,travel.y*.03f,0)*Run(t,0,0,0,.25f,1,.8f,.15f);
+                // A forehand folds across the body as it runs out: the hand ends before the other shoulder, the blade out to that side.
+                if(!h.joined && travel.x<0)pose.grip+=new Vector3(-.05f,.03f,-.03f)*(-travel.x*Run(t,0,0,0,0,.2f,1,.25f));
                 // A backhand opens the whole arm to its own side: the wrist cannot follow the blade round by itself.
-                if(!h.joined && travel.x>0 && turn>0)pose.grip.x+=.07f*travel.x*Mathf.Clamp01(turn/through);
+                if(!h.joined && travel.x>0){float w1=travel.x*Run(t,0,0,.35f,1,1,1,.3f);pose.grip+=new Vector3(.07f,-.01f,-.13f)*w1+new Vector3(.04f,0,0)*(travel.x*Run(t,0,0,0,.2f,.8f,1,.3f));}
                 if(hand<0 && travel.y>0)pose.grip.y-=.075f*hand;
                 // A hand wound up beside the head is kept out to its own side, clear of the face.
                 if(!h.joined && hand<0)pose.grip.x=Mathf.Max(pose.grip.x,.06f-.1f*hand*(1-Mathf.Abs(travel.x)));

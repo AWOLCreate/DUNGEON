@@ -41,7 +41,7 @@ MonoBehaviour:
   intScale: 0
   faithScale: 0
   speed: 0.95
-  reach: 1.7
+  reach: 1.75
   defense: 0
   blockBonus: 0.02
   durability: 200

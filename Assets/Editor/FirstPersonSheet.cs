@@ -24,7 +24,7 @@ using UnityEngine.Rendering.Universal;
 //     -measure       log screen share, middle share and tip        -singles     also each picture on its own, full size
 // Sheets: Logs/FirstPerson/<tag>_<group>_<n>.png, cells labelled. FirstPersonSheet.Attacks writes the attack tables (below).
 [InitializeOnLoad]
-public static class FirstPersonSheet
+public static partial class FirstPersonSheet
 {
     const string Key="Dungeon.FirstPersonSheet",Out="Logs/FirstPerson/";
     const int Cw=400,Columns=4,Rows=7,Layer=31;static int Ch=225;
@@ -51,7 +51,7 @@ public static class FirstPersonSheet
     {
         if(!EditorApplication.isPlaying || frame==Time.frameCount)return;
         frame=Time.frameCount;
-        try{job??=Steps();if(job.MoveNext())return;}
+        try{if(wrists)See();job??=Steps();if(job.MoveNext())return;}
         catch(Exception e){Debug.LogException(e);}
         SessionState.SetString(Key,"");EditorApplication.update-=Tick;Time.captureDeltaTime=0;
         Debug.Log($"FPSHEET done in {Time.realtimeSinceStartup:0} s");EditorApplication.Exit(0);
@@ -160,6 +160,7 @@ public static class FirstPersonSheet
             .Select(d=>d.slot==GearSlot.OffHand?"ArmoryIronSword+"+d.name:d.name).Append("");
         if(only!=null)kits=kits.Where(k=>only.Any(o=>k==""?o.Equals("bare",StringComparison.OrdinalIgnoreCase):k.Split('+')[^1].IndexOf(o,StringComparison.OrdinalIgnoreCase)>=0));
         if(Arg("-kits") is string own2)kits=own2.Split(',');
+        if(SessionState.GetString(Key,"")=="wrists"){foreach(var _ in Wrists(kits.ToArray()))yield return null;yield break;}
         var states=Arg("-states","idle,guard,light,heavy").Split(',');
         // Pictures on their own first, then the strips.
         var order=states.OrderBy(s=>s is "idle" or "crouch" or "guard" or "lookdown" or "lookup" or "aim"?0:1).ToArray();
@@ -330,11 +331,19 @@ public static class FirstPersonSheet
     // One picture of what the player sees, into the item's rows; strips get rows of their own.
     static void Take(string name,string what,bool strip,bool showOutside)
     {
+        if(wrists)return;
         var keep=own.targetTexture;own.targetTexture=full;own.Render();own.targetTexture=keep;
         Graphics.Blit(full,small);Graphics.Blit(small,cell);
         if(singles)
         {
             var x=Read(full);File.WriteAllBytes($"{Out}{tag}_{name.Replace("+","_")}_{what.Replace(' ','_').Replace("*","").Replace('.','_')}.png",x.EncodeToPNG());UnityEngine.Object.Destroy(x);
+        }
+        // -strain: how far each wrist is bent, to the palm (+) or back, and toward the thumb (+) or the little finger.
+        if(Flag("-strain") && Vm && Vm.Arms!=null)
+        {
+            string line="";
+            for(int h=1;h>=0;h--){var a=Vm.Arms.Of(h);float s=FirstPersonArms.Strain(a,a.wristAt-a.elbowAt,a.handTurn,out var f,out var d);var e=a.elbowAt;var w=a.wristAt;line+=string.Format(CultureInfo.InvariantCulture," {0}{1:0.0} {2:0} {3:0}",h==1?"R":"L",s,f,d);if(h==1)Debug.Log(string.Format(CultureInfo.InvariantCulture,"FPSTRAIN {0} {1}: {2:0.0} flex {3:0} side {4:0} roll {5:0} elbow {6:0.00} {7:0.00} {8:0.00} wrist {9:0.00} {10:0.00} {11:0.00} arm {12:0.000} {13:0.000}",name,what,s,f,d,a.rolled,e.x,e.y,e.z,w.x,w.y,w.z,a.upperLength,a.foreLength)+" "+Vm.Trace);}
+            what+=line;
         }
         Add(Label(Read(cell),(strip?"":name+" ")+what),strip?"strip "+what.Split(' ')[0]:"one");
         if(measure)Measure(name,what);

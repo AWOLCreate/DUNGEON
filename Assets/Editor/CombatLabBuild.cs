@@ -20,7 +20,7 @@ public static class CombatLabBuild
     {
         var blade=source==StrikeSource.Equipped;
         return new AttackDefinition{id="dungeon."+key,clip=key,stamina=key switch { "Jab"=>5,"Cross"=>7,"Hook"=>8,"Uppercut"=>10,"Haymaker"=>16,"Cut"=>9,"ReturnCut"=>9,"Sweep"=>11,"Cleave"=>22, _=>10 },duration=frames/30f,source=source,
-            damageScale=scale,movement=mobility,rotation=heavy?.25f:.65f,range=blade?1.62f:1.02f,
+            damageScale=scale,movement=mobility,rotation=heavy?.25f:.65f,range=blade?1.75f:1.02f,
             radius=blade?.077f:.118f,knockback=heavy?2.3f:.45f,stagger=heavy?1.1f:.2f,
             movingBody=heavy?.94f:key=="Jab"?.42f:key=="Hook"||key=="Sweep"?.86f:.71f,
             active=new Vector2(heavy?.39f:.36f,blade?.625f:.585f),buffer=new Vector2(.18f,.86f),chain=new Vector2(.76f,.91f)};
