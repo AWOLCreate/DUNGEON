@@ -16,7 +16,7 @@ public class Inventory : MonoBehaviour
 
     public float MaxWeight
     {
-        get { return baseMaxWeight + bonusMaxWeight + attributeMaxWeight + gearMaxWeight; }
+        get { return baseMaxWeight + bonusMaxWeight + attributeMaxWeight + gearMaxWeight + Cheats.Carry; }
     }
 
     private void Start()
@@ -216,7 +216,7 @@ public class Inventory : MonoBehaviour
     // Requirements are attribute values (the base 4 plus points spent), as talents read them (QA L2).
     // Section 51D: Strength x GripTuning.twoHandStrength meets the need of a compatible weapon that will be held in both hands
     // (Grips.StrongEnough); it is then kept in both hands.
-    public static bool MeetsNeeds(ItemDefinition def,int[] pending=null)=>!def || Grips.StrongEnough(def,true,Grips.Strength(pending)) && CharacterStats.Base+CharacterStats.Points(CharacterStats.Attribute.Dexterity,pending)>=def.needDexterity;
+    public static bool MeetsNeeds(ItemDefinition def,int[] pending=null)=>!def || Cheats.AnyGear || Grips.StrongEnough(def,true,Grips.Strength(pending)) && CharacterStats.Base+CharacterStats.Points(CharacterStats.Attribute.Dexterity,pending)>=def.needDexterity;
     public bool Outfit(int index)
     {
         if(DungeonParty.Guest || !Valid(index))return false;

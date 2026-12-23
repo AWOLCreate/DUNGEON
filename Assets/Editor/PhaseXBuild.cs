@@ -20,6 +20,28 @@ public static class PhaseXBuild
         finally{PlayerSettings.productName=product;PlayerSettings.companyName=company;PlayerSettings.bundleVersion=version;AssetDatabase.SaveAssets();}
         UnityEditor.EditorApplication.Exit(ok?0:1);
     }
+    // The person's own test build: the release with the cheat menu in it (Cheats.cs) and a name of its own, so that its saves and
+    // settings are not the real ones. The switch is given to this build alone; nothing of it stays in the project.
+    public const string CheatProduct="DUNGEON Cheats";
+    public static void Cheats()
+    {
+        string product=PlayerSettings.productName,company=PlayerSettings.companyName,version=PlayerSettings.bundleVersion;
+        PlayerSettings.productName=CheatProduct;PlayerSettings.companyName=Company;PlayerSettings.bundleVersion=Version;
+        bool ok=false;
+        try
+        {
+            MonsterPoseBake.Run();
+            var path=Path.GetFullPath("Art/PhaseX/Cheats/Dungeon Cheats.exe");
+            Directory.CreateDirectory(Path.GetDirectoryName(path));
+            var report=BuildPipeline.BuildPlayer(new BuildPlayerOptions{scenes=new[]{"Assets/Scenes/TitleScene.unity","Assets/Scenes/CampScene.unity","Assets/Scenes/DungeonScene.unity","Assets/Scenes/GuildScene.unity"},
+                locationPathName=path,target=BuildTarget.StandaloneWindows64,targetGroup=BuildTargetGroup.Standalone,options=BuildOptions.None,extraScriptingDefines=new[]{"DUNGEON_CHEATS"}});
+            ok=report.summary.result==BuildResult.Succeeded;
+            if(ok)foreach(var dir in Directory.GetDirectories(Path.GetDirectoryName(path),"*_DoNotShip"))Directory.Delete(dir,true);
+            UnityEngine.Debug.Log((ok?"X cheats build ok ":"X cheats build failed ")+report.summary.totalSize+" at "+path);
+        }
+        finally{PlayerSettings.productName=product;PlayerSettings.companyName=company;PlayerSettings.bundleVersion=version;AssetDatabase.SaveAssets();}
+        UnityEditor.EditorApplication.Exit(ok?0:1);
+    }
     static bool ReleaseBuild()
     {
         MonsterPoseBake.Run();

@@ -29,7 +29,10 @@ public static class SaveVault
     public static bool Enabled=true;
     public static string FolderOverride;
     // In the editor, saves stay inside the project (Library), so a test project never touches another's.
-    public static string Folder=>FolderOverride ?? (Application.isEditor?Path.GetFullPath(Path.Combine(Application.dataPath,"..","Library","DungeonSaves")):Path.Combine(Application.persistentDataPath,"Saves"));
+    // Asked for on the main thread before anything is read or written, and kept: a development build refuses to name it to the
+    // worker thread that writes ordinary saves (SaveAsync), and every one of those failed there.
+    static string home;
+    public static string Folder=>FolderOverride ?? (home??=Application.isEditor?Path.GetFullPath(Path.Combine(Application.dataPath,"..","Library","DungeonSaves")):Path.Combine(Application.persistentDataPath,"Saves"));
     public static string LegacyPath=>Path.Combine(Folder,"dungeon.save");
     public static string MainPath=>ActiveId!=""?CompanyStore.Primary(ActiveId):LegacyPath;
     public static string BackupPath=>ActiveId!=""?CompanyStore.Backup(ActiveId,1):LegacyPath+".bak";

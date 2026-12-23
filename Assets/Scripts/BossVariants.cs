@@ -60,7 +60,7 @@ public static class BossVariants
     public static Variant Pick(string boss,System.Random rng,out string why)
     {
         why="";
-        string forced=UnityEditor_Force();
+        string forced=Cheats.BossVariant??UnityEditor_Force();
         if(forced!=null){why="forced";return forced=="standard"?null:Get(forced);}
         // Taken up again from a save: the one he was then.
         if(ExpeditionSave.Boss is BossSave.State met){why="saved";return met.variant==""?null:Get(met.variant);}
