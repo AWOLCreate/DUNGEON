@@ -103,6 +103,9 @@ def under(up, i, z):
         if i == z: return True
     return False
 def linked(R, S, l):
+    # The joining clip with no joint leaping in it (steady.py).
+    import steady, types; c = joined(R, S, l); r = types.SimpleNamespace(names=R.names, B=R.B, limbs=R.limbs, root=R.root, clips={'c': c}); steady.steady(r, say=False); steady.soften(r, most=55, say=False); n = r.clips['c']; return n if n[2][:, :, 2].min() > c[2][:, :, 2].min() - .02 else c          # not at the price of going through the floor
+def joined(R, S, l):
     # The joining clip of a link; one that would dip into the floor is made again without its speed.
     A, B = l['after'], l['next']; ta = l['at'] / .34 * R.clips['Parried'][0] if A == 'Parried' else l['at']; floor = min(float(R.clips[A][2][:, :, 2].min()), float(R.clips[B][2][:, :, 2].min())) - .03
     for carry in ((-.2,) if l['on'] == 'block' else (1., .5)) + (0.,):

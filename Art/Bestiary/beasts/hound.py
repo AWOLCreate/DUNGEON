@@ -222,6 +222,7 @@ def build(size=2048, fine=.0030, layout=True):
 
 
 # ---- How it moves ------------------------------------------------------------------------------------------------------------------
+import calm
 from anim import *
 # id: socket, damage, nearest, reach, startup, active, recovery, cooldown, advance, radius, weight, and the rest where it matters.
 STRIKES = dict(
@@ -242,7 +243,7 @@ def rig():
     st = {'Body': (0, .015, -.055), 'Croup': (3, 0, 0), 'Withers': (2, 0, 0), 'Nape': (14, 0, 0), 'Crest': (6, 0, 0), 'Skull': (-14, 0, 0), 'Jaw': (7, 0, 0), 'Tail': (10, 0, 0), 'ForeL': (.012, -.03, 0), 'ForeR': (.012, .02, 0), 'HindL': (.012, .03, 0), 'HindR': (.012, -.02, 0)}
     for k in st:
         if k.endswith('R') and k[:-1] + 'L' in st: st[k] = (-st[k][0], *st[k][1:])
-    stand = {k: (0, 0, 0) for k in st}; stand.update({'Jaw': (3, 0, 0), 'Nape': (4, 0, 0), 'Skull': (-2, 0, 0)}); R = Rig(B, limbs, sp, 'Croup', st); C = R.clip
+    stand = {k: (0, 0, 0) for k in st}; stand.update({'Jaw': (3, 0, 0), 'Nape': (4, 0, 0), 'Skull': (-2, 0, 0)}); R = calm.keep(Rig(B, limbs, sp, 'Croup', st)); C = R.clip
     breath = lambda k=1, a=1.: lambda u: {'Body': (0, 0, -.004 * a * (1 - cos(2 * pi * k * u)) / 2), 'Spine': (.8 * a * wave(u, k), 0, 0), 'Nape': (1.4 * a * wave(u, k, .15), 0, 0), 'Jaw': (2.2 * a * (1 + wave(u, k, .1)), 0, 0), 'Tongue': (2 * a * wave(u, k, .2), 0, 0)}
     # At rest: weight goes from side to side, the head hangs and lifts, an ear turns.
     C('Idle', 4.0, {'Skull': {0: (4, 0, 0), .9: (8, 9, 3), 1.5: (6, 11, 4), 2.3: (3, -10, -3), 3.0: (6, -8, -2)}, 'Nape': {0: (12, 0, 0), 1.2: (18, 6, 0), 2.6: (11, -7, 0)}, 'EarL': {1.3: (0, 0, 0), 1.42: (-14, 0, 14), 1.6: (0, 0, 0)}, 'EarR': {2.5: (0, 0, 0), 2.62: (-12, 0, -16), 2.8: (0, 0, 0)}, 'Tail': {0: (6, 0, 0), 1.: (6, 12, 0), 3.: (6, -12, 0)}, 'Body': {0: (0, 0, -.012), 1.4: (.012, 0, -.018), 3.0: (-.012, .004, -.016)}, 'Croup': {0: (0, 0, 0), 1.4: (0, 0, -1.5), 3.: (0, 0, 1.5)}}, breath(3), loop=True, base=stand)

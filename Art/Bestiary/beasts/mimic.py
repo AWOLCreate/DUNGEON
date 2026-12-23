@@ -5,6 +5,7 @@ import sys, os
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'forge'))
 from parts import *
 import mats
+import calm
 from walker import *
 NAME = 'Mimic'
 W, D, H0, OA = 1.16, .76, .31, 38          # how wide and deep, how high its floor is carried, how far open it is bound
@@ -272,7 +273,7 @@ def rig():
         for q in 'LR': a, b, c = LEG[i]; limbs[c + q] = Limb(a + q, b + q, c + q, grip=(ANK[i] * (1, 1, 0) + unit(V(.22, -1, 0) if i == 0 else V(.45, -1, 0)) * .16) * M[q])
     st = {'Body': (0, .02, .02), 'Core': (-3, 0, 0), 'Lid': (4, 0, 0), 'Tongue1': (0, 0, 0), 'Tongue3': (10, 0, 0), 'Tongue4': (20, 6, 0), 'Tongue5': (18, 8, 0), 'Tongue6': (-16, 8, 0), 'FootL': (.02, -.05, 0), 'FootR': (-.02, .02, 0), **OUT}
     coil = {'Tongue1': (22, 38, 0), 'Tongue2': (40, 62, 0), 'Tongue3': (14, 74, 0), 'Tongue4': (-6, 78, 0), 'Tongue5': (0, 80, 0), 'Tongue6': (0, 76, 0)}
-    R = Rig(B, limbs, [], 'Core', st); inner = R.pose
+    R = calm.keep(Rig(B, limbs, [], 'Core', st)); inner = R.pose
     def pose(c):
         # A lid only opens and shuts, and stops where it meets the box.
         c = dict(c); l = np.asarray(c.get('Lid', (0, 0, 0)), float)

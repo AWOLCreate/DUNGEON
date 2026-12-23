@@ -164,6 +164,8 @@ public sealed class MonsterDefinition : ScriptableObject
     // steps carry it when they are played at their own speed (nought: it has none, and turns to walk).
     public MonsterAntic[] antics={};
     [Min(0)] public float weave,sidePace,backPace;
+    // How many times as fast as its clips were made for it goes over the ground: a variant is quicker than its origin, or larger.
+    [Min(.1f)] public float tread=1;
     public Harvest[] harvest;
 }
 

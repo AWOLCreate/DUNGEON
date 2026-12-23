@@ -54,6 +54,17 @@ class Rig:
             p = T[l.space] + R[l.space] @ (g0 + o - s.B[l.space][0]); p[2] = p[2] if l.floor is None or p[2] > l.floor * 1.6 else l.floor + max(0, p[2] - l.floor * .4) / 1.2 * .6 if p[2] > l.floor * .4 else l.floor; return g0, p
         return g0, g0 + o
     def solve(s, n, l, c, R, T, A):
+        # A body that spins: which way a knee or an elbow points is told from a share of the body's turn, and a share of a turn leaps as the turn
+        # passes half a circle. So the spin is taken off first, the limb is solved for a body that never faces away, and the spin is put back.
+        y = float(np.ravel(c.get(s.root, (0, 0, 0)))[1]); a = (y + 180) % 360 - 180; spin = y - (a if abs(a) <= 90 else copysign(180, a) - a)
+        if abs(spin) < 1e-6: return s.solve_(n, l, c, R, T, A)
+        Z = rz(radians(spin)).T; c2 = dict(c); R2, T2 = {k: Z @ x for k, x in R.items()}, {k: Z @ x for k, x in T.items()}
+        if n + '.pull' in c: c2[n + '.pull'] = Z @ np.asarray(c[n + '.pull'], float)
+        if not l.space: g0 = s.B[l.c[-1]][0] if l.grip is None else np.asarray(l.grip, float); c2[n] = Z @ (g0 + np.asarray(c.get(n, (0, 0, 0)), float)[:3]) - g0; t = np.array(c.get(n + '.turn', (0, 0, 0)), float); t[1] -= spin; c2[n + '.turn'] = t
+        s.solve_(n, l, c2, R2, T2, Z @ A)
+        for b in l.c: R[b], T[b] = Z.T @ R2[b], Z.T @ T2[b]
+        T[n + '.wants'] = Z.T @ T2[n + '.wants']
+    def solve_(s, n, l, c, R, T, A):
         J = [s.B[b][0] for b in l.c]; up = s.B[l.c[0]][1]; Rp = R[up]; g0, g = s.goal(n, l, c, R, T); g = g + np.asarray(c.get(n + '.pull', 0.), float); F = turn(c.get(n + '.turn', (0, 0, 0))); F = (R[l.space] if l.space else np.eye(3)) @ F; e = g + F @ (J[-1] - g0)
         if l.lock:
             b, at, Q = l.lock; at = at + s.along * float(np.ravel(c[n + '.slide'])[0]) if n + '.slide' in c else at; fr = min(1, max(0, float(np.ravel(c.get(n + '.free', 0.))[0]))); q = T[b] + R[b] @ (at - s.B[b][0]); G = R[b] @ Q; e = q + (e - q) * fr; F = part(F @ G.T, fr) @ G

@@ -157,6 +157,8 @@ public sealed partial class MonsterBrain
     // It does not come on in a straight line.
     Vector3 Weave(float range,float near,Vector3 dir)=>data.weave<=0 || !Lively?Vector3.zero:
         Vector3.Cross(Vector3.up,dir)*(data.weave*Mathf.Sin(Time.time*2.3f+Mathf.Repeat(Mathf.Abs(GetInstanceID())*.37f,6.28f))*Mathf.Clamp01((range-near-.8f)/2.5f));
+    // How fast the walk or the run is played so that the feet hold the ground: the clips are made for so much of its origin's speed.
+    public float Footfall(float ratio)=>(ratio>.58f?ratio*1.25f:ratio*2.75f)*data.tread;
     // Which gait carries it the way it is going: facing its quarry it steps sideways and backwards.
     string Gait(float ratio,out float pace)
     {

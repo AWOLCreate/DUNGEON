@@ -191,7 +191,7 @@ def make(name, K, mother=False):
             for c, sg in (('L', 1), ('R', -1)):
                 n = f'Foot{i}{c}'; base = TIP[i] * M(sg) * K + V(*R.stance.get(n, (0, 0, 0))); ks = {0: tuple(v(n))}; last = 0.
                 for t, d in zip(tt, dd): g = (d / 80 + four[n]) % 1; mv = d if g > .5 else max(last, d - 40); last = mv; p = rz(radians(mv)) @ (base * V(*( (1.12, 1.12, 1) if i == 3 else (1, 1, 1)))) ; ks[float(t)] = tuple(p - TIP[i] * M(sg) * K + V(0, 0, (.07 if g > .5 else 0) + (.12 * sin(pi * (t - tt[0]) / (tt[-1] - tt[0])) if i == 3 else 0)) * K)
-                ks[L] = tuple(v(n)); F_[n] = ks
+                ks[L] = tuple(v(n)); F_[n] = ks; F_[n + '.turn'] = {0: (0, 0, 0), **{float(t): (0, float(d), 0) for t, d in zip(tt, dd)}, L: (0, 360, 0)}          # the foot goes round with the body
         go('Whirl', {**F_, 'Core': {t: (R.stance['Core'][0], y, 0) for t, y in ang}, 'Body': {a * .7: B_(0, 0, -.05), a + q * .5: B_(0, 0, .02), e: B_(0, 0, .0)}, 'Abdomen': {a: (10, -14, 0), a + q * .5: (18, -16, 0), e: (10, 10, 0)}, **jaws({a: opn, e: (-10, 4, 0)})}, end={**R.stance, 'Core': (R.stance['Core'][0], 360, 0)})
         if mother:
             a, q, e, L = w.T('Brood'); go('Brood', {'Body': {a * .4: B_(0, .04, -.10), a: B_(0, .02, .10), a + q * .5: B_(0, .02, -.04), e: B_(0, .02, .06)}, 'Core': {a * .4: (10, 0, 0), a: (-20, 0, 0), e: (-12, 0, 0)}, 'Abdomen': {a * .4: (-16, 0, 0), a - .1: (38, 0, 0), a + q * .25: (24, 10, 8), a + q * .5: (40, -10, -8), a + q * .75: (24, 8, 6), e: (34, 0, 0)}, **jaws({a: (-42, 14, 0), e: (-42, 14, 0)}), **{f'Foot0{c}': {a * .4: v('Foot0' + c), a: up(s_, .10, .0, .60), e: up(s_, .10, .0, .56), L - .1: up(s_, 0, 0, .10)} for c, s_ in (('L', 1), ('R', -1))}})

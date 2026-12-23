@@ -180,7 +180,7 @@ public static class BestiaryTrial
                 if(k>0)for(int i=0;i<feet.Length;i++)steps.Add((Mathf.Max(now[i].y,was[i].y),-(now[i].z-was[i].z)*beast.transform.lossyScale.z/(length/N)));was=now;
             }
             // A foot is down while it is within a few centimetres of the lowest it goes.
-            float least=steps.Min(x=>x.y);foreach(var x in steps)if(x.y<least+.03f)pace.Add(x.v);pace.Sort();float natural=pace[pace.Count/2],goes=beast.data.speed*ratio,rate=Mathf.Clamp(ratio>.58f?ratio*1.25f:ratio*2.75f,.65f,1.65f);
+            float least=steps.Min(x=>x.y);foreach(var x in steps)if(x.y<least+.03f)pace.Add(x.v);pace.Sort();float natural=pace[pace.Count/2],goes=beast.data.speed*ratio,rate=Mathf.Clamp(beast.Footfall(ratio),.65f,1.9f);
             Ok(natural*rate>goes*.75f && natural*rate<goes*1.33f,$"{who}: {clip} covers its ground (feet {natural*rate:0.0} m/s, body {goes:0.0} m/s; clip's own pace {natural:0.0}, played {rate:0.00} times as fast)");
         }
         Note(who+" lowest point above the floor: "+string.Join(", ",said));
