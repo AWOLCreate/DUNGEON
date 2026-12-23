@@ -208,6 +208,19 @@ def seen(parts, pts, nrm, rays=96, size=900, lift=.0035):
     return see / np.maximum(tot, 1e-6)
 
 
+def hollow(pieces, rays=80):
+    # Faces nothing can ever show are left out: what one bone carries is looked at alone, from every side, so a plate that breaks off still has something under it.
+    for b in {p.bone for p in pieces if isinstance(p.bone, str)}:
+        q = [p for p in pieces if p.bone == b]; P = [np.concatenate([p.v, p.v[p.f].mean(1)]) for p in q]; N = []
+        for p in q: n = np.cross(p.v[p.f[:, 1]] - p.v[p.f[:, 0]], p.v[p.f[:, 2]] - p.v[p.f[:, 0]]); N.append(np.concatenate([p.n, n / np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-12)]))
+        o = seen([(p.v, p.f) for p in q], np.concatenate(P), np.concatenate(N), rays, 1100, .0025) > .004; i = 0
+        for p, x in zip(q, P):
+            z = o[i:i + len(x)]; i += len(x); keep = z[len(p.v):] | z[p.f].any(1); made = p.fine_faces == len(p.f)
+            if keep.sum() < 4 or keep.all(): continue
+            u, f = np.unique(p.f[keep], return_inverse=True); p.v, p.n, p.f = p.v[u], p.n[u], f.reshape(-1, 3).astype(np.int32); p.fine_faces = len(p.f) if made else p.fine_faces
+    return pieces
+
+
 def tangents(v, f, uv):
     p, q = v[f], uv[f]; e1, e2, d1, d2 = p[:, 1] - p[:, 0], p[:, 2] - p[:, 0], q[:, 1] - q[:, 0], q[:, 2] - q[:, 0]; r = d1[:, 0] * d2[:, 1] - d2[:, 0] * d1[:, 1]; r = np.where(abs(r) < 1e-14, 1e-14, r); t = (e1 * d2[:, 1:] - e2 * d1[:, 1:]) / r[:, None]; a = np.linalg.norm(np.cross(e1, e2), axis=1, keepdims=True); t = t / np.maximum(np.linalg.norm(t, axis=1, keepdims=True), 1e-12) * a; o = np.zeros_like(v); [np.add.at(o, f[:, i], t) for i in range(3)]; return (o / np.maximum(np.linalg.norm(o, axis=1, keepdims=True), 1e-12)).astype(np.float32)
 
