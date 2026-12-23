@@ -13,7 +13,7 @@ public static class MonsterPoseBake
         foreach(string path in Paths)Bake(path);
     }
     // Every creature a player build can meet (MonsterPoseBank looks for the bank beside its definition).
-    public static readonly string[] Paths={"Hunt/Scavenger","Hunt/Hound","Hunt/Brute","Kista/Regent","Mimic/Mimic",
+    public static readonly string[] Paths={"Hunt/Scavenger","Hunt/Hound","Hunt/Brute","Hunt/Skeleton","Hunt/Knight","Hunt/Spider","Hunt/Broodmother","Hunt/Bat","Kista/Regent","Mimic/Mimic",
         "World/Hollowdeep/Creatures/Crystalback","World/Hollowdeep/Creatures/Burrower","World/Hollowdeep/Creatures/Sentinel","World/Hollowdeep/Creatures/Deepcrawler","World/Hollowdeep/Creatures/Colossus",
         "World/Cathedral/Creatures/Crab","World/Cathedral/Creatures/SeaBishop","World/Cathedral/Creatures/Relicback","World/Cathedral/Creatures/Penitent","World/Cathedral/Creatures/SluiceEel","World/Cathedral/Creatures/VigilSaint","World/Cathedral/Creatures/Immured","World/Cathedral/Creatures/Votive"};
     public static void Bake(string path)

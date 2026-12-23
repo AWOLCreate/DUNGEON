@@ -516,13 +516,14 @@ public sealed partial class MonsterBrain : MonoBehaviour
         warning=AudioCuePlayer.Play(attack.id,Eye,Bus.Attacks,.64f,false,25,attack.cue);
         if(attack.defense==Defense.None)AudioCuePlayer.Play("Warning",Eye,Bus.Attacks,.41f,false,27);
     }
-    MonsterStrike Pick(float range,bool flanks=false)
+    // hand: which side of it they stand on (1 its left, -1 its right), for the blows that reach only one of them.
+    MonsterStrike Pick(float range,bool flanks=false,int hand=0)
     {
         MonsterStrike choice=null;
         float total=0;
         foreach(var move in data.attacks)
         {
-            if(move.flank!=flanks || range<move.minimum || range>move.reach || reuse.TryGetValue(move,out float until) && until>Time.time)continue;
+            if(move.flank!=flanks || hand!=0 && move.side!=0 && move.side!=hand || range<move.minimum || range>move.reach || reuse.TryGetValue(move,out float until) && until>Time.time)continue;
             if(move.advance>0 && !Free(transform.forward,Mathf.Min(move.advance,Mathf.Max(0,range-Size-.6f))))continue;
             float w=move.weight*(move==priorMove?.14f:1);
             if(w>0 && Random.value*(total+=w)<w)choice=move;
@@ -576,7 +577,7 @@ public sealed partial class MonsterBrain : MonoBehaviour
             var side0=Flat(Target.transform.position-Pos);
             if(side0.magnitude<=Size+2.2f && Vector3.Angle(transform.forward,side0)>60 && Clear(Target.transform.position+Vector3.up*.84f,Target.transform))
             {
-                var flank=Pick(side0.magnitude,true);
+                var flank=Pick(side0.magnitude,true,Vector3.Dot(transform.right,side0)<0?1:-1);
                 if(flank!=null){Launch(flank);return;}
             }
         }

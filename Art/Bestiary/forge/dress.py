@@ -14,7 +14,7 @@ def shots(kind, m): S = list(m.SHOTS); a, b = worn.NEAR[kind]; g = 1.12 if kind 
 def main(kind, what, *rest):
     base, make, tint, much, scale, size = worn.ALL[kind]; m = importlib.import_module(base); T = time.time(); say = lambda s: print(f'{time.time() - T:.0f}s {s}', flush=True); out = f'/tmp/v_{kind}.jpg'; S = shots(kind, m)
     if what == 'clay':
-        P = make(); b = pickle.load(open(f'/tmp/{base}.pkl', 'rb')); [print(k, len(v), 'parts', sum(len(p.f) for p in v)) for k, v in P.items()]; grey = lambda c: Skin(np.full((4, 4, 3), c, np.float32), .6); L = [(b.v, b.f, b.n, np.zeros((len(b.v), 2), np.float32), b.f, grey(.16))] + [(p.v, p.f, p.n, np.zeros((len(p.v), 2), np.float32), p.f, grey(.30)) for v in P.values() for p in v]
+        P = make(); b = pickle.load(open(f'/tmp/{base}.pkl', 'rb')); [print(k, len(v), 'parts', sum(len(p.f) for p in v)) for k, v in P.items()]; grey = lambda c: Skin(np.full((4, 4, 3), c, np.float32), .6); L = [(b.v, b.f, b.n, np.zeros((len(b.v), 2), np.float32), b.f, grey(.16))] + [(lambda v, f, n: (v, f, n, np.zeros((len(v), 2), np.float32), f, grey(.30)))(*joined(*[(p.v, p.f) for q in P.values() for p in q]), np.concatenate([p.n for q in P.values() for p in q]))]; say('made')
         cv2.imwrite(out, sheet_of([studio(L, np.asarray(e, float), np.asarray(a, float), res=(800, 700), ortho=w, light=STUDIO, back=(.05, .055, .06), shadows=1536) for e, a, w in S], 3)); return say('clay')
     if what == 'paint':
         P = make(); b = pickle.load(open(f'/tmp/{base}.pkl', 'rb')); keys = list(P); ps = []
@@ -25,7 +25,9 @@ def main(kind, what, *rest):
     if what == 'ship':
         o = d.own; dest = os.path.join(ship.GAME, 'Variants'); os.makedirs(dest, exist_ok=True); name = kind.capitalize(); M = {}; tri = {}
         for i, sh in enumerate((1, .5, .22)):
-            q = ship.lighter(o, sh, (0, 3, -3)[i]) if i else dict(v=o.v, n=o.n, uv=o.t, f=o.f, w=o.w)
+            if i == 2:          # rivets, stitches and beads are not seen from there
+                big = np.array([np.ptp(p.v, axis=0).max() > .038 * (2 if m.NAME == 'Brute' else 1) for p in o.pieces]); far = object.__new__(Beast); far.__dict__.update(o.__dict__); far.f, far.own = o.f[big[o.own]], o.own[big[o.own]]; far.pieces = o.pieces
+            q = ship.lighter(o if i < 2 else far, sh * (1 if i < 2 else len(o.f) / len(far.f)), (0, 3, -3)[i]) if i else dict(v=o.v, n=o.n, uv=o.t, f=o.f, w=o.w)
             for j, k in enumerate(o.keys):          # which piece a face is of: by the bone that carries it
                 c = o.ix[k.split('__')[1]]; f = q['f'][q['w'][q['f'][:, 0], c] > .5]; u = np.unique(f); r = np.full(len(q['v']), -1); r[u] = np.arange(len(u)); M[f'{k}_LOD{i}'] = dict(v=q['v'][u], n=q['n'][u], uv=q['uv'][u], f=r[f].astype(np.int32)); tri.setdefault(k, []).append(len(f))
         n = fbx.write(f'{dest}/{name}.fbx', {}, M, None, material=name + '_Worn'); glow = ship.sheets(o, name + '_Worn', dest); book = os.path.join(ship.HOME, 'variants.json'); J = json.load(open(book)) if os.path.exists(book) else {}; J[kind] = dict(base=m.NAME, model=name, triangles=tri, glow=round(float(glow), 3)); json.dump(J, open(book, 'w'), indent=1); print(kind, tri)

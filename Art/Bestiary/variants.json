@@ -1,0 +1,124 @@
+{
+ "trickster": {
+  "base": "Scavenger",
+  "model": "Trickster",
+  "triangles": {
+   "TrickHood__Head": [
+    6502,
+    4136,
+    4136
+   ],
+   "TrickMantle__Chest": [
+    13836,
+    6653,
+    6653
+   ]
+  },
+  "glow": 0.0
+ },
+ "armored": {
+  "base": "Scavenger",
+  "model": "Armored",
+  "triangles": {
+   "ScavHelm__Head": [
+    6408,
+    4377,
+    2129
+   ],
+   "ScavPlate__Chest": [
+    12240,
+    5331,
+    2198
+   ],
+   "ScavPauldronL__ArmL": [
+    7914,
+    3852,
+    1650
+   ],
+   "ScavPauldronR__ArmR": [
+    6614,
+    3055,
+    1348
+   ]
+  },
+  "glow": 0.0
+ },
+ "ancient": {
+  "base": "Brute",
+  "model": "Ancient",
+  "triangles": {
+   "AncientCairnL__ArmL": [
+    6984,
+    3368,
+    1452
+   ],
+   "AncientCairnR__ArmR": [
+    6226,
+    2860,
+    1278
+   ],
+   "AncientCrown__Head": [
+    5338,
+    2584,
+    1070
+   ],
+   "AncientSpine__Chest": [
+    9872,
+    5394,
+    2448
+   ]
+  },
+  "glow": 0.0
+ },
+ "alpha": {
+  "base": "Hound",
+  "model": "Alpha",
+  "triangles": {
+   "AlphaMane__Withers": [
+    15600,
+    7758,
+    3278
+   ],
+   "AlphaRidge__Spine": [
+    4612,
+    2378,
+    1034
+   ],
+   "AlphaCrest__Skull": [
+    2258,
+    1098,
+    630
+   ]
+  },
+  "glow": 0.0
+ },
+ "shadow": {
+  "base": "Hound",
+  "model": "Shadow",
+  "triangles": {
+   "ShadowEyes__Skull": [
+    2488,
+    1500,
+    546
+   ]
+  },
+  "glow": 4.2
+ },
+ "cursed": {
+  "base": "Brute",
+  "model": "Cursed",
+  "triangles": {
+   "CursedShards__Chest": [
+    8274,
+    6050,
+    5628
+   ],
+   "CursedBrand__Head": [
+    1774,
+    776,
+    698
+   ]
+  },
+  "glow": 2.0
+ }
+}

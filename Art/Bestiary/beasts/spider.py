@@ -128,7 +128,7 @@ def make(name, K, mother=False):
         for i in range(4):
             for q in 'LR': four[f'Foot{i}{q}'] = ((i % 2) * .5 + (q == 'R') * .5 + i * .035) % 1
         vw, vr = speed / 2.75, speed / 1.25; T1, T2 = (.36, .26) if not mother else (.58, .42); f = lambda *a: V(*a) * K
-        curl = {'Body': o(0, .05, -.055 if not mother else .03), 'Core': (178, 0, 10), 'Skull': (10, 0, 0), 'Abdomen': (-14, 0, 6), 'ChelL': (-30, 10, 0), 'ChelR': (-30, -10, 0)}
+        curl = {'Body': o(0, .05, -.055 if not mother else .10), 'Core': (178, 0, 10), 'Skull': (10, 0, 0), 'Abdomen': (-14, 0, 6), 'ChelL': (-30, 10, 0), 'ChelR': (-30, -10, 0)}
         for i in range(4):
             for q, sg in (('L', 1), ('R', -1)): t = V((.05 + .02 * i) * sg * -1, -(-.10 + .07 * i) * -1 + .06, .56 + .03 * (i % 2)) * K; curl[f'Foot{i}{q}'] = tuple(t - TIP[i] * M(sg) * K)
         w = Walker(R, S, speed, .40 * K, 'Core', 'Skull', (four, .60, .085 * K, 20, T1), (four, .52, .10 * K, 26, T2), ('Foot0L', 'Foot0R'), jaw='ChelL', tail=(), rest=rest, dead=curl, fall={'Body': {.40: o(0, .05, .12), .56: o(0, .05, .30), .70: o(0, .05, .10)}}, heavy=1. if not mother else 1.4, bob=.6, roll=.7, gape=-1.2, look=.45); w.common(); C, go, st_ = R.clip, w.go, R.stance; v = w.v

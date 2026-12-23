@@ -275,7 +275,7 @@ def rig():
     z = {k: {} for k in dead}
     for k, v in dead.items(): v = V(*v) if not k.endswith('.pole') else V(v[0]); z[k] = {.62 if k in ('Body', 'Croup', 'Spine') else .72: tuple(v * (1.02 if k == 'Croup' else 1)), 1.3: tuple(v)}
     z['HindR.pole'].update({.46: (-60,)}); z['Body'].update({.12: (.02, .06, -.05), .30: (.01, -.02, -.23), .46: (-.05, .02, -.33)}); z['Croup'].update({.12: (-5, 4, 6), .30: (12, 0, 4), .46: (6, 0, -34)}); z['Nape'].update({.10: (-26, 12, 0), .34: (24, 0, 0), .62: (-14, -4, 8), .84: (8, -4, 2)}); z['Skull'].update({.10: (-10, 14, 20), .34: (8, 0, 0), .60: (-14, 10, 10)}); z['Jaw'].update({.1: (40, 0, 0), .4: (14, 0, 0), .7: (30, 0, 0)}); z['ForeL'].update({.14: (.03, -.10, .02), .34: (.08, .02, .02)}); z['ForeR'].update({.2: (-.02, .10, .02), .36: (.04, .12, .015)}); z['HindL'].update({.3: (.03, .03, 0), .46: (.14, .02, .03)}); z['HindR'].update({.3: (-.02, 0, 0), .48: (.10, .05, .01)})
-    C('Death', 1.3, z, end=dead); C('Dead', .1, None, start=dead, end=dead, swing=0)
+    C('Death', 1.3, z, end=dead, swing=.3); C('Dead', .1, None, start=dead, end=dead, swing=0)
     return R
 
 

@@ -1,0 +1,220 @@
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using UnityEditor;
+using UnityEngine;
+
+// The remade bestiary: every ordinary creature of the dungeon in the body made for it by Art/Bestiary (its own geometry code; no
+// modelling program), and what the six variants wear. The models, sheets and clips lie ready in Resources/World/Bestiary. This puts
+// them on the creatures that are already there: the same definition, the same prefab, the same scripts and spoils, a new body and a
+// longer list of blows. Nothing else about a creature is touched, and running it again changes nothing.
+//   Dungeon > Bestiary > Import everything      (batch: -executeMethod BestiaryImport.Everything)
+// Every blow comes from Art/Bestiary/moves.json, which the clips were made from too.
+public static class BestiaryImport
+{
+    const string Dir="Assets/Resources/World/Bestiary/",Book="Art/Bestiary/moves.json",Worn="Art/Bestiary/variants.json";
+    const string Hunt="Hunt/",Deep="World/Hollowdeep/Creatures/";
+    static int count,errors;
+    static void Ok(bool pass,string what){count++;if(!pass)errors++;Debug.Log((pass?"BESTIARY PASS ":"BESTIARY FAIL ")+what);}
+
+    // home: where its definition is loaded from. height, radius: of the new body (nought keeps what it had). room: metres its hide may move
+    // beyond the box it was modelled in. own: the clips its script plays by name.
+    sealed class Kind
+    {
+        public string name,home,own="";public float height,radius,room=.6f;
+        // New blows speak with a sound the game already has: blow=sound.
+        public string sounds="";
+    }
+    static readonly Kind[] kinds={
+        new(){name="Scavenger",home=Hunt,sounds="Jab=Jab,Ankles=Sweep,Leap=Overhead,Kick=Swipe,Whirl=Cross"},
+        new(){name="Hound",home=Hunt,sounds="Snap=Bite,Rake=Rake,Harry=Bite,HarryR=Bite,Rift=Lunge"},
+        new(){name="Brute",home=Hunt,sounds="Hook=Haymaker,Gore=Charge,Stomp=Slam,Sweep=Backhand",room=1},
+        new(){name="Skeleton",home=Hunt,height=1.68f,radius=.30f,sounds="Thrust=Pierce,Reap=Sweep,Lurch=Overhead,Whirl=Cross"},
+        new(){name="Knight",home=Hunt,height=1.95f,radius=.40f,sounds="Thrust=Pierce,Reap=Cleave,Judgement=Overhead,Boot=Swipe,Whirl=Cleave",room=.9f},
+        new(){name="Spider",home=Hunt,sounds="Bite=Bite,Stab=Jab,Slam=Slam,Venom=Lash,Whirl=Sweep"},
+        new(){name="Broodmother",home=Hunt,sounds="Bite=Bite,Stab=Jab,Slam=Slam,Venom=Lash,Whirl=Sweep,Brood=Bristle",room=1.2f},
+        new(){name="Bat",home=Hunt,sounds="Rake=Rake,Buffet=Swipe,Shriek=Bite,Wheel=Swipe"},
+        new(){name="Mimic",home="Mimic/",own="Reveal,Settle,Shiver",sounds="Gnash=Chomp,Rake=Rake,Thrash=Lash,Slam=Slam,Buck=Headbutt",room=1},
+        new(){name="Crystalback",home=Deep,own="Feed",sounds="Gore=Headbutt,Stomp=Slam,Trample=Slam",room=1.2f},
+        new(){name="Burrower",home=Deep,own="Burrow,Emerge",sounds="Bite=Bite,Scythe=Swipe,Tailwhip=Tailsweep",room=1.2f},
+        new(){name="Sentinel",home=Deep,own="Dormant,Wake",sounds="Piston=Drive,Turnabout=ArmSweep",room=1.2f},
+        new(){name="Deepcrawler",home=Deep,own="Hang,Drop,Climb",sounds="Snip=Bite,Impale=Pierce,Scythe=BodySweep,Scuttle=Lash",room=2}};
+    static readonly string[] ordinary={"Idle","Alert","Guard","TurnLeft","TurnRight","Start","Stop","Walk","Run","Flinch","HeavyHit","Parried","Stunned","Recover","Death","Dead"};
+
+    [System.Serializable] sealed class Blow{public string id,socket;public int damage,side;public float minimum,reach,startup,active,recovery,cooldown,advance,radius,weight=1,stagger,push,armor,armorFrom=.35f,clash,turn=35;public bool blockable=true,flank;}
+    [System.Serializable] sealed class Creature{public int[] triangles;public float glow;public Blow[] strikes;}
+    [System.Serializable] sealed class Outfit{public string @base,model;public float glow;}
+
+    [MenuItem("Dungeon/Bestiary/Import everything",false,0)]
+    public static void Everything()
+    {
+        count=errors=0;
+        try
+        {
+            AssetDatabase.Refresh();
+            var book=Entries(File.ReadAllText(Book));
+            foreach(var k in kinds)
+            {
+                if(!book.TryGetValue(k.name,out var text)){Ok(false,k.name+" is not in "+Book);continue;}
+                Body(k,JsonUtility.FromJson<Creature>(text));
+            }
+            foreach(var (_,text) in Entries(File.ReadAllText(Worn)))Outfits(JsonUtility.FromJson<Outfit>(text));
+            AssetDatabase.SaveAssets();
+            foreach(var k in kinds)MonsterPoseBake.Bake(k.home+k.name);
+            AssetDatabase.SaveAssets();
+        }
+        catch(System.Exception e){Ok(false,"the import stopped: "+e);}
+        Debug.Log($"BESTIARY results: {count} checks, {errors} failures");
+        if(Application.isBatchMode)EditorApplication.Exit(errors>0?1:0);
+    }
+    // The books are one object with a creature to each name; JsonUtility reads only a shape it knows, so they are taken apart by hand first.
+    static Dictionary<string,string> Entries(string json)
+    {
+        var all=new Dictionary<string,string>();int depth=0,start=0;bool quoted=false;string key=null;int q=0;
+        for(int i=0;i<json.Length;i++)
+        {
+            char c=json[i];
+            if(c=='"' && json[i-1]!='\\'){quoted=!quoted;if(quoted)q=i+1;else if(depth==1)key=json.Substring(q,i-q);continue;}
+            if(quoted)continue;
+            if(c=='{' && ++depth==2)start=i;
+            if(c=='}' && depth--==2)all[key]=json.Substring(start,i+1-start);
+        }
+        return all;
+    }
+
+    // ---- Surfaces
+    static Texture2D Sheet(string at,string map)
+    {
+        var path=new[]{".jpg",".png"}.Select(e=>at+"_"+map+e).FirstOrDefault(File.Exists);if(path==null)return null;
+        var t=(TextureImporter)AssetImporter.GetAtPath(path);var type=map=="Normal"?TextureImporterType.NormalMap:TextureImporterType.Default;bool colour=map is "Color" or "Glow",alpha=map=="Mask";
+        var from=alpha?TextureImporterAlphaSource.FromInput:TextureImporterAlphaSource.None;
+        if(t.textureType!=type || t.sRGBTexture!=colour || t.alphaSource!=from || t.maxTextureSize!=2048 || t.anisoLevel!=4 || t.textureCompression!=TextureImporterCompression.CompressedHQ)
+        {
+            t.textureType=type;t.sRGBTexture=colour;t.alphaSource=from;t.maxTextureSize=2048;t.anisoLevel=4;t.mipmapEnabled=true;t.wrapMode=TextureWrapMode.Clamp;t.textureCompression=TextureImporterCompression.CompressedHQ;t.SaveAndReimport();
+        }
+        return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+    }
+    // Mask: red how metallic, green how much of the sky reaches it, alpha how smooth. One picture serves both of the shader's slots.
+    static Material Skin(string at,float glow)
+    {
+        var path=at+".mat";var lit=Shader.Find("Universal Render Pipeline/Lit");var m=AssetDatabase.LoadAssetAtPath<Material>(path);
+        if(!m){m=new Material(lit);AssetDatabase.CreateAsset(m,path);}
+        m.shader=lit;
+        void Map(string slot,string word,Texture t){m.SetTexture(slot,t);if(t)m.EnableKeyword(word);else m.DisableKeyword(word);}
+        var colour=Sheet(at,"Color");var mask=Sheet(at,"Mask");var light=glow>0?Sheet(at,"Glow"):null;
+        m.SetTexture("_BaseMap",colour);m.SetColor("_BaseColor",Color.white);
+        Map("_BumpMap","_NORMALMAP",Sheet(at,"Normal"));m.SetFloat("_BumpScale",1);
+        Map("_MetallicGlossMap","_METALLICSPECGLOSSMAP",mask);m.SetFloat("_Metallic",1);m.SetFloat("_Smoothness",1);m.SetFloat("_SmoothnessTextureChannel",0);
+        Map("_OcclusionMap","_OCCLUSIONMAP",mask);m.SetFloat("_OcclusionStrength",1);
+        Map("_EmissionMap","_EMISSION",light);m.SetColor("_EmissionColor",light?Color.white*glow:Color.black);m.globalIlluminationFlags=light?MaterialGlobalIlluminationFlags.RealtimeEmissive:MaterialGlobalIlluminationFlags.EmissiveIsBlack;
+        m.SetFloat("_Cull",2);m.enableInstancing=true;EditorUtility.SetDirty(m);
+        Ok(colour && mask,Path.GetFileName(at)+" has its colour and its mask"+(light?$", and burns {glow:0.0}":""));
+        return m;
+    }
+    static GameObject Model(string path,bool moves)
+    {
+        var i=AssetImporter.GetAtPath(path) as ModelImporter;if(!i)throw new FileNotFoundException(path);
+        i.materialImportMode=ModelImporterMaterialImportMode.None;i.importCameras=i.importLights=i.importBlendShapes=false;i.globalScale=1;i.useFileScale=true;i.isReadable=false;
+        i.importNormals=ModelImporterNormals.Import;i.importTangents=ModelImporterTangents.CalculateMikk;i.optimizeGameObjects=false;
+        i.animationType=moves?ModelImporterAnimationType.Generic:ModelImporterAnimationType.None;i.importAnimation=moves;
+        if(moves)
+        {
+            i.avatarSetup=ModelImporterAvatarSetup.NoAvatar;i.resampleCurves=true;
+            i.animationCompression=ModelImporterAnimationCompression.KeyframeReduction;i.animationRotationError=.1f;i.animationPositionError=.1f;i.animationScaleError=.5f;
+        }
+        i.SaveAndReimport();return AssetDatabase.LoadAssetAtPath<GameObject>(path);
+    }
+    // The three copies of a body, near to far. The last is kept to the end: nothing that hunts may vanish.
+    static void Distances(GameObject root,bool ends=false)
+    {
+        var levels=root.GetComponentsInChildren<Renderer>(true).Where(r=>r.name.Contains("_LOD")).GroupBy(r=>r.name[^1]).OrderBy(g=>g.Key).Select(g=>g.ToArray()).ToArray();
+        if(levels.Length<2)return;
+        if(!root.TryGetComponent<LODGroup>(out var group))group=root.AddComponent<LODGroup>();
+        var at=new[]{.30f,.11f,ends?.012f:.001f};
+        group.SetLODs(levels.Select((r,i)=>new LOD(i==levels.Length-1?at[2]:at[i],r)).ToArray());group.RecalculateBounds();
+    }
+
+    // ---- Bodies
+    static void Body(Kind kind,Creature made)
+    {
+        var d=Resources.Load<MonsterDefinition>(kind.home+kind.name);
+        if(!d || !d.prefab){Ok(false,"no creature at "+kind.home+kind.name);return;}
+        string path=Dir+kind.name+".fbx";var model=Model(path,true);var skin=Skin(Dir+kind.name+"_Skin",made.glow);
+        d.clips=AssetDatabase.LoadAllAssetsAtPath(path).OfType<AnimationClip>().Where(c=>!c.name.StartsWith("__")).ToArray();
+        // It moves by its own poses now, whoever's voice and hit regions it still has.
+        d.motion=kind.name;
+        var clips=new Dictionary<string,AnimationClip>();foreach(var c in d.clips)clips[c.name.Split('|')[^1]]=c;
+        var sounds=kind.sounds.Split(',').Select(s=>s.Split('=')).Where(s=>s.Length==2).ToDictionary(s=>s[0],s=>s[1]);
+        d.attacks=made.strikes.Select(b=>Strike(b,d.attacks.FirstOrDefault(a=>a.id==b.id),sounds.TryGetValue(b.id,out var s)?s:null)).ToArray();
+        if(kind.height>0)d.height=kind.height;if(kind.radius>0)d.radius=kind.radius;
+        var needed=ordinary.Concat(d.attacks.Select(a=>a.id)).Concat(kind.own.Split(',').Where(n=>n!="")).ToArray();
+        Ok(needed.All(clips.ContainsKey),$"{d.title} has every motion it plays ({d.clips.Length} clips; missing {string.Join(",",needed.Where(n=>!clips.ContainsKey(n)))})");
+        var off=d.attacks.Where(a=>clips.TryGetValue(a.id,out var c) && Mathf.Abs(c.length-a.Duration)>.07f).Select(a=>$"{a.id} {clips[a.id].length:0.00} for {a.Duration:0.00} s").ToArray();
+        Ok(off.Length==0,$"{d.title}'s clips are as long as its {d.attacks.Length} blows"+(off.Length>0?" ("+string.Join(", ",off)+")":""));
+
+        var at=AssetDatabase.GetAssetPath(d.prefab);var root=PrefabUtility.LoadPrefabContents(at);
+        try
+        {
+            var brain=root.GetComponent<MonsterBrain>();var old=brain.visual;
+            var body=(GameObject)PrefabUtility.InstantiatePrefab(model,root.transform);PrefabUtility.UnpackPrefabInstance(body,PrefabUnpackMode.Completely,InteractionMode.AutomatedAction);
+            body.name=old?old.name:"Body";body.transform.localPosition=Vector3.zero;body.transform.localRotation=Quaternion.identity;body.layer=old?old.layer:root.layer;
+            foreach(var t in body.GetComponentsInChildren<Transform>())t.gameObject.layer=body.layer;
+            foreach(var r in body.GetComponentsInChildren<SkinnedMeshRenderer>())
+            {
+                r.sharedMaterials=r.sharedMaterials.Select(_=>skin).ToArray();var b=r.localBounds;b.Expand(kind.room*2/Mathf.Max(.0001f,(r.rootBone?r.rootBone:r.transform).lossyScale.x));r.localBounds=b;
+            }
+            Distances(body);
+            var bones=body.GetComponentsInChildren<Transform>().GroupBy(t=>t.name).ToDictionary(g=>g.Key,g=>g.First());
+            // A lamp (the Sentinel's furnace) goes over to the same bone of the new body.
+            if(old)foreach(var lamp in old.GetComponentsInChildren<Light>(true))
+            {
+                var to=lamp.transform.parent && bones.TryGetValue(lamp.transform.parent.name,out var same)?same:null;Ok(to,$"{d.title}'s {lamp.name} has a bone to hang on");if(!to)continue;
+                var local=lamp.transform.localPosition;var world=to.position+(lamp.transform.position-lamp.transform.parent.position);lamp.transform.SetParent(to,false);lamp.transform.position=world;
+            }
+            var lost=d.attacks.Select(a=>a.socket).Where(n=>!bones.ContainsKey(n)).Distinct().ToArray();
+            Ok(lost.Length==0,$"every socket of {d.title} is a bone ({bones.Count} transforms{(lost.Length>0?"; missing "+string.Join(",",lost):"")})");
+            // What the old skeleton had and this one has not may still be asked for by name.
+            if(old){var gone=old.GetComponentsInChildren<Transform>(true).Where(t=>t!=old.transform && !t.GetComponent<Renderer>() && !bones.ContainsKey(t.name)).Select(t=>t.name).ToArray();if(gone.Length>0)Debug.Log($"BESTIARY note: {d.title}'s old body also had {string.Join(",",gone)}");}
+            brain.visual=body;if(old)Object.DestroyImmediate(old);
+            if(root.TryGetComponent<CapsuleCollider>(out var cap) && (kind.height>0 || kind.radius>0)){cap.radius=d.radius;cap.height=Mathf.Max(d.height,d.radius*2);cap.center=Vector3.up*(d.aloft+cap.height*.5f);}
+            PrefabUtility.SaveAsPrefabAsset(root,at);
+        }
+        finally{PrefabUtility.UnloadPrefabContents(root);}
+        EditorUtility.SetDirty(d);
+        Ok(d.prefab && d.prefab.GetComponent<MonsterBrain>().visual && d.prefab.GetComponentsInChildren<SkinnedMeshRenderer>(true).Length==3,$"{d.title} stands in its new body ({made.triangles[0]} triangles near, {made.triangles[^1]} far)");
+    }
+    static readonly Dictionary<string,AudioClip> heard=new();
+    static AudioClip Sound(string named)
+    {
+        if(heard.TryGetValue(named,out var c) && c)return c;
+        return heard[named]=Resources.LoadAll<AudioClip>("Resonance").FirstOrDefault(a=>System.Text.RegularExpressions.Regex.Replace(a.name,"_\\d+$","")==named);
+    }
+    // A blow it had before keeps what the book does not speak of: whose guard it asks for, its sound, its spark, whom it may hit.
+    static MonsterStrike Strike(Blow b,MonsterStrike had,string sound)
+    {
+        var s=had??new MonsterStrike{defense=b.blockable?Defense.Either:Defense.None};
+        s.id=b.id;s.socket=b.socket;s.damage=b.damage;s.minimum=b.minimum;s.reach=b.reach;s.startup=b.startup;s.active=b.active;s.recovery=b.recovery;s.cooldown=b.cooldown;s.advance=b.advance;
+        s.radius=b.radius;s.weight=b.weight;s.stagger=b.stagger;s.push=b.push;s.armor=b.armor;s.armorFrom=b.armorFrom;s.clash=b.clash;s.turn=b.turn;s.blockable=b.blockable;s.flank=b.flank;s.side=b.side;
+        if(had==null && sound!=null){s.cue=Sound(sound);Ok(s.cue,$"{b.id} has a sound ({sound})");}
+        return s;
+    }
+
+    // ---- What the variants wear: one prefab to a piece, under the name CreatureVariants asks for, in the creature's own space.
+    static void Outfits(Outfit o)
+    {
+        string dir=Dir+"Variants/";var model=Model(dir+o.model+".fbx",false);var skin=Skin(dir+o.model+"_Worn",o.glow);
+        var whole=Object.Instantiate(model);
+        try
+        {
+            foreach(var group in whole.GetComponentsInChildren<MeshRenderer>(true).GroupBy(r=>r.name.Substring(0,r.name.LastIndexOf("_LOD"))).ToArray())
+            {
+                var piece=new GameObject(group.Key);
+                foreach(var r in group){r.transform.SetParent(piece.transform,true);r.sharedMaterials=r.sharedMaterials.Select(_=>skin).ToArray();}
+                Distances(piece);
+                var made=PrefabUtility.SaveAsPrefabAsset(piece,"Assets/Resources/Variants/"+group.Key+".prefab");Object.DestroyImmediate(piece);
+                Ok(made && VariantTuning.Live.table.Any(v=>v.pieces.Contains(group.Key)),$"{group.Key} is worn by a variant");
+            }
+        }
+        finally{Object.DestroyImmediate(whole);}
+    }
+}
