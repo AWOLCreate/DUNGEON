@@ -251,7 +251,8 @@ public sealed class BossVariant:MonoBehaviour
         bool magic=hit.kind=="Magic";
         if(Variant!=null)switch(Variant.id)
         {
-            case "cursed": if(magic && Holy(hit.id)){s*=1.5f;found="holy magic";} break;
+            // The Sovereign shrugs off part of all magic (DamageKinds.Feels), but not of this: it is his curse that it burns.
+            case "cursed": if(magic && Holy(hit.id)){s*=1.5f/Mathf.Max(.1f,DamageKinds.Feels(this,DamageKinds.Of(hit)));found="holy magic";} break;
             case "broken":
                 if(hit.part==BodyPart.Plate)s*=1.3f/.85f;
                 if(hit.part==BodyPart.Body){s*=1.6f;found="exposed chest";}

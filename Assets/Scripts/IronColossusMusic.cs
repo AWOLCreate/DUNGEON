@@ -109,7 +109,7 @@ public sealed class IronColossusMusic : MonoBehaviour
     // ---- Every frame ----
     void Update()
     {
-        double now=AudioSettings.dspTime;float dt=Mathf.Clamp((float)(now-last),0,.1f);last=now;
+        double now=AudioSettings.dspTime;float real=Mathf.Max(0,(float)(now-last)),dt=Mathf.Min(real,.1f);last=now;
         var phase=!him || him.Brain.Life.IsDead?IronColossus.Phase.Fallen:him.Now;
         if(phase!=was){Turn(was,phase);was=phase;}
         Load(phase,now);
@@ -132,7 +132,8 @@ public sealed class IronColossusMusic : MonoBehaviour
         enter=Mathf.MoveTowards(enter,1,dt/.6f);
         int off=1-on;
         if(changeAt<0)share[off]=Mathf.MoveTowards(share[off],0,whole[off]*dt/.4f);
-        if(Stage==0)share[on]=Mathf.MoveTowards(share[on],0,whole[on]*dt/(phase==IronColossus.Phase.Fallen?.3f:.5f));
+        // By the clock and not by the frame: he falls in a slow moment, and the stage would linger under his last piece.
+        if(Stage==0)share[on]=Mathf.MoveTowards(share[on],0,whole[on]*real/(phase==IronColossus.Phase.Fallen?.3f:.5f));
         if(!laid)overShare=Mathf.MoveTowards(overShare,0,dt);
         float full=level*AudioCuePlayer.MusicLevel*there*Mathf.Pow(10,-Dipped/20);
         for(int i=0;i<2;i++){deck[i].volume=share[i]*full*enter;if(share[i]<=0 && deck[i].isPlaying)deck[i].Stop();}
