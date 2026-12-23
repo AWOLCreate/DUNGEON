@@ -10,11 +10,11 @@ def head(w, y, reach, drop, size, mat, chisel=True, tip=None, sag=1.7, seg=54, f
         T, S_, U = frames(q, (0, 0, 1.)); u = ring(36, 1, 1, 3.2, turn=pi / 36) if s < 0 else ring(36, 1, 1, 2.2, turn=pi / 36); P = q[:, None] + S_[:, None] * (u[None, :, :1] * h[:, None, None]) + U[:, None] * (u[None, :, 1:] * d[:, None, None]); w.add(Part(ends(P, (.0, .0012)), mat, name='arm', crease=34, attr=None).outward())
 
 
-@arm('PickBasic', {'iron': st.steel(tone=.46, hue='b8b0a6', dark='1d1a18', rough=.48, scale=.85, hammer=1.6e-4, rust=.34, pits=.7, edge=0), 'worn': st.steel(tone=.80, rough=.30, scale=.4, rust=.05, pits=.4, edge=0), 'wood': ASH, 'leather': TAN}, near=(.44, .66), far=(-.17, .12))
+@arm('PickBasic', {'iron': st.steel(tone=.46, hue='b8b0a6', dark='1d1a18', rough=.48, scale=.85, hammer=1.6e-4, rust=.34, pits=.7, edge=0), 'worn': st.steel(tone=.80, rough=.30, scale=.4, rust=.05, pits=.4, edge=0), 'wood': ASH, 'leather': TAN}, near=(.56, .78), far=(-.17, .12))
 def pick_basic(w):
     """A miner's own tool: bowed iron head with a point and a chisel end, eye wedged onto an ash haft swelling at the foot."""
-    head(w, .612, .276, .060, (.0215, .0175), 'iron'); w.add(eye(.574, .642, .0320, .0270, 'iron', soft=.004, bulge=.001), eye(.560, .578, .0275, .0240, 'iron', soft=.003))
-    r = by((-.155, .0265), (-.13, .0250), (-.09, .0212), (0, .0208), (.10, .0200), (.40, .0195), (.55, .0215), (.65, .0225)); w.add(haft(-.150, .650, r, 'wood', sz=.88, seed=23, knots=3, wander=.0016, under=[(-.072, .064)])); w.add(strap_wrap(-.070, .062, lambda v: r(v) + .0002, 'leather', pitch=.0220, lift=.0013, sz=.88, n=36)); w.add(block([(0, .640, 0), (0, .656, 0)], [(.0170, .0032), (.0155, .0026)], 'iron', p=5, soft=.001, name='wedge'))
+    head(w, .612, .276, .060, (.0215, .0175), 'iron'); w.add(eye(.574, .642, .0320, .0270, 'iron', soft=.004, bulge=.001), eye(.560, .578, .0275, .0240, 'iron', soft=.003)); lift(w, 0, .120)      # .12 above its own measures
+    r = by((-.155, .0265), (-.13, .0250), (-.09, .0212), (0, .0208), (.10, .0200), (.50, .0195), (.67, .0215), (.77, .0225)); w.add(haft(-.150, .770, r, 'wood', sz=.88, seed=23, knots=3, wander=.0016, under=[(-.072, .064)])); w.add(strap_wrap(-.070, .062, lambda v: r(v) + .0002, 'leather', pitch=.0220, lift=.0013, sz=.88, n=36)); w.add(block([(0, .760, 0), (0, .776, 0)], [(.0170, .0032), (.0155, .0026)], 'iron', p=5, soft=.001, name='wedge'))
     for yy in (-.074, .066): w.add(rings(yy, float(r(yy)) + .0016, .0020, 'leather', sz=.88, n=36, m=7))
     w.add(eye(-.160, -.138, (.0278, .0268), (.0248, .0240), 'iron', p=2.2, soft=.003))
 
