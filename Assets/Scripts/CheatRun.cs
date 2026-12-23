@@ -25,7 +25,7 @@ public sealed class CheatRun : MonoBehaviour
         if(Application.isEditor)
         {
             string saves=Path.GetFullPath(Path.Combine(folder,"Saves"));if(Directory.Exists(saves))Directory.Delete(saves,true);
-            SaveVault.FolderOverride=saves;SaveVault.Enabled=true;
+            SaveVault.FolderOverride=saves;
         }
         var o=new GameObject("Cheat run");DontDestroyOnLoad(o);var r=o.AddComponent<CheatRun>();r.folder=folder;return r;
     }
@@ -52,6 +52,7 @@ public sealed class CheatRun : MonoBehaviour
     IEnumerator Start()
     {
         yield return Wait(1);
+        SaveVault.Enabled=true;   // batch mode, with no window, has it off
         Ok(CheatMenu.Live,"the cheat menu is there");
         // In the built game this uses the usual folder, and clears it afterwards: never where somebody has been playing.
         if(!Application.isEditor && (Application.productName!="DUNGEON Cheats" || CompanyStore.List().Count>0)){Debug.Log("CHEAT FAIL there are companies here already: nothing was tried");Application.Quit(2);yield break;}
@@ -124,6 +125,8 @@ public sealed class CheatRun : MonoBehaviour
         }
         Cheats.Variant=null;
         // Nights, rooms, the tide, what happens, who can be brought.
+        // Straight to the last day, a few layouts of it, as somebody would from the menu.
+        for(int i=0;i<3;i++){CheatDeeds.Expedition("cathedral",3,false);yield return Idle();Ok(CheatDeeds.Below && KistaWorld.Live.plan.day==3,"straight to the third day of the cathedral ("+KistaWorld.Live.plan.seed+")");}
         CheatDeeds.Expedition("cathedral",2,false);yield return Idle();
         CheatDeeds.Say(CheatDeeds.NextNight());yield return Wait(2);
         Ok(CheatDeeds.Below && KistaWorld.Live.plan.day==3 && RunManager.Instance.currentDay==3,"the second day, then the third");
