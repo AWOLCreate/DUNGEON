@@ -53,7 +53,7 @@ def flat_yz(d): P, N = d['P'], d['N']; return dict(P=np.stack([P[:, 2], P[:, 1],
 def runed(d): o = st.steel(tone=.42, hue='aeb2b8', dark='14161a', rough=.38, scale=.7, hammer=5e-5, rust=.05, pits=.3, edge=0, blue=.12)(d); k = RUNES(flat_yz(d)) * (d['N'][:, 0] > .35); o['H'] = o['H'] - 6.5e-4 * k; o['col'] = mix(o['col'], lin('0c1a1e'), k); o['metal'] = o['metal'] * (1 - k); o['glow'] = lin('4fe0e8')[None] * (step(k, .55, 1.) * .55)[:, None]; return o
 PALM = lambda a: ease(np.abs((a + pi) % TAU - pi), 95 * D, 140 * D)      # 1 in the palm, 0 on the back
 KN = ((-.0436, .088, 'index'), (-.0079, .0850, 'middle'), (.0276, .0875, 'ring'), (.0600, .0920, 'little'))
-OWN = ((-.0426, .0880, 'index'), (-.0074, .0850, 'middle'), (.0278, .0880, 'ring'), (.0630, .0940, 'little'))      # the body's own
+OWN = ((-.0426, .0880, 'index'), (-.0074, .0850, 'middle'), (.0278, .0880, 'ring'), (.0556, .0860, 'little'))      # the body's own
 def knuckles(): return KN if HAND is not None else OWN
 
 
