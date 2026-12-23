@@ -281,8 +281,8 @@ MonoBehaviour:
       m_Bits: 4294967295
     interrupt: 1
   moves:
-  - id: claws.LeadHook
-    clip: Hook
+  - id: claws.LeadHookRight
+    clip: BackCross
     swingCue: DaggerSlash
     context: 0
     direction: 1
@@ -292,7 +292,7 @@ MonoBehaviour:
     referenceSpeed: 0
     healthMomentum: 0
     postureMomentum: 0
-    source: 0
+    source: 2
     clash: -1
     hitStop: -1
     duration: 0.5667
@@ -310,7 +310,7 @@ MonoBehaviour:
     morphs:
     - claws.RightHook
     - claws.Overhand
-    - claws.BodyShot
+    - claws.BodyShotRight
     - claws.Straight
     morphWindow: {x: 0.08, y: 1}
     morphCost: 0
@@ -354,9 +354,9 @@ MonoBehaviour:
     fullBody: 0
     rises: 0
     morphs:
-    - claws.LeadHook
+    - claws.LeadHookRight
     - claws.Overhand
-    - claws.BodyShot
+    - claws.BodyShotRight
     - claws.Straight
     morphWindow: {x: 0.08, y: 1}
     morphCost: 0
@@ -400,9 +400,9 @@ MonoBehaviour:
     fullBody: 0
     rises: 0
     morphs:
-    - claws.LeadHook
+    - claws.LeadHookRight
     - claws.RightHook
-    - claws.BodyShot
+    - claws.BodyShotRight
     - claws.Straight
     morphWindow: {x: 0.08, y: 1}
     morphCost: 0
@@ -419,8 +419,8 @@ MonoBehaviour:
       serializedVersion: 2
       m_Bits: 4294967295
     interrupt: 115
-  - id: claws.BodyShot
-    clip: BodyShot
+  - id: claws.BodyShotRight
+    clip: StepInUppercut
     swingCue: DaggerSlash
     context: 0
     direction: 4
@@ -430,7 +430,7 @@ MonoBehaviour:
     referenceSpeed: 0
     healthMomentum: 0
     postureMomentum: 0
-    source: 0
+    source: 2
     clash: -1
     hitStop: -1
     duration: 0.5667
@@ -446,7 +446,7 @@ MonoBehaviour:
     fullBody: 0
     rises: 0
     morphs:
-    - claws.LeadHook
+    - claws.LeadHookRight
     - claws.RightHook
     - claws.Overhand
     - claws.Straight
@@ -492,10 +492,10 @@ MonoBehaviour:
     fullBody: 0
     rises: 0
     morphs:
-    - claws.LeadHook
+    - claws.LeadHookRight
     - claws.RightHook
     - claws.Overhand
-    - claws.BodyShot
+    - claws.BodyShotRight
     morphWindow: {x: 0.08, y: 1}
     morphCost: 0
     morphEntry: 0.35
@@ -553,8 +553,8 @@ MonoBehaviour:
       serializedVersion: 2
       m_Bits: 4294967295
     interrupt: 33
-  - id: claws.RisingPower
-    clip: RisingPower
+  - id: claws.RisingPowerRight
+    clip: RisingUppercut
     swingCue: DaggerSlash
     context: 2
     direction: 0
@@ -564,7 +564,7 @@ MonoBehaviour:
     referenceSpeed: 0
     healthMomentum: 0
     postureMomentum: 0
-    source: 0
+    source: 2
     clash: -1
     hitStop: -1
     duration: 0.8667
@@ -721,8 +721,8 @@ MonoBehaviour:
       serializedVersion: 2
       m_Bits: 4294967295
     interrupt: 1
-  - id: claws.RetreatJab
-    clip: RetreatJab
+  - id: claws.RetreatJabRight
+    clip: BackCross
     swingCue: DaggerSlash
     context: 5
     direction: 0
@@ -732,7 +732,7 @@ MonoBehaviour:
     referenceSpeed: 0
     healthMomentum: 0
     postureMomentum: 0
-    source: 0
+    source: 2
     clash: -1
     hitStop: -1
     duration: 0.4333
@@ -763,8 +763,8 @@ MonoBehaviour:
       serializedVersion: 2
       m_Bits: 4294967295
     interrupt: 51
-  - id: claws.StepHookL
-    clip: StepHookL
+  - id: claws.StepHookLRight
+    clip: RightHook
     swingCue: DaggerSlash
     context: 6
     direction: 0
@@ -774,7 +774,7 @@ MonoBehaviour:
     referenceSpeed: 0
     healthMomentum: 0
     postureMomentum: 0
-    source: 0
+    source: 2
     clash: -1
     hitStop: -1
     duration: 0.6
@@ -847,8 +847,8 @@ MonoBehaviour:
       serializedVersion: 2
       m_Bits: 4294967295
     interrupt: 51
-  - id: claws.SlipHookL
-    clip: SlipHookL
+  - id: claws.SlipHookLRight
+    clip: SlipHookR
     swingCue: DaggerSlash
     context: 8
     direction: 1
@@ -858,7 +858,7 @@ MonoBehaviour:
     referenceSpeed: 0
     healthMomentum: 0
     postureMomentum: 0
-    source: 0
+    source: 2
     clash: -1
     hitStop: -1
     duration: 0.52
@@ -1141,6 +1141,8 @@ MonoBehaviour:
       serializedVersion: 2
       m_Bits: 4294967295
     interrupt: 1
+  both: {fileID: 11400000, guid: 984e5c492e55de64f86abea0f946fb0f, type: 2}
+  one: {fileID: 0}
   mitigation: 0.3
   guardArc: 80
   blockEffort: 0.6

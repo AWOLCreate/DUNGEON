@@ -281,8 +281,8 @@ MonoBehaviour:
       m_Bits: 4294967295
     interrupt: 1
   moves:
-  - id: fist.LeadHook
-    clip: Hook
+  - id: fist.LeadHookRight
+    clip: BackCross
     swingCue: Hook
     context: 0
     direction: 1
@@ -292,7 +292,7 @@ MonoBehaviour:
     referenceSpeed: 0
     healthMomentum: 0
     postureMomentum: 0
-    source: 0
+    source: 2
     clash: -1
     hitStop: -1
     duration: 0.5667
@@ -310,7 +310,7 @@ MonoBehaviour:
     morphs:
     - fist.RightHook
     - fist.Overhand
-    - fist.BodyShot
+    - fist.BodyShotRight
     - fist.Straight
     morphWindow: {x: 0.08, y: 1}
     morphCost: 0
@@ -354,9 +354,9 @@ MonoBehaviour:
     fullBody: 0
     rises: 0
     morphs:
-    - fist.LeadHook
+    - fist.LeadHookRight
     - fist.Overhand
-    - fist.BodyShot
+    - fist.BodyShotRight
     - fist.Straight
     morphWindow: {x: 0.08, y: 1}
     morphCost: 0
@@ -400,9 +400,9 @@ MonoBehaviour:
     fullBody: 0
     rises: 0
     morphs:
-    - fist.LeadHook
+    - fist.LeadHookRight
     - fist.RightHook
-    - fist.BodyShot
+    - fist.BodyShotRight
     - fist.Straight
     morphWindow: {x: 0.08, y: 1}
     morphCost: 0
@@ -419,8 +419,8 @@ MonoBehaviour:
       serializedVersion: 2
       m_Bits: 4294967295
     interrupt: 115
-  - id: fist.BodyShot
-    clip: BodyShot
+  - id: fist.BodyShotRight
+    clip: StepInUppercut
     swingCue: Hook
     context: 0
     direction: 4
@@ -430,7 +430,7 @@ MonoBehaviour:
     referenceSpeed: 0
     healthMomentum: 0
     postureMomentum: 0
-    source: 0
+    source: 2
     clash: -1
     hitStop: -1
     duration: 0.5667
@@ -446,7 +446,7 @@ MonoBehaviour:
     fullBody: 0
     rises: 0
     morphs:
-    - fist.LeadHook
+    - fist.LeadHookRight
     - fist.RightHook
     - fist.Overhand
     - fist.Straight
@@ -492,10 +492,10 @@ MonoBehaviour:
     fullBody: 0
     rises: 0
     morphs:
-    - fist.LeadHook
+    - fist.LeadHookRight
     - fist.RightHook
     - fist.Overhand
-    - fist.BodyShot
+    - fist.BodyShotRight
     morphWindow: {x: 0.08, y: 1}
     morphCost: 0
     morphEntry: 0.35
@@ -553,8 +553,8 @@ MonoBehaviour:
       serializedVersion: 2
       m_Bits: 4294967295
     interrupt: 33
-  - id: fist.RisingPower
-    clip: RisingPower
+  - id: fist.RisingPowerRight
+    clip: RisingUppercut
     swingCue: Haymaker
     context: 2
     direction: 0
@@ -564,7 +564,7 @@ MonoBehaviour:
     referenceSpeed: 0
     healthMomentum: 0
     postureMomentum: 0
-    source: 0
+    source: 2
     clash: -1
     hitStop: -1
     duration: 0.8667
@@ -721,8 +721,8 @@ MonoBehaviour:
       serializedVersion: 2
       m_Bits: 4294967295
     interrupt: 1
-  - id: fist.RetreatJab
-    clip: RetreatJab
+  - id: fist.RetreatJabRight
+    clip: BackCross
     swingCue: Jab
     context: 5
     direction: 0
@@ -732,7 +732,7 @@ MonoBehaviour:
     referenceSpeed: 0
     healthMomentum: 0
     postureMomentum: 0
-    source: 0
+    source: 2
     clash: -1
     hitStop: -1
     duration: 0.4333
@@ -763,8 +763,8 @@ MonoBehaviour:
       serializedVersion: 2
       m_Bits: 4294967295
     interrupt: 51
-  - id: fist.StepHookL
-    clip: StepHookL
+  - id: fist.StepHookLRight
+    clip: RightHook
     swingCue: Hook
     context: 6
     direction: 0
@@ -774,7 +774,7 @@ MonoBehaviour:
     referenceSpeed: 0
     healthMomentum: 0
     postureMomentum: 0
-    source: 0
+    source: 2
     clash: -1
     hitStop: -1
     duration: 0.6
@@ -847,8 +847,8 @@ MonoBehaviour:
       serializedVersion: 2
       m_Bits: 4294967295
     interrupt: 51
-  - id: fist.SlipHookL
-    clip: SlipHookL
+  - id: fist.SlipHookLRight
+    clip: SlipHookR
     swingCue: Hook
     context: 8
     direction: 1
@@ -858,7 +858,7 @@ MonoBehaviour:
     referenceSpeed: 0
     healthMomentum: 0
     postureMomentum: 0
-    source: 0
+    source: 2
     clash: -1
     hitStop: -1
     duration: 0.52
@@ -1141,6 +1141,8 @@ MonoBehaviour:
       serializedVersion: 2
       m_Bits: 4294967295
     interrupt: 1
+  both: {fileID: 11400000, guid: 5f06d0d5ed931bc46b776db0597574d9, type: 2}
+  one: {fileID: 0}
   mitigation: 0.35
   guardArc: 90
   blockEffort: 0.6

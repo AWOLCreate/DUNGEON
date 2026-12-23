@@ -260,7 +260,7 @@ public static class FingerFit
                     else if(left && off)model=other;
                     else if(left && !off && c.Weapon && c.Weapon.paired)model=WeaponArts.Of(c)?WeaponArts.Of(c).Twin:null;
                     else if(left && !off && c.HeldTwoHanded && WeaponHold.Joined(c))model=main;
-                    if(!model || c.Style && !off && (c.Style.name is "MovesFist" or "MovesClaws" || d.conduit==ConduitKind.RunicGauntlet))continue;
+                    if(!model || c.Style && !off && (c.Style.name is "MovesFist" or "MovesClaws" or "MovesFistBoth" or "MovesClawsBoth" || d.conduit==ConduitKind.RunicGauntlet))continue;
                     yield return new WaitForEndOfFrame();
                     foreach(int pass in fit?new[]{0,1}:new[]{0})
                     {

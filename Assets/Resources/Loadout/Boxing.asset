@@ -15,18 +15,54 @@ MonoBehaviour:
   stance: BoxGuard
   guard: BoxBlock
   draw: 
+  allowParry: 1
+  guardLeft: 276
+  guardRight: 275
+  guardUp: 273
+  guardDown: 274
+  parryWindow: 0.18
+  successRecovery: 0.15
+  parryInterval: 0.6
+  parryArc: 120
   combo:
   - id: dungeon.Jab
     clip: Jab
+    swingCue: 
+    context: 0
+    direction: 0
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
     source: 0
-    duration: 0.36666667461395264
+    clash: -1
+    hitStop: -1
+    duration: 0.36666667
     damageScale: 1
-    movingBody: 0.42
+    postureScale: 1
     active: {x: 0.36, y: 0.585}
     buffer: {x: 0.18, y: 0.86}
     chain: {x: 0.76, y: 0.91}
+    commit: 0
     movement: 0.76
     rotation: 0.65
+    movingBody: 0.42
+    fullBody: 0
+    rises: 0
+    morphs:
+    - dungeon.LeadHook
+    - dungeon.RightHook
+    - dungeon.Overhand
+    - dungeon.BodyShot
+    - dungeon.Straight
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
     range: 1.02
     radius: 0.118
     knockback: 0.45
@@ -35,24 +71,43 @@ MonoBehaviour:
     targets:
       serializedVersion: 2
       m_Bits: 4294967295
-    morphs:
-    - dungeon.LeadHook
-    - dungeon.RightHook
-    - dungeon.Overhand
-    - dungeon.BodyShot
-    - dungeon.Straight
     interrupt: 115
   - id: dungeon.Cross
     clip: Cross
+    swingCue: 
+    context: 0
+    direction: 0
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
     source: 1
-    duration: 0.46666666865348816
+    clash: -1
+    hitStop: -1
+    duration: 0.46666667
     damageScale: 1.3
-    movingBody: 0.71
+    postureScale: 1
     active: {x: 0.36, y: 0.585}
     buffer: {x: 0.18, y: 0.86}
     chain: {x: 0.76, y: 0.91}
+    commit: 0
     movement: 0.39
     rotation: 0.65
+    movingBody: 0.71
+    fullBody: 0
+    rises: 0
+    morphs:
+    - dungeon.LeadHook
+    - dungeon.Overhand
+    - dungeon.BodyShot
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
     range: 1.02
     radius: 0.118
     knockback: 0.45
@@ -61,22 +116,43 @@ MonoBehaviour:
     targets:
       serializedVersion: 2
       m_Bits: 4294967295
-    morphs:
-    - dungeon.LeadHook
-    - dungeon.Overhand
-    - dungeon.BodyShot
     interrupt: 115
   - id: dungeon.Hook
     clip: Hook
+    swingCue: 
+    context: 0
+    direction: 0
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
     source: 0
-    duration: 0.5666666626930237
+    clash: -1
+    hitStop: -1
+    duration: 0.56666666
     damageScale: 1.42
-    movingBody: 0.86
+    postureScale: 1
     active: {x: 0.36, y: 0.585}
     buffer: {x: 0.18, y: 0.86}
     chain: {x: 0.76, y: 0.91}
+    commit: 0
     movement: 0.36
     rotation: 0.65
+    movingBody: 0.86
+    fullBody: 0
+    rises: 0
+    morphs:
+    - dungeon.RightHook
+    - dungeon.Overhand
+    - dungeon.BodyShot
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
     range: 1.02
     radius: 0.118
     knockback: 0.45
@@ -85,22 +161,42 @@ MonoBehaviour:
     targets:
       serializedVersion: 2
       m_Bits: 4294967295
-    morphs:
-    - dungeon.RightHook
-    - dungeon.Overhand
-    - dungeon.BodyShot
     interrupt: 115
   - id: dungeon.Uppercut
     clip: Uppercut
+    swingCue: 
+    context: 0
+    direction: 0
+    heavy: 0
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
     source: 1
-    duration: 0.699999988079071
+    clash: -1
+    hitStop: -1
+    duration: 0.7
     damageScale: 1.8
-    movingBody: 0.94
+    postureScale: 1
     active: {x: 0.39, y: 0.585}
     buffer: {x: 0.18, y: 0.86}
     chain: {x: 0.76, y: 0.91}
+    commit: 0
     movement: 0.24
     rotation: 0.25
+    movingBody: 0.94
+    fullBody: 0
+    rises: 0
+    morphs:
+    - dungeon.LeadHook
+    - dungeon.RightHook
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
     range: 1.02
     radius: 0.118
     knockback: 2.3
@@ -109,80 +205,43 @@ MonoBehaviour:
     targets:
       serializedVersion: 2
       m_Bits: 4294967295
-    morphs:
-    - dungeon.LeadHook
-    - dungeon.RightHook
     interrupt: 115
-  rushLight:
-    context: 1
-    heavy: 0
-    id: dungeon.Superman
-    clip: Superman
-    source: 1
-    swingCue: Cross
-    duration: 0.6666666666666666
-    damageScale: 1.31
-    stamina: 14
-    range: 1.12
-    radius: 0.123
-    movement: 0.93
-    rotation: 0.52
-    movingBody: 0.85
-    active: {x: 0.34, y: 0.58}
-    buffer: {x: 0.32, y: 0.84}
-    chain: {x: 0.75, y: 0.91}
-    knockback: 1.1
-    stagger: 0.54
-    minSpeed: 3.2
-    referenceSpeed: 6
-    healthMomentum: 0.25
-    postureMomentum: 0.35
-    targets:
-      serializedVersion: 2
-      m_Bits: 4294967295
-    interrupt: 1
-  rushHeavy:
-    context: 1
-    heavy: 1
-    id: dungeon.Drive
-    clip: Drive
-    source: 3
-    swingCue: Haymaker
-    duration: 0.8333333333333334
-    damageScale: 1.56
-    stamina: 22
-    range: 0.86
-    radius: 0.205
-    movement: 0.88
-    rotation: 0.27
-    movingBody: 0.92
-    active: {x: 0.36, y: 0.63}
-    buffer: {x: 0.32, y: 0.84}
-    chain: {x: 0.8, y: 0.91}
-    knockback: 2.1
-    stagger: 1.1
-    minSpeed: 3.2
-    referenceSpeed: 6
-    healthMomentum: 0.4
-    postureMomentum: 0.6
-    targets:
-      serializedVersion: 2
-      m_Bits: 4294967295
-    interrupt: 1
   heavy:
-    context: 0
-    heavy: 1
     id: dungeon.Haymaker
     clip: Haymaker
+    swingCue: 
+    context: 0
+    direction: 0
+    heavy: 1
+    axis: 0
+    minSpeed: 0
+    referenceSpeed: 0
+    healthMomentum: 0
+    postureMomentum: 0
     source: 1
-    duration: 0.8333333134651184
+    clash: -1
+    hitStop: -1
+    duration: 0.8333333
     damageScale: 2
-    movingBody: 0.94
+    postureScale: 1
     active: {x: 0.39, y: 0.585}
     buffer: {x: 0.18, y: 0.86}
     chain: {x: 0.76, y: 0.91}
+    commit: 0
     movement: 0.24
     rotation: 0.25
+    movingBody: 0.94
+    fullBody: 0
+    rises: 0
+    morphs:
+    - dungeon.LeadHook
+    - dungeon.BodyShot
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 1
+    chargeAt: 0
     range: 1.02
     radius: 0.118
     knockback: 2.3
@@ -191,11 +250,93 @@ MonoBehaviour:
     targets:
       serializedVersion: 2
       m_Bits: 4294967295
-    morphs:
-    - dungeon.LeadHook
-    - dungeon.BodyShot
-    charge: 1
     interrupt: 97
+  rushLight:
+    id: dungeon.Superman
+    clip: Superman
+    swingCue: Cross
+    context: 1
+    direction: 0
+    heavy: 0
+    axis: 0
+    minSpeed: 3.2
+    referenceSpeed: 6
+    healthMomentum: 0.25
+    postureMomentum: 0.35
+    source: 1
+    clash: -1
+    hitStop: -1
+    duration: 0.6666667
+    damageScale: 1.31
+    postureScale: 1
+    active: {x: 0.34, y: 0.58}
+    buffer: {x: 0.32, y: 0.84}
+    chain: {x: 0.75, y: 0.91}
+    commit: 0
+    movement: 0.93
+    rotation: 0.52
+    movingBody: 0.85
+    fullBody: 0
+    rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 1.12
+    radius: 0.123
+    knockback: 1.1
+    stagger: 0.54
+    stamina: 14
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 1
+  rushHeavy:
+    id: dungeon.Drive
+    clip: Drive
+    swingCue: Haymaker
+    context: 1
+    direction: 0
+    heavy: 1
+    axis: 0
+    minSpeed: 3.2
+    referenceSpeed: 6
+    healthMomentum: 0.4
+    postureMomentum: 0.6
+    source: 3
+    clash: -1
+    hitStop: -1
+    duration: 0.8333333
+    damageScale: 1.56
+    postureScale: 1
+    active: {x: 0.36, y: 0.63}
+    buffer: {x: 0.32, y: 0.84}
+    chain: {x: 0.8, y: 0.91}
+    commit: 0
+    movement: 0.88
+    rotation: 0.27
+    movingBody: 0.92
+    fullBody: 0
+    rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
+    range: 0.86
+    radius: 0.205
+    knockback: 2.1
+    stagger: 1.1
+    stamina: 22
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    interrupt: 1
   moves:
   - id: dungeon.LeadHook
     clip: Hook
@@ -209,6 +350,8 @@ MonoBehaviour:
     healthMomentum: 0
     postureMomentum: 0
     source: 0
+    clash: -1
+    hitStop: -1
     duration: 0.5667
     damageScale: 1.42
     postureScale: 1
@@ -221,6 +364,17 @@ MonoBehaviour:
     movingBody: 0.86
     fullBody: 0
     rises: 0
+    morphs:
+    - dungeon.RightHook
+    - dungeon.Overhand
+    - dungeon.BodyShot
+    - dungeon.Straight
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
     range: 1.02
     radius: 0.118
     knockback: 0.45
@@ -229,11 +383,6 @@ MonoBehaviour:
     targets:
       serializedVersion: 2
       m_Bits: 4294967295
-    morphs:
-    - dungeon.RightHook
-    - dungeon.Overhand
-    - dungeon.BodyShot
-    - dungeon.Straight
     interrupt: 115
   - id: dungeon.RightHook
     clip: RightHook
@@ -247,7 +396,9 @@ MonoBehaviour:
     healthMomentum: 0
     postureMomentum: 0
     source: 1
-    duration: 0.6000
+    clash: -1
+    hitStop: -1
+    duration: 0.6
     damageScale: 1.45
     postureScale: 1
     active: {x: 0.36, y: 0.585}
@@ -259,6 +410,17 @@ MonoBehaviour:
     movingBody: 0.86
     fullBody: 0
     rises: 0
+    morphs:
+    - dungeon.LeadHook
+    - dungeon.Overhand
+    - dungeon.BodyShot
+    - dungeon.Straight
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
     range: 1.02
     radius: 0.118
     knockback: 0.45
@@ -267,11 +429,6 @@ MonoBehaviour:
     targets:
       serializedVersion: 2
       m_Bits: 4294967295
-    morphs:
-    - dungeon.LeadHook
-    - dungeon.Overhand
-    - dungeon.BodyShot
-    - dungeon.Straight
     interrupt: 115
   - id: dungeon.Overhand
     clip: Overhand
@@ -285,6 +442,8 @@ MonoBehaviour:
     healthMomentum: 0
     postureMomentum: 0
     source: 1
+    clash: -1
+    hitStop: -1
     duration: 0.6667
     damageScale: 1.55
     postureScale: 1
@@ -297,6 +456,17 @@ MonoBehaviour:
     movingBody: 0.8
     fullBody: 0
     rises: 0
+    morphs:
+    - dungeon.LeadHook
+    - dungeon.RightHook
+    - dungeon.BodyShot
+    - dungeon.Straight
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
     range: 1.02
     radius: 0.118
     knockback: 0.7
@@ -305,11 +475,6 @@ MonoBehaviour:
     targets:
       serializedVersion: 2
       m_Bits: 4294967295
-    morphs:
-    - dungeon.LeadHook
-    - dungeon.RightHook
-    - dungeon.BodyShot
-    - dungeon.Straight
     interrupt: 115
   - id: dungeon.BodyShot
     clip: BodyShot
@@ -323,6 +488,8 @@ MonoBehaviour:
     healthMomentum: 0
     postureMomentum: 0
     source: 0
+    clash: -1
+    hitStop: -1
     duration: 0.5667
     damageScale: 1.25
     postureScale: 1.4
@@ -335,6 +502,17 @@ MonoBehaviour:
     movingBody: 0.8
     fullBody: 0
     rises: 0
+    morphs:
+    - dungeon.LeadHook
+    - dungeon.RightHook
+    - dungeon.Overhand
+    - dungeon.Straight
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
     range: 1.02
     radius: 0.118
     knockback: 0.45
@@ -343,11 +521,6 @@ MonoBehaviour:
     targets:
       serializedVersion: 2
       m_Bits: 4294967295
-    morphs:
-    - dungeon.LeadHook
-    - dungeon.RightHook
-    - dungeon.Overhand
-    - dungeon.Straight
     interrupt: 115
   - id: dungeon.Straight
     clip: Cross
@@ -361,6 +534,8 @@ MonoBehaviour:
     healthMomentum: 0
     postureMomentum: 0
     source: 1
+    clash: -1
+    hitStop: -1
     duration: 0.4667
     damageScale: 1.3
     postureScale: 1
@@ -373,6 +548,17 @@ MonoBehaviour:
     movingBody: 0.71
     fullBody: 0
     rises: 0
+    morphs:
+    - dungeon.LeadHook
+    - dungeon.RightHook
+    - dungeon.Overhand
+    - dungeon.BodyShot
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
     range: 1.02
     radius: 0.118
     knockback: 0.45
@@ -381,11 +567,6 @@ MonoBehaviour:
     targets:
       serializedVersion: 2
       m_Bits: 4294967295
-    morphs:
-    - dungeon.LeadHook
-    - dungeon.RightHook
-    - dungeon.Overhand
-    - dungeon.BodyShot
     interrupt: 115
   - id: dungeon.RisingUppercut
     clip: RisingUppercut
@@ -399,6 +580,8 @@ MonoBehaviour:
     healthMomentum: 0
     postureMomentum: 0
     source: 1
+    clash: -1
+    hitStop: -1
     duration: 0.6667
     damageScale: 1.6
     postureScale: 1
@@ -411,6 +594,13 @@ MonoBehaviour:
     movingBody: 1
     fullBody: 1
     rises: 1
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
     range: 1.02
     radius: 0.118
     knockback: 0.9
@@ -432,6 +622,8 @@ MonoBehaviour:
     healthMomentum: 0
     postureMomentum: 0
     source: 0
+    clash: -1
+    hitStop: -1
     duration: 0.8667
     damageScale: 2.1
     postureScale: 1.3
@@ -444,10 +636,17 @@ MonoBehaviour:
     movingBody: 1
     fullBody: 1
     rises: 1
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
     range: 1.02
     radius: 0.118
-    knockback: 2.0
-    stagger: 1.0
+    knockback: 2
+    stagger: 1
     stamina: 16
     targets:
       serializedVersion: 2
@@ -465,6 +664,8 @@ MonoBehaviour:
     healthMomentum: 0.15
     postureMomentum: 0.3
     source: 4
+    clash: -1
+    hitStop: -1
     duration: 0.6667
     damageScale: 1.3
     postureScale: 1
@@ -477,6 +678,13 @@ MonoBehaviour:
     movingBody: 1
     fullBody: 1
     rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
     range: 1.2
     radius: 0.14
     knockback: 1.4
@@ -498,6 +706,8 @@ MonoBehaviour:
     healthMomentum: 0.25
     postureMomentum: 0.4
     source: 1
+    clash: -1
+    hitStop: -1
     duration: 0.6667
     damageScale: 1.4
     postureScale: 1
@@ -510,6 +720,13 @@ MonoBehaviour:
     movingBody: 1
     fullBody: 1
     rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
     range: 1.02
     radius: 0.13
     knockback: 1.2
@@ -531,6 +748,8 @@ MonoBehaviour:
     healthMomentum: 0.25
     postureMomentum: 0.4
     source: 1
+    clash: -1
+    hitStop: -1
     duration: 0.8667
     damageScale: 1.9
     postureScale: 1.3
@@ -543,6 +762,13 @@ MonoBehaviour:
     movingBody: 1
     fullBody: 1
     rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
     range: 1.02
     radius: 0.15
     knockback: 2.2
@@ -564,6 +790,8 @@ MonoBehaviour:
     healthMomentum: 0
     postureMomentum: 0
     source: 0
+    clash: -1
+    hitStop: -1
     duration: 0.4333
     damageScale: 0.9
     postureScale: 1
@@ -576,6 +804,13 @@ MonoBehaviour:
     movingBody: 0.5
     fullBody: 0
     rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
     range: 1.02
     radius: 0.118
     knockback: 0.45
@@ -597,7 +832,9 @@ MonoBehaviour:
     healthMomentum: 0
     postureMomentum: 0
     source: 0
-    duration: 0.6000
+    clash: -1
+    hitStop: -1
+    duration: 0.6
     damageScale: 1.35
     postureScale: 1
     active: {x: 0.36, y: 0.585}
@@ -609,6 +846,13 @@ MonoBehaviour:
     movingBody: 0.86
     fullBody: 0
     rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
     range: 1.02
     radius: 0.118
     knockback: 0.45
@@ -630,7 +874,9 @@ MonoBehaviour:
     healthMomentum: 0
     postureMomentum: 0
     source: 1
-    duration: 0.6000
+    clash: -1
+    hitStop: -1
+    duration: 0.6
     damageScale: 1.4
     postureScale: 1
     active: {x: 0.36, y: 0.585}
@@ -642,6 +888,13 @@ MonoBehaviour:
     movingBody: 0.86
     fullBody: 0
     rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
     range: 1.02
     radius: 0.118
     knockback: 0.45
@@ -663,7 +916,9 @@ MonoBehaviour:
     healthMomentum: 0
     postureMomentum: 0
     source: 0
-    duration: 0.5200
+    clash: -1
+    hitStop: -1
+    duration: 0.52
     damageScale: 1.4
     postureScale: 1
     active: {x: 0.36, y: 0.585}
@@ -675,6 +930,13 @@ MonoBehaviour:
     movingBody: 0.86
     fullBody: 0
     rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
     range: 1.02
     radius: 0.118
     knockback: 0.45
@@ -696,7 +958,9 @@ MonoBehaviour:
     healthMomentum: 0
     postureMomentum: 0
     source: 1
-    duration: 0.5200
+    clash: -1
+    hitStop: -1
+    duration: 0.52
     damageScale: 1.45
     postureScale: 1
     active: {x: 0.36, y: 0.585}
@@ -708,6 +972,13 @@ MonoBehaviour:
     movingBody: 0.86
     fullBody: 0
     rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
     range: 1.02
     radius: 0.118
     knockback: 0.45
@@ -729,7 +1000,9 @@ MonoBehaviour:
     healthMomentum: 0
     postureMomentum: 0
     source: 1
-    duration: 0.4800
+    clash: -1
+    hitStop: -1
+    duration: 0.48
     damageScale: 1.25
     postureScale: 1
     active: {x: 0.36, y: 0.585}
@@ -741,6 +1014,13 @@ MonoBehaviour:
     movingBody: 0.86
     fullBody: 0
     rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
     range: 1.02
     radius: 0.118
     knockback: 0.45
@@ -762,7 +1042,9 @@ MonoBehaviour:
     healthMomentum: 0
     postureMomentum: 0
     source: 1
-    duration: 0.5600
+    clash: -1
+    hitStop: -1
+    duration: 0.56
     damageScale: 1.5
     postureScale: 1
     active: {x: 0.36, y: 0.585}
@@ -774,6 +1056,13 @@ MonoBehaviour:
     movingBody: 0.86
     fullBody: 0
     rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
     range: 1.02
     radius: 0.118
     knockback: 0.45
@@ -795,7 +1084,9 @@ MonoBehaviour:
     healthMomentum: 0
     postureMomentum: 0
     source: 1
-    duration: 0.4600
+    clash: -1
+    hitStop: -1
+    duration: 0.46
     damageScale: 1.9
     postureScale: 1.6
     active: {x: 0.36, y: 0.585}
@@ -807,6 +1098,13 @@ MonoBehaviour:
     movingBody: 0.86
     fullBody: 0
     rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
     range: 1.02
     radius: 0.118
     knockback: 0.9
@@ -828,7 +1126,9 @@ MonoBehaviour:
     healthMomentum: 0
     postureMomentum: 0
     source: 1
-    duration: 0.4300
+    clash: -1
+    hitStop: -1
+    duration: 0.43
     damageScale: 1.7
     postureScale: 1.5
     active: {x: 0.36, y: 0.585}
@@ -840,6 +1140,13 @@ MonoBehaviour:
     movingBody: 0.86
     fullBody: 0
     rises: 0
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
     range: 1.02
     radius: 0.118
     knockback: 0.8
@@ -861,7 +1168,9 @@ MonoBehaviour:
     healthMomentum: 0
     postureMomentum: 0
     source: 1
-    duration: 0.8700
+    clash: 0
+    hitStop: -1
+    duration: 0.87
     damageScale: 2.2
     postureScale: 1
     active: {x: 0.36, y: 0.585}
@@ -873,6 +1182,13 @@ MonoBehaviour:
     movingBody: 0.86
     fullBody: 0
     rises: 1
+    morphs: []
+    morphWindow: {x: 0.08, y: 1}
+    morphCost: 0
+    morphEntry: 0.35
+    morphBlend: 0
+    charge: 0
+    chargeAt: 0
     range: 1.2
     radius: 0.14
     knockback: 0.6
@@ -881,7 +1197,11 @@ MonoBehaviour:
     targets:
       serializedVersion: 2
       m_Bits: 4294967295
-    clash: 0
     interrupt: 1
+  both: {fileID: 0}
+  one: {fileID: 11400000, guid: b394775037f462b4b87680e995407f97, type: 2}
   mitigation: 0.39
   guardArc: 116
+  blockEffort: 0.6
+  blockPressure: 1.5
+  perfectCost: 2

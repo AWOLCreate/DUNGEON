@@ -302,7 +302,7 @@ public sealed class FirstPersonArms
                 if(d<3){if(j==0)on[d,0]=k;on[d,j+1]=k+a.fingers*p.x-a.back*p.y+side*(Vector3.Dot(to-restAt[a.joint[d,0]],side)*.3f);}
             }
             // The little finger is too short for some handles from where it stands: its knuckle comes further in, and it closes again.
-            if(d==4 && !empty && off>.0025f && shape[18]<2.6f){shape[18]+=.15f;d--;}
+            if(d==4 && !empty && off>.0015f && shape[18]<3.4f){shape[18]+=.15f;d--;}
         }
         FistThumb(a,r,at,line,on,shape);
         return shape;

@@ -412,7 +412,9 @@ public sealed partial class FirstPersonViewModel : MonoBehaviour
                 if(L.settled && !OffFree)
                 {
                     var fore=lw-L.elbowAt;var line=lh*L.fingers;float over=Vector3.Angle(fore,line)-(strike!=null?73:69);
-                    if(over>0){var q=Quaternion.AngleAxis(Mathf.Min(over,15),Vector3.Cross(line,fore).normalized);lh=q*lh;lw=at+q*(lw-at);}
+                    if(over>0){var q=Quaternion.AngleAxis(Mathf.Min(over,15),Vector3.Cross(line,fore).normalized);lh=q*lh;lw=at+q*(lw-at);
+                        // The fingers close on the handle as it now lies in the hand.
+                        var lies=Quaternion.Inverse(lh)*up;offSlant=Mathf.Atan2(Vector3.Dot(lies,L.fingers),Vector3.Dot(lies,L.thumb))*Mathf.Rad2Deg;}
                 }
                 float j=Mathf.SmoothStep(0,1,joinShown);
                 var shape=main.grip.Fingers(arms,L,offSlant);

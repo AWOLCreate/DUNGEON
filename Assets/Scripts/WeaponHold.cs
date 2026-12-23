@@ -108,7 +108,7 @@ public sealed class WeaponHold : MonoBehaviour
     static readonly Vector3 Fist=new Vector3(-.029f,.082f,.003f),FistL=new Vector3(.029f,.082f,.003f),Haft=new Vector3(0,.22495f,-.97437f);
     // Fighting with the fists themselves: bare, or with a gauntlet, a cestus or claws worn on them (there is no haft for the fist to
     // turn on). Not while a load, a book or a shield is held in both arms: those have sets of their own.
-    static bool Fighting(CombatController c)=>c.Style && c.Style.name is "MovesFist" or "MovesClaws" || c.Style && c.Style.name=="Boxing" && (!c.Weapon || c.Weapon.conduit==ConduitKind.RunicGauntlet);
+    static bool Fighting(CombatController c)=>c.Style && c.Style.name is "MovesFist" or "MovesClaws" or "MovesFistBoth" or "MovesClawsBoth" or "BoxingRight" || c.Style && c.Style.name=="Boxing" && (!c.Weapon || c.Weapon.conduit==ConduitKind.RunicGauntlet);
     // The point of a model that the fist closes on, in the model's own frame: its origin, unless the item's grip says otherwise (the
     // longbow's stave stands off its model's own line).
     public static Vector3 Heart(ItemDefinition w)
@@ -335,7 +335,7 @@ public sealed class WeaponHold : MonoBehaviour
         carry=Mathf.MoveTowards(carry,busy?0:c.Blend,Time.deltaTime*6);
         if(carry<=0)return;
         float k=Mathf.SmoothStep(0,1,carry);
-        var pose=c.Weapon && c.Style && c.Style.name=="MovesClaws"?Clawed:Boxed;
+        var pose=c.Weapon && c.Style && c.Style.name is "MovesClaws" or "MovesClawsBoth"?Clawed:Boxed;
         var frame=Frame();Bent=0;
         Reached=Bring(true,Mix(pose.right,pose.rightGuard,guardMix),k,frame);
         // A hand that carries something of its own is posed with it (MeleeContact).

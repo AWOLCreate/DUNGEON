@@ -656,7 +656,7 @@ public static class FirstPersonCheck
                 }
                 for(int side=h.joined && !h.bow?0:1;side<2;side++)for(int d=0;d<5;d++)
                 {
-                    float o=Off(view.Arms.Of(side),d,copy,g);if(o>most[side,d]){most[side,d]=o;at[side,d]=when;}
+                    float o=Off(view.Arms.Of(side),d,copy,g);if(o>most[side,d]){most[side,d]=o;var z=view.Arms.Of(side);at[side,d]=when+(o>.004f?$" (bend {z.bend[d,0]:0} {z.bend[d,1]:0} {z.bend[d,2]:0}, want {z.want[d,0]:0} {z.want[d,1]:0} {z.want[d,2]:0}, under {z.under:0.0} want {z.wantUnder:0.0})":"");}
                     if(d==0 && o<sunk[side]){var z=view.Arms.Of(side);sunk[side]=o;sunkAt[side]=when+$" bend {z.bend[0,0]:0} {z.bend[0,1]:0} {z.bend[0,2]:0} {z.spread[0]:0} want {z.want[0,0]:0} {z.want[0,1]:0} {z.want[0,2]:0} {z.wantSpread:0}";}
                 }
             }

@@ -175,7 +175,7 @@ public sealed partial class CombatController : MonoBehaviour
     // The final numbers for what is in hand and how it is held (EquipmentStats). Read by every blow, guard and parry.
     public HeldStats Held {get;private set;}=HeldStats.Bare;
     public bool HeldTwoHanded=>Held.twoHanded;
-    bool hauled;
+    bool hauled,lone;
     void RefreshGear()
     {
         NoteHands();
@@ -195,13 +195,19 @@ public sealed partial class CombatController : MonoBehaviour
         var shield=weapon?null:BraceOf(bag);
         // A hauled load (Hauling) holds the arms in the carry: its own stance, no blows.
         bool hauling=Hauling.Busy(this);
-        if(Style && weapon==Weapon && two==Held.twoHanded && Held.item==weapon && shield==BracedShield && hauling==hauled)return;
-        hauled=hauling;
+        // Fists, bare or with a weapon worn on them: both strike while the left hand is free, only the right one while it holds something.
+        bool taken=Contact.OffModel && (!weapon || weapon.equippedLeft);
+        bool same=Style && weapon==Weapon && two==Held.twoHanded && Held.item==weapon && shield==BracedShield && hauling==hauled;
+        if(same && taken==lone)return;
+        hauled=hauling;lone=taken;
         var prior=Style;
         Weapon=weapon;
         Held=EquipmentStats.For(weapon,two);
         var braceSet=BraceStyle(shield);
         Style=hauling && Grips.Moves("MovesHaul") is CombatMoveset carry?carry:weapon?(Held.moveset?Held.moveset:weapon.moveset):braceSet?braceSet:boxing;
+        if(!hauling && (!weapon || weapon.equippedLeft) && (taken?Style.one:Style.both) is CombatMoveset fists && fists)Style=fists;
+        // Something taken in the other hand is no change of weapon.
+        if(same && Attack==null)return;
         if(prior && !health.IsDead)Timed(CombatPhase.Switching,.31f,weapon?Style.draw:prior.draw);
     }
     void ClearStrike()
@@ -643,7 +649,7 @@ public sealed partial class CombatController : MonoBehaviour
         target.TryGetComponent<MonsterBrain>(out var foe);
         var zone=foe?foe.data.Rule(Contact.Part):target.TryGetComponent<MonsterVolumes>(out var shaped) && shaped.Rules!=null?shaped.Rules(Contact.Part):PartRule.Even;
         // Only the inner part of a blade reaching the body, with the rest of it past the target, is a shallow cut.
-        bool shallow=rules.contactQuality && Attack.source==StrikeSource.Equipped && Contact.Fraction<rules.forte;
+        bool shallow=rules.contactQuality && Contact.Armed(Attack) && Contact.Fraction<rules.forte;
         float quality=shallow?rules.forteScale:1;
         // Then region, contact quality and weapon condition.
         int amount=Mathf.Max(1,Mathf.RoundToInt(power*Attack.damageScale*(1+bonus)*ChargeScale.x*zone.health*quality*Edge));

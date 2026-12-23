@@ -16,6 +16,7 @@ using UnityEngine.Rendering.Universal;
 // and through every frame of a blow, with how much of the screen they cover. On the combat lab's player, on an open lit floor, with a
 // grey post as tall as a man (1.8 m) three metres straight ahead and another at six metres a step to the right.
 //   sp.ps1 -Method FirstPersonSheet.Run -Extra '-group','key','-tag','before'
+//     -kits A+B,C    exactly these hands: main hand+other hand
 //     -only A,B      items whose name contains one of these        -group key   the short representative list (default: everything)
 //     -states a,b    idle walk sprint crouch guard light light2 light3 heavy charge air parry draw aim sheathe lookdown lookup
 //     -armour Set    wear that set (IronPlate, Leather, Chainmail) -fov N       the camera's field of view
@@ -158,6 +159,7 @@ public static class FirstPersonSheet
         IEnumerable<string> kits=group=="key"?KeyKits:all.Where(d=>d.equippedModel && (d.category==ItemKind.Weapon || d.slot==GearSlot.OffHand) && (only!=null || !d.name.StartsWith("Pick")))
             .Select(d=>d.slot==GearSlot.OffHand?"ArmoryIronSword+"+d.name:d.name).Append("");
         if(only!=null)kits=kits.Where(k=>only.Any(o=>k==""?o.Equals("bare",StringComparison.OrdinalIgnoreCase):k.Split('+')[^1].IndexOf(o,StringComparison.OrdinalIgnoreCase)>=0));
+        if(Arg("-kits") is string own2)kits=own2.Split(',');
         var states=Arg("-states","idle,guard,light,heavy").Split(',');
         // Pictures on their own first, then the strips.
         var order=states.OrderBy(s=>s is "idle" or "crouch" or "guard" or "lookdown" or "lookup" or "aim"?0:1).ToArray();
@@ -194,7 +196,7 @@ public static class FirstPersonSheet
             case "light":case "heavy":
                 if(!c.Request(state=="heavy")){Debug.Log($"FPSHEET {name} {state}: refused");break;}
                 foreach(var _ in Strip(name,state))yield return null;break;
-            case "light2":case "light3":
+            case "light2":case "light3":case "light4":
                 int stop=state[^1]-'1';if(!c.Request(false)){Debug.Log($"FPSHEET {name} {state}: refused");break;}
                 while(c.Attack!=null && c.ComboIndex<stop){if(!c.Buffered)c.Request(false);yield return null;}
                 if(c.Attack==null)Debug.Log($"FPSHEET {name} {state}: no such blow in its string");
