@@ -4,8 +4,8 @@ import stuff as st
 
 
 def guild(line):
-    # The guild's stamp: a lantern in a ring.
-    line([(cos(a) * .9, sin(a) * .9) for a in np.linspace(0, TAU, 40)], .10, True); line([(-.32, -.45), (-.42, .15), (0, .5), (.42, .15), (.32, -.45)], .12, True); line([(0, -.3), (0, .15)], .14)
+    # The guild's stamp, one blow of a punch: an orb with a cross standing on it, a pellet to each side.
+    line([(cos(a) * .40, -.52 + sin(a) * .40) for a in np.linspace(0, TAU, 30)], .17, True); line([(0, -.14), (0, .92)], .19); line([(-.44, .42), (.44, .42)], .19); [line([(s * .72, -.52), (s * .74, -.52)], .24) for s in (1, -1)]
 
 
 mats = {'steel': st.steel(art=cut(Mark(guild, (0, .232), .0062, 1)), tone=.92, rough=.33, scale=.62, rust=.10, pits=.35), 'dark iron': st.steel(tone=.44, hue='b8b2aa', dark='1e1c1b', rough=.46, scale=.80, hammer=6e-5, grind=(500, 90, 500), rust=.22, pits=.5, edge=0), 'leather': st.leather('3f2a1c', '160d08', '7a5738')}

@@ -1,5 +1,5 @@
 """python3 compare.py <Name> [y0 y1] : the weapon as it was on master beside the files now in the project (read back from disk: a check on the export too)."""
-import sys, os, subprocess, tempfile, numpy as np, cv2
+import sys, os, re, subprocess, tempfile, numpy as np, cv2
 import fbx, held, look
 from noise import lin
 BASE = '891be35f'
@@ -17,7 +17,9 @@ def got(folder, name, old=False):
         if b: q = f'{d}/x{tag}'; open(q, 'wb').write(b); out[tag.split('.')[0] or 'fbx'] = q
     if 'fbx' not in out: return None
     m = fbx.meshes(out['fbx'])[0]; m = m[0] if isinstance(m, list) else m; v = m['v'][m['f']].reshape(-1, 3) * 1.; n = m['n'].reshape(-1, 3); t = m['t'].reshape(-1, 2); f = np.arange(len(v)).reshape(-1, 3); im = lambda k: cv2.imread(out[k], cv2.IMREAD_UNCHANGED).astype(np.float32) / 255; to = lambda x: np.where(x <= .04045, x / 12.92, ((x + .055) / 1.055) ** 2.4); b = im('_Base'); b = b[..., :3][..., ::-1]; S = b.shape[0]; fit = lambda x: x if x.shape[0] == S else cv2.resize(x, (S, S)); k = fit(im('_Mask')); ts = fit(im('_Normal'))[..., :3][..., ::-1] * 2 - 1
-    return dict(v=v, n=n, t=t, f=f), dict(col=to(b).astype(np.float32), rough=1 - k[..., 3], metal=k[..., 2], ao=k[..., 1], ts=ts)
+    maps = dict(col=to(b).astype(np.float32), rough=1 - k[..., 3], metal=k[..., 2], ao=k[..., 1], ts=ts)
+    if '_Glow' in out: c = re.search(r'_EmissionColor: \{r: (\S+),', open(f'{held.ROOT}/Assets/WeaponArt/{folder}/{name}.mat').read()); maps['glow'] = to(im('_Glow')[..., ::-1]).astype(np.float32) * float(c[1])
+    return dict(v=v, n=n, t=t, f=f), maps
 
 
 def pair(name, zone=None, H=900, spp=64):

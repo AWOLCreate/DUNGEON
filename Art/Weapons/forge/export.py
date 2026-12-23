@@ -61,11 +61,6 @@ def prefab(name, folder, m0):
     open(path, 'w', newline='\n').write(t)
 
 
-def icon(name, im):
-    """The bag's picture: 128 square, seen-through ground, in the project's own texture asset."""
-    path = held.RES + held.PREFABS[name].replace('Model', '') + 'Icon.asset'; path = path if os.path.exists(path) else None; return path
-
-
 def put(w, name=None, seat=None):
     import smith; name = name or w.name; folder = ART + name; os.makedirs(folder, exist_ok=True); own = smith.ARMS.get(name, {}).get('own'); seat = {} if own else held.seats().get(name) if seat is None else seat; a, b = (model_space({**m, 'v': m['v'] + np.array(own or (0, 0, 0))}, seat) for m in w.lod); fbx.write(f'{folder}/{name}.fbx', [(name, a), (name + '_LOD1', b)]); glow = textures(w, folder, name); metas(folder, name, glow); prefab(name, folder, a); return folder
 

@@ -4,7 +4,7 @@ from arms.kit import *
 
 
 # ---- Iron Shortsword --------------------------------------------------------------------------------------------------------
-@arm('IronShortsword', {'steel': blade_steel(stamp(.0, .150)), 'iron': IRON, 'wood': ASH})
+@arm('IronShortsword', {'steel': blade_steel(stamp(.0, .150)), 'iron': IRON, 'wood': st.wood('walnut', worn=.6, centre=(.09, 0, .12))})
 def shortsword(w):
     """A close-quarters sword: waisted blade with a stiff middle ridge, and an H-shaped hilt whose two crescents lock the hand in."""
     y = rows(.099, .570, 130, tip=.3); half = pw(y, (.099, .0240), (.16, .0212), (.26, .0196), (.37, .0232), (.43, .0236), (.50, .0165), (.55, .0060), (.566, .0018), (.570, 0)); w.add(blade(y, -half, half, pw(y, (.099, .0084), (.35, .0072), (.50, .0062), (.57, .0012)), 'steel', bevel=.0055, body='diamond', dull=ease(y, .135, .112), seed=7))
@@ -126,7 +126,7 @@ def katana(w):
     w.add(collar(.2045, .2100, .0180, .0080, 'copper', p=2.6, lip=.0005), collar(.1945, .1995, .0195, .0125, 'copper', p=2.4, lip=.0005)); hb = np.linspace(.2075, .236, 16); w.add(slab(np.stack([np.interp(hb, y, back) - .0011 + 0 * hb, hb, 0 * hb], 1), np.stack([np.interp(hb, y, edge) + .0004 - .002 * ease(hb, .224, .236), hb, 0 * hb], 1), lambda a, b: np.interp(a, [0, .3, 1], [.0047, .0045, .0020]) * (1 - .12 * b), 'copper', ncol=12, name='habaki'))
     r = by((-.124, .0205), (-.06, .0190), (0, .0186), (.06, .0190), (.192, .0200)); bow = lambda v: -.0035 * ((np.asarray(v) - .03) / .16) ** 2; sway = lambda q: q.moved(lambda p: p + np.c_[bow(p[:, 1]), 0 * p[:, 1], 0 * p[:, 1]]).outward() if q.wrap else q.moved(lambda p: p + np.c_[bow(p[:, 1]), 0 * p[:, 1], 0 * p[:, 1]])
     w.add(sway(core(-.122, .192, lambda v: r(v) - .0010, lambda v: (r(v) - .0010) * .74, 'skin', p=2.4, n=40, m=50))); w.add(*[sway(q) for q in ito(-.118, .186, r, 'silk', pitch=.0190, wide=.0118, thick=.0016, sz=.745)])
-    for yy, f in ((.112, 1), (.026, -1)): w.add(place(lathe(round_corners([(0, -.013), (.0026, -.011), (.0034, 0), (.0026, .011), (0, .013)], [0, .001, .002, .001, 0]), 'copper', n=12, name='menuki'), rot((0, 0, 1), 12), (bow(yy), yy, f * .0141)))
+    for yy, f in ((.112, 1), (.026, -1)): w.add(place(lathe(round_corners([(0, -.0150), (.0040, -.0120), (.0056, -.0050), (.0046, 0), (.0056, .0050), (.0040, .0120), (0, .0150)], [0, .002, .003, .003, .003, .002, 0], 4), 'copper', n=24, sz=.5, name='menuki', lobes=lambda t, y, q: q * (1 + .10 * np.cos(4 * t + y * 500))), rot((0, 0, 1), 9), (bow(yy), yy, f * .0128)))
     w.add(sway(collar(.184, .1945, .0212, .0160, 'iron', p=2.4))); cap = lathe(round_corners([(0, -.1320), (.0140, -.1318), (.0200, -.1285), (.0214, -.1230), (.0212, -.1155), (.0196, -.1150), (0, -.1150)], [0, .002, .003, .002, .0006, .0004, 0], 4), 'iron', n=44, sz=.76, name='kashira'); w.add(sway(cap))
 
 
@@ -154,11 +154,11 @@ def wayfarer(w):
 # ---- Emberbrand ------------------------------------------------------------------------------------------------------------------------
 def vein(d):
     """The ember seam: cracks in a dark crust, brightest in the depth of the groove and fading toward the point."""
-    P, sd = d['P'], d['seed']; x, y = P[:, 0], P[:, 1]; w = fbm(P * st.S(1, .7, 0) + sd, 60, 4, .55); line_ = np.abs(x - .0022 * w - .0030 * np.sin(y * 31)); k1 = step(line_, .0030, .0010); br = np.abs(fbm(P * st.S(1, 1, 0) - 2 * sd, 85, 4, .55)); k2 = step(br, .075, .015) * step(np.abs(x), .0165, .004); k = np.clip(k1 + k2 * .85, 0, 1) * step(y, .75, .60) * step(y, .150, .175); return k
+    P, sd = d['P'], d['seed']; x, y = P[:, 0], P[:, 1]; w = fbm(P * st.S(1, .7, 0) + sd, 60, 4, .55); line_ = np.abs(x - .0022 * w - .0030 * np.sin(y * 31)); k1 = step(line_, .0021, .0007); br = np.abs(fbm(P * st.S(1, 1, 0) - 2 * sd, 85, 4, .55)); k2 = step(br, .034, .006) * step(np.abs(x), .0165, .004); k = np.clip(k1 + k2 * .85, 0, 1) * step(y, .75, .60) * step(y, .150, .175); return k
 
 
 def ember_steel(d):
-    o = st.steel(tone=.30, hue='b0a8a4', dark='120f0e', rough=.42, scale=.75, rust=.0, pits=.5, edge=.0042, grind=(120, 1100, 120))(d); k = vein(d); q, q2, u = cells(d['P'] * st.S(1, 1, 0), 330, 1.); heat = np.clip(.55 + .6 * fbm(d['P'], 90, 4, .6), .1, 1.2); crust = step((q2 - q) * 330, .05, .25); near = step(k, .02, .6); o['col'] = mix(o['col'], lin('140c09'), near); o['metal'] = o['metal'] * (1 - near); o['rough'] = o['rough'] * (1 - near) + .8 * near; o['H'] = o['H'] - k * 3.5e-4 + near * crust * 5e-5
+    o = st.steel(tone=.30, hue='b0a8a4', dark='120f0e', rough=.42, scale=.75, rust=.0, pits=.5, edge=.0042, grind=(120, 1100, 120))(d); k = vein(d); q, q2, u = cells(d['P'] * st.S(1, 1, 0), 330, 1.); heat = np.clip(.55 + .6 * fbm(d['P'], 90, 4, .6), .1, 1.2); crust = step((q2 - q) * 330, .05, .25); near = step(k, .25, .85); q_ = np.exp(-(np.abs(d['P'][:, 0]) / .0095) ** 2) * step(d['P'][:, 1], .76, .55) * (.7 + .5 * fbm(d['P'], 40, 3, .5)); o['col'] = mix(mix(o['col'], lin('5a3a5e'), np.clip(q_ * .55, 0, 1)), lin('a8642c'), np.clip((q_ - .55) * 1.1, 0, .6)); o['col'] = mix(o['col'], lin('140c09'), near); o['metal'] = o['metal'] * (1 - near); o['rough'] = o['rough'] * (1 - near) + .8 * near; o['H'] = o['H'] - k * 3.5e-4 + near * crust * 5e-5
     o['glow'] = (lin('ff5a14')[None] * (k * heat)[:, None] + lin('ffc060')[None] * (np.clip(k * heat - .75, 0, 1) * 1.6)[:, None]) * (.35 + .65 * (1 - crust))[:, None] * 1.5; return o
 
 

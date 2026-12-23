@@ -4,13 +4,13 @@ import os
 from arms.kit import *
 from arms.relics import ball
 from smith import torus
-_c = {}
+_c = {}; HAND = None      # another hand to lay it over (fp.py)
 AX = lambda y: np.interp(y, [-.10, 0, .05, .09], [.002, .002, -.004, -.010])
 
 
 def _hand():
     if not _c:
-        import trimesh; from scipy.ndimage import gaussian_filter; q = np.load(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fist.npz')); M = trimesh.Trimesh(q['v'], q['f'], process=False); Y = np.linspace(-.095, .100, 66); A = np.arange(96) / 96 * TAU; R = np.zeros((66, 96)); o, d, at = [], [], []
+        import trimesh; from scipy.ndimage import gaussian_filter; q = np.load(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fist.npz')) if HAND is None else dict(v=HAND[0], f=HAND[1]); M = trimesh.Trimesh(q['v'], q['f'], process=False); Y = np.linspace(-.095, .100, 66); A = np.arange(96) / 96 * TAU; R = np.zeros((66, 96)); o, d, at = [], [], []
         for i, y in enumerate(Y):
             for j, a in enumerate(A): o.append((AX(y) + .3 * cos(a), y, .3 * sin(a))); d.append((-cos(a), 0, -sin(a))); at.append((i, j))
         p, r, _ = M.ray.intersects_location(np.array(o), np.array(d), multiple_hits=False); at = np.array(at)[r]; R[at[:, 0], at[:, 1]] = .3 - np.linalg.norm(p - np.array(o)[r], axis=1); _c['r'] = (Y, gaussian_filter(np.maximum(R, .02), (1.6, 2.2), mode=('nearest', 'wrap')))
@@ -71,11 +71,12 @@ def gauntlet(w):
     w.add(shell(ys, A0, A1, ko, .0022, 'iron', k=84, name='knuckles'))
     for z, y, _ in KN:      # a gadling on each knuckle: a four-sided spur, the ring one carries the stone
         x = float(front(0., 0.)) * 0 + .0; aa = float(np.interp(z, on(.087, np.linspace(-80, 80, 90) * D)[:, 2], np.linspace(-80, 80, 90) * D)); p = on(.0868, aa, .0140); n = np.array((cos(aa), .35, sin(aa) * .6)); n /= np.linalg.norm(n); w.add(pyramid(tuple(p - n * .0010), tuple(n), .0086, .0125, 'edge', up=(0, 1, 0), flat=.12))
+    from scipy.ndimage import gaussian_filter1d as gf
     # finger plates: two lapping lames down the front of each closed finger
     for z, _, nm in KN:
         c = z * .96 + .0015; hw = .0150
         for j, (x0, x1, up) in enumerate(((.0180, -.0050, .0050), (-.0010, -.0240, .0036))):
-            v = np.linspace(0, 1, 14); u = np.linspace(-1, 1, 13); X = x0 + (x1 - x0) * v[:, None] + 0 * u; Z = c + hw * (1 - .10 * v[:, None]) * u; base = front(np.clip(X, -.022, .012), np.broadcast_to(c, X.shape)); Yp = base + up - .0085 * np.abs(u) ** 2.6 - .0060 * np.clip((X - .008) / .010, 0, 1) ** 2 + .0012 * np.exp(-(u / .16) ** 2); th = .0018 * np.sqrt(np.clip(1 - np.abs(u) ** 8, .02, 1)) * np.sqrt(np.clip(1 - np.abs(2 * v[:, None] - 1) ** 12, .02, 1)); F = np.stack([X, Yp + th, Z], 2); K = np.stack([X, Yp, Z], 2); w.add(Part(np.concatenate([F, K[:, ::-1]], 1), 'iron', name='finger', crease=34).outward()); [w.add(rivet((x0 - .0045, float(base[3, 6]) + up - .0052, c + s * hw * .86), (0, .6, s), .0019, .0013, 'edge', n=8)) for s in (1, -1)]
+            v = np.linspace(0, 1, 14); u = np.linspace(-1, 1, 13); X = x0 + (x1 - x0) * v[:, None] + 0 * u; Z = c + hw * (1 - .10 * v[:, None]) * u; base = gf(np.broadcast_to(front(np.clip(X, -.022, .012), np.broadcast_to(c, X.shape)), X.shape).astype(float), 2.2, axis=0); Yp = base + up - .0085 * np.abs(u) ** 2.6 - .0060 * np.clip((X - .008) / .010, 0, 1) ** 2 + .0012 * np.exp(-(u / .16) ** 2); th = .0018 * np.sqrt(np.clip(1 - np.abs(u) ** 8, .02, 1)) * np.sqrt(np.clip(1 - np.abs(2 * v[:, None] - 1) ** 12, .02, 1)) + .0011 * np.exp(-((v[:, None] - .90) / .07) ** 2); F = np.stack([X, Yp + th, Z], 2); K = np.stack([X, Yp, Z], 2); w.add(Part(np.concatenate([F, K[:, ::-1]], 1), 'iron', name='finger', crease=34).outward()); [w.add(rivet((x0 - .0045, float(base[3, 6]) + up - .0052, c + s * hw * .86), (0, .6, s), .0019, .0013, 'edge', n=8)) for s in (1, -1)]
     # stone on the wrist, straps on the palm side
     p = on(-.026, 0., .0098); T = aim((1., .10, 0), (0, 0, 1)); w.add(place(ball((0, 0, 0), .0098, 'stone', n=30, m=18, sy=.62), T, p), place(torus((0, 0, 0), .0106, .0022, 'silver', n=36, m=8), T, p), *[place(tube(np.array([(.0112 * cos(q), -.001, .0112 * sin(q)), (.0098 * cos(q), .0036, .0098 * sin(q)), (.0072 * cos(q), .0054, .0072 * sin(q))]), np.array([.0015, .0014, .0008]), 'silver', n=7, name='claw'), T, p) for q in np.arange(4) * TAU / 4 + .78])
     strap(w, .046, .0026, .0085, 'leather', 'silver', a0=95 * D, a1=265 * D, buckle=180 * D); strap(w, -.004, .0100, .0060, 'leather', 'silver', a0=90 * D, a1=270 * D, buckle=180 * D)
@@ -91,7 +92,7 @@ def cestus(w):
     # the winding, two layers that cross
     def wind(y0, y1, turns, wd, off, th, hand=1, ph=0., k=150, name='winding', mat='hide'):
         n = int(turns * 40); t = np.linspace(0, 1, n); a = hand * t * turns * TAU + ph; y = y0 + (y1 - y0) * t; u = np.linspace(-1, 1, 9); Y = y[:, None] + wd * u; A = a[:, None] + 0 * u; O = off + .0009 * np.sin(a * .5 + 1)[:, None] + .0008 * (u > .3) - .0004 * np.abs(u) ** 3 + .0005 * np.sin(a * 5)[:, None] * u; F, K = on(Y, A, O + th * np.sqrt(np.clip(1 - np.abs(u) ** 8, .05, 1))), on(Y, A, O - .0012); return Part(ends(np.concatenate([F, K[:, ::-1]], 1), (0, 0)), mat, name=name, crease=44).outward()
-    w.add(shell(np.linspace(-.080, .074, 36), 0, TAU, .0012, .0012, 'pad', k=65, closed=True, name='glove')); w.add(wind(-.074, .040, 6.2, .0125, .0030, .0020)); w.add(wind(.052, -.050, 2.6, .0085, .0058, .0018, hand=-1, ph=1.2)); w.add(wind(-.078, -.062, 2., .0060, .0062, .0014, ph=.4, mat='blood', name='rag'))
+    palm = lambda a: ease(np.abs((a + pi) % TAU - pi), 95 * D, 140 * D); w.add(shell(np.linspace(-.080, .074, 36), 0, TAU, .0012, .0012, 'pad', k=65, closed=True, name='glove', wobble=lambda T, U: ease(T, .6, 1.) * (.018 - .042 * palm(U * TAU)))); w.add(wind(-.074, .040, 6.2, .0125, .0030, .0020)); w.add(wind(.052, -.050, 2.6, .0085, .0058, .0018, hand=-1, ph=1.2)); w.add(wind(-.078, -.062, 2., .0060, .0062, .0014, ph=.4, mat='blood', name='rag'))
     # pad: a rolled bolster bound over the front of the fist
     z = np.linspace(-.068, .080, 60); f = np.array([front(np.linspace(-.012, .010, 5), np.full(5, q)).max() for q in np.clip(z, -.056, .070)]); from scipy.ndimage import gaussian_filter1d as gf; f = gf(f, 6); path = np.stack([.0000 + 0 * z - .004 * (np.abs((z - .006) / .074)) ** 2, f + .0040 - .014 * np.clip((np.abs((z - .006) / .074) - .62) / .38, 0, 1) ** 2, z], 1); r = ring(26, .0225, .0100, 2.8); w.add(sweep(path, r[None] * np.stack([1 - .12 * np.abs((z - .006) / .074) ** 3, 1 + .05 * np.sin(z * 260)], 1)[:, None], 'pad', up=(0, 1., 0), cap=(.005, .005), name='bolster', crease=60))
     # iron bar, curved like the row of knuckles

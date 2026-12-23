@@ -2,11 +2,11 @@
 from arms.kit import *
 
 
-def head(w, y, reach, drop, size, mat, chisel=True, tip=None, sag=1.7, seg=54):
+def head(w, y, reach, drop, size, mat, chisel=True, tip=None, sag=1.7, seg=54, flare=1.25):
     """One forged bar, bowed: a point on +X, a flat chisel (or nothing) on -X."""
     for s in ((1, -1) if chisel else (1,)):
         t = np.linspace(0, 1, seg); x = s * (.012 + (reach - .012) * t); yy = y - drop * t ** sag; q = np.c_[x, yy, 0 * t]
-        h = pw(t, (0, 1.), (.10, .86), (.5, .66), (.85, .34), (1, .06 if s > 0 else .20)) * size[0]; d = (pw(t, (0, 1.), (.10, .86), (.5, .66), (.85, .34), (1, .08)) if s > 0 else pw(t, (0, 1.), (.12, .84), (.5, .80), (.85, 1.05), (1, 1.25))) * size[1]
+        h = pw(t, (0, 1.), (.10, .86), (.5, .66), (.85, .34), (1, .06 if s > 0 else .20)) * size[0]; d = (pw(t, (0, 1.), (.10, .86), (.5, .66), (.85, .34), (1, .08)) if s > 0 else pw(t, (0, 1.), (.12, .84), (.5, .80), (.85, .84 * flare), (1, flare))) * size[1]
         T, S_, U = frames(q, (0, 0, 1.)); u = ring(36, 1, 1, 3.2, turn=pi / 36) if s < 0 else ring(36, 1, 1, 2.2, turn=pi / 36); P = q[:, None] + S_[:, None] * (u[None, :, :1] * h[:, None, None]) + U[:, None] * (u[None, :, 1:] * d[:, None, None]); w.add(Part(ends(P, (.0, .0012)), mat, name='arm', crease=34, attr=None).outward())
 
 
@@ -22,14 +22,19 @@ def pick_basic(w):
 @arm('PickReinforced', {'steel': st.steel(tone=.62, hue='bcc0c4', dark='1b1c1e', rough=.34, scale=.62, hammer=8e-5, rust=.05, pits=.3, edge=0), 'brass': st.gilt('brass', tarnish=.6), 'wood': st.wood('walnut', worn=.6), 'leather': OXBLOOD}, near=(.50, .77), far=(-.19, .13))
 def pick_reinforced(w):
     """Steel for hard seams: a heavier ridged head with a diamond point, side cheeks, and long brass langets bolted down a walnut haft."""
-    head(w, .708, .318, .072, (.0265, .0200), 'steel'); w.add(eye(.664, .744, .0370, .0310, 'steel', soft=.004, bulge=.001), collar(.648, .666, .0300, .0265, 'brass', lip=.0020), collar(.742, .756, .0300, .0265, 'brass', lip=.0018))
+    head(w, .708, .318, .072, (.0265, .0200), 'steel', flare=2.7); w.add(eye(.664, .744, .0370, .0310, 'steel', soft=.004, bulge=.001), collar(.648, .666, .0300, .0265, 'brass', lip=.0020), collar(.742, .756, .0300, .0265, 'brass', lip=.0018))
     for s in (1, -1): w.add(eye(.690, .728, (.0130, .0130), (.0245, .0245), 'brass', p=3.6, soft=.003, cx=s * .072, name='shackle'))
     for f in (1, -1): w.add(place(facet_pommel(round_corners([(0, .0070), (.0088, .0066), (.0108, .0036), (.0110, -.003), (0, -.003)], [0, .001, .001, 0, 0], 3), 6, 'brass', n=4, name='bolt'), rot((1, 0, 0), 90 * f), (0, .705, f * .0310)))
     r = by((-.175, .0285), (-.14, .0265), (-.095, .0232), (0, .0220), (.10, .0212), (.45, .0205), (.62, .0235), (.76, .0235)); w.add(haft(-.165, .757, r, 'wood', sz=.88, seed=29, knots=1, under=[(-.080, .072)])); w.add(*langets(.420, .655, .0206, .0100, 'brass', rivets=(.445, .520, .600), r=.024, th=.0018, rmat='steel')); w.add(eye(.404, .424, .0236, .0212, 'brass', p=2.1, soft=.002, name='band'))
     w.add(strap_wrap(-.080, .072, ribs(r, (-.035, .025), .0012, .005), 'leather', pitch=.0190, lift=.0012, sz=.88, n=38)); w.add(collar(.068, .080, .0232, .0206, 'brass'), collar(-.090, -.078, .0248, .0220, 'brass')); w.add(eye(-.180, -.145, (.0300, .0290), (.0268, .0258), 'brass', p=2.2, soft=.004)); w.add(pyramid((0, .757, 0), (0, 1, 0), .017, .014, 'steel', up=(1, 0, 0), flat=.4))
 
 
-@arm('PickAdvanced', {'hollow': st.steel(tone=.34, hue='a4b4c0', dark='10151a', rough=.30, scale=.6, hammer=5e-5, rust=.0, pits=.2, edge=0, blue=.18, art=inlay(Mark(lambda line: [line([(-1, k), (-.3, k), (0, k + .25), (.3, k), (1, k)], .10) for k in (-.5, .1)], (-.095, .782), .040, 0, .5), Mark(lambda line: [line([(-1, k), (1, k)], .08) for k in (-.4, .2)], (.12, .776), .060, 0, .3), colour='8fd8e8', metal=.2, rough=.2)), 'bright': st.steel(tone=.80, hue='cfd8de', rough=.22, scale=.35, rust=0, pits=.1, edge=0), 'crystal': st.gem('62c8e6', '0a2a3a', light='4fc4ea', power=1.3), 'wood': st.wood('ebony', worn=.4), 'silver': st.gilt('silver', tarnish=.6), 'leather': st.leather('28323a', '0a0e12', '5a6a76')}, near=(.58, .86), far=(-.21, .15))
+def vein(d):
+    """Threads of the crystal grown into the steel, thickest beside the core and dying out along the arms."""
+    P = d['P']; q = np.abs(P[:, 0]); n = np.abs(fbm(P * st.S(.55, 1.2, 1.2) + 4, 42, 4, .5)); k = step(n, .040 * step(q, .26, .03) + .004, .002) * step(q, .22, .06); return k, -1.0e-4 * k, mix(lin('2f7f92'), lin('a6eef8'), step(n, .02, .0)), .1, .18
+
+
+@arm('PickAdvanced', {'hollow': st.steel(tone=.34, hue='a4b4c0', dark='10151a', rough=.30, scale=.6, hammer=5e-5, rust=.0, pits=.2, edge=0, blue=.18, art=vein), 'bright': st.steel(tone=.80, hue='cfd8de', rough=.22, scale=.35, rust=0, pits=.1, edge=0), 'crystal': st.gem('62c8e6', '0a2a3a', light='4fc4ea', power=1.3), 'wood': st.wood('ebony', worn=.4), 'silver': st.gilt('silver', tarnish=.6), 'leather': st.leather('28323a', '0a0e12', '5a6a76')}, near=(.58, .86), far=(-.21, .15))
 def pick_advanced(w):
     """Rare. Hollowsteel hammer and spike clamped about a crystal core that hums when stone is near: the only tool here that breaks deep rock."""
     y0 = .780; w.add(block([(-.030, y0, 0), (-.052, y0, 0), (-.066, y0, 0), (-.082, y0, 0), (-.112, y0, 0), (-.135, y0, 0), (-.142, y0, 0)], [(.030, .026), (.0215, .0200), (.0215, .0200), (.0340, .0310), (.0390, .0355), (.0390, .0355), (.0370, .0335)], 'hollow', p=5., soft=.003, name='hammer')); w.add(block([(-.1430, y0, 0), (-.1500, y0, 0)], [(.0340, .0305), (.0335, .0300)], 'bright', p=5, soft=.004, name='face'))

@@ -15,12 +15,12 @@ def steel(tone=1., hue='c9c6c1', dark='2c2a29', rough=.34, polish=.12, scale=.55
     grind: marks a metre along x, y, z. edge: width of the honed bevel. art(d) -> (0..1 mask, height, colour, metal, rough): inlay or engraving."""
     def go(d):
         P, ao, cv, sd = d['P'], d['ao'], d['cv'], d['seed']; n = len(P); big, mid, fine = fbm(P + sd, 14, 5, .55), fbm(P - sd, 70, 4, .55), fbm(P + 3 * sd, 420, 3, .6); gr = lines(P, 1, grind, sd, 3); H = np.zeros(n, np.float32)
-        base = lin(hue) * tone; col = base * (1 + .10 * big + .07 * mid + .06 * gr)[:, None]; r = rough + .09 * mid + .07 * big + .05 * fine
+        base = lin(hue) * tone; col = base * (1 + .08 * big + .05 * mid + .11 * gr)[:, None]; r = rough + .06 * mid + .07 * big + .05 * fine + .07 * gr
         H += gr * 5e-6 + fine * 5e-6 + mid * 1.2e-5
         if hammer:
             a, b, w = cells(P * S(1, .8, 1) + .013 * big[:, None], 85, .9); H += -hammer * np.exp(-(a * 85 / .42) ** 2) + mid * hammer * .25; col = col * (1 + .10 * (w - .5))[:, None]; r = r + .06 * (w - .5)
         # scale and old oil lying where nothing rubs
-        low = np.clip((1 - ao) * 1.5 + .35 * big + .25 * mid - .12, 0, 1) * scale; low = np.clip(low * (1 - step(cv, .15, .5)), 0, 1); dk = lin(dark) * (1 + .25 * mid)[:, None]; col = mix(col, dk, low); r = r + .22 * low; m = 1 - .35 * low
+        low = np.clip((1 - ao) * 1.5 + .26 * big + .16 * mid + .12 * gr - .12, 0, 1) * scale; low = np.clip(low * (1 - step(cv, .15, .5)), 0, 1); dk = lin(dark) * (1 + .25 * mid)[:, None]; col = mix(col, dk, low); r = r + .22 * low; m = 1 - .35 * low
         if pits:
             a, b, w = cells(P + .002 * mid[:, None], 520, 1.); mask = step(fbm(P + 7 * sd, 26, 4, .6) + .35 * (1 - ao), .18, .62) * pits; hole = step(a * 520, .34, .12) * (w > .45) * mask; H -= hole * 7e-5; col = mix(col, lin('1f1a17'), hole * .75); r = r + .25 * hole
         if rust:
@@ -28,7 +28,7 @@ def steel(tone=1., hue='c9c6c1', dark='2c2a29', rough=.34, polish=.12, scale=.55
         # rubbed bright on what stands proud
         hi = step(cv, .16, .62) * (.55 + .45 * step(mid + .5 * fine, -.35, .35)); col = mix(col, lin('d8d5cf') * (.85 * tone + .15), hi * .62); r = r - .10 * hi; m = np.clip(m + hi * .3, 0, 1)
         if 'ea' in d and edge:
-            e = np.minimum(d['ea'] if bevel != 'b' else 9, d['eb'] if bevel != 'a' else 9); jag = edge * (1 + .28 * fbm(P + sd, 55, 3, .6)); k = step(e, jag * 1.08, jag * .92); hone = lines(P, 1, (300, 2600, 300), sd + 4, 2); col = mix(col, lin('dedcd8') * (.93 + .05 * hone)[:, None], k * .86); r = r * (1 - k) + k * (.20 + .05 * hone + .05 * mid); H = H * (1 - .7 * k) + k * hone * 3e-6; m = np.maximum(m, k)
+            e = np.minimum(d['ea'] if bevel != 'b' else 9, d['eb'] if bevel != 'a' else 9); jag = edge * (1 + .06 * fbm(P + sd, 40, 3, .6)); k = step(e, jag * 1.04, jag * .96); hone = lines(P, 1, (300, 2600, 300), sd + 4, 2); col = mix(col, lin('dedcd8') * (.60 + .28 * min(tone, 1.) + .09 * hone)[:, None], k * .86); r = r * (1 - k) + k * (.26 + .08 * hone + .05 * mid); H = H * (1 - .7 * k) + k * hone * 3e-6; m = np.maximum(m, k)
             nick = step(cells(P * S(0, 1, 0) + sd, 48, 1.)[0] * 48, .10, .02) * step(e, .0022, .0004); H -= nick * 1.2e-4
         if polish: r = r - polish * step(ao, .7, 1) * (.5 + .5 * step(big, -.3, .3))
         if blue: col = mix(col, lin('3a4668') * 1.2, np.full(n, blue, np.float32) * (1 - low))
@@ -107,15 +107,15 @@ def stone(tone='6d6a64', deep='24221f', vein=None, glow=None, size=1.):
 def gem(tone='2c5fa8', deep='081226', light=None, clear=.5, power=1.):
     """Cut or grown crystal: clouded inside, sharp-faced, brighter toward its thin places. light: a glow held inside, never flat."""
     def go(d):
-        P, ao, cv, sd = d['P'], d['ao'], d['cv'], d['seed']; a, b = fbm(P + sd, 60, 5, .6), fbm(P * S(1, .4, 1) - sd, 260, 4, .6); q, q2, _ = cells(P + .003 * a[:, None], 130, 1.); crack = step((q2 - q) * 130, .06, .0); t = np.clip(.40 + .45 * a + .2 * b + .9 * cv - .3 * (1 - ao), 0, 1); col = ramp(t, (0., deep), (.6, tone), (1., tone)); col = mix(col, np.minimum(lin(tone) * 2.2 + .08, 1), np.clip(crack * .5 + step(cv, .35, .8) * .5, 0, 1)); o = dict(col=col, rough=.12 + .10 * step(b, 0, .6) + .18 * crack * .5, metal=0., H=b * 6e-6 - crack * 1.5e-5)
-        if light: k = np.clip(.15 + .7 * step(a, -.35, .55) * step(ao, 0, .8) + .35 * crack - .5 * step(cv, .4, .9), 0, 1); o['glow'] = lin(light)[None] * (k * power)[:, None]
+        P, ao, cv, sd = d['P'], d['ao'], d['cv'], d['seed']; a, b = fbm(P + sd, 60, 5, .6), fbm(P * S(1, .4, 1) - sd, 260, 4, .6); q, q2, _ = cells(P + .003 * a[:, None], 130, 1.); crack = step((q2 - q) * 130, .06, .0); veil = step(fbm(P * S(1, .5, 1) + 5 * sd, 34, 3, .5), .05, .5); crack = crack * veil; t = np.clip(.26 + .20 * a + .06 * b + .55 * cv + .22 * veil - .3 * (1 - ao), 0, 1); col = ramp(t, (0., deep), (.62, tone), (1., tone)); col = mix(col, np.minimum(lin(tone) * 1.9 + .05, 1), np.clip(crack * .35 + step(cv, .45, .9) * .45, 0, 1)); o = dict(col=col, rough=.07 + .04 * step(b, 0, .6) + .06 * crack, metal=np.full(len(P), .30, np.float32), H=b * 2e-6 - crack * 1e-5)
+        if light: k = np.clip(.10 + .50 * veil * step(ao, 0, .8) + .22 * step(a, -.2, .6) + .45 * crack - .5 * step(cv, .4, .9), 0, 1); o['glow'] = lin(light)[None] * (k * power)[:, None]
         return o
     return go
 
 
 def paper(tone='c9b48a', deep='5a4326'):
     def go(d):
-        P, sd = d['P'], d['seed']; a, b = fbm(P + sd, 60, 5, .6), fbm(P * S(1, 1, 1), 900, 2, .5); leaf = np.sin(d['b'] * 5200 + 1.5 * a) * .5 + .5; t = np.clip(.6 + .3 * a - .35 * leaf - .8 * (1 - d['ao']), 0, 1); return dict(col=ramp(t, (0., deep), (1., tone)), rough=.9, metal=0, H=leaf * 5e-5 + b * 1e-5)
+        P, sd = d['P'], d['seed']; a, b = fbm(P + sd, 60, 5, .6), fbm(P * S(1, 1, 1), 900, 2, .5); leaf = np.sin(P[:, 0] * 7800 + 1.2 * a) * .5 + .5; t = np.clip(.6 + .3 * a - .35 * leaf - .8 * (1 - d['ao']), 0, 1); return dict(col=ramp(t, (0., deep), (1., tone)), rough=.9, metal=0, H=leaf * 5e-5 + b * 1e-5)
     return go
 
 

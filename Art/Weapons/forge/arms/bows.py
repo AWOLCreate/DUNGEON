@@ -15,7 +15,7 @@ def horn(w, cx, y1, mat, r0, r1, L=.052, s=1, groove=True, tilt=.0):
         i = 22; g = np.linspace(0, TAU, 30, False); w.add(loop(np.c_[X[i] + R[i] * 1.12 * np.cos(g), f * (Y[i] + .0010 * np.cos(g)), R[i] * 1.12 * np.sin(g)], .0014, 'string', n=6, up=(0, 1., 0), name='loop'))
 
 
-@arm('WoodenBow', {'wood': st.wood('ash', worn=.75, grain=1.2), 'leather': BROWN, 'cord': st.cord('6e5a3c'), 'horn': st.bone('5a4836', '171009', mid='3a2c20'), 'string': st.cord('c8bc9c', '6a5c40', twist=1600)}, near=(-.16, .20), far=(.58, .80))
+@arm('WoodenBow', {'wood': st.wood('oak', worn=.25, grain=1.6), 'leather': BROWN, 'cord': st.cord('6e5a3c'), 'horn': st.bone('5a4836', '171009', mid='3a2c20'), 'string': st.cord('c8bc9c', '6a5c40', twist=1600)}, near=(-.16, .20), far=(.58, .80))
 def bow(w):
     """A hunter's flatbow in split ash: broad working limbs, a stiff carved grip with an arrow shelf, sinew bound where the limbs begin, horn tips."""
     cx = lambda q: pw(q, (0, .0), (.09, .0005), (.20, .0060), (.40, .0220), (.60, .0540), (.72, .0750), (.792, .0835)); wide = lambda q: pw(q, (0, .0165), (.055, .0160), (.09, .0165), (.15, .0255), (.24, .0265), (.45, .0205), (.68, .0120), (.792, .0085)); deep = lambda q: pw(q, (0, .0215), (.055, .0205), (.10, .0170), (.16, .0110), (.24, .0092), (.5, .0082), (.72, .0072), (.792, .0070))
@@ -29,11 +29,11 @@ def bow(w):
 
 def yew(d):
     """Yew: cream sapwood on the back, orange heartwood in the belly."""
-    P = d['P']; q = np.abs(P[:, 1]); c = np.interp(q, *YEW); a = st.wood('ash', worn=.3)(d); b = st.wood('walnut', worn=.4)(d); n = fbm(P * st.S(1, .12, 1) + d['seed'], 70, 4, .6); k = step(P[:, 0] - c + .0028 * n, -.0042, .0009); o = {x: (a[x] * (1 - k[:, None]) + b[x] * k[:, None]) if np.ndim(a[x]) == 2 else a[x] * (1 - k) + b[x] * k for x in a}; g = fbm(P * st.S(1, .05, 1) - d['seed'], 420, 4, .6); o['col'] = mix(mix(lin('b99a68'), lin('6b4024'), k), lin('2a1409'), np.clip(.30 + .55 * g, 0, 1) * (.35 + .4 * k)); pin = step(cells(P * st.S(1, .5, 1), 120, 1.)[0] * 120, .16, .05) * k; o['col'] = mix(o['col'], lin('1a0c06'), pin * .8); o['rough'] = .46 + .12 * g; return o
+    P = d['P']; q = np.abs(P[:, 1]); c = np.interp(q, *YEW); a = st.wood('ash', worn=.3)(d); b = st.wood('walnut', worn=.4)(d); n = fbm(P * st.S(1, .12, 1) + d['seed'], 70, 4, .6); k = step(P[:, 0] - c + .0028 * n, -.0042, .0009); o = {x: (a[x] * (1 - k[:, None]) + b[x] * k[:, None]) if np.ndim(a[x]) == 2 else a[x] * (1 - k) + b[x] * k for x in a}; g = fbm(P * st.S(1, .05, 1) - d['seed'], 420, 4, .6); o['col'] = mix(mix(lin('94713f'), lin('5f371e'), k), lin('2a1409'), np.clip(.30 + .75 * g, 0, 1) * (.55 + .25 * k)); pin = step(cells(P * st.S(1, .5, 1), 120, 1.)[0] * 120, .16, .05) * k; o['col'] = mix(o['col'], lin('1a0c06'), pin * .8); o['rough'] = .46 + .12 * g; return o
 YEW_X = lambda q: pw(q, (0, -.0600), (.15, -.0565), (.30, -.0480), (.44, -.0325), (.59, -.0110), (.73, .0165), (.83, .0400), (.88, .0530)); _q = np.linspace(0, .9, 60); YEW = (_q, YEW_X(_q))
 
 
-@arm('Longbow', {'yew': yew, 'horn': st.bone('3a3028', '0c0806', polish=.9, mid='241c16'), 'leather': OXBLOOD, 'brass': BRASS, 'cord': st.cord('24382c', '0a120e', twist=1500), 'string': st.cord('d2c8a8', '6a5c40', twist=1600), 'pearl': st.bone('e4dccb', 'a89c86', polish=1., crack=.1)}, near=(-.20, .22), far=(.64, .885))
+@arm('Longbow', {'yew': yew, 'horn': st.bone('3a3028', '0c0806', polish=.9, mid='241c16'), 'leather': OXBLOOD, 'brass': BRASS, 'cord': st.cord('24382c', '0a120e', twist=1500), 'string': st.cord('d2c8a8', '6a5c40', twist=1600), 'pearl': st.bone('b9ad97', '5c5040', polish=1., crack=.4)}, near=(-.20, .22), far=(.64, .885))
 def longbow(w):
     """A war bow of one yew stave, pale sapwood on its back and dark heart in its belly, tall as the archer; black horn nocks, oxblood grip between brass, a pearl arrow plate."""
     cx = YEW_X; wide = lambda q: pw(q, (0, .0195), (.15, .0190), (.45, .0155), (.70, .0110), (.88, .0068)); deep = lambda q: pw(q, (0, .0200), (.15, .0190), (.45, .0150), (.70, .0108), (.88, .0066)); slim = lambda f: (lambda q: f(q) * (1 - .10 * (q < .066)))
@@ -42,7 +42,7 @@ def longbow(w):
     for a in (-.0655, .0700): w.add(shift(collar(a - .0042, a + .0042, .0234, .0226, 'brass', lip=.0010)))
     for y in (.150, .300, -.150, -.300): q = np.array([abs(y)]); w.add(place(cord_wrap(-.0075, .0075, lambda v: .0100 + 0 * np.asarray(v, float), 'cord', d=.0019, n=36), np.diag([(float(deep(q)[0]) * 1.10 + .0012) / .0100, 1, (float(wide(q)[0]) + .0013) / .0100]), (float(cx(q)[0]) + .0008, y, 0)).outward())
     p = np.linspace(0, 1, 16); hw = .0085 * np.sin(np.clip(p * .9 + .1, 0, 1) * pi) ** .5; yy = .080 + .034 * p; zz = np.interp(yy, [0, .15], [.0195, .0190]) + .0002
-    w.add(slab(np.c_[np.interp(yy, *YEW) - hw, yy, zz], np.c_[np.interp(yy, *YEW) + hw, yy, zz], lambda a, b: .0012 * np.sqrt(np.clip(1 - np.abs(2 * a - 1) ** 6, 0, 1)) + .0001, 'pearl', ncol=9, name='plate'))
+    w.add(slab(np.c_[np.interp(yy, *YEW) - hw, yy, zz], np.c_[np.interp(yy, *YEW) + hw, yy, zz], lambda a, b: .0012 * np.sqrt(np.clip(1 - np.abs(2 * a - 1) ** 6, 0, 1)) + .0001, 'pearl', ncol=9, name='plate')); o_ = np.r_[np.c_[np.interp(yy, *YEW) - hw - .0004, yy, zz + .0006], np.c_[np.interp(yy, *YEW) + hw + .0004, yy, zz + .0006][::-1]]; w.add(loop(o_, .0009, 'brass', n=6, up=(0, 0, 1.), name='rim')); [w.add(rivet((float(np.interp(a, *YEW)), a, .0207), (0, 0, 1), .0014, .0009, 'brass', n=8)) for a in (.0865, .1075)]
 
 
 @arm('HeavyCrossbow', {'wood': st.wood('walnut', worn=.7), 'steel': st.steel(tone=.62, hue='bcbab6', dark='201e1d', rough=.34, scale=.8, hammer=4e-5, rust=.08, pits=.3, edge=0), 'iron': IRON, 'bone': st.bone(polish=.7), 'rope': st.cord('8a7450', '2c2012', twist=700), 'string': st.cord('b8a884', '4a3c26', twist=900), 'leather': DARKL, 'brass': BRASS}, near=(.02, .39), far=(-.20, .10), levels=dict(most=(26000, 4400)))
@@ -59,7 +59,7 @@ def crossbow(w):
     # tickler
     w.add(tube(spline([(0, .046, -.018), (0, .030, -.030), (0, -.010, -.044), (0, -.060, -.054), (0, -.105, -.076), (0, -.128, -.0790)], 60), pw(np.linspace(0, 1, 60), (0, .0052), (.5, .0042), (1, .0050)), 'iron', n=12, p=3, name='tickler', up=(1, 0, 0), flat=.7)); w.add(ball((0, -.130, -.0790), .0062, 'iron', n=14, m=9)); w.add(eye(.036, .056, .0232, .0010, 'iron', name='plate')) if False else None
     # prod: a deep steel spring, thickest at the lashing
-    a = np.linspace(-1, 1, 90); X = .388 * a; q = np.abs(a); Y = .3315 - .0240 * q ** 2.0 + .006 * np.clip(q - .88, 0, 1) / .12; Hz = pw(q, (0, .0220), (.3, .0205), (.8, .0125), (.95, .0095), (1, .0070)); Hy = pw(q, (0, .0092), (.3, .0080), (.8, .0052), (.95, .0058), (1, .0040)); u = ring(26, 1, 1, 4.6, turn=pi / 26); w.add(sweep(np.c_[X, Y, 0 * X + .0040], np.stack([u[None, :, 0] * Hy[:, None], u[None, :, 1] * Hz[:, None]], 2), 'steel', up=(0, 0, 1.), cap=(.003, .003), name='prod', crease=30))
+    a = np.linspace(-1, 1, 90); X = .388 * a; q = np.abs(a); Y = .3315 - .0240 * q ** 2.0 + .006 * np.clip(q - .88, 0, 1) / .12; Hz = pw(q, (0, .0240), (.3, .0240), (.6, .0190), (.85, .0128), (.95, .0100), (1, .0074)); Hy = pw(q, (0, .0108), (.3, .0108), (.6, .0084), (.85, .0060), (.95, .0062), (1, .0044)); u = ring(26, 1, 1, 4.6, turn=pi / 26); w.add(sweep(np.c_[X, Y, 0 * X + .0040], np.stack([u[None, :, 0] * Hy[:, None], u[None, :, 1] * Hz[:, None]], 2), 'steel', up=(0, 0, 1.), cap=(.003, .003), name='prod', crease=30))
     for s in (1, -1): x = .372; w.add(block([(s * (x - .016), .3095, .0040), (s * (x + .002), .3085, .0040), (s * (x + .013), .3160, .0040)], [(.0088, .0122), (.0105, .0126), (.0060, .0090)], 'steel', p=3.6, soft=.002, name='tip', up=(0, 0, 1.)))
     # string: twisted, drawn to the nut, served in the middle
     f = np.linspace(0, 1, 60)

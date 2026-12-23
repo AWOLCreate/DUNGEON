@@ -20,7 +20,7 @@ def _prop(b, o):
     t = chr(b[o]); o += 1
     if t in 'YCILFD':
         f = {'Y': '<h', 'C': '<?', 'I': '<i', 'L': '<q', 'F': '<f', 'D': '<d'}[t]
-        return struct.unpack_from(f, b, o)[0], o + struct.calcsize(f)
+        v = struct.unpack_from(f, b, o)[0]; return {'L': L, 'Y': Y, 'F': F}.get(t, lambda x: x)(v), o + struct.calcsize(f)
     if t in 'SR':
         n = struct.unpack_from('<I', b, o)[0]; o += 4
         d = b[o:o + n]
@@ -100,16 +100,20 @@ def meshes(path):
 # ---- writing ----------------------------------------------------------------------------------------------------------------
 class L(int):
     """A 64-bit whole number (object ids)."""
+class Y(int): """A 16-bit whole number."""
+class F(float): """A 32-bit number with a fraction."""
 
 
 def _pack(p):
     if isinstance(p, bool): return b'C' + struct.pack('<?', p)
     if isinstance(p, L): return b'L' + struct.pack('<q', p)
+    if isinstance(p, Y): return b'Y' + struct.pack('<h', p)
+    if isinstance(p, F): return b'F' + struct.pack('<f', p)
     if isinstance(p, int): return b'I' + struct.pack('<i', p)
     if isinstance(p, float): return b'D' + struct.pack('<d', p)
     if isinstance(p, str): q = p.encode(); return b'S' + struct.pack('<I', len(q)) + q
     if isinstance(p, bytes): return b'R' + struct.pack('<I', len(p)) + p
-    t = {'f8': b'd', 'f4': b'f', 'i4': b'i', 'i8': b'l'}[p.dtype.str[1:]]; raw = p.tobytes(); z = zlib.compress(raw, 6)
+    t = {'f8': b'd', 'f4': b'f', 'i4': b'i', 'i8': b'l', 'b1': b'b', 'u1': b'c'}[p.dtype.str[1:]]; raw = p.tobytes(); z = zlib.compress(raw, 6)
     return t + (struct.pack('<III', p.size, 1, len(z)) + z if len(z) < len(raw) else struct.pack('<III', p.size, 0, len(raw)) + raw)
 
 
@@ -138,6 +142,11 @@ def write(path, objects, creator='DUNGEON forge'):
            N('GlobalSettings', [], [N('Version', [1000]), N('Properties70', [], [I('UpAxis', 1), I('UpAxisSign', 1), I('FrontAxis', 2), I('FrontAxisSign', 1), I('CoordAxis', 0), I('CoordAxisSign', 1), I('OriginalUpAxis', -1), I('OriginalUpAxisSign', 1), num('UnitScaleFactor', 100.), num('OriginalUnitScaleFactor', 100.), P('TimeMode', 'enum', '', '', 11)])]),
            N('Documents', [], [N('Count', [1]), N('Document', [L(559176024), 'Scene', 'Scene'], [N('Properties70', [], [P('SourceObject', 'object', '', ''), P('ActiveAnimStackName', 'KString', '', '', '')]), N('RootNode', [L(0)])])]), N('References'),
            N('Definitions', [], [N('Version', [100]), N('Count', [1 + len(G) + len(M) + 1]), ot('GlobalSettings', 1), ot('Geometry', len(G)), ot('Model', len(M)), ot('Material', 1)]), N('Objects', [], G + M + [mt]), N('Connections', [], [N('C', ['OO', a, b]) for a, b in con]), N('Takes', [], [N('Current', [''])])]
+    dump(path, top)
+
+
+def dump(path, top):
+    """Writes a whole tree, built here or read from another file."""
     out = HEAD + struct.pack('<I', 7400)
     for n in top: out += _node(n, len(out))
     out += b'\0' * 13 + bytes.fromhex('fabcab09d0c8d466b176fb831cf7267e') + b'\0' * 4; pad = 16 - len(out) % 16; out += b'\0' * pad + struct.pack('<I', 7400) + b'\0' * 120 + bytes.fromhex('f85a8c6adef5d97eece90ce3758f290b'); open(path, 'wb').write(out)
