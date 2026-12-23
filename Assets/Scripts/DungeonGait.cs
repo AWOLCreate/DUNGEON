@@ -592,6 +592,9 @@ public sealed class DungeonGait
     // body was modelled; as the hand closes it goes back and in beside it (metres, in the hand's own axes, right hand; mirrored in x for
     // the left). Zero on an open hand, worked out from the pose each time, so it never creeps.
     public static readonly Vector3 LittleTuck=new(-.002f,-.016f,-.010f);
+    // On a handle it only comes in along the handle, beside the ring finger: drawn back as well, it would not reach round it.
+    public static readonly Vector3 LittleOnHandle=new(0,-.002f,-.010f);
+    readonly float[] onHandle={-1,-1};
     readonly int[] little={-1,-1};readonly Vector3[] littleAt=new Vector3[2];readonly Quaternion[] littleOpen=new Quaternion[4];
     void BindTuck(SkinnedMeshRenderer skin)
     {
@@ -619,8 +622,12 @@ public sealed class DungeonGait
         for(int hand=0;hand<2;hand++)
         {
             int i=little[hand];if(i<0)continue;
-            var t=joints[i];var at=LittleTuck;if(hand==0)at.x=-at.x;
-            t.localPosition=littleAt[hand]+t.parent.InverseTransformVector(t.parent.rotation*at)*Mathf.SmoothStep(0,1,Mathf.InverseLerp(.35f,.95f,LittleClosed(hand)));
+            bool holds=combat && combat.Contact!=null && combat.Contact.Grips(hand==0,combat.HeldTwoHanded);
+            onHandle[hand]=onHandle[hand]<0?holds?1:0:Mathf.MoveTowards(onHandle[hand],holds?1:0,Time.deltaTime*6);
+            float shut=LittleClosed(hand);
+            var at=Vector3.Lerp(LittleTuck*Mathf.SmoothStep(0,1,Mathf.InverseLerp(.35f,.95f,shut)),LittleOnHandle*Mathf.SmoothStep(0,1,Mathf.InverseLerp(.1f,.45f,shut)),onHandle[hand]);
+            if(hand==0)at.x=-at.x;
+            var t=joints[i];t.localPosition=littleAt[hand]+t.parent.InverseTransformVector(t.parent.rotation*at);
         }
     }
     Vector3 center;

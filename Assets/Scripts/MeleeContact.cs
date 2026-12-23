@@ -254,6 +254,8 @@ public sealed class MeleeContact
     public Transform OtherFist {get;private set;}
     // Which hands a weapon is worn on now: these are closed into the fist it was made round (DungeonGait).
     public bool WornOn(bool leftHand)=>equipped && equipped.equippedLeft && !stowed && (leftHand?OtherFist && !off:Model);
+    // Whether a hand is closed round the handle of something now.
+    public bool Grips(bool leftHand,bool both)=>leftHand?OffModel || OffBlade || both && Model && !stowed:Model && !stowed && !(equipped && equipped.equippedLeft);
     void Fists()
     {
         if(!OtherFist || !equipped)return;
