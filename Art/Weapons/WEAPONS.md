@@ -37,18 +37,18 @@ The gauntlet's finger plates and the claws' palm and cuff were corrected after t
 | WoodenBow | 25,970 / 2,652 | 2048 | 12 x 159 x 6 cm | 81 |  |
 | Longbow | 22,626 / 2,145 | 2048 | 14 x 178 x 5 cm | 82 |  |
 | HeavyCrossbow | 25,270 / 4,120 | 2048 | 78 x 58 x 13 cm | 83 |  |
-| Orb | 16,060 / 1,649 | 1024 | 12 x 27 x 12 cm | 83 |  |
+| Orb | 16,140 / 1,649 | 1024 | 12 x 33 x 12 cm | 83 | changed since |
 | Grimoire | 9,782 / 1,221 | 2048 | 6 x 20 x 16 cm | 80 |  |
-| Symbol | 22,891 / 3,014 | 2048 | 21 x 41 x 5 cm | 86 |  |
-| Chime | 10,888 / 1,340 | 1024 | 11 x 21 x 18 cm | 85 |  |
-| Talisman | 23,937 / 3,443 | 1024 | 8 x 17 x 3 cm | 84 |  |
-| Relic | 24,189 / 2,980 | 2048 | 8 x 26 x 7 cm | 86 | changed since |
+| Symbol | 23,985 / 3,150 | 2048 | 21 x 44 x 6 cm | 86 | changed since |
+| Chime | 11,332 / 1,422 | 1024 | 11 x 31 x 18 cm | 85 | changed since |
+| Talisman | 24,425 / 3,344 | 1024 | 9 x 29 x 5 cm | 84 | changed since |
+| Relic | 25,397 / 3,040 | 2048 | 8 x 35 x 8 cm | 86 | changed since |
 | IronArrow | 2,955 / 261 | 1024 | 3 x 79 x 3 cm | 78 | changed since |
 | Arrow | 4,398 / 377 | 1024 | 4 x 83 x 4 cm | 82 |  |
 | Bolt | 4,049 / 441 | 1024 | 6 x 52 x 6 cm | 78 | changed since |
-| IronDagger | 6,714 / 415 | 1024 | 9 x 35 x 2 cm | 81 |  |
-| IronDirk | 10,329 / 467 | 1024 | 5 x 35 x 5 cm | 78 |  |
-| Dagger | 13,307 / 1,178 | 1024 | 11 x 45 x 3 cm | 84 |  |
+| IronDagger | 8,493 / 480 | 1024 | 11 x 43 x 3 cm | 81 | changed since |
+| IronDirk | 17,089 / 809 | 1024 | 5 x 41 x 5 cm | 78 | changed since |
+| Dagger | 13,971 / 1,302 | 1024 | 12 x 48 x 4 cm | 84 | changed since |
 | Gauntlet | 23,894 / 4,128 | 2048 | 23 x 26 x 24 cm | 78 | changed since |
 | Cestus | 25,296 / 3,262 | 2048 | 17 x 31 x 22 cm | 80 |  |
 | Claws | 25,531 / 3,196 | 2048 | 19 x 42 x 20 cm | 84 |  |
@@ -56,11 +56,11 @@ The gauntlet's finger plates and the claws' palm and cuff were corrected after t
 | Greatsword | 23,080 / 3,727 | 2048 | 37 x 167 x 6 cm | 83 |  |
 | ColossalBlade | 25,056 / 3,667 | 2048 | 43 x 216 x 9 cm | 84 |  |
 | Zweihander | 22,514 / 3,954 | 2048 | 46 x 202 x 15 cm | 84 |  |
-| IronWarhammer | 22,364 / 2,012 | 2048 | 27 x 145 x 5 cm | 85 | changed since |
-| Warhammer | 21,894 / 2,981 | 2048 | 43 x 144 x 22 cm | 84 |  |
-| IronMace | 20,928 / 3,556 | 2048 | 12 x 83 x 12 cm | 79 |  |
+| IronWarhammer | 22,646 / 1,944 | 2048 | 27 x 148 x 5 cm | 85 | changed since |
+| Warhammer | 22,269 / 3,057 | 2048 | 43 x 149 x 22 cm | 84 | changed since |
+| IronMace | 21,602 / 3,580 | 2048 | 12 x 85 x 12 cm | 79 | changed since |
 | Mace | 24,065 / 3,712 | 2048 | 15 x 86 x 15 cm | 81 |  |
-| PilgrimsScepter | 19,608 / 1,311 | 1024 | 10 x 67 x 9 cm | 84 |  |
+| PilgrimsScepter | 20,224 / 1,361 | 1024 | 10 x 67 x 9 cm | 84 | changed since |
 | PickBasic | 12,164 / 1,435 | 2048 | 56 x 82 x 6 cm | 80 |  |
 | PickReinforced | 19,662 / 2,166 | 2048 | 64 x 95 x 11 cm | 82 |  |
 | PickAdvanced | 22,874 / 2,888 | 2048 | 49 x 106 x 8 cm | 85 |  |
@@ -69,28 +69,28 @@ The gauntlet's finger plates and the claws' palm and cuff were corrected after t
 | IronHalberd | 24,613 / 2,397 | 2048 | 72 x 235 x 5 cm | 76 | changed since |
 | Spear | 23,630 / 2,658 | 2048 | 11 x 244 x 6 cm | 83 | changed since |
 | StormSpear | 24,962 / 2,975 | 2048 | 13 x 244 x 5 cm | 82 | changed since |
-| BoneScythe | 23,017 / 3,073 | 2048 | 69 x 174 x 9 cm | 86 |  |
+| BoneScythe | 23,689 / 3,041 | 2048 | 69 x 177 x 9 cm | 86 | changed since |
 | ShepherdsTrident | 21,904 / 3,180 | 2048 | 50 x 234 x 8 cm | 86 |  |
-| WoodenShield | 18,944 / 3,480 | 2048 | 55 x 55 x 13 cm | 87 |  |
+| WoodenShield | 20,122 / 3,549 | 2048 | 55 x 55 x 14 cm | 87 | changed since |
 | Ward | 23,234 / 3,772 | 2048 | 56 x 56 x 20 cm | 85 |  |
 | Greatshield | 24,375 / 3,883 | 2048 | 72 x 124 x 14 cm | 82 |  |
 | TowerShield | 16,612 / 4,163 | 2048 | 56 x 103 x 10 cm | 85 |  |
-| MirroredBuckler | 22,078 / 3,846 | 2048 | 32 x 32 x 8 cm | 84 |  |
+| MirroredBuckler | 24,028 / 3,258 | 2048 | 32 x 32 x 8 cm | 84 | changed since |
 | ApprenticeStaff | 24,343 / 3,210 | 2048 | 12 x 194 x 7 cm | 85 |  |
 | Staff | 24,937 / 3,109 | 2048 | 13 x 195 x 6 cm | 84 |  |
 | OakheartStaff | 23,704 / 3,444 | 2048 | 11 x 194 x 10 cm | 86 |  |
 | ArchmageStaff | 23,101 / 3,938 | 2048 | 41 x 224 x 25 cm | 85 |  |
 | Greatstaff | 24,260 / 4,087 | 2048 | 17 x 256 x 17 cm | 84 |  |
-| Wand | 13,860 / 709 | 1024 | 3 x 35 x 3 cm | 82 |  |
+| Wand | 22,619 / 909 | 1024 | 4 x 42 x 4 cm | 82 | changed since |
 | IronShortsword | 7,972 / 660 | 2048 | 11 x 66 x 4 cm | 82 |  |
 | IronBroadsword | 16,182 / 1,221 | 2048 | 12 x 93 x 4 cm | 83 |  |
-| IronLongsword | 23,600 / 1,280 | 2048 | 25 x 118 x 5 cm | 82 |  |
+| IronLongsword | 22,214 / 1,250 | 2048 | 25 x 120 x 5 cm | 82 | changed since |
 | BastardSword | 22,519 / 3,614 | 2048 | 25 x 130 x 9 cm | 84 |  |
 | IronRapier | 24,394 / 2,732 | 2048 | 21 x 114 x 7 cm | 84 |  |
 | IronSabre | 10,113 / 1,081 | 2048 | 10 x 91 x 3 cm | 83 |  |
 | IronScimitar | 8,375 / 903 | 2048 | 15 x 87 x 4 cm | 78 |  |
-| IronKatana | 25,433 / 3,023 | 2048 | 8 x 98 x 7 cm | 83 |  |
-| Wayfarer | 16,925 / 2,034 | 2048 | 21 x 106 x 5 cm | 84 |  |
+| IronKatana | 11,862 / 3,275 | 2048 | 8 x 102 x 7 cm | 83 | changed since |
+| Wayfarer | 18,079 / 2,176 | 2048 | 21 x 108 x 5 cm | 84 | changed since |
 | Emberbrand | 19,061 / 2,343 | 2048 | 23 x 88 x 5 cm | 86 |  |
 
 ## One by one
@@ -144,8 +144,9 @@ A siege arbalest cut down for the shoulder: forged steel prod lashed through a w
 ### Orb
 A clear sphere with a night sky inside it, seated in a brass lotus cup on a turned handle; three claws keep it from rolling free.
 - Made by: `forge/arms/relics.py`. In the project: `Assets/WeaponArt/Orb/`, prefab `Assets/Resources/Loadout/Conduits/OrbModel.prefab`, inventory picture `Assets/Resources/Loadout/Conduits/ConduitOrbIcon.asset`.
-- Triangles 16,060 near and 1,649 far, 20 parts, one material (brass, crystal, silver, wood painted in one 1024 texture, with light), 23 texels a centimetre, 12 x 27 x 12 cm.
+- Triangles 16,140 near and 1,649 far, 20 parts, one material (brass, crystal, silver, wood painted in one 1024 texture, with light), 23 texels a centimetre, 12 x 33 x 12 cm.
 - Reviewer: silhouette 8, construction 8.5, detail 8, materials 8.5, close to the eye 8.5: **83 of 100**. Star field replaces the Earth; window-shaped reflections remain.
+- Changed after that mark: handle longer and thicker, to fill the whole hand. Looked at by its maker only.
 
 ### Grimoire
 A bound book in both senses: tooled hide over boards, iron corners, a clasped strap, and a lidless violet eye set in the cover that would rather you did not open it.
@@ -157,27 +158,30 @@ A bound book in both senses: tooled hide over boards, iron corners, a clasped st
 ### Symbol
 A Sacred Seal: a hammered brass sun with twelve long and twelve short rays, a calm eye of amber at its heart, carried on a short bound handle.
 - Made by: `forge/arms/relics.py`. In the project: `Assets/WeaponArt/Symbol/`, prefab `Assets/Resources/Loadout/SymbolModel.prefab`, inventory picture `Assets/Resources/Loadout/SymbolIcon.asset`.
-- Triangles 22,891 near and 3,014 far, 75 parts, one material (brass, gold, leather, light painted in one 2048 texture, with light), 42 texels a centimetre, 21 x 41 x 5 cm.
+- Triangles 23,985 near and 3,150 far, 75 parts, one material (brass, gold, leather, light painted in one 2048 texture, with light), 39 texels a centimetre, 21 x 44 x 6 cm.
 - Reviewer: silhouette 9, construction 8.5, detail 8.5, materials 8.5, close to the eye 8: **86 of 100**. Glowing eye works; the eye lost its pupil.
+- Changed after that mark: handle longer and thicker, to fill the whole hand. Looked at by its maker only.
 
 ### Chime
 A temple bell on a crane-necked bracket, so it hangs true however the hand turns; a ring of scripture round its shoulder, a red cord on its clapper.
 - Made by: `forge/arms/relics.py`. In the project: `Assets/WeaponArt/Chime/`, prefab `Assets/Resources/Loadout/Conduits/ChimeModel.prefab`, inventory picture `Assets/Resources/Loadout/Conduits/ConduitChimeIcon.asset`.
-- Triangles 10,888 near and 1,340 far, 30 parts, one material (bell, brass, cord, iron, wood painted in one 1024 texture), 29 texels a centimetre, 11 x 21 x 18 cm.
+- Triangles 11,332 near and 1,422 far, 30 parts, one material (bell, brass, cord, iron, wood painted in one 1024 texture), 26 texels a centimetre, 11 x 31 x 18 cm.
 - Reviewer: silhouette 8.5, construction 8.5, detail 8.5, materials 8.5, close to the eye 8.5: **85 of 100**. Engraved band and real tassel; band is smooth in clay.
+- Changed after that mark: handle longer and thicker, to fill the whole hand. Looked at by its maker only.
 
 ### Talisman
 A river stone cut with nine turning flames about an ember bead, held in the fork of a copper mount that is let into a bone grip and bound there with cord.
 - Made by: `forge/arms/relics.py`. In the project: `Assets/WeaponArt/Talisman/`, prefab `Assets/Resources/Loadout/Conduits/TalismanModel.prefab`, inventory picture `Assets/Resources/Loadout/Conduits/ConduitTalismanIcon.asset`.
-- Triangles 23,937 near and 3,443 far, 18 parts, one material (bone, copper, cord, disc, ember painted in one 1024 texture, with light), 43 texels a centimetre, 8 x 17 x 3 cm.
+- Triangles 24,425 near and 3,344 far, 18 parts, one material (bone, copper, cord, disc, ember painted in one 1024 texture, with light), 35 texels a centimetre, 9 x 29 x 5 cm.
 - Reviewer: silhouette 8.5, construction 8.5, detail 8, materials 8.5, close to the eye 8.5: **84 of 100**. Copper mount carries the disc, carving is in the mesh; groove edges are soft.
+- Changed after that mark: handle longer and thicker, stone a fifth larger. Looked at by its maker only.
 
 ### Relic
-A saint's finger in a shrine: a six-sided chapel of gilt brass open on every side, twisted columns and pointed arches round the bone, a blue scaled spire above; it is carried by the gadrooned knop of its stem.
+A saint's finger in a shrine: a six-sided chapel of gilt brass open on every side, twisted columns and pointed arches round the bone, a blue scaled spire above; it is carried by its long gadrooned stem.
 - Made by: `forge/arms/relics.py`. In the project: `Assets/WeaponArt/Relic/`, prefab `Assets/Resources/Loadout/Conduits/RelicModel.prefab`, inventory picture `Assets/Resources/Loadout/Conduits/ConduitRelicIcon.asset`.
-- Triangles 24,189 near and 2,980 far, 200 parts, one material (bone, brass, enamel, garnet, gold, light, silver, velvet painted in one 2048 texture, with light), 45 texels a centimetre, 8 x 26 x 7 cm.
+- Triangles 25,397 near and 3,040 far, 202 parts, one material (bone, brass, enamel, garnet, gold, light, silver, velvet painted in one 2048 texture, with light), 42 texels a centimetre, 8 x 35 x 8 cm.
 - Reviewer: silhouette 9, construction 8.5, detail 9, materials 8, close to the eye 8.5: **86 of 100**. Rebuilt as a real canopied reliquary; biggest gain. Silver columns blown white.
-- Changed after that mark: texture of eight turned parts no longer squeezed. Looked at by its maker only.
+- Changed after that mark: texture of eight turned parts no longer squeezed; handle longer and thicker, to fill the whole hand. Looked at by its maker only.
 - Note: Now a standing shrine carried by its knop: 26 cm tall, 9 cm lower at the foot than before. Its box in StowSeat.cs follows.
 
 ### IronArrow
@@ -202,23 +206,26 @@ A quarrel for the arbalest: stubby oak, thick as a finger, stiff hide vanes and 
 - Changed after that mark: head redrawn in one swell and seated in a beaded socket. Looked at by its maker only.
 
 ### IronDagger
-The guild's pair of parrying daggers: narrow leaf blades, short down-curved cross with ball tips, slim wrapped grip. Light, and quick to turn over.
+The guild's pair of parrying daggers: narrow leaf blades, short up-swept cross with ball tips, slim wrapped grip. Light, and quick to turn over.
 - Made by: `forge/arms/daggers.py`. In the project: `Assets/WeaponArt/IronDagger/`, prefab `Assets/Resources/Starter/IronDaggerModel.prefab`, inventory picture `Assets/Resources/Starter/IronDaggerIcon.asset`.
-- Triangles 6,714 near and 415 far, 7 parts, one material (brass, iron, leather, steel painted in one 1024 texture), 50 texels a centimetre, 9 x 35 x 2 cm.
+- Triangles 8,493 near and 480 far, 7 parts, one material (brass, iron, leather, steel painted in one 1024 texture), 41 texels a centimetre, 11 x 43 x 3 cm.
 - Reviewer: silhouette 8, construction 8.5, detail 8, materials 7.5, close to the eye 8: **81 of 100**. Clean and slightly generic; leaf blade goes glassy.
+- Changed after that mark: handle longer and thicker, to fill the whole hand. Looked at by its maker only.
 
 ### IronDirk
 One dagger, made to go through mail: a stiff single-edged spike with a thick back, held between two iron discs on a carved bog-oak grip.
 - Made by: `forge/arms/daggers.py`. In the project: `Assets/WeaponArt/IronDirk/`, prefab `Assets/Resources/Starter/IronDirkModel.prefab`, inventory picture `Assets/Resources/Loadout/DirkIcon.asset`.
-- Triangles 10,329 near and 467 far, 7 parts, one material (brass, iron, steel, wood painted in one 1024 texture), 42 texels a centimetre, 5 x 35 x 5 cm.
+- Triangles 17,089 near and 809 far, 7 parts, one material (brass, iron, steel, wood painted in one 1024 texture), 37 texels a centimetre, 5 x 41 x 5 cm.
 - Reviewer: silhouette 8, construction 8, detail 8, materials 7.5, close to the eye 7.5: **78 of 100**. Handle and discs read better; half of the blade still fades into the gray.
+- Changed after that mark: handle longer and thicker, to fill the whole hand. Looked at by its maker only.
 - Note: Had no model of its own before; WeaponHold.cs has a line for it.
 
 ### Dagger
 Twin Fangs: a matched pair shaped as a serpent's teeth. Deep-rooted blades sweep to a needle, scale-etched near the gum, held in jaws of dark iron over carved bone.
 - Made by: `forge/arms/daggers.py`. In the project: `Assets/WeaponArt/Dagger/`, prefab `Assets/Resources/Loadout/DaggerModel.prefab`, inventory picture `Assets/Resources/Loadout/DaggerIcon.asset`.
-- Triangles 13,307 near and 1,178 far, 14 parts, one material (bone, cord, eye, iron, steel painted in one 1024 texture, with light), 34 texels a centimetre, 11 x 45 x 3 cm.
+- Triangles 13,971 near and 1,302 far, 14 parts, one material (bone, cord, eye, iron, steel painted in one 1024 texture, with light), 32 texels a centimetre, 12 x 48 x 4 cm.
 - Reviewer: silhouette 9, construction 8.5, detail 8.5, materials 8, close to the eye 8: **84 of 100**. Distinct; upper blade glassy.
+- Changed after that mark: handle longer and thicker, to fill the whole hand. Looked at by its maker only.
 
 ### Gauntlet
 A conduit worn, not held: a war gauntlet of dark iron, plate lapping plate from cuff to knuckle. Six runes are cut across the back of the hand, and they are lit.
@@ -267,21 +274,23 @@ A pike-breaker's sword: leather-bound ricasso under a pair of parrying hooks, a 
 ### IronWarhammer
 An armour-breaker's long hammer: small toothed face, a down-curved beak behind it, a square top spike, and steel straps running far down a slim haft.
 - Made by: `forge/arms/hammers.py`. In the project: `Assets/WeaponArt/IronWarhammer/`, prefab `Assets/Resources/Starter/IronWarhammerModel.prefab`, inventory picture `Assets/Resources/Starter/IronWarhammerIcon.asset`.
-- Triangles 22,364 near and 2,012 far, 41 parts, one material (iron, leather, steel, wood painted in one 2048 texture), 30 texels a centimetre, 27 x 145 x 5 cm.
+- Triangles 22,646 near and 1,944 far, 41 parts, one material (iron, leather, steel, wood painted in one 2048 texture), 30 texels a centimetre, 27 x 148 x 5 cm.
 - Reviewer: silhouette 8.5, construction 8.5, detail 8.5, materials 8.5, close to the eye 8.5: **85 of 100**. Convincing bec de corbin with toothed face and riveted langets.
-- Changed after that mark: texture of four turned parts no longer squeezed. Looked at by its maker only.
+- Changed after that mark: texture of four turned parts no longer squeezed; handle 2.5 cm longer for the second hand. Looked at by its maker only.
 
 ### Warhammer
 Gravel Maul: a boulder cut to two striking faces and caged in forged straps, wedged onto a bent black haft. It is meant to break the ground.
 - Made by: `forge/arms/hammers.py`. In the project: `Assets/WeaponArt/Warhammer/`, prefab `Assets/Resources/Loadout/WarhammerModel.prefab`, inventory picture `Assets/Resources/Loadout/WarhammerIcon.asset`.
-- Triangles 21,894 near and 2,981 far, 25 parts, one material (hide, iron, rope, stone, wood painted in one 2048 texture), 17 texels a centimetre, 43 x 144 x 22 cm.
+- Triangles 22,269 near and 3,057 far, 25 parts, one material (hide, iron, rope, stone, wood painted in one 2048 texture), 17 texels a centimetre, 43 x 149 x 22 cm.
 - Reviewer: silhouette 8.5, construction 8.5, detail 8.5, materials 8.5, close to the eye 8: **84 of 100**. Convincing weight; right strap still catches a white rim at the top.
+- Changed after that mark: handle 4.5 cm longer for the second hand. Looked at by its maker only.
 
 ### IronMace
 A foot soldier's studded mace: an iron barrel set with three rings of filed studs, all-iron shaft with a hand stop, grip wrapped tight.
 - Made by: `forge/arms/hammers.py`. In the project: `Assets/WeaponArt/IronMace/`, prefab `Assets/Resources/Starter/IronMaceModel.prefab`, inventory picture `Assets/Resources/Starter/IronMaceIcon.asset`.
-- Triangles 20,928 near and 3,556 far, 59 parts, one material (iron, leather, steel painted in one 2048 texture), 34 texels a centimetre, 12 x 83 x 12 cm.
+- Triangles 21,602 near and 3,580 far, 59 parts, one material (iron, leather, steel painted in one 2048 texture), 34 texels a centimetre, 12 x 85 x 12 cm.
 - Reviewer: silhouette 8, construction 8, detail 8, materials 7.5, close to the eye 8: **79 of 100**. Collared studs and forged bands, a real gain; stud tips look like glass.
+- Changed after that mark: handle 2.5 cm longer for the second hand. Looked at by its maker only.
 
 ### Mace
 A blessed flanged mace: seven swept wings like the rays of a sun round a caged core of light, gilt collars, a white hide grip polished by prayer.
@@ -290,10 +299,11 @@ A blessed flanged mace: seven swept wings like the rays of a sun round a caged c
 - Reviewer: silhouette 8.5, construction 8.5, detail 8, materials 7.5, close to the eye 7.5: **81 of 100**. The pair of eyes is gone, one slim light in the core; flanges still look like lamp glass, and the light vanishes by torchlight.
 
 ### PilgrimsScepter
-A travelling cleric's rod: slim walnut banded in brass, topped by an open crown of leaves about a pale stone, a red prayer cord knotted below the hand.
+A travelling cleric's rod: walnut banded in brass, swelling to a full grip, topped by an open crown of leaves about a pale stone, a red prayer cord knotted below the hand.
 - Made by: `forge/arms/hammers.py`. In the project: `Assets/WeaponArt/PilgrimsScepter/`, prefab `Assets/Resources/Starter/PilgrimsScepterModel.prefab`, inventory picture `Assets/Resources/Starter/PilgrimsScepterIcon.asset`.
-- Triangles 19,608 near and 1,311 far, 18 parts, one material (brass, cord, stone, wood painted in one 1024 texture, with light), 27 texels a centimetre, 10 x 67 x 9 cm.
+- Triangles 20,224 near and 1,361 far, 18 parts, one material (brass, cord, stone, wood painted in one 1024 texture, with light), 25 texels a centimetre, 10 x 67 x 9 cm.
 - Reviewer: silhouette 8.5, construction 8.5, detail 8.5, materials 8.5, close to the eye 8: **84 of 100**. Crown and finial solve the fault; one bar still crosses the stone.
+- Changed after that mark: shaft thicker where the hand closes. Looked at by its maker only.
 
 ### PickBasic
 A miner's own tool: bowed iron head with a point and a chisel end, eye wedged onto an ash haft swelling at the foot.
@@ -350,8 +360,9 @@ Stormglass Spear: a splinter of storm-struck glass held in a forked steel head l
 ### BoneScythe
 An exotic reaper: one great rib ground to an edge, bound with sinew into a jaw of black iron, on a crooked charred pole hung with rags and knucklebones.
 - Made by: `forge/arms/polearms.py`. In the project: `Assets/WeaponArt/BoneScythe/`, prefab `Assets/Resources/Loadout/Exotic/BoneScytheModel.prefab`, inventory picture `Assets/Resources/Loadout/Exotic/BoneScytheIcon.asset`.
-- Triangles 23,017 near and 3,073 far, 30 parts, one material (bone, cloth, iron, knuckle, sinew, wood painted in one 2048 texture), 19 texels a centimetre, 69 x 174 x 9 cm.
+- Triangles 23,689 near and 3,041 far, 30 parts, one material (bone, cloth, iron, knuckle, sinew, wood painted in one 2048 texture), 19 texels a centimetre, 69 x 177 x 9 cm.
 - Reviewer: silhouette 9, construction 8.5, detail 8.5, materials 8.5, close to the eye 8.5: **86 of 100**. Grain, stain and nicked edge; head now seen close and good.
+- Changed after that mark: handle 2.5 cm longer for the second hand. Looked at by its maker only.
 
 ### ShepherdsTrident
 Legendary. The three horns of the Walking Chapel, still growing: ridged horn tines barbed like hooks, rooted in a drowned bronze shrine that holds a single sea-lit pearl; barnacles climb the pole.
@@ -362,8 +373,9 @@ Legendary. The three horns of the Walking Chapel, still growing: ridged horn tin
 ### WoodenShield
 What a new hand is given: seven split boards butted edge to edge, rawhide laced round the rim, a hammered boss over the fist, one long bar behind.
 - Made by: `forge/arms/shields.py`. In the project: `Assets/WeaponArt/WoodenShield/`, prefab `Assets/Resources/Starter/WoodenShieldModel.prefab`, inventory picture `Assets/Resources/Starter/WoodenShieldIcon.asset`.
-- Triangles 18,944 near and 3,480 far, 89 parts, one material (bar, hide, iron, leather, thong, wood painted in one 2048 texture), 19 texels a centimetre, 55 x 55 x 13 cm.
+- Triangles 20,122 near and 3,549 far, 89 parts, one material (bar, hide, iron, leather, thong, wood painted in one 2048 texture), 19 texels a centimetre, 55 x 55 x 14 cm.
 - Reviewer: silhouette 8.5, construction 9, detail 8.5, materials 8.5, close to the eye 8.5: **87 of 100**. Still one of the best.
+- Changed after that mark: grip bar longer and thicker. Looked at by its maker only.
 
 ### Ward
 A sworn guard's round shield: domed oak under quartered paint, iron rim and four riveted arms, a peaked boss that has turned a great many blades.
@@ -386,8 +398,9 @@ A curved wall of iron sheet over oak, panelled like a door, with a barred sight 
 ### MirroredBuckler
 Rare. An iron dish faced with one great crystal, ground to twenty-four planes like a rose and silvered from behind. What looks into it is looked back at.
 - Made by: `forge/arms/shields.py`. In the project: `Assets/WeaponArt/MirroredBuckler/`, prefab `Assets/Resources/Loadout/Exotic/MirroredBucklerModel.prefab`, inventory picture `Assets/Resources/Loadout/Exotic/MirroredBucklerIcon.asset`.
-- Triangles 22,078 near and 3,846 far, 115 parts, one material (back, iron, leather, mirror, silver, stone painted in one 2048 texture, with light), 20 texels a centimetre, 32 x 32 x 8 cm.
+- Triangles 24,028 near and 3,258 far, 115 parts, one material (back, iron, leather, mirror, silver, stone painted in one 2048 texture, with light), 20 texels a centimetre, 32 x 32 x 8 cm.
 - Reviewer: silhouette 8.5, construction 8.5, detail 8.5, materials 8, close to the eye 8: **84 of 100**. Silver facets with fine blue joints; the pool-tile look is gone. Mirror is still a bit cloudy.
+- Changed after that mark: grip bar longer and thicker. Looked at by its maker only.
 
 ### ApprenticeStaff
 A first staff, cut from the hedge: a forked ash limb with a rough blue stone wedged in the fork and lashed there by an unsure hand.
@@ -420,10 +433,11 @@ Ironbound: a beam of bog oak too heavy to lift one-handed, strapped and banded i
 - Reviewer: silhouette 8.5, construction 8.5, detail 8.5, materials 8, close to the eye 8.5: **84 of 100**. Light rises from the base, facets show, prong feet taper into the ferrule.
 
 ### Wand
-A finger-thick twist of ash carved to a spiral, silver-capped, ending in a drop of blue glass drawn out to a point.
+A twist of ash carved to a spiral above a corded grip, silver-capped, ending in a drop of blue glass drawn out to a point.
 - Made by: `forge/arms/staves.py`. In the project: `Assets/WeaponArt/Wand/`, prefab `Assets/Resources/Loadout/Conduits/WandModel.prefab`, inventory picture `Assets/Resources/Loadout/Conduits/ConduitWandIcon.asset`.
-- Triangles 13,860 near and 709 far, 13 parts, one material (glass, silver, thread, wood painted in one 1024 texture, with light), 46 texels a centimetre, 3 x 35 x 3 cm.
+- Triangles 22,619 near and 909 far, 13 parts, one material (glass, silver, thread, wood painted in one 1024 texture, with light), 35 texels a centimetre, 4 x 42 x 4 cm.
 - Reviewer: silhouette 8, construction 8.5, detail 8, materials 8, close to the eye 8.5: **82 of 100**. Tulip claws give it an identity.
+- Changed after that mark: handle longer and thicker, to fill the whole hand. Looked at by its maker only.
 
 ### IronShortsword
 A close-quarters sword: waisted blade with a stiff middle ridge, and an H-shaped hilt whose two crescents lock the hand in.
@@ -440,8 +454,9 @@ Built to hit hard: a wide blade with one broad fuller running nearly to a round 
 ### IronLongsword
 Reach first: a long, narrow, hollow-ground thrusting blade that never stops tapering, a wide plain cross, and a hand-and-a-half grip swelling at its ring.
 - Made by: `forge/arms/swords.py`. In the project: `Assets/WeaponArt/IronLongsword/`, prefab `Assets/Resources/Starter/IronLongswordModel.prefab`, inventory picture `Assets/Resources/Starter/IronLongswordIcon.asset`.
-- Triangles 23,600 near and 1,280 far, 9 parts, one material (cord, iron, leather, steel painted in one 2048 texture), 45 texels a centimetre, 25 x 118 x 5 cm.
+- Triangles 22,214 near and 1,250 far, 9 parts, one material (cord, iron, leather, steel painted in one 2048 texture), 45 texels a centimetre, 25 x 120 x 5 cm.
 - Reviewer: silhouette 8, construction 8.5, detail 8, materials 8, close to the eye 8: **82 of 100**. Well made; the blade is plain gray at the end.
+- Changed after that mark: handle 2.5 cm longer for the second hand. Looked at by its maker only.
 
 ### BastardSword
 A knight's sword of better make: triple-fullered blade etched at the root, blued cross with guard rings on both faces, fishtail pommel, oxblood grip bound in brass wire.
@@ -471,14 +486,16 @@ Deep curve for the draw cut: slim forte, blade that swells at the last third bef
 ### IronKatana
 A clean, exact cutter: ridged blade with a tempered edge line and a squared point, pierced iron disc guard, long grip in ray skin under a crossed braid.
 - Made by: `forge/arms/swords.py`. In the project: `Assets/WeaponArt/IronKatana/`, prefab `Assets/Resources/Starter/IronKatanaModel.prefab`, inventory picture `Assets/Resources/Starter/IronKatanaIcon.asset`.
-- Triangles 25,433 near and 3,023 far, 14 parts, one material (copper, iron, silk, skin, steel painted in one 2048 texture), 39 texels a centimetre, 8 x 98 x 7 cm.
+- Triangles 11,862 near and 3,275 far, 14 parts, one material (copper, iron, silk, skin, steel painted in one 2048 texture), 42 texels a centimetre, 8 x 102 x 7 cm.
 - Reviewer: silhouette 8.5, construction 8.5, detail 8, materials 8, close to the eye 8: **83 of 100**. Good temper line and tip; hilt not shown close.
+- Changed after that mark: handle 4 cm longer for the second hand. Looked at by its maker only.
 
 ### Wayfarer
 The guild's own sword, given to those who come back: brass-inlaid road running up the blade, lantern-hook cross, blue grip, and a small caged lantern for a pommel.
 - Made by: `forge/arms/swords.py`. In the project: `Assets/WeaponArt/Wayfarer/`, prefab `Assets/Resources/Loadout/Wayfarer.prefab`, inventory picture `Assets/Resources/Loadout/WayfarerIcon.asset`.
-- Triangles 16,925 near and 2,034 far, 19 parts, one material (brass, iron, leather, light, steel, wire painted in one 2048 texture, with light), 44 texels a centimetre, 21 x 106 x 5 cm.
+- Triangles 18,079 near and 2,176 far, 19 parts, one material (brass, iron, leather, light, steel, wire painted in one 2048 texture, with light), 41 texels a centimetre, 21 x 108 x 5 cm.
 - Reviewer: silhouette 8.5, construction 8.5, detail 8.5, materials 8, close to the eye 8.5: **84 of 100**. Lantern pommel reads as lit glass; blade plain.
+- Changed after that mark: handle 2.5 cm longer for the second hand. Looked at by its maker only.
 
 ### Emberbrand
 A blade that was quenched before the fire left it: scorched steel split by an ember seam, brazier-horn cross curling toward the point, a live coal gripped in the pommel.
