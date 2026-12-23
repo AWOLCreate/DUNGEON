@@ -24,7 +24,7 @@ class N:
     def write(s, at):
         ps = b''.join(prop(p) for p in s.p); nm = s.name.encode(); head = 13 + len(nm); pos = at + head + len(ps); body = b''
         for k in s.kids: b = k.write(pos); body += b; pos += len(b)
-        if s.kids or not s.p: body += b'\0' * 13; pos += 13
+        if s.kids or not s.p or s.name in ('AnimationLayer', 'AnimationStack'): body += b'\0' * 13; pos += 13          # Unity finds no clips in a file whose layers have no end marker
         return struct.pack('<III', pos, len(s.p), len(ps)) + struct.pack('<B', len(nm)) + nm + ps + body
 def P(name, a, b, c, *v): return N('P', name, a, b, c, *v)
 def euler(R):

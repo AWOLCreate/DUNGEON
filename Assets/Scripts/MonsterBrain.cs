@@ -525,7 +525,7 @@ public sealed partial class MonsterBrain : MonoBehaviour
         {
             if(move.flank!=flanks || hand!=0 && move.side!=0 && move.side!=hand || range<move.minimum || range>move.reach || reuse.TryGetValue(move,out float until) && until>Time.time)continue;
             if(move.advance>0 && !Free(transform.forward,Mathf.Min(move.advance,Mathf.Max(0,range-Size-.6f))))continue;
-            if(!Open(move))continue;
+            if(!Uncluttered(move))continue;
             float w=move.weight*(move==priorMove?.14f:1);
             if(w>0 && Random.value*(total+=w)<w)choice=move;
         }
