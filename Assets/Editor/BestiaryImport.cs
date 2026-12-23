@@ -12,7 +12,7 @@ using UnityEngine;
 // Every blow comes from Art/Bestiary/moves.json, which the clips were made from too.
 public static class BestiaryImport
 {
-    const string Dir="Assets/Resources/World/Bestiary/",Book="Art/Bestiary/moves.json",Worn="Art/Bestiary/variants.json",Hits="Art/Bestiary/flesh.json",Flow="Art/Bestiary/flow.json",Sea="World/Cathedral/Creatures/";
+    const string Dir="Assets/Resources/World/Bestiary/",Book="Art/Bestiary/moves.json",Worn="Art/Bestiary/variants.json",Hits="Art/Bestiary/flesh.json",Flow="Art/Bestiary/flow.json",Loose="Art/Bestiary/sway.json",Sea="World/Cathedral/Creatures/";
     const string Hunt="Hunt/",Deep="World/Hollowdeep/Creatures/";
     static int count,errors;
     static void Ok(bool pass,string what){count++;if(!pass)errors++;Debug.Log((pass?"BESTIARY PASS ":"BESTIARY FAIL ")+what);}
@@ -47,7 +47,8 @@ public static class BestiaryImport
     [System.Serializable] sealed class Join{public string after,on,next,clip;public float at,beat,weight;}
     [System.Serializable] sealed class Strings{public int most;public float restraint,breath;public Join[] links;}
     [System.Serializable] sealed class Hide{public Flesh[] flesh;}
-    [System.Serializable] sealed class Outfit{public string @base,model;public float glow;}
+    [System.Serializable] sealed class Outfit{public string @base,model;public float glow;public Swung[] sway;}
+    [System.Serializable] sealed class Swung{public string piece;public BeastSway.Chain[] chains;}
 
     [MenuItem("Dungeon/Bestiary/Import everything",false,0)]
     public static void Everything()
@@ -56,11 +57,11 @@ public static class BestiaryImport
         try
         {
             AssetDatabase.Refresh();
-            var book=Entries(File.ReadAllText(Book));var hits=Entries(File.ReadAllText(Hits));
+            var book=Entries(File.ReadAllText(Book));var hits=Entries(File.ReadAllText(Hits));var loose=Entries(File.ReadAllText(Loose));
             foreach(var k in kinds)
             {
                 if(!book.TryGetValue(k.name,out var text)){Ok(false,k.name+" is not in "+Book);continue;}
-                Body(k,JsonUtility.FromJson<Creature>(text),hits.TryGetValue(k.name,out var h)?JsonUtility.FromJson<Hide>(h).flesh:new Flesh[0]);
+                Body(k,JsonUtility.FromJson<Creature>(text),hits.TryGetValue(k.name,out var h)?JsonUtility.FromJson<Hide>(h).flesh:new Flesh[0],loose.TryGetValue(k.name,out var l)?JsonUtility.FromJson<BeastSway.Book>(l):null);
             }
             foreach(var (name,text) in Entries(File.ReadAllText(Flow)))Joins(name,(kinds.FirstOrDefault(k=>k.name==name)?.home??Sea)+name,JsonUtility.FromJson<Strings>(text));
             foreach(var (_,text) in Entries(File.ReadAllText(Worn)))Outfits(JsonUtility.FromJson<Outfit>(text));
@@ -116,12 +117,12 @@ public static class BestiaryImport
         Ok(colour && mask,Path.GetFileName(at)+" has its colour and its mask"+(light?$", and burns {glow:0.0}":""));
         return m;
     }
-    static GameObject Model(string path,bool moves)
+    static GameObject Model(string path,bool moves,bool bends=false)
     {
         var i=AssetImporter.GetAtPath(path) as ModelImporter;if(!i)throw new FileNotFoundException(path);
         i.materialImportMode=ModelImporterMaterialImportMode.None;i.importCameras=i.importLights=i.importBlendShapes=false;i.globalScale=1;i.useFileScale=true;i.isReadable=false;
         i.importNormals=ModelImporterNormals.Import;i.importTangents=ModelImporterTangents.CalculateMikk;i.optimizeGameObjects=false;
-        i.animationType=moves?ModelImporterAnimationType.Generic:ModelImporterAnimationType.None;i.importAnimation=moves;
+        i.animationType=moves || bends?ModelImporterAnimationType.Generic:ModelImporterAnimationType.None;if(bends)i.avatarSetup=ModelImporterAvatarSetup.NoAvatar;i.importAnimation=moves;
         if(moves)
         {
             i.avatarSetup=ModelImporterAvatarSetup.NoAvatar;i.resampleCurves=true;
@@ -139,8 +140,19 @@ public static class BestiaryImport
         group.SetLODs(levels.Select((r,i)=>new LOD(i==levels.Length-1?at[2]:at[i],r)).ToArray());group.RecalculateBounds();
     }
 
+    // ---- Hair, cloth, chains: what swings by itself (BeastSway). Every bone it is told of must be in the model.
+    static void Sways(GameObject on,BeastSway.Chain[] chains,BeastSway.Limb[] hard,string whose)
+    {
+        if(on.TryGetComponent<BeastSway>(out var had))Object.DestroyImmediate(had);
+        if(chains==null || chains.Length==0)return;
+        var there=on.GetComponentsInChildren<Transform>(true).Select(t=>t.name).ToHashSet();
+        var gone=chains.SelectMany(c=>c.bones).Where(b=>!there.Contains(b)).ToArray();
+        Ok(gone.Length==0,$"{whose} has {chains.Length} loose things that swing"+(gone.Length>0?" (missing "+string.Join(", ",gone.Take(4))+")":""));
+        on.AddComponent<BeastSway>().book=new BeastSway.Book{chains=chains,hard=hard??new BeastSway.Limb[0]};
+    }
+
     // ---- Bodies
-    static void Body(Kind kind,Creature made,Flesh[] flesh)
+    static void Body(Kind kind,Creature made,Flesh[] flesh,BeastSway.Book loose)
     {
         var d=Resources.Load<MonsterDefinition>(kind.home+kind.name);
         if(!d || !d.prefab){Ok(false,"no creature at "+kind.home+kind.name);return;}
@@ -180,6 +192,7 @@ public static class BestiaryImport
             }
             Distances(body);
             var bones=body.GetComponentsInChildren<Transform>().GroupBy(t=>t.name).ToDictionary(g=>g.Key,g=>g.First());
+            if(loose!=null)Sways(body,loose.chains,loose.hard,d.title);
             // A lamp (the Sentinel's furnace) goes over to the same bone of the new body.
             if(old)foreach(var lamp in old.GetComponentsInChildren<Light>(true))
             {
@@ -248,15 +261,22 @@ public static class BestiaryImport
     // ---- What the variants wear: one prefab to a piece, under the name CreatureVariants asks for, in the creature's own space.
     static void Outfits(Outfit o)
     {
-        string dir=Dir+"Variants/";var model=Model(dir+o.model+".fbx",false);var skin=Skin(dir+o.model+"_Worn",o.glow);var afar=Skin(dir+o.model+"_WornFar",o.glow);
+        string dir=Dir+"Variants/";bool bends=o.sway!=null && o.sway.Length>0;var model=Model(dir+o.model+".fbx",false,bends);var skin=Skin(dir+o.model+"_Worn",o.glow);var afar=Skin(dir+o.model+"_WornFar",o.glow);
         foreach(var map in new[]{"Color","Mask","Glow"})Sheet(dir+o.model+"_Body",map);          // the shared body in its own colours, for the four that have them
         var whole=Object.Instantiate(model);
         try
         {
-            foreach(var group in whole.GetComponentsInChildren<MeshRenderer>(true).GroupBy(r=>r.name.Substring(0,r.name.LastIndexOf("_LOD"))).ToArray())
+            foreach(var group in whole.GetComponentsInChildren<Renderer>(true).Where(r=>r.name.Contains("_LOD")).GroupBy(r=>r.name.Substring(0,r.name.LastIndexOf("_LOD"))).ToArray())
             {
                 var piece=new GameObject(group.Key);
-                foreach(var r in group){r.transform.SetParent(piece.transform,true);var worn=r.name.EndsWith("_LOD2")?afar:skin;r.sharedMaterials=r.sharedMaterials.Select(_=>worn).ToArray();}
+                // What swings on it hangs from a small skeleton of its own, which goes with it to the bone it is worn on.
+                var own=whole.transform.Find(group.Key+"_Root");if(own)own.SetParent(piece.transform,true);
+                foreach(var r in group)
+                {
+                    r.transform.SetParent(piece.transform,true);var worn=r.name.EndsWith("_LOD2")?afar:skin;r.sharedMaterials=r.sharedMaterials.Select(_=>worn).ToArray();
+                    if(r is SkinnedMeshRenderer s){var b=s.localBounds;b.Expand(.5f/Mathf.Max(.0001f,(s.rootBone?s.rootBone:s.transform).lossyScale.x));s.localBounds=b;}
+                }
+                var told=o.sway?.FirstOrDefault(w=>w.piece==group.Key);if(told!=null)Sways(piece,told.chains,null,group.Key);
                 Distances(piece);
                 var made=PrefabUtility.SaveAsPrefabAsset(piece,"Assets/Resources/Variants/"+group.Key+".prefab");Object.DestroyImmediate(piece);
                 Ok(made && VariantTuning.Live.table.Any(v=>v.pieces.Contains(group.Key)),$"{group.Key} is worn by a variant");

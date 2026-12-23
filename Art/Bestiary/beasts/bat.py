@@ -89,12 +89,12 @@ def trims(bd):
     j = Sculpt(.008); j.limb('Jaw', [(.037, -.225, .004, .009, .014), (.030, -.275, -.012, .0085, .010), (.018, -.308, -.013, .0080, .009), (0, -.320, -.013, .0085, .009)], .006, sym=True, n=11); j.limb('Jaw', [(0, -.235, -.014, .030, .008), (0, -.300, -.017, .016, .007)], .010); out.append(Piece.of('jaw', j.field(.0018), MAT['fur'], 1300, 'Jaw')); mk('tongue', swept([(0, -.235, -.006, .016, .005), (0, -.280, -.004, .013, .004), (.001, -.306, -.002, .008, .003), (.002, -.318, -.004, .002, .001)], 9, (1, 0, 0), 10), 'tongue', 'Jaw')
     # The ruff: long about the neck and shoulders, shorter down the back and belly.
     H = {}
-    def lock(p, n, d, l, w, b): H.setdefault(b, []).append(tuft(p - n * .003, unit(n * .30 + V(*d)), l * r.uniform(.7, 1.3), w, .45, np.cross(n, (0, 1, .1)), t=.34, n=5, sides=3, curl=r.uniform(-.4, .4)))
-    ys = [r.uniform(-.195, .165) if i > 190 else r.uniform(-.190, -.060) for i in range(560)]; An = r.uniform(0, 2 * pi, 560); PP, NN = bd.on([V(.13 * sin(a), y, .01 + .13 * cos(a)) for a, y in zip(An, ys)])
+    def lock(p, n, d, l, w, b): H.setdefault(b, []).append(tuft(p - n * .0012, unit(n * .15 + V(*d) - n * (n @ V(*d)) * .85 + V(*r.normal(0, .05, 3))), l * r.uniform(.6, 1.3), w * r.uniform(.8, 1.3), .30, np.cross(n, (0, 1, .1)), t=.20, n=4, sides=3, curl=r.uniform(-.12, .05)))
+    ys = [r.uniform(-.195, .165) if i > 260 else r.uniform(-.190, -.060) for i in range(820)]; An = r.uniform(0, 2 * pi, 820); PP, NN = bd.on([V(.13 * sin(a), y, .01 + .13 * cos(a)) for a, y in zip(An, ys)])
     for y, p, n in zip(ys, PP, NN):
         if abs(p[0]) > .078 and p[2] > .0 and y > -.13: continue
-        front = float(smooth(y, -.02, -.14)); lock(p, n, (0, 1.0, -.12), .046 + .044 * front, .0048 + .0012 * front, 'Core' if y > -.15 else 'Skull')
-    for p, n in zip(*bd.on([HA + V(.10 * sin(a), r.uniform(-.015, .045), .10 * cos(a)) for a in r.uniform(-1.9, 1.9, 90)])): lock(p, n, (0, 1.0, .10), .028, .0036, 'Skull')
+        front = float(smooth(y, -.02, -.14)); lock(p, n, (0, 1.0, -.12), .030 + .030 * front * (.25 + .75 * float(smooth(p[2], -.04, .03))), .0060 + .0020 * front, 'Core' if y > -.15 else 'Skull')
+    for p, n in zip(*bd.on([HA + V(.10 * sin(a), r.uniform(-.015, .045), .10 * cos(a)) for a in r.uniform(-1.9, 1.9, 170)])): lock(p, n, (0, 1.0, .10), .015, .0044, 'Skull')
     for b, m in H.items(): mk('ruff', joined(*m), 'ruff', b, thin=True)
     return out
 def pelt(m):

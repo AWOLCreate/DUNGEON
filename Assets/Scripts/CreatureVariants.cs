@@ -375,6 +375,8 @@ public sealed class CreatureVariant : MonoBehaviour
                 foreach(var m in r.sharedMaterials)if(m && m.HasProperty("_EmissionColor") && m.GetColor("_EmissionColor").maxColorComponent>.01f)m.EnableKeyword("_EMISSION");
             }
         }
+        // Under a helmet or a hood there is no room for its own hair.
+        if(rule.id is "armored" or "trickster" && figure.GetComponentInChildren<BeastSway>() is BeastSway loose)loose.Tuck("Head");
         transform.localScale*=rule.scale;
         if(rule.glowRange>0)
         {

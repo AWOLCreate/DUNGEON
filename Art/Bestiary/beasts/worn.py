@@ -153,7 +153,7 @@ def shadow():
     import hound as H; h, J = H.h, H.J; K = 'ShadowEyes__Skull'; out = {k: [] for k in (K, 'ShadowMane__Withers', 'ShadowRags__Croup', 'ShadowTail__Plume', 'ShadowHeelL__HockL', 'ShadowHeelR__HockR')}; put = lambda n, m, mat, **q: out[K].append(Piece(n, *m, mat, 'Skull', **q)); sk = Sculpt(.02); H.head(sk); cold = srgb('a8ecff'); C0 = H.EYE
     def fire(m):          # white at the heart, blue where it thins
         P = m['P'] * (np.sign(m['P'][:, :1]) * (1, 0, 0) + (0, 1, 1)); d = np.linalg.norm(P - C0, axis=1); n = fbm(P * 90, 3, 2); k = np.clip(1.2 - d / .055 + n * .12, .02, 1.2); return dict(col=np.tile(srgb('0b1418'), (len(P), 1)), rough=.4, glow=mix(srgb('2f8fd0') * .9, cold * 2.4, smooth(k, .35, 1.0)) * (.35 + k)[:, None])
-    # Each eye burns: an almond of light set in the socket, a slit in it, and the light drawn back off it like breath in the cold. Two lesser pairs open behind.
+    # Each eye burns: an almond of light set in the socket, a slit in it, and the light drawn back off it like breath in the cold.
     for sg in (1, -1):
         m1 = V(sg, 1, 1); c = C0 * m1; o = unit(H.HF * .5 + V(sg * .8, 0, 0)); side = unit(H.HF * .85 - V(sg * .5, 0, 0) - H.HU * .35); up = np.cross(o, side); up = up if up[2] > 0 else -up
         g = 9; Q = np.zeros((g, 5, 3))
@@ -165,7 +165,6 @@ def shadow():
             p = c + o * .0110 - side * .015 + up * .003 * a; pts = []
             for t in np.linspace(0, 1, 8): q = p - H.HF * L * t + V(sg * .010 * sin(pi * t), 0, 0) + H.HU * (b * t + .006 * sin(5 * t + i)); s0, n0 = sk.on([q]); hold = sk.at([q])[0]; q = q + n0[0] * max(0, .0045 - hold); pts.append((*q, w * (1 - t) ** .8 * (1 + .35 * sin(9 * t + i)) + .0002, (w * (1 - t) ** .8 + .0002) * .55))
             put('wisp', swept(pts, 6, H.HU, 16), fire)
-        for i, (f, x, u, z) in enumerate(((.045, .058, .046, .0062), (.012, .056, .058, .0046))): q, n = sk.on([h(sg * x, f, u)]); q, n = q[0], n[0]; s1 = unit(H.HF - n * (H.HF @ n)); u1 = np.cross(n, s1); Q = np.array([[q + n * (.0030 - .0018 * a * a) + s1 * a * z * 1.5 + u1 * b * z * .62 * (1 - a * a) ** .7 for b in np.linspace(-1, 1, 4)] for a in np.linspace(-1, 1, 7)]); put('lesser', orient(sheet(Q, .0016)), fire, dense=2.)
     # What it is made of comes away from it: a mane that streams like smoke off a wick, rags of it off the hips, a tail twice as long that divides, and the heels trailing.
     bd = H.hide(False); rn = np.random.default_rng(21); j = lambda k=1.: k * rn.uniform(-1, 1)
     def smoke(at):
@@ -287,7 +286,7 @@ def alpha_hide(m):
 def shadow_hide(m):
     # Soot: not one black but three. Dull as a flue on the back, a wet sheen where the skin is bare, ash on what bone shows; and it thins to nothing at the feet.
     P, c = m['P'], m['col']; g = _grey(c); n, w = fbm(P * 9, 4, 5), fbm(P * 30, 3, 6); bone = smooth(g[:, 0], .16, .34); wet = smooth(n, .05, .25) * (1 - bone); low = smooth(P[:, 2], .30, .02); vein = smooth(abs(fbm(P * 13, 3, 8)), .022, .0) * smooth(n, -.1, .2)
-    k = np.clip(g * .16, 0, .05) * V(.85, .95, 1.25) + .0035; k = mix(k, g * V(.30, .34, .40), bone * .8 * (1 - low)); k = k * (1 - .6 * low)[:, None] * (1 + w)[:, None]; return dict(col=k, rough=np.clip(.88 - .52 * wet - .20 * bone + .15 * w, .22, 1), glow=_burn(m, '7fd0ff') + srgb('2f7fc0') * (.05 * vein * (1 - bone))[:, None])
+    k = np.clip(g * .16, 0, .05) * V(.85, .95, 1.25) + .0035; k = mix(k, g * V(.72, .78, .86), bone * .9 * (1 - low)); k = k * (1 - .6 * low)[:, None] * (1 + w)[:, None]; import hound as H; old = smooth(np.linalg.norm(P * (np.sign(P[:, :1]) * (1, 0, 0) + (0, 1, 1)) - H.EYE, axis=1), .0165, .0135); k = k * (1 - old)[:, None] + .0012 * old[:, None]; return dict(col=k, rough=np.clip(.93 - .26 * wet - .12 * bone + .15 * w, .4, 1), glow=(1 - old)[:, None] * _burn(m, '7fd0ff') + srgb('2f7fc0') * (.05 * vein * (1 - bone))[:, None])
 def ancient_hide(m):
     # Weathered: pale and dry where rain runs, moss on everything that faces up, black in the joints.
     P, N, c = m['P'], m['N'], m['col']; g = _grey(c); n, w = fbm(P * 3.2, 4, 5), fbm(P * 17, 4, 6); up = np.clip(N[:, 2] * 1.1 + n * .9 + w * .5, 0, 1) * smooth(P[:, 2], .5, 1.5); run = smooth(fbm(P * (9, 9, 1.1), 3, 7), .02, .22) * (1 - abs(N[:, 2])); lich = smooth(fbm(P * 8, 4, 9), .17, .25); stone = smooth(np.abs(c - g).max(1) / np.maximum(g[:, 0], .01), .30, .16)          # leather, horn and rust keep their own

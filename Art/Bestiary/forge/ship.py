@@ -39,16 +39,18 @@ def far(b, most=9000, size=512):
         give = {i: min(len(F[i]) - want[i], int(left * W[i] / t)) for i in free}
         for i, x in give.items(): want[i] += x; left -= x
         free = {i for i in free if want[i] < len(F[i])}
-    vs, gs, Ns, Ws, o = [], [], [], [], 0
-    for tries in range(3):
+    vs, gs, Ns, Ws, o = [], [], [], [], 0; least = {}
+    for tries in range(4):
         vs, gs, Ns, Ws, o = [], [], [], [], 0
         for i in ids:
             q = np.unique(F[i]); r = np.full(len(b.v), -1); r[q] = np.arange(len(q)); f = r[F[i]]; pv = b.v[q]; _, first, same = np.unique(np.round(pv * 1e5).astype(np.int64), axis=0, return_index=True, return_inverse=True); same = same.ravel(); v = np.ascontiguousarray(pv[first], np.float32); g = np.ascontiguousarray(same[f], np.int32); g = np.ascontiguousarray(g[(g[:, 0] != g[:, 1]) & (g[:, 1] != g[:, 2]) & (g[:, 0] != g[:, 2])]); w = g.copy()
             if not len(g): continue
-            n = C.thin(ptr(v), ctypes.c_long(len(v)), ptr(g), ptr(w), ctypes.c_long(len(g)), ptr(np.zeros(len(v), np.uint8)), ptr(np.ones(len(v), np.float32)), ctypes.c_long(want[i]), ctypes.c_float(.05)); g = g[:n]; u = np.unique(g); r = np.full(len(v), -1); r[u] = np.arange(len(u)); vs.append(v[u]); gs.append(r[g] + o); Ns.append(b.n[q][first][u]); Ws.append(b.w[q][first][u]); o += len(u)
+            n = C.thin(ptr(v), ctypes.c_long(len(v)), ptr(g), ptr(w), ctypes.c_long(len(g)), ptr(np.zeros(len(v), np.uint8)), ptr(np.ones(len(v), np.float32)), ctypes.c_long(want[i]), ctypes.c_float(.05)); g = g[:n]; have = np.linalg.norm(np.cross(v[g[:, 1]] - v[g[:, 0]], v[g[:, 2]] - v[g[:, 0]]), axis=1).sum() / 2 / max(float(area[(b.own == i) & keep].sum()), 1e-9)
+            if have < .72 and len(F[i]) > 24 and not b.pieces[i].sheer and sum(least.values()) < 9000: least[i] = min(len(F[i]), int(max(want[i], 16) * 1.7))          # a band or a panel that is coming to pieces gets more
+            u = np.unique(g); r = np.full(len(v), -1); r[u] = np.arange(len(u)); vs.append(v[u]); gs.append(r[g] + o); Ns.append(b.n[q][first][u]); Ws.append(b.w[q][first][u]); o += len(u)
         n = sum(map(len, gs))
-        if n <= most: break
-        k = (most / n) ** 1.5; want = {i: max(8, int(x * k)) for i, x in want.items()}
+        if n <= most and not any(want[i] < x for i, x in least.items()): break
+        k = min(1., max(.35, (most * .97 / n) ** 1.5)); want = {i: max(8, least.get(i, 0), int(x * k)) for i, x in want.items()}
     v, g, N, W = np.concatenate(vs), np.concatenate(gs).astype(np.int32), np.concatenate(Ns), np.concatenate(Ws)
     A = xatlas.Atlas(); A.add_mesh(v, g.astype(np.uint32), N); co = xatlas.ChartOptions(); co.max_iterations = 1; co.max_cost = 14.; co.normal_deviation_weight = .8; po = xatlas.PackOptions(); po.padding = 2; po.bilinear = True; po.resolution = size; area = float(np.linalg.norm(np.cross(v[g[:, 1]] - v[g[:, 0]], v[g[:, 2]] - v[g[:, 0]]), axis=1).sum() / 2); po.texels_per_unit = sqrt(size ** 2 * .62 / area)
     for t in range(40):

@@ -50,6 +50,11 @@ def rag(top, fall, wide, long, rows=9, cols=7, thick=.004, ragged=.35, seed=0, f
     for j in range(cols):
         for i in range(rows): u = i / (rows - 1); s = (j / (cols - 1) - .5) * 2; P[i, j] = T[j] + np.asarray(fall, float) * ln[j] * u + (T[-1] - T[0]) * s * flare * .5 * u + o * (deep * sin(folds * pi * j / (cols - 1) * 2 + ph) * (.2 + u) + .010 * u * sin(3 * u + ph))
     th = np.full((rows, cols), thick); th[-1] *= .4; return orient(sheet(P, th))
+def draped(body, top, fall, wide, long, lift=.010, over=.022, inside=.06, edge=.0062, **k):
+    # A hanging that goes over a belt: outside it the cloth, a fold along the top, and the end of it tucked in behind. top: places near the belt's middle.
+    p, d = body.on(curve(np.asarray(top, float), 9), 9); d = d * (1, 1, 0); d /= np.maximum(np.linalg.norm(d, axis=1, keepdims=True), 1e-6); up = np.array((0, 0, over)); q = p + d * lift + up; m = [rag(q, fall, wide, long, **k), swept([(*x, edge, edge * .72) for x in p + d * lift * .5 + up + (0, 0, edge * .2)], 8, (0, 0, 1), 15)]
+    if inside: m.append(rag(p + d * .001 + up, (0, 0, -1), 0, inside, rows=4, cols=7, thick=.003, ragged=.2, folds=k.get('folds', 3.), deep=.001, out=k.get('out', (0, -1, 0)), flare=0))
+    return joined(*m)
 def scales(body, X, N, step, tall, tilt=.26, back=(0, .85, -.45), gap=.0045, reach=.15, keel=.10, rough=.010, warp=.016, worn=(.030, .020), keep=None, seed=3):
     # Armour grown out of a hide: every block a cell round its own seed (X, pointing N), its rear edge tipped up over the next, worn at the rim, a
     # deep joint between. tall, reach: one figure or one a seed. keep(points, distance, which seed) -> how far each point may be from its seed (metres).

@@ -83,6 +83,9 @@ def chain(pts, r=.013, L=.050, w=.024, side=(1, 0, 0)):
     for i, (a, b) in enumerate(zip(c, c[1:])): d = unit(b - a); o = np.cross(d, side); o = unit(o) if i % 2 else unit(np.cross(d, unit(o))); m = (a + b) / 2; out.append(swept([(*(m + d * L * cos(x) + o * w * sin(x)), r * .72) for x in np.linspace(0, 2 * pi, 10)[:-1]], 6, np.cross(d, o), closed=True))
     return joined(*out)
 def _mix(d): return lambda v: {k: np.full(len(v), x) for k, x in d.items()}
+def _girt(v):
+    # The belt gives where a thigh comes up under it.
+    t = .45 * smooth(-v[:, 1], .02, .24) * smooth(np.abs(v[:, 0]), .10, .24) * smooth(v[:, 2], 1.17, 1.02); return {'Hip': 1 - t, 'ThighL': t * (v[:, 0] > 0), 'ThighR': t * (v[:, 0] <= 0)}
 def gear(bd):
     out = []; add = lambda n, m, mat, b, **k: out.append(Piece(n, *m, MAT[mat], b, **k))
     # The churchyard: what stands out of its back and shoulders.
@@ -100,9 +103,9 @@ def gear(bd):
         for u in (-1, 0, 1): c = o + r_ * u * .138 + fw * (.470 - .04 * abs(u)) + V(0, 0, .060); m = fang(c, fw + V(0, 0, -.35), .085, .042, (0, 0, -.12), 8, r_, .6); add('claw', (m[0] * (sg, 1, 1), m[1]), 'horn', 'Toe' + q)
     # Girdle: two thick straps, a lych-gate ring for a clasp, chain, and coffin boards hung for tassets.
     lp = lambda z, a, b, t=0.: [(a * sin(x), .05 - b * cos(x), z + t * sin(x)) for x in np.linspace(0, 2 * pi, 17)]
-    for z, w in ((1.125, .058), (1.015, .045)): m, p, d, T = strap(bd, lp(z, .5, .45, .02), w, .018, .030, 72, True); add('girdle', m, 'leather', 'Hip'); [add('boss', stud(p[i] + d[i] * .002, d[i], .020, .016, 9), 'iron', 'Hip') for i in range(5, 70, 6)]; mid = (p[0], d[0])
+    for z, w in ((1.125, .058), (1.015, .045)): m, p, d, T = strap(bd, lp(z, .5, .45, .02), w, .018, .030, 72, True); add('girdle', m, 'leather', _girt); [add('boss', stud(p[i] + d[i] * .002, d[i], .020, .016, 9), 'iron', _girt) for i in range(5, 70, 6)]; mid = (p[0], d[0])
     c0 = V(0, -.375, 1.085); g, nn = bd.on([V(0, -.6, 1.085)]); c0 = g[0] + nn[0] * .055; k_ = Sculpt(.01).ring('Hip', c0, .095, .020, (0, -1, .1)); k_.limb('Hip', [(*(c0 + (0, .005, .10)), .020), (*(c0 - (0, -.005, .10)), .020)], .012); k_.limb('Hip', [(*(c0 + (.10, .005, .0)), .020), (*(c0 - (.10, -.005, .0)), .020)], .012); k_.ball('Hip', c0 - (0, .012, 0), (.042, .024, .042), .012); out.append(Piece.of('clasp', k_.field(.0055), MAT['iron'], 900, 'Hip'))
-    for sg in (1, -1): s0 = c0 + V(sg * .10, -.01, 0); add('chain', chain([s0, V(sg * .26, -.37, .93), V(sg * .42, -.22, .95), V(sg * .47, -.02, 1.03)], .015, .042, .024), 'iron', 'Hip')
+    for sg in (1, -1): s0 = c0 + V(sg * .10, -.01, 0); add('chain', chain([s0, V(sg * .26, -.37, .93), V(sg * .42, -.22, .95), V(sg * .47, -.02, 1.03)], .015, .042, .024), 'iron', _girt)
     hp = Sculpt(.06).limb('Hip', [(0, .05, .92, .27, .20), (0, .06, 1.08, .33, .25), (0, .05, 1.24, .32, .25)], .09); hp.ball('Hip', (0, -.13, 1.16), (.27, .16, .17), .08)
     for q, sg in (('L', 1), ('R', -1)):
         for i, (a, L, w) in enumerate(((.62, .40, .062), (1.02, .48, .066), (1.45, .43, .064), (1.9, .37, .060))):

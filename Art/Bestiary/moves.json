@@ -1,7 +1,7 @@
 {
  "Hound": {
-  "triangles": [51258, 23067, 8828],
-  "bones": 37,
+  "triangles": [50982, 23602, 8504],
+  "bones": 118,
   "glow": 3.549,
   "loops": [
    "Idle",
@@ -469,8 +469,8 @@
   "back": 2.0
  },
  "Scavenger": {
-  "triangles": [56880, 25557, 8892],
-  "bones": 37,
+  "triangles": [56880, 31386, 8574],
+  "bones": 76,
   "glow": 1.0,
   "loops": [
    "Idle",
@@ -904,8 +904,8 @@
   "back": 1.4
  },
  "Skeleton": {
-  "triangles": [61468, 27649, 9010],
-  "bones": 32,
+  "triangles": [62752, 29781, 8921],
+  "bones": 71,
   "glow": 3.6,
   "loops": [
    "Idle",
@@ -1252,8 +1252,8 @@
   "back": 1.25
  },
  "Knight": {
-  "triangles": [93902, 42097, 8946],
-  "bones": 32,
+  "triangles": [93848, 48363, 8983],
+  "bones": 80,
   "glow": 3.9,
   "loops": [
    "Idle",
@@ -1690,8 +1690,8 @@
   "back": 1.15
  },
  "Brute": {
-  "triangles": [80884, 36417, 9060],
-  "bones": 35,
+  "triangles": [80884, 39955, 9161],
+  "bones": 79,
   "glow": 4.8,
   "loops": [
    "Idle",
@@ -2086,7 +2086,7 @@
   "back": 0.95
  },
  "Spider": {
-  "triangles": [50172, 31636, 8968],
+  "triangles": [50172, 32509, 8968],
   "bones": 45,
   "glow": 2.3,
   "loops": [
@@ -2510,7 +2510,7 @@
   "back": 2.0
  },
  "Broodmother": {
-  "triangles": [74368, 39340, 8824],
+  "triangles": [74368, 44423, 8888],
   "bones": 45,
   "glow": 2.3,
   "loops": [
@@ -2962,8 +2962,8 @@
   "back": 1.5
  },
  "Bat": {
-  "triangles": [46382, 21752, 8984],
-  "bones": 34,
+  "triangles": [50318, 32884, 8982],
+  "bones": 67,
   "glow": 1.25,
   "loops": [
    "Idle",
@@ -3284,7 +3284,7 @@
   "back": 0.0
  },
  "Mimic": {
-  "triangles": [90222, 40734, 8994],
+  "triangles": [90222, 49733, 10546],
   "bones": 29,
   "glow": 1.5,
   "loops": [
@@ -3723,7 +3723,7 @@
   "back": 1.8
  },
  "Crystalback": {
-  "triangles": [79734, 35871, 8947],
+  "triangles": [79734, 47628, 10904],
   "bones": 30,
   "glow": 1.1,
   "loops": [
@@ -4088,8 +4088,8 @@
   "back": 1.4
  },
  "Burrower": {
-  "triangles": [50164, 22568, 8986],
-  "bones": 28,
+  "triangles": [50164, 25426, 8986],
+  "bones": 132,
   "glow": 1.0,
   "loops": [
    "Idle",
@@ -4514,7 +4514,7 @@
   "back": 2.0
  },
  "Sentinel": {
-  "triangles": [108395, 48907, 8990],
+  "triangles": [108395, 79163, 11141],
   "bones": 27,
   "glow": 3.6,
   "loops": [
@@ -4882,9 +4882,9 @@
   "back": 1.2
  },
  "Deepcrawler": {
-  "triangles": [72744, 32738, 8934],
+  "triangles": [72820, 42334, 8975],
   "bones": 66,
-  "glow": 1.896,
+  "glow": 1.865,
   "loops": [
    "Idle",
    "Guard",

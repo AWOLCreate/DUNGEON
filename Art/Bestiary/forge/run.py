@@ -5,10 +5,10 @@
 #                      film         the film of its motions again, alone
 #                      blows        only the figures of its blows, into moves.json
 #                      ship [still] game files, read back; pictures and (unless still) a film for people
-import sys, os, time, importlib, subprocess
+import sys, os, time, json, importlib, subprocess
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [os.path.join(HERE, '..', 'beasts'), HERE]
 from forge import *
-import anim, ship, forge, whole
+import anim, ship, forge, whole, sway
 TORCH = dict(key=((-.35, .25, -.75), (1, .58, .26), 4.2), fill=((.85, .05, -.5), (.25, .33, .5), .25), rim=((.55, .45, .70), (.35, .5, .8), .9), rim2=((-.75, .20, .62), (.3, .4, .6), .3), sky=((.02, .024, .03), (.02, .015, .01)))
 def lit(b, shot, light, back, res=(800, 700), **k): e, a, w = shot; return studio(b.look(**k), np.asarray(e, float), np.asarray(a, float), res=res, ortho=w, light=light, back=back, shadows=1536)
 def wire(b, shot, res=(1000, 800)):
@@ -29,17 +29,20 @@ def reel(kind, names, path, fps, res):
 def film(kind, R, path, fps=15, res=(560, 420)):
     # Four at once, joined at the end.
     n = list(R.clips); w = [R.clips[k][0] if not R.clips[k][3] else max(1.3, R.clips[k][0]) for k in n]; c = np.cumsum(w) / sum(w) * 4; g = [[k for k, x in zip(n, c - 1e-6) if int(x) == i] for i in range(4)]; g = [q for q in g if q]; env = dict(os.environ, OMP_NUM_THREADS='1'); ps = [subprocess.Popen([sys.executable, __file__, kind, 'reel', ','.join(q), f'/tmp/{kind}_{i}.mp4', str(fps), *map(str, res)], env=env) for i, q in enumerate(g)]; [p.wait() for p in ps]; open(f'/tmp/{kind}.txt', 'w').write(''.join(f"file '/tmp/{kind}_{i}.mp4'\n" for i in range(len(g)))); subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', f'/tmp/{kind}.txt', '-c', 'copy', path])
+def sway_book(name, J):
+    import fcntl; p = os.path.join(ship.HOME, 'sway.json')
+    with open('/tmp/moves.lock', 'w') as lk: fcntl.flock(lk, fcntl.LOCK_EX); A = json.load(open(p)) if os.path.exists(p) else {}; A[name] = J; json.dump(A, open(p, 'w'), indent=None, separators=(',', ':'))
 def main(kind, what, *rest):
     if what == 'reel': return reel(kind, rest[0].split(','), rest[1], int(rest[2]), (int(rest[3]), int(rest[4])))
     m = importlib.import_module(kind); forge.WEB.update(bones=m.B, rings=getattr(m, 'RINGS', ())); T = time.time(); say = lambda s: print(f'{time.time() - T:.0f}s {s}', flush=True); pk = f'/tmp/{kind}.pkl'; out = f'/tmp/{kind}.jpg'
     if what == 'clay': b = m.build(layout=False); quick(b, m.SHOTS, out, colours=getattr(m, 'TINT', None)); return say('clay')
-    if what == 'paint': b = m.build(); b.paint(.5 if 'half' in rest else 1); save(b, pk); say('painted'); cv2.imwrite(out, sheet_of([view(b, *s, res=(800, 700)) for s in m.SHOTS], 3)); return say(out)
+    if what == 'paint': b = m.build(); b.paint(.5 if 'half' in rest else 1); sway.hang(b, kind); save(b, pk); say('painted'); cv2.imwrite(out, sheet_of([view(b, *s, res=(800, 700)) for s in m.SHOTS], 3)); return say(out)
     if what == 'blows': R, m = whole.body(kind, m); ship.restate(m.NAME, m.STRIKES, R); return say('blows restated')
     b = pickle.load(open(pk, 'rb')); R, m = whole.body(kind, m, b, say=True)
     if what == 'film': return film(kind, R, os.path.join(ship.SHOWN, kind, 'moves.mp4')) or say('film')
     if what == 'move': st = dict(m.STAGE); anim.strip(b, R, rest[0].split(','), out, n=int(rest[1]) if len(rest) > 1 else 8, clay=False, **st); return say(out)
     if what == 'check': anim.reaches(R, m.STRIKES, getattr(m, 'FRONT', .35)); low = anim.lowest(b, R); print('through the floor:', {k: v for k, v in low.items() if v[0] < -.03} or 'nothing', '| off it:', {k: v for k, v in low.items() if v[1] > .05} or 'nothing'); return say('checked')
     if what == 'ship':
-        ship.ship(b, R, m.STRIKES, m.NAME); ship.readback(b, R, m.NAME); say('shipped'); d = os.path.join(ship.SHOWN, kind); os.makedirs(d, exist_ok=True); S = m.SHOTS; w = lambda n, i: cv2.imwrite(f'{d}/{n}.jpg', i, [1, 90])
+        sway_book(m.NAME, sway.told(b)); ship.ship(b, R, m.STRIKES, m.NAME); ship.readback(b, R, m.NAME); say('shipped'); d = os.path.join(ship.SHOWN, kind); os.makedirs(d, exist_ok=True); S = m.SHOTS; w = lambda n, i: cv2.imwrite(f'{d}/{n}.jpg', i, [1, 90])
         w('1_painted', sheet_of([view(b, *s, res=(800, 700)) for s in S], 3)); w('2_clay', sheet_of([view(b, *s, res=(800, 700), clay='form') for s in S], 3)); w('3_wire_torch', sheet_of([wire(b, S[0]), wire(b, S[3]), lit(b, S[0], TORCH, (.004, .004, .005), (1000, 800)), lit(b, S[3], TORCH, (.004, .004, .005), (1000, 800))], 2)); ship.distance(b, m.NAME, f'{d}/4_distance.jpg', **{**m.STAGE, 'eye': S[0][0]}); w('5_silhouette', sheet_of([outline(b, s) for s in S[:3]], 3)); say('pictures'); anim.strip(b, R, list(m.STRIKES), f'{d}/6_blows.jpg', n=9, clay=False, res=(260, 220), **m.STAGE); say('strips'); 'still' in rest or (film(kind, R, f'{d}/moves.mp4'), say('film'))
 if __name__ == '__main__': main(*sys.argv[1:])

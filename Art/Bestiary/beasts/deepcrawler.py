@@ -70,7 +70,7 @@ def back(i, bd, fine):
     out.append(Piece('stub', *joined(*st), MAT['drip'], b))
     for sg in (1, -1):
         for t, l in ((-.42, .075), (.17, .10), (.70, .125)):
-            y = c + L * t; p = V(sg * w * (1.04 if t < .6 else .98), y - .02, .478); d = unit(V(sg * 1, .55 + .5 * (t > .6), -.10)); L_ = l + w * .20; out.append(Piece('spur', *swept([(*(p + d * L_ * a + V(0, .22 * L_ * a * a, -.05 * L_ * a * a)), .034 * (1 - a) ** .8 * (1 + .06 * sin(a * 30)) + .0006, .019 * (1 - a) ** .8 + .0005) for a in np.linspace(0, 1, 9)], 8, unit(np.cross(d, (0, 0, 1)))), MAT['horn'], b))
+            y = c + L * t; p = V(sg * w * (1.04 if t < .6 else .98), y - .02, .478); d = unit(V(sg * 1, .55 + .5 * (t > .6), -.10)); p = p - d * (.022 if t < .6 else .050); L_ = l + w * .20 + .02; out.append(Piece('spur', *swept([(*(p + d * L_ * a + V(0, .22 * L_ * a * a, -.05 * L_ * a * a)), .034 * (1 - a) ** .8 * (1 + .06 * sin(a * 30)) + .0006, .019 * (1 - a) ** .8 + .0005) for a in np.linspace(0, 1, 9)], 8, unit(np.cross(d, (0, 0, 1)))), MAT['horn'], b))
     return out
 def fittings():
     out = []

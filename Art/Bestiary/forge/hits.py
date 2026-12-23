@@ -62,10 +62,12 @@ def worth(kind, bone):
     if bone in ('Body', 'Core', 'Abdomen', 'Abdomen2', 'Chest', 'Hip', 'Spine', 'Withers', 'Croup', 'Nape', 'Neck', 'Pelvis', 'Belly', 'Root', 'Tail', 'Tail2') or kind == 'deepcrawler' and bone == 'Tail3': return 'Body'
     return 'Limb'
 def fill(name, most=40):
-    k = name.lower(); m = importlib.import_module(k); B = m.rig().B; b = pickle.load(open(f'/tmp/{k}.pkl', 'rb')); names = list(B); v = np.asarray(b.v, float); n = np.asarray(b.n, float); own = np.asarray(b.w).argmax(1); held = np.array([any(q.startswith(l) for l in LOOSE) for q in names])
+    k = name.lower(); m = importlib.import_module(k); B = m.rig().B; b = pickle.load(open(f'/tmp/{k}.pkl', 'rb')); names = list(B); v = np.asarray(b.v, float); n = np.asarray(b.n, float); b_, n_, _, w = b.still if hasattr(b, 'still') else (b.B, b.names, b.ix, b.w); names = list(n_); own = np.asarray(w).argmax(1); held = np.array([any(q.startswith(l) for l in LOOSE) for q in names])
+    # What swings by itself is hair or cloth, not flesh.
+    swings = np.array([q.startswith('Sw') for q in b.names])[np.asarray(b.w).argmax(1)]
     old = regs(k, B); out = lambda balls: np.min([np.linalg.norm(v - c, axis=1) - r for _, c, r in balls], 0); d = out(old)
     # A held weapon goes with the palm: whatever of a palm is further from it than a hand is long.
-    palm = np.array([q.startswith('Palm') for q in names]); far = palm[own] & (np.linalg.norm(v - np.array([B[q][0] for q in names])[own], axis=1) > (.3 if k == 'brute' else .1)); flesh = ~held[own] & ~far; size = np.ptp(v[flesh], 0).max(); near = max(.03, .015 * size); T = cKDTree(v); rng = np.random.default_rng(4); balls = []
+    palm = np.array([q.startswith('Palm') for q in names]); far = palm[own] & (np.linalg.norm(v - np.array([B[q][0] for q in names])[own], axis=1) > (.3 if k == 'brute' else .1)); flesh = ~held[own] & ~far & ~swings; size = np.ptp(v[flesh], 0).max(); near = max(.03, .015 * size); T = cKDTree(v); rng = np.random.default_rng(4); balls = []
     sizes = np.geomspace(.05, .24 * size, 14)
     while len(balls) < most:
         left = flesh & (d > near); share = left.sum() / flesh.sum()
