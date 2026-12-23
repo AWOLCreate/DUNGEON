@@ -17,6 +17,9 @@ public static class FistStyleCheck
     const string Key="FistStyle.batch";
     static IEnumerator job;static int frame=-1,count,errors;
     static FistStyleCheck(){if(SessionState.GetString(Key,"")!="")EditorApplication.update+=Tick;}
+    // The body at the middle of every blow of a string, from the front and the side: Logs/Combat/Fists.
+    public static void Pictures(){SessionState.SetBool(Key+".shots",true);Run();}
+    static bool shots;static string tag="";
     public static void Run()
     {
         if(!Application.isBatchMode)throw new InvalidOperationException();
@@ -38,6 +41,7 @@ public static class FistStyleCheck
 
     static IEnumerator Steps()
     {
+        shots=SessionState.GetBool(Key+".shots",false);if(shots)System.IO.Directory.CreateDirectory("Logs/Combat/Fists");
         foreach(var n in Object.FindObjectsByType<HuntSpawner>(FindObjectsInactive.Exclude))n.enabled=false;
         foreach(var m in MonsterBrain.Living.ToList())m.gameObject.SetActive(false);
         var p=Object.FindAnyObjectByType<PlayerAttack>();
@@ -65,7 +69,7 @@ public static class FistStyleCheck
         {
             said.Clear();Place();c.RefillReserves();foreach(var _ in Free())yield return null;Place();
             if(!c.Request(heavy))yield break;
-            AttackDefinition now=null;int before=life.CurrentHealth;float left=0,right=0;bool armed=false;
+            AttackDefinition now=null,shot=null;int before=life.CurrentHealth;float left=0,right=0;bool armed=false;
             void Close(){if(now!=null)said.Add((now.id,now.source==StrikeSource.LeftHand,left>right,before-life.CurrentHealth,armed));before=life.CurrentHealth;left=right=-9;armed=false;}
             left=right=-9;
             for(float until=Time.time+8;c.Attack!=null && Time.time<until;)
@@ -77,6 +81,11 @@ public static class FistStyleCheck
                 {
                     left=Mathf.Max(left,Vector3.Dot(lHand.position-chest.position,p.transform.forward));right=Mathf.Max(right,Vector3.Dot(rHand.position-chest.position,p.transform.forward));
                     armed|=c.Contact.Armed(now);
+                    if(shots && shot!=now && c.Progress>=(now.active.x+now.active.y)*.5f)
+                    {
+                        shot=now;var centre=p.transform.position+Vector3.up*1.15f;string n=$"Fists/{tag}_{said.Count}_{now.clip}";
+                        CombatLabCheck.Capture(p.playerCamera,n+"_front",centre,p.transform.eulerAngles.y+150,.85f);CombatLabCheck.Capture(p.playerCamera,n+"_side",centre,p.transform.eulerAngles.y+(now.source==StrikeSource.LeftHand?90:-90),.85f);
+                    }
                 }
                 yield return null;
             }
@@ -91,7 +100,7 @@ public static class FistStyleCheck
         {
             bag.ClearItems();foreach(var _ in Seconds(.5f))yield return null;
             if(w.item)foreach(var _ in Equip(w.item,GearSlot.MainHand))yield return null;
-            string style=c.Style.name;var both=c.Style;float wear=w.item?Of(w.item).wear:0;
+            tag=w.name.Replace(" ","")+"_free";string style=c.Style.name;var both=c.Style;float wear=w.item?Of(w.item).wear:0;
             foreach(var _ in String())yield return null;
             bool turns=said.Count==c.Style.combo.Length;for(int i=1;i<said.Count;i++)turns&=said[i].left!=said[i-1].left;
             Check(style==w.free && turns && said.Any(s=>s.left),$"{w.name}, left hand free: both fists strike in turn ({style}: {Told()})");
@@ -104,7 +113,7 @@ public static class FistStyleCheck
                 foreach(var _ in Equip(o,GearSlot.OffHand))yield return null;
                 // A shield with nothing in the other hand may be raised in both: that is its own set.
                 if(c.Braced){foreach(var _ in Unequip(o))yield return null;Debug.Log($"FISTS note {w.name} with {o.name}: held in both hands, its own set");continue;}
-                var one=c.Style;bool on=Of(o).equipped;
+                tag=w.name.Replace(" ","")+"_"+o.name;var one=c.Style;bool on=Of(o).equipped;
                 foreach(var _ in String())yield return null;
                 Check(on && one.name==w.held && said.Count==one.combo.Length && said.All(s=>!s.left && !s.seen && s.took>0) && All(one).All(a=>a.source!=StrikeSource.LeftHand),
                     $"{w.name} with {o.name} in the left hand: only the right fist strikes ({one.name}: {Told()}; of {All(one).Count()} blows {All(one).Count(a=>a.source==StrikeSource.LeftHand)} use the left)");

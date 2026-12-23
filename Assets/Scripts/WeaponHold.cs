@@ -323,7 +323,7 @@ public sealed class WeaponHold : MonoBehaviour
         // The free hand of a small conduit guards the face as a bare one does.
         if(small && guardMix>0 && carry>0 && c.Style && c.Style.name=="Boxing" && !c.Contact.OffModel)Bring(false,Boxed.leftGuard,Mathf.SmoothStep(0,1,carry*guardMix),Frame());
     }
-    float carry;
+    float carry,carryL;
     // Bare fists, and what is worn on them. The clips' guard was made for a smaller head and put the right hand in this one's cheek
     // and a claw across its eye: between blows both fists are carried out in front of the face.
     void Fists(CombatController c)
@@ -332,14 +332,18 @@ public sealed class WeaponHold : MonoBehaviour
         if(!Bind(c))return;
         bool busy=c.Attack!=null || c.ExtraPose!=null || c.CastGesture.Weight>0;
         guardMix=Mathf.MoveTowards(guardMix,c.Guarding?1:0,Time.deltaTime*9);
-        carry=Mathf.MoveTowards(carry,busy?0:c.Blend,Time.deltaTime*6);
-        if(carry<=0)return;
-        float k=Mathf.SmoothStep(0,1,carry);
-        var pose=c.Weapon && c.Style && c.Style.name is "MovesClaws" or "MovesClawsBoth"?Clawed:Boxed;
+        // The hand that does not strike keeps its claws out in front: the clips hold it against the eye.
+        bool claws=c.Weapon && c.Style && c.Style.name is "MovesClaws" or "MovesClawsBoth";
+        bool blow=claws && c.Attack!=null && c.ExtraPose==null;
+        carry=Mathf.MoveTowards(carry,busy && !(blow && c.Attack.source==StrikeSource.LeftHand)?0:c.Blend,Time.deltaTime*6);
+        carryL=Mathf.MoveTowards(carryL,busy && !(blow && c.Attack.source==StrikeSource.Equipped)?0:c.Blend,Time.deltaTime*6);
+        if(carry<=0 && carryL<=0)return;
+        float k=Mathf.SmoothStep(0,1,carry),kL=Mathf.SmoothStep(0,1,carryL);
+        var pose=claws?Clawed:Boxed;
         var frame=Frame();Bent=0;
-        Reached=Bring(true,Mix(pose.right,pose.rightGuard,guardMix),k,frame);
+        Reached=0;if(carry>0)Reached=Bring(true,Mix(pose.right,pose.rightGuard,guardMix),k,frame);
         // A hand that carries something of its own is posed with it (MeleeContact).
-        if(c.Contact==null || !c.Contact.OffModel)Reached=Mathf.Max(Reached,Bring(false,Mix(pose.left,pose.leftGuard,guardMix),k,frame));
+        if(kL>0 && (c.Contact==null || !c.Contact.OffModel))Reached=Mathf.Max(Reached,Bring(false,Mix(pose.left,pose.leftGuard,guardMix),kL,frame));
     }
     // Takes an empty or gloved fist a share k of the way to a key.
     float Bring(bool right,Key want,float k,Quaternion frame)
@@ -933,14 +937,19 @@ public static class GripSeat
         ["ApprenticeStaffModel"]=new(0,0,0, 0,0,0, .0245f,.0245f, 0),
         ["IronBattleaxeModel"]=new(.001f,0,.001f, 0,0,0, .0335f,.0365f, 0),
         ["IronBroadswordModel"]=new(0,0,0, 0,0,0, .0245f,.0245f, 0),
-        ["IronDaggerModel"]=new(0,0,0, 0,0,0, .017f,.017f, 0),
-        ["IronDirkModel"]=new(0,0,0, 0,0,0, .017f,.017f, 0),
+        ["IronDaggerModel"]=new(0,-.007f,0, 0,0,0, .0155f,.0155f, 0),
+        ["IronDirkModel"]=new(0,0,0, 0,0,0, .0155f,.0155f, 0),
+        // The world's own tools and trophies.
+        ["PickBasicModel"]=new(0,0,0, 0,0,0, .0225f,.0225f, 0),
+        ["PickReinforcedModel"]=new(0,0,0, 0,0,0, .0225f,.0225f, 0),
+        ["PickAdvancedModel"]=new(0,0,0, 0,0,0, .0255f,.0255f, 0),
+        ["ShepherdsTridentModel"]=new(0,0,0, 0,0,0, .0215f,.0195f, 0),
         ["IronGlaiveModel"]=new(.01f,0,0, 0,0,0, .02f,.021f, 0),
         ["IronGreataxeModel"]=new(0,0,-.003f, 0,0,0, .0355f,.041f, .16f),
         ["IronGreatswordModel"]=new(0,0,0, 0,0,0, .026f,.024f, .12f),
         ["IronHalberdModel"]=new(0,0,.001f, 0,142,0, .0245f,.0245f, 0),
         ["IronKatanaModel"]=new(0,0,-.001f, 0,-15,0, .0195f,.0195f, 0),
-        ["IronLongswordModel"]=new(0,0,.001f, 0,0,0, .029f,.034f, 0),
+        ["IronLongswordModel"]=new(0,0,.001f, 0,0,0, .029f,.031f, 0),
         ["IronMaceModel"]=new(0,0,0, 0,0,0, .02f,.02f, 0),
         ["IronRapierModel"]=new(.013f,0,0, 0,0,0, .014f,.014f, 0),
         ["IronSabreModel"]=new(-.075f,0,.001f, 0,0,0, .016f,.016f, 0,true),
@@ -963,7 +972,7 @@ public static class GripSeat
         ["StormSpearModel"]=new(0,0,0, 0,0,0, .02f,.02f, 0),
         ["TalismanModel"]=new(-.024f,.054f,0, 0,0,0, .017f,.017f, 0),
         ["WandModel"]=new(0,0,0, 0,0,0, .017f,.017f, 0),
-        ["DaggerModel"]=new(0,0,0, 0,0,0, .0205f,.0205f, 0),
+        ["DaggerModel"]=new(0,-.005f,0, 0,0,0, .0205f,.0205f, 0),
         ["GreatswordModel"]=new(0,0,0, 0,0,0, .036f,.039f, .11f),
         ["MaceModel"]=new(0,0,0, 0,0,0, .021f,.021f, 0),
         ["SpearModel"]=new(.001f,0,.001f, 0,0,0, .025f,.025f, 0),

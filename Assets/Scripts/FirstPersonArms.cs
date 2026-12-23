@@ -265,7 +265,7 @@ public sealed class FirstPersonArms
     {
         float k=1-Mathf.Exp(-rate*dt);
         for(int d=0;d<5;d++)for(int j=0;j<3;j++)a.bend[d,j]=Mathf.Lerp(a.bend[d,j],a.want[d,j],k);
-        a.spread[0]=Mathf.Lerp(a.spread[0],a.wantSpread,k);a.gather=Mathf.Lerp(a.gather,a.wantGather,k);a.turned=Mathf.Lerp(a.turned,a.wantTurned,k);a.under=Mathf.Lerp(a.under,a.wantUnder,k);a.row=Mathf.Lerp(a.row,a.wantRow,k);
+        a.spread[0]=Mathf.Lerp(a.spread[0],a.wantSpread,k);a.gather=Mathf.Lerp(a.gather,a.wantGather,k);a.turned=Mathf.Lerp(a.turned,a.wantTurned,k);a.under=Mathf.Lerp(a.under,a.wantUnder,1-Mathf.Exp(-2.5f*rate*dt));a.row=Mathf.Lerp(a.row,a.wantRow,k);
     }
     // ---- A fist ---------------------------------------------------------------------------------------------------------------------
     // Closes a hand on a handle as a hand does: all four fingers go round it together, each joint as far from its middle line as the finger is
@@ -294,7 +294,7 @@ public sealed class FirstPersonArms
                 float cos=Mathf.Clamp((len*len+away*away-ring*ring)/(2*len*Mathf.Max(1e-4f,away)),-1,1);
                 float way=Mathf.Atan2(v.y,v.x)*Mathf.Rad2Deg-Mathf.Acos(cos)*Mathf.Rad2Deg;
                 float bend=way-flat-(turned-rest);
-                bend=Mathf.Clamp(Mathf.DeltaAngle(0,bend),j==0?0:12,j==0?d==4?78:90:j==1?112:76);
+                bend=Mathf.Clamp(Mathf.DeltaAngle(0,bend),j==0?0:12,j==0?d==4?84:90:j==1?112:76);
                 // Round nothing the fingers fold as far as the skin was shaped for: tips in the palm.
                 if(empty)bend=Folded[d*3+j];
                 shape[d*3+j]=bend;turned+=bend+(flat-rest);rest=flat;
