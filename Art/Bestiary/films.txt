@@ -1,13 +1,17 @@
-hound|-5 Bow RoundL Zigzag>Snap>Harry HopR HopL @.9,.2:Pounce>Bite Prance @0,.6:SpringL>Snap Away
-scavenger|-4.6 Jig Rush>Reverse>Whirl Away RollL Tumble>Swing HopR @.7,.4:HitAndRun Feint Leap
-skeleton|-4.8 Rattle Reel>Reverse>Whirl ReelL @.6,.5:Swing>Reap Feint Dervish>Thrust Away
-knight|-5.2 Beckon Onslaught>Boot CircleL @.6,.6:Swing>CrossL>Reverse Away Feint Tempest>Thrust
-brute|-7.5 Beat Stampede>Hook>Backhand SideL @.5,.9:Crush>Haymaker>Backhand Feint @0,1.4:Hook Quake
-spider|-4.8 Threat Skitter>Stab SkitL SkitR @.8,.4:Stab>SpringL>Whirl RoundR Drop>Bite Away
-broodmother|-6 Threat Skitter>Stab SkitL @.9,.6:Stab>SpringR>Lash RoundL Drop>Bite Away
-bat|-4.6 DartL Swoop>Bite DartR Loop WheelL Flyby>Rake @.8,.4:Bite>Swoop
-mimic|-5 Clatter Bounding>Gnash HopL HopR @.7,.8:Chomp>SpringL Away Lash>Chomp Round Crash
-crystalback|-6.6 Paw Swerve>Stomp SideR @.7,.9:Headbutt>Pounce>Headbutt Buck Charge>Tailsweep
-burrower|-5.4 Sniff Weave>Creep>Bite DartL DartR @.8,.6:Rake>SpringL>Rake RoundR Spring Away
-sentinel|-7 Pound Haul>Piston SideL @.5,1:ArmSweep>Vault Away Advance>ArmSweep SideR
-deepcrawler|-5.6 Rise Sidewind>Flurry SnakeL SnakeR @.6,.8:Snip>Coil>Snip RoundL Away Scuttle
+knight|-4.6 Onslaught>Boot CircleL Feint Tempest>Thrust
+hound|-4.4 Zigzag>Snap>Harry HopR @.6,.2:Pounce>Bite Prance
+sentinel|-6 Haul>Piston SideL Advance>ArmSweep
+skeleton|-4.2 Reel>Reverse>Whirl ReelL Dervish>Thrust
+shadow|-4.4 RoundL @.6,.2:Pounce>Bite HopL SpringR>Snap
+brute|-6.5 Stampede>Hook>Backhand Beat
+crystalback|-6 Swerve>Stomp Buck Charge>Tailsweep
+scavenger|-4.2 Rush>Reverse>Whirl RollL Leap
+trickster|-4.2 HitAndRun Jig Tumble>Swing
+mimic|-4.6 Bounding>Gnash HopL Chomp>SpringL
+alpha|-4.4 Zigzag>Snap Prance Pounce>Bite
+cursed|-6.5 Beat Crush>Haymaker
+burrower|-5 Weave>Creep>Bite DartL Rake>SpringL>Rake
+bat|-4.2 Swoop>Bite DartR Loop
+deepcrawler|-5.2 Sidewind>Flurry SnakeL
+broodmother|-5.2 Skitter>Stab RoundL Drop>Bite
+spider|-4.4 Skitter>Stab SkitL Drop>Bite
