@@ -54,6 +54,10 @@ def runed(d): o = st.steel(tone=.42, hue='aeb2b8', dark='14161a', rough=.38, sca
 PALM = lambda a: ease(np.abs((a + pi) % TAU - pi), 95 * D, 140 * D)      # 1 in the palm, 0 on the back
 KN = ((-.0436, .088, 'index'), (-.0079, .0850, 'middle'), (.0276, .0875, 'ring'), (.0600, .0920, 'little'))
 OWN = ((-.0426, .0880, 'index'), (-.0074, .0850, 'middle'), (.0278, .0880, 'ring'), (.0556, .0860, 'little'))      # the body's own
+STUD = (.0153, .0916, .0630), .0096      # the bone stud on the little knuckle of the Hollow Hunter's glove, and the room round it
+def boss(y, a, off):
+    """off, but swelling out over that stud."""
+    (x, _, z), q = STUD; x = x - AX(.0916); R = np.hypot(x, z); return off + np.maximum(R + q - skin_r(y, a) - off, 0) * np.exp(-(R * np.sin(a - np.arctan2(z, x)) / .0185) ** 2) * ease(y, .0745, .0850)
 def knuckles(): return KN if HAND is not None else OWN
 
 
@@ -73,8 +77,9 @@ def gauntlet(w):
     w.add(shell(np.linspace(.031, .079, 30), -88 * D, 84 * D, lambda T, U: .0056 + .0012 * smooth(np.clip(T * 6, 0, 1)) * smooth(np.clip((1 - T) * 6, 0, 1)), .0022, 'runed', k=60, name='back', wobble=lambda T, U: -.0040 * (1 - np.abs(2 * U - 1)) * (1 - T)))
     kn = lambda T, U, z: sum(.0062 * np.exp(-((z - c) / .0105) ** 2) for c, _, _ in knuckles()) * np.sin(np.clip(T, 0, 1) * pi) ** .8
     ys = np.linspace(.074, .0995, 22); A0, A1 = -80 * D, 78 * D
-    def ko(T, U): z = on(.086, A0 + (A1 - A0) * U)[..., 2]; return .0068 + kn(T, U, z) + .0010 * (1 - T)
-    w.add(shell(ys, A0, A1, ko, .0022, 'iron', k=84, name='knuckles'))
+    def ko(T, U): z = on(.086, A0 + (A1 - A0) * U)[..., 2]; o = .0068 + kn(T, U, z) + .0010 * (1 - T); return o if HAND is not None else boss(ys[0] + (ys[-1] - ys[0]) * T + rise(T, U), A0 + (A1 - A0) * U, o)
+    rise = lambda T, U: (0. if HAND is not None else .0040) * np.exp(-((A0 + (A1 - A0) * U - 68 * D) / (13 * D)) ** 2) * T
+    w.add(shell(ys, A0, A1, ko, .0022, 'iron', k=84, name='knuckles', wobble=rise))
     for z, y, _ in knuckles():      # a gadling on each knuckle: a four-sided spur, the ring one carries the stone
         x = float(front(0., 0.)) * 0 + .0; aa = float(np.clip(np.interp(z, on(.087, np.linspace(-80, 80, 90) * D)[:, 2], np.linspace(-80, 80, 90) * D), -58 * D, 58 * D)); p = on(.0868, aa, .0140); n = np.array((cos(aa), .35, sin(aa) * .6)); n /= np.linalg.norm(n); w.add(pyramid(tuple(p - n * .0010), tuple(n), .0086, .0125, 'edge', up=(0, 1, 0), flat=.12))
     from scipy.ndimage import gaussian_filter1d as gf
@@ -125,9 +130,9 @@ def claw_steel(d):
 @arm('Claws', {'steel': claw_steel, 'iron': st.steel(tone=.40, hue='b2aea8', dark='171614', rough=.42, scale=.8, hammer=9e-5, rust=.16, pits=.45, edge=0), 'leather': DARKL, 'strap': BROWN, 'brass': BRASS, 'thread': st.cord('8a7048', '302412')}, near=(.02, .32), far=(-.07, .12), scale=SIZE)
 def claws(w):
     """Three hooked blades riveted to a plate over the back of the hand, strapped at palm and wrist. They go where the knuckles go."""
-    worn('Claws')
+    worn('Claws'); corner = lambda T, U: -(0. if HAND is not None else .0150) * ease(U, .80, .98) * ease(T, .45, 1.)      # clear of the bone stud on a Hollow Hunter's little knuckle
     w.add(shell(np.linspace(-.062, .066, 34), 0, TAU, lambda T, U: .0014 + .0004 * np.sin(T * 60), .0014, 'leather', k=65, closed=True, name='glove', wobble=lambda T, U: -.026 * PALM(U * TAU) * ease(T, .6, 1.))); w.add(shell(np.linspace(-.060, -.010, 18), -125 * D, 125 * D, lambda T, U: .0038 + .0010 * np.sin(T * pi), .0034, 'strap', k=50, name='bracer')); t = np.linspace(-120, 120, 60) * D; [w.add(tube(on(y, t, .0074), .0010, 'thread', n=5, name='stitch')) for y in (-.0555, -.0145)]
-    w.add(shell(np.linspace(-.006, .092, 40), lambda q: -np.interp(q, [0, .25, .7, 1], [34, 52, 78, 74]) * D, lambda q: np.interp(q, [0, .25, .7, 1], [36, 54, 76, 72]) * D, lambda T, U: .0044 + .0008 * np.sin(T * pi), .0026, 'iron', k=56, name='plate')); w.add(shell(np.linspace(-.004, .090, 20), lambda q: -np.interp(q, [0, .25, .7, 1], [38, 57, 83, 79]) * D, lambda q: np.interp(q, [0, .25, .7, 1], [40, 59, 81, 77]) * D, .0024, .0022, 'strap', k=40, name='liner'))
+    w.add(shell(np.linspace(-.006, .092, 40), lambda q: -np.interp(q, [0, .25, .7, 1], [34, 52, 78, 74]) * D, lambda q: np.interp(q, [0, .25, .7, 1], [36, 54, 76, 72]) * D, lambda T, U: .0044 + .0008 * np.sin(T * pi), .0026, 'iron', k=56, name='plate', wobble=corner)); w.add(shell(np.linspace(-.004, .090, 20), lambda q: -np.interp(q, [0, .25, .7, 1], [38, 57, 83, 79]) * D, lambda q: np.interp(q, [0, .25, .7, 1], [40, 59, 81, 77]) * D, .0024, .0022, 'strap', k=40, name='liner', wobble=corner))
     for i, (z, L) in enumerate(((-.0330, .292), (.0080, .311), (.0490, .287))):
         L = L if HAND is not None else L * .79      # on the body they end where the blow is read (sweepEnd)
         aa = float(np.interp(z, on(.075, np.linspace(-80, 80, 120) * D)[:, 2], np.linspace(-80, 80, 120) * D)); y = np.r_[np.linspace(.016, .112, 14), np.linspace(.118, L, 44)]; base = np.array([on(min(v, .092), aa * np.interp(v, [.016, .075], [.80, 1.]), .0100) for v in y]); s = np.clip((y - .092) / (L - .092), 0, 1); splay = (z - .008) * .32; cx = base[:, 0] + .0030 * s ** .5 + .012 * np.sin(s * pi * .9) - .034 * s ** 2.4; cz = base[:, 2] + splay * np.sin(s * pi * .55) - splay * .55 * s ** 2.5
