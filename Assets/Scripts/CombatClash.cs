@@ -79,7 +79,7 @@ public sealed partial class CombatController
     public float Edge=>Weapon && bag.Broken(GearSlot.MainHand)?CombatTuning.Live.brokenScale:1;
     void WearWeapon(float points)
     {
-        if(Weapon && Attack!=null && Attack.source==StrikeSource.Equipped)bag.Wear(GearSlot.MainHand,points);
+        if(Weapon && Attack!=null && Contact.Armed(Attack))bag.Wear(GearSlot.MainHand,points);
     }
 
     // --- Ripostes ------------------------------------------------------------------

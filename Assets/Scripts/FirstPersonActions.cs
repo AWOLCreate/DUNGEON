@@ -419,6 +419,7 @@ public sealed partial class FirstPersonViewModel
         var c=v.main.source==model?v.main:v.twin.source==model?v.twin:null;
         // What is worn on the fist goes on from the knuckles.
         if(c!=null && c==v.main && !c.shown && v.Held.fists && v.arms.Right.settled){var a=v.arms.Right;at=v.InWorld(a.wristAt+a.handTurn*(a.fingers*(.085f+Mathf.Clamp(along,0,.34f))));return true;}
+        if(c==null && v.combat.Contact?.OtherFist==model && v.Held.fists && v.arms.Left.settled){var a=v.arms.Left;at=v.InWorld(a.wristAt+a.handTurn*(a.fingers*(.085f+Mathf.Clamp(along,0,.34f))));return true;}
         if(c==null || !c.shown || !c.shown.gameObject.activeInHierarchy)return false;
         at=v.InWorld(c.shown.localPosition+c.shown.localRotation*(Vector3.up*along));return true;
     }

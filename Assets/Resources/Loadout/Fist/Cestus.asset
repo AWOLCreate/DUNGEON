@@ -14,8 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ItemDefinition
   id: dungeon.fist.cestus
   displayName: Iron Cestus
-  description: 'A fist weapon: leather wraps under a studded iron knuckle band. One
-    hand only; heavy punches that break guards.'
+  description: 'Leather wraps under a studded iron knuckle band, worn on both fists: heavy
+    punches, left and right, that break guards. With something in the left hand, the
+    right fights alone.'
   rarity: 
   icon: {fileID: 2800000, guid: 94780c3ffa16f3544831b2da24a45500, type: 2}
   category: 2

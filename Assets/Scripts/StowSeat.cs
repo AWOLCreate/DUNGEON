@@ -61,16 +61,12 @@ public static class StowSeat
     // turned box would be far larger than the thing in it.
     static readonly Dictionary<string,Bounds> turned=new()
     {
-        ["IronHalberdModel"]=Box(-.434f,-.6499f,-.1154f,.3587f,1.6991f,.0488f),
-        ["IronKatanaModel"]=Box(-.0516f,-.1323f,-.0278f,.049f,.85f,.0482f),
+        ["IronHalberdModel"]=Box(-.3994f,-.65f,-.0278f,.3236f,1.701f,.0262f),
+        ["IronKatanaModel"]=Box(-.0379f,-.174f,-.0366f,.0384f,.85f,.0347f),
         ["IronScimitarModel"]=Box(-.0751f,-.0951f,-.0298f,.0784f,.7746f,.0287f),
-        ["BoneScytheModel"]=Box(-.1308f,-.1502f,-.0922f,.6079f,1.595f,.0296f),
-        ["RelicModel"]=Box(-.0972f,-.072f,-.0372f,-.0128f,.184f,.0372f),
-        ["GreatshieldModel"]=Box(-.3659f,-.6179f,.051f,.3794f,.6197f,.1174f),
+        ["BoneScytheModel"]=Box(-.0837f,-.177f,-.0453f,.6054f,1.5905f,.0436f),
+        ["RelicModel"]=Box(-.1009f,-.1181f,-.0171f,-.0165f,.2363f,.0639f),
         ["GrimoireModel"]=Box(-.0212f,-.0528f,-.0245f,.0362f,.1538f,.1365f),
-        ["WoodenShieldModel"]=Box(-.2617f,-.276f,-.0954f,.2968f,.2758f,.0252f),
-        ["MirroredBucklerModel"]=Box(-.1993f,-.1723f,-.1881f,.1157f,.1522f,-.0038f),
-        ["WardModel"]=Box(-.2792f,-.2813f,-.1027f,.2786f,.2802f,.0328f),
     };
     static Bounds Box(float x,float y,float z,float X,float Y,float Z)=>new(new Vector3(x+X,y+Y,z+Z)*.5f,new Vector3(X-x,Y-y,Z-z));
     // The box a model fills in its own space, as it is seated, measured once.

@@ -166,7 +166,7 @@ public static class ViewHandlings
         ["MovesGreatsword"]=Great,["MovesZweihander"]=Great,["MovesColossal"]=Great,
         ["MovesBattleaxe"]=Haft,["MovesWarhammer"]=Haft,["MovesMaceTwo"]=Haft,["MovesScythe"]=Haft,
         ["MovesSpear"]=Spear,["MovesSpearOne"]=SpearOne,["MovesStaff"]=Staff,["MovesStaffTwo"]=StaffTwo,
-        ["MovesLongbow"]=Bow,["MovesCrossbow"]=Crossbow,["MovesFist"]=Fists,["MovesClaws"]=Fists,["Boxing"]=Fists,
+        ["MovesLongbow"]=Bow,["MovesCrossbow"]=Crossbow,["MovesFist"]=Fists,["MovesClaws"]=Fists,["Boxing"]=Fists,["MovesFistBoth"]=Fists,["MovesClawsBoth"]=Fists,["BoxingRight"]=Fists,
     };
     // Asked every frame: the answer is kept until the style, the weapon or the grip changes (a name is a new string each time it is read).
     static (Object style,ItemDefinition weapon,bool two) askedOf;static ViewHandling answer;
@@ -222,7 +222,7 @@ public readonly struct FirstPersonMove
         ["Stab"]=T(),["Lunge"]=T(0,.01f,.6f),["LungeThrust"]=T(0,.01f,1),
         ["Jab"]=F(true,0,0),["Cross"]=F(false,0,0),["Hook"]=F(true,0,.26f),["RightHook"]=F(false,180,.26f),["Uppercut"]=F(false,90,.24f),["Haymaker"]=F(false,200,.32f),
         ["Overhand"]=F(false,270,.24f),["StepInUppercut"]=F(false,90,.24f),["StepHookR"]=F(false,180,.26f),["StepHookL"]=F(true,0,.26f),["SlipHookR"]=F(false,180,.24f),
-        ["SlipHookL"]=F(true,0,.24f),["RisingUppercut"]=F(false,90,.28f),["RisingPower"]=F(false,90,.30f),["RiposteCross"]=F(false,0,0),["RetreatJab"]=F(true,0,0),
+        ["SlipHookL"]=F(true,0,.24f),["RisingUppercut"]=F(false,90,.28f),["RisingPower"]=F(true,90,.30f),["RiposteCross"]=F(false,0,0),["RetreatJab"]=F(true,0,0),
         ["DivePunch"]=F(false,270,.22f),["Counterpunch"]=F(false,0,.05f),["BoxFinisher"]=F(false,225,.3f),["BodyShot"]=F(true,0,.12f,-.12f),["BackCross"]=F(false,180,.12f),
         ["AirSmash"]=F(false,270,.29f),["Superman"]=F(false,250,.12f),["SlideKick"]=new(Kind.Kick,0),["Drive"]=new(Kind.Bash,0),["ShieldCharge"]=new(Kind.Bash,0),
     };

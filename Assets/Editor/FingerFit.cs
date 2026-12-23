@@ -220,11 +220,13 @@ public static class FingerFit
         Skin();
         bool fit=Array.IndexOf(Environment.GetCommandLineArgs(),"-fit")>=0;
         var table=new SortedDictionary<string,string>(StringComparer.Ordinal);
-        var all=new[]{"Armory","Loadout"}.SelectMany(f=>Resources.LoadAll<ItemDefinition>(f)).Distinct().OrderBy(d=>d.name).ToArray();
+        var all=new[]{"Armory","Loadout","World"}.SelectMany(f=>Resources.LoadAll<ItemDefinition>(f)).Distinct().OrderBy(d=>d.name).ToArray();
         var sword=all.First(d=>d.name=="ArmoryIronSword");
         // -look 'A,B': only these, with the hand close up from four sides (Logs/FingerFit).
         var args=Environment.GetCommandLineArgs();int li=Array.IndexOf(args,"-look");
         if(li>=0){var names=args[li+1].Split(',');all=all.Where(d=>names.Contains(d.name)).ToArray();Directory.CreateDirectory("Logs/FingerFit");}
+        // -item 'Pick,Dagger': only what has one of these in its name.
+        int ii=Array.IndexOf(args,"-item");if(ii>=0){var part=args[ii+1].Split(',');all=all.Where(d=>part.Any(x=>d.name.IndexOf(x,StringComparison.OrdinalIgnoreCase)>=0)).ToArray();}
         if(Array.IndexOf(args,"-line")>=0)
         {
             foreach(var _ in Hold(all.First(d=>d.name=="ArmoryIronSword"),GearSlot.MainHand))yield return null;
@@ -260,7 +262,7 @@ public static class FingerFit
                     else if(left && off)model=other;
                     else if(left && !off && c.Weapon && c.Weapon.paired)model=WeaponArts.Of(c)?WeaponArts.Of(c).Twin:null;
                     else if(left && !off && c.HeldTwoHanded && WeaponHold.Joined(c))model=main;
-                    if(!model || c.Style && !off && (c.Style.name is "MovesFist" or "MovesClaws" || d.conduit==ConduitKind.RunicGauntlet))continue;
+                    if(!model || c.Style && !off && (c.Style.name is "MovesFist" or "MovesClaws" or "MovesFistBoth" or "MovesClawsBoth" || d.conduit==ConduitKind.RunicGauntlet))continue;
                     yield return new WaitForEndOfFrame();
                     foreach(int pass in fit?new[]{0,1}:new[]{0})
                     {

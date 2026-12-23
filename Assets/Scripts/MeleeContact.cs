@@ -36,9 +36,14 @@ public sealed class MeleeContact
     public BodyPart Part {get;private set;}
     public float Fraction {get;private set;}=1;
     public bool Struck(Health target)=>victims.Contains(target);
+    // What a blow lands with: the weapon in the main hand, or the same one worn on the left fist. Nothing for a bare limb.
+    Transform Arm(AttackDefinition move)=>move.source==StrikeSource.Equipped?Model:
+        move.source==StrikeSource.LeftHand && WornOn(true) && equipped.conduit==ConduitKind.None?OtherFist:null;
+    public bool Armed(AttackDefinition move)=>move!=null && (move.source==StrikeSource.Equipped || Arm(move));
     Vector3 Where(AttackDefinition move,ItemDefinition weapon,int i,int of)
     {
-        if(move.source==StrikeSource.Equipped)return Model.TransformPoint(GripSeat.Edge(weapon,Mathf.Lerp(weapon.sweepStart,weapon.sweepEnd,of>1?i/(float)(of-1):1)));
+        var arm=Arm(move);
+        if(arm)return arm.TransformPoint(GripSeat.Edge(weapon,Mathf.Lerp(weapon.sweepStart,weapon.sweepEnd,of>1?i/(float)(of-1):1)));
         // The second blade of a pair strikes with its own point, not with the fist that holds it.
         if(move.source==StrikeSource.LeftHand && OffBlade && weapon && weapon.paired)return OffBlade.TransformPoint(GripSeat.Edge(weapon,weapon.sweepEnd));
         var hand=move.source==StrikeSource.LeftHand?left:right;
@@ -50,7 +55,7 @@ public sealed class MeleeContact
     // Where the striking volume is right now, hilt to tip, without sweeping anything.
     public int Points(AttackDefinition move,ItemDefinition weapon,Vector3[] buffer)
     {
-        bool blade=move.source==StrikeSource.Equipped;
+        bool blade=Armed(move);
         if(blade && (!Model||!weapon||stowed))return 0;
         int n=blade?2:1;
         for(int i=0;i<n;i++)buffer[i]=Where(move,weapon,i,n);
@@ -268,24 +273,26 @@ public sealed class MeleeContact
     public void Reset(){EndTrail();surface=false;Reason="No overlap";victims.Clear();tracking=false;samples=pathCount=0;}
     public void Sample(AttackDefinition move,ItemDefinition weapon,bool active,Action<Health,Vector3> hit)
     {
-        bool blade=move.source==StrikeSource.Equipped;
+        bool blade=Armed(move);
         if(blade && (!Model||!weapon||stowed))return;
+        var edge=blade?Arm(move):null;
         if(blade && pathCount<pathPoints.Length)
-            pathPoints[pathCount++]=Model.TransformPoint(GripSeat.Edge(weapon,weapon.sweepEnd));
+            pathPoints[pathCount++]=edge.TransformPoint(GripSeat.Edge(weapon,weapon.sweepEnd));
         if(!active){EndTrail();tracking=false;return;}
-        if(blade && AudioCuePlayer.Enabled(3) && FxBlade.On(Model,weapon) is FxBlade arc)arc.Cut(new Color(.80f,.89f,1),move.heavy?1.5f:1);
+        if(blade && AudioCuePlayer.Enabled(3) && FxBlade.On(edge,weapon) is FxBlade arc)arc.Cut(new Color(.80f,.89f,1),move.heavy?1.5f:1);
         else if(blade && AudioCuePlayer.Enabled(3))
         {
             if(!ribbon)
             {
                 var t=new GameObject("Cut trace").transform;
-                t.SetParent(Model,false);t.localPosition=GripSeat.Edge(weapon,weapon.sweepEnd);
+                t.SetParent(edge,false);t.localPosition=GripSeat.Edge(weapon,weapon.sweepEnd);
                 ribbon=t.gameObject.AddComponent<TrailRenderer>();
                 ribbon.sharedMaterial=HuntCue.Ink;
                 ribbon.time=.084f;ribbon.minVertexDistance=.015f;
                 ribbon.startWidth=.062f;ribbon.endWidth=0;
                 ribbon.startColor=new Color(.72f,.9f,1,.38f);ribbon.endColor=Color.clear;
             }
+            if(ribbon.transform.parent!=edge){ribbon.transform.SetParent(edge,false);ribbon.Clear();}
             ribbon.emitting=true;
         }
         else EndTrail();

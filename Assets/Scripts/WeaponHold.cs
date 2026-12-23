@@ -108,7 +108,7 @@ public sealed class WeaponHold : MonoBehaviour
     static readonly Vector3 Fist=new Vector3(-.029f,.082f,.003f),FistL=new Vector3(.029f,.082f,.003f),Haft=new Vector3(0,.22495f,-.97437f);
     // Fighting with the fists themselves: bare, or with a gauntlet, a cestus or claws worn on them (there is no haft for the fist to
     // turn on). Not while a load, a book or a shield is held in both arms: those have sets of their own.
-    static bool Fighting(CombatController c)=>c.Style && c.Style.name is "MovesFist" or "MovesClaws" || c.Style && c.Style.name=="Boxing" && (!c.Weapon || c.Weapon.conduit==ConduitKind.RunicGauntlet);
+    static bool Fighting(CombatController c)=>c.Style && c.Style.name is "MovesFist" or "MovesClaws" or "MovesFistBoth" or "MovesClawsBoth" or "BoxingRight" || c.Style && c.Style.name=="Boxing" && (!c.Weapon || c.Weapon.conduit==ConduitKind.RunicGauntlet);
     // The point of a model that the fist closes on, in the model's own frame: its origin, unless the item's grip says otherwise (the
     // longbow's stave stands off its model's own line).
     public static Vector3 Heart(ItemDefinition w)
@@ -323,7 +323,7 @@ public sealed class WeaponHold : MonoBehaviour
         // The free hand of a small conduit guards the face as a bare one does.
         if(small && guardMix>0 && carry>0 && c.Style && c.Style.name=="Boxing" && !c.Contact.OffModel)Bring(false,Boxed.leftGuard,Mathf.SmoothStep(0,1,carry*guardMix),Frame());
     }
-    float carry;
+    float carry,carryL;
     // Bare fists, and what is worn on them. The clips' guard was made for a smaller head and put the right hand in this one's cheek
     // and a claw across its eye: between blows both fists are carried out in front of the face.
     void Fists(CombatController c)
@@ -332,14 +332,18 @@ public sealed class WeaponHold : MonoBehaviour
         if(!Bind(c))return;
         bool busy=c.Attack!=null || c.ExtraPose!=null || c.CastGesture.Weight>0;
         guardMix=Mathf.MoveTowards(guardMix,c.Guarding?1:0,Time.deltaTime*9);
-        carry=Mathf.MoveTowards(carry,busy?0:c.Blend,Time.deltaTime*6);
-        if(carry<=0)return;
-        float k=Mathf.SmoothStep(0,1,carry);
-        var pose=c.Weapon && c.Style && c.Style.name=="MovesClaws"?Clawed:Boxed;
+        // The hand that does not strike keeps its claws out in front: the clips hold it against the eye.
+        bool claws=c.Weapon && c.Style && c.Style.name is "MovesClaws" or "MovesClawsBoth";
+        bool blow=claws && c.Attack!=null && c.ExtraPose==null;
+        carry=Mathf.MoveTowards(carry,busy && !(blow && c.Attack.source==StrikeSource.LeftHand)?0:c.Blend,Time.deltaTime*6);
+        carryL=Mathf.MoveTowards(carryL,busy && !(blow && c.Attack.source==StrikeSource.Equipped)?0:c.Blend,Time.deltaTime*6);
+        if(carry<=0 && carryL<=0)return;
+        float k=Mathf.SmoothStep(0,1,carry),kL=Mathf.SmoothStep(0,1,carryL);
+        var pose=claws?Clawed:Boxed;
         var frame=Frame();Bent=0;
-        Reached=Bring(true,Mix(pose.right,pose.rightGuard,guardMix),k,frame);
+        Reached=0;if(carry>0)Reached=Bring(true,Mix(pose.right,pose.rightGuard,guardMix),k,frame);
         // A hand that carries something of its own is posed with it (MeleeContact).
-        if(c.Contact==null || !c.Contact.OffModel)Reached=Mathf.Max(Reached,Bring(false,Mix(pose.left,pose.leftGuard,guardMix),k,frame));
+        if(kL>0 && (c.Contact==null || !c.Contact.OffModel))Reached=Mathf.Max(Reached,Bring(false,Mix(pose.left,pose.leftGuard,guardMix),kL,frame));
     }
     // Takes an empty or gloved fist a share k of the way to a key.
     float Bring(bool right,Key want,float k,Quaternion frame)
@@ -933,14 +937,19 @@ public static class GripSeat
         ["ApprenticeStaffModel"]=new(0,0,0, 0,0,0, .0245f,.0245f, 0),
         ["IronBattleaxeModel"]=new(.001f,0,.001f, 0,0,0, .0335f,.0365f, 0),
         ["IronBroadswordModel"]=new(0,0,0, 0,0,0, .0245f,.0245f, 0),
-        ["IronDaggerModel"]=new(0,0,0, 0,0,0, .0135f,.0135f, 0),
-        ["IronDirkModel"]=new(0,0,0, 0,0,0, .0135f,.0135f, 0),
+        ["IronDaggerModel"]=new(0,-.007f,0, 0,0,0, .017f,.017f, 0),
+        ["IronDirkModel"]=new(0,0,0, 0,0,0, .017f,.017f, 0),
+        // The world's own tools and trophies.
+        ["PickBasicModel"]=new(0,0,0, 0,0,0, .0225f,.0225f, 0),
+        ["PickReinforcedModel"]=new(0,0,0, 0,0,0, .0225f,.0225f, 0),
+        ["PickAdvancedModel"]=new(0,0,0, 0,0,0, .0255f,.0255f, 0),
+        ["ShepherdsTridentModel"]=new(0,0,0, 0,0,0, .0215f,.0195f, 0),
         ["IronGlaiveModel"]=new(.01f,0,0, 0,0,0, .02f,.021f, 0),
         ["IronGreataxeModel"]=new(0,0,-.003f, 0,0,0, .0355f,.041f, .16f),
         ["IronGreatswordModel"]=new(0,0,0, 0,0,0, .026f,.024f, .12f),
         ["IronHalberdModel"]=new(0,0,.001f, 0,142,0, .0245f,.0245f, 0),
         ["IronKatanaModel"]=new(0,0,-.001f, 0,-15,0, .0195f,.0195f, 0),
-        ["IronLongswordModel"]=new(0,0,.001f, 0,0,0, .029f,.034f, 0),
+        ["IronLongswordModel"]=new(0,0,.001f, 0,0,0, .029f,.026f, 0),
         ["IronMaceModel"]=new(0,0,0, 0,0,0, .02f,.02f, 0),
         ["IronRapierModel"]=new(.013f,0,0, 0,0,0, .014f,.014f, 0),
         ["IronSabreModel"]=new(-.075f,0,.001f, 0,0,0, .016f,.016f, 0,true),
@@ -949,21 +958,21 @@ public static class GripSeat
         ["IronSpearModel"]=new(.004f,0,.002f, 0,0,0, .036f,.0255f, 0),
         ["IronSwordModel"]=new(0,0,0, 0,0,0, .016f,.02f, 0),
         ["IronWarhammerModel"]=new(0,0,0, 0,0,0, .019f,.019f, .1f),
-        ["PilgrimsScepterModel"]=new(0,0,0, 0,0,0, .011f,.011f, 0),
+        ["PilgrimsScepterModel"]=new(0,0,0, 0,0,0, .016f,.016f, 0),
         ["BastardSwordModel"]=new(0,0,-.001f, 0,0,0, .035f,.036f, 0),
         ["BattleaxeModel"]=new(0,0,0, 0,0,0, .025f,.032f, 0),
         ["BoneScytheModel"]=new(.001f,0,.001f, 0,38,0, .0195f,.022f, .105f),
         ["ColossalBladeModel"]=new(.001f,0,0, 0,0,0, .0455f,.049f, .14f),
         ["ArchmageStaffModel"]=new(0,0,0, 0,0,0, .023f,.023f, 0),
-        ["ChimeModel"]=new(0,0,-.001f, 0,0,0, .012f,.012f, 0),
+        ["ChimeModel"]=new(0,0,-.001f, 0,0,0, .017f,.017f, 0),
         ["EmberbrandModel"]=new(0,0,0, 0,0,0, .018f,.022f, 0),
         ["GreatstaffModel"]=new(0,0,0, 0,0,0, .0325f,.0325f, 0),
         ["OrbModel"]=new(-.002f,0,0, 0,0,0, .02f,.02f, 0),
         ["OakheartStaffModel"]=new(0,0,0, 0,0,0, .031f,.031f, 0),
         ["StormSpearModel"]=new(0,0,0, 0,0,0, .02f,.02f, 0),
-        ["TalismanModel"]=new(-.024f,.054f,0, 0,0,0, .011f,.011f, 0),
-        ["WandModel"]=new(0,0,0, 0,0,0, .009f,.009f, 0),
-        ["DaggerModel"]=new(0,0,0, 0,0,0, .0205f,.0205f, 0),
+        ["TalismanModel"]=new(-.024f,.054f,0, 0,0,0, .017f,.017f, 0),
+        ["WandModel"]=new(0,0,0, 0,0,0, .017f,.017f, 0),
+        ["DaggerModel"]=new(0,-.005f,0, 0,0,0, .0205f,.0205f, 0),
         ["GreatswordModel"]=new(0,0,0, 0,0,0, .036f,.039f, .11f),
         ["MaceModel"]=new(0,0,0, 0,0,0, .021f,.021f, 0),
         ["SpearModel"]=new(.001f,0,.001f, 0,0,0, .025f,.025f, 0),
@@ -975,13 +984,13 @@ public static class GripSeat
         ["HeavyCrossbowModel"]=new(0,0,0, 0,0,0, .023f,.024f, 0),
         ["Wayfarer"]=new(0,0,0, 0,0,0, .027f,.038f, 0),
         ["ZweihanderModel"]=new(-.001f,0,.001f, 0,0,0, .036f,.043f, .11f),
-        ["RelicModel"]=new(-.0559f,.0277f,.0011f, -1.7f,17.9f,32, .03f,.03f, 0),
+        ["RelicModel"]=new(-.0559f,.0277f,.0011f, -1.7f,17.9f,32, .024f,.024f, 0),
         // Every shield has an upright bar on its back (2026-12-22): its middle, and half its thickness.
-        ["GreatshieldModel"]=new(0,0,.016f, 0,0,0, 0,.011f, 0,upright:true),
+        ["GreatshieldModel"]=new(0,0,.016f, 0,0,0, 0,.0175f, 0,upright:true),
         ["GrimoireModel"]=new(-.0126f,.0151f,.0569f, 34.9f,35.1f,25.3f, 0,0, 0),
-        ["WoodenShieldModel"]=new(.0015f,.010f,-.013f, 0,0,0, 0,.010f, 0,upright:true),
-        ["TowerShieldModel"]=new(0,0,-.001f, 0,0,0, 0,.015f, 0,upright:true),
-        ["MirroredBucklerModel"]=new(-.001f,0,.017f, 0,0,0, 0,.012f, 0,upright:true),
-        ["WardModel"]=new(0,0,.016f, 0,0,0, 0,.011f, 0,upright:true),
+        ["WoodenShieldModel"]=new(.0015f,.010f,-.013f, 0,0,0, 0,.0155f, 0,upright:true),
+        ["TowerShieldModel"]=new(0,0,-.001f, 0,0,0, 0,.0175f, 0,upright:true),
+        ["MirroredBucklerModel"]=new(-.001f,0,.017f, 0,0,0, 0,.0175f, 0,upright:true),
+        ["WardModel"]=new(0,0,.016f, 0,0,0, 0,.0175f, 0,upright:true),
     };
 }

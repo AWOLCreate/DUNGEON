@@ -82,6 +82,8 @@ public class CombatMoveset : ScriptableObject
     public AttackDefinition rushLight,rushHeavy;
     // Contextual and directional strikes. Combination and rush slots above stay where saved data expects them.
     public AttackDefinition[] moves;
+    // Fighting with the fists: the set to use instead while both are free (both), and while the left hand holds something of its own (one).
+    public CombatMoveset both,one;
     [Range(0,.95f)] public float mitigation=.42f;
     [Range(1,180)] public float guardArc=116;
     [Min(0)] public float blockEffort=.6f, blockPressure=1.5f, perfectCost=2;

@@ -140,7 +140,7 @@ public static class HoldSheet
         foreach(var _ in Wait(1))yield return null;
         Transform B(HumanBodyBones b)=>body.GetBoneTransform(b);
         string[] only=null;var args=Environment.GetCommandLineArgs();int oi=Array.IndexOf(args,"-only");if(oi>=0 && oi+1<args.Length)only=args[oi+1].Split(',');
-        var all=new[]{"Armory","Loadout"}.SelectMany(f=>Resources.LoadAll<ItemDefinition>(f)).Distinct().OrderBy(d=>d.name).ToArray();
+        var all=new[]{"Armory","Loadout","World"}.SelectMany(f=>Resources.LoadAll<ItemDefinition>(f)).Distinct().OrderBy(d=>d.name).ToArray();
         bool Wanted(string n)=>only==null || only.Any(o=>n.IndexOf(o,StringComparison.OrdinalIgnoreCase)>=0);
         // -arms: the first-person arms large, in one swing, with where the cut ends of the arms lie in the view (metres from the eye).
         if(Array.IndexOf(args,"-arms")>=0)
