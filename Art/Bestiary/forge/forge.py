@@ -143,9 +143,16 @@ def biggest(v, f, least=.02):
     k, l = connected_components(coo_matrix((np.ones(len(f)), (f[:, 0], f[:, 1])), (len(v), len(v))) + coo_matrix((np.ones(len(f)), (f[:, 1], f[:, 2])), (len(v), len(v))), False); c = np.bincount(l[f[:, 0]], minlength=k); ok = c >= least * len(f); f = f[ok[l[f[:, 0]]]]; u = np.unique(f); r = np.full(len(v), -1, np.int32); r[u] = np.arange(len(u)); return v[u], r[f]
 
 
+def outward(v, f):
+    # Every closed lump of a made mesh turned right side out.
+    from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components
+    v, f = np.asarray(v, np.float32), np.asarray(f, np.int32); n = len(v); i, j = np.concatenate([f[:, 0], f[:, 1]]), np.concatenate([f[:, 1], f[:, 2]]); k, l = connected_components(coo_matrix((np.ones(len(i)), (i, j)), (n, n)), False); lf = l[f[:, 0]]; c = np.stack([np.bincount(l, v[:, a], k) for a in range(3)], 1) / np.maximum(np.bincount(l, minlength=k), 1)[:, None]; q = v[f] - c[lf][:, None]; vol = np.bincount(lf, np.einsum('ij,ij->i', q[:, 0], np.cross(q[:, 1], q[:, 2])), k); bad = vol[lf] < 0; f = f.copy(); f[bad] = f[bad][:, ::-1]; return v, f
+
+
 class Piece:
     # One made thing: low mesh, the fine one it came from, what it is made of, and which bones carry it (a name, or shares).
     def __init__(s, name, v, f, mat, bone=None, fine=None, dense=1., carry=None, thin=False, share=True):
+        if fine is None: v, f = outward(v, f)
         s.name, s.v, s.f, s.mat, s.bone, s.dense, s.carry, s.sheer, s.share = name, np.asarray(v, np.float32), np.asarray(f, np.int32), mat, bone, dense, carry or {}, thin, share; hv, hf = fine if fine is not None else (s.v, s.f); hn = normals(hv, hf); s.w = None
         flat = even(hv, hf, hv, 2); wide = even(hv, hf, hv, 12); e = np.linalg.norm(hv[hf[:, 0]] - hv[hf[:, 1]], axis=1).mean(); s.hv, s.hn = hv.astype(np.float32), hn; s.cv = ((hv - wide) * hn).sum(1) / e; s.fine_faces = len(hf)
         s.n = hn[cKDTree(hv).query(s.v, workers=-1)[1]] if fine is not None else hn
@@ -153,6 +160,7 @@ class Piece:
     def of(name, grid, mat, faces, bone=None, least=.02, **k):
         import fast_simplification
         v, f = biggest(*grid.mesh(), least); t = min(.98, max(.0, 1 - faces / len(f))); lv, lf = fast_simplification.simplify(v, f, t, agg=4) if t > .02 else (v, f); lv, lf = biggest(np.asarray(lv, np.float32), np.asarray(lf, np.int32), least); return Piece(name, lv, lf, mat, bone, (v, f), **k)
+    def __getstate__(s): return {k: x for k, x in s.__dict__.items() if k in ('name', 'v', 'f', 'n', 'dense', 'sheer', 'slot')}
     def mirrored(s, name=None):
         m = np.array((-1, 1, 1), np.float32); q = object.__new__(Piece); q.__dict__.update(s.__dict__); q.name = name or other(s.name); q.v, q.n, q.hv, q.hn, q.f = s.v * m, s.n * m, s.hv * m, s.hn * m, s.f[:, ::-1].copy(); q.bone = other(s.bone) if isinstance(s.bone, str) else [other(b) for b in s.bone] if isinstance(s.bone, list) else s.bone; return q
 

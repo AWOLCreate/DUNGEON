@@ -23,15 +23,19 @@ def frame(d, u): d = unit(d); u = unit(u - d * (u @ d)); return np.stack([d, u, 
 class Limb:
     # chain: upper, lower, (cannon,) foot. grip: the place that is put where the control says; the ankle follows when the foot is turned.
     # follow: how much of the leg's swing the cannon takes up; fold: how far (degrees) it folds as the leg is drawn all the way up.
+    # lock: (bone, place, turn): the hand holds a place on what that bone carries, unless '<limb>.free' lets it go (0..1).
+    # toe: a joint in front of the grip that stays flat on the ground while the heel comes up. floor: a hand is never put lower than this.
     # space: the bone whose frame the target lives in (None: the ground). blade: a bone above that swings along, and its share.
-    def __init__(s, *chain, grip=None, follow=.45, fold=60, space=None, blade=None, share=.35, toe=None, pole=None): s.c, s.grip, s.follow, s.fold, s.space, s.blade, s.share, s.toe, s.pole = chain, grip, follow, fold, space, blade, share, toe, pole
+    def __init__(s, *chain, grip=None, follow=.45, fold=60, space=None, blade=None, share=.35, toe=None, pole=None, floor=None, lock=None): s.lock = lock; s.c, s.grip, s.follow, s.fold, s.space, s.blade, s.share, s.toe, s.pole, s.floor = chain, grip, follow, fold, space, blade, share, toe, pole, floor
 
 
 class Rig:
-    def __init__(s, bones, limbs, springs=(), root=None, stance=None, limits=None):
+    def __init__(s, bones, limbs, springs=(), root=None, stance=None, gain=None):
+        # gain: control -> what its keyed offsets are multiplied by (longer legs, longer arms).
+        s.gain = gain or {}
         s.B = {k: (np.asarray(a, float), u) for k, (a, u) in bones.items()}; s.names = list(s.B); s.limbs = limbs; s.root = root or next(k for k, (a, u) in s.B.items() if u == 'Rig'); s.springs = springs; s.stance = stance or {}; s.clips = {}; s.kids = {k: [q for q, (a, u) in s.B.items() if u == k] for k in s.B}; s.solved = {b for l in limbs.values() for b in l.c}
     def pose(s, c):
-        R, T = {}, {}; done = set(); zero = np.zeros(3); limb_of = {l.c[0]: (n, l) for n, l in s.limbs.items()}; blade_of = {l.blade: (n, l) for n, l in s.limbs.items() if l.blade}
+        R, T = {}, {}; done = set(); zero = np.zeros(3); limb_of = {l.c[0]: (n, l) for n, l in s.limbs.items()}; blade_of = {l.blade: (n, l) for n, l in s.limbs.items() if l.blade}; toe_of = {l.toe: (n, l) for n, l in s.limbs.items() if l.toe}
         for k, (a, u) in s.B.items():
             if k in done: continue
             if u is None: R[k], T[k] = np.eye(3), a.copy(); continue
@@ -40,13 +44,18 @@ class Rig:
             if k in blade_of: n, l = blade_of[k]; g0, g = s.goal(n, l, c, R, T); h0 = s.B[l.c[0]][0]; h = P + R[u] @ (h0 - a); q = part(between(R[u] @ (g0 - h0), g - h), l.share); q = part(q, 1.); R[k] = q @ R[u] @ turn(e); T[k] = P; continue
             if k in limb_of: s.solve(*limb_of[k], c, R, T, P); done |= set(limb_of[k][1].c); continue
             R[k] = R[u] @ turn(e); T[k] = P
+            if k in toe_of: n, l = toe_of[k]; pt = float(np.ravel(c.get(n + '.turn', zero))[0]); up = min(1, max(0, float(np.ravel(c.get(n, zero))[2])) / .05); R[k] = R[k] @ rx(-radians(max(0, min(pt, 75)) * (.95 - .75 * up)))
         return R, T
     def goal(s, n, l, c, R, T):
         f = l.c[-1]; g0 = s.B[f][0] if l.grip is None else np.asarray(l.grip, float); o = np.asarray(c.get(n, (0, 0, 0)), float)[:3]
-        if l.space: return g0, T[l.space] + R[l.space] @ (g0 + o - s.B[l.space][0])
+        if l.space:
+            p = T[l.space] + R[l.space] @ (g0 + o - s.B[l.space][0]); p[2] = p[2] if l.floor is None or p[2] > l.floor * 1.6 else l.floor + max(0, p[2] - l.floor * .4) / 1.2 * .6 if p[2] > l.floor * .4 else l.floor; return g0, p
         return g0, g0 + o
     def solve(s, n, l, c, R, T, A):
-        J = [s.B[b][0] for b in l.c]; up = s.B[l.c[0]][1]; Rp = R[up]; g0, g = s.goal(n, l, c, R, T); F = turn(c.get(n + '.turn', (0, 0, 0))); F = (R[l.space] if l.space else np.eye(3)) @ F; e = g + F @ (J[-1] - g0); rest = J[-1] - J[0]; now = e - A
+        J = [s.B[b][0] for b in l.c]; up = s.B[l.c[0]][1]; Rp = R[up]; g0, g = s.goal(n, l, c, R, T); F = turn(c.get(n + '.turn', (0, 0, 0))); F = (R[l.space] if l.space else np.eye(3)) @ F; e = g + F @ (J[-1] - g0)
+        if l.lock:
+            b, at, Q = l.lock; fr = min(1, max(0, float(np.ravel(c.get(n + '.free', 0.))[0]))); q = T[b] + R[b] @ (at - s.B[b][0]); G = R[b] @ Q; e = q + (e - q) * fr; F = part(F @ G.T, fr) @ G
+        rest = J[-1] - J[0]; now = e - A
         if len(l.c) == 4:
             full = sum(np.linalg.norm(b - a) for a, b in zip(J, J[1:])); sw = between(rest, now); k = max(-.4, min(1, (np.linalg.norm(rest) - np.linalg.norm(now)) / np.linalg.norm(rest))); side = unit(np.cross(J[2] - J[1], J[1] - J[0])); sg = 1 if (axis(side, .3) @ (J[2] - J[3]) - (J[2] - J[3])) @ (J[0] - J[3]) < 0 else -1; C = part(sw, l.follow) @ axis(side, radians(l.fold) * k * sg) @ part(turn(c.get(n + '.shin', (0, 0, 0))), 1.); C = part(F, .5) @ C; hk = e + C @ (J[2] - J[3])
         else: C, hk = F, e
@@ -64,7 +73,7 @@ class Rig:
         # keys: control -> {time: value}. What is not named keeps the stance; what is starts and ends in it unless told otherwise.
         base = {**s.stance, **(base or {})}; n = max(2, round(length * FPS) + 1); ts = np.linspace(0, length, n); C = {}; start, end = {**base, **(start or {})}, {**base, **(end or {})}
         for k in set(start) | set(end) | set(keys or {}):
-            q = {float(t): np.atleast_1d(np.asarray(v, float)) for t, v in (keys or {}).get(k, {}).items()}; z = np.zeros(1 if k.endswith('.pole') else 3)
+            q = {float(t): np.atleast_1d(np.asarray(v, float)) for t, v in (keys or {}).get(k, {}).items()}; z = np.zeros(1 if k.endswith(('.pole', '.free')) else 3)
             if loop and q: q.setdefault(0., q.get(float(length), np.asarray(base.get(k, z), float))); q[float(length)] = q[0.]
             q.setdefault(0., np.atleast_1d(np.asarray(start.get(k, z), float))[:len(z)])
             if k not in hold: q.setdefault(float(length), np.atleast_1d(np.asarray(end.get(k, z), float))[:len(z)])
@@ -73,7 +82,7 @@ class Rig:
             else: C[k] = PchipInterpolator(t, y, axis=0)(np.clip(ts, t[0], t[-1])) if len(t) > 1 else np.repeat(y, n, 0)
         F = []
         for i, t in enumerate(ts):
-            c = {k: x[i] for k, x in C.items()}
+            c = {k: x[i] * s.gain.get(k, 1.) for k, x in C.items()}
             if layer:
                 for k, x in layer(t / length if loop else t).items(): c[k] = np.asarray(c.get(k, 0.)) + np.asarray(x, float)
             F.append(s.pose(c))
