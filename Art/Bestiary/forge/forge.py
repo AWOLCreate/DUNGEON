@@ -30,6 +30,8 @@ def lerp(a, b, t): return np.asarray(a) + (np.asarray(b) - np.asarray(a)) * t
 def other(name):
     # The same bone on the other side.
     if name is None: return None
+    import re
+    if re.search(r'[LR]\d$', name): return name[:-2] + ('R' if name[-2] == 'L' else 'L') + name[-1]
     return name[:-1] + 'R' if name.endswith('L') else name[:-1] + 'L' if name.endswith('R') and len(name) > 1 and not name.endswith('Rider') else name.replace('L_', 'R_') if 'L_' in name else name
 
 
@@ -49,6 +51,9 @@ class Sculpt:
     # Shapes added and cut in order, each group joined softly to what is there. Every added shape says which bone it belongs to.
     def __init__(s, k=.02): s.k = k; s.P, s.G, s.B, s.M = [], [], [], []
     def copy(s): c = Sculpt(s.k); c.P, c.G, c.B, c.M = list(s.P), list(s.G), list(s.B), list(s.M); return c
+    def scaled(s, z):
+        # The same thing larger.
+        c = Sculpt(s.k * z); c.B, c.M = list(s.B), list(s.M); c.P = [{**q, **{k: np.asarray(q[k], float) * z for k in ('a', 'b', 'r') if k in q}, **{k: q[k] * z for k in ('wa', 'ta', 'wb', 'tb') if k in q}} for q in s.P]; c.G = [(o, f, n, k * z, d * z, np.where(abs(lo) < 1e8, lo * z, lo), np.where(abs(hi) < 1e8, hi * z, hi)) for o, f, n, k, d, lo, hi in s.G]; return c
     def _put(s, prims, bone, k, op, deep, sym):
         for m in ((1, -1) if sym else (1,)):
             lo, hi = np.full(3, 1e9), np.full(3, -1e9); first = len(s.P)
@@ -85,6 +90,10 @@ class Sculpt:
         # A crease pressed in (deep > 0) or a ridge raised along the surface, w wide.
         q = [(*p[:3], 5e-4) for p in pts]; return s.limb(None, q, w, n=n or max(3, 5 * len(q)), sym=sym, op=3, deep=deep)
     def pack(s):
+        n = (len(s.P), len(s.G)); c = s.__dict__.get('_kept')
+        if c is None or c[0] != n: c = s._kept = (n, s._pack())
+        return c[1]
+    def _pack(s):
         P = np.zeros(len(s.P), PRIM); G = np.zeros(len(s.G), GROUP)
         for i, q in enumerate(s.P):
             for k, x in q.items(): P[i][k] = x
@@ -232,7 +241,7 @@ class Beast:
         for p in s.pieces: A.add_mesh(p.v * p.dense, p.f.astype(np.uint32), p.n)
         co = xatlas.ChartOptions(); co.max_iterations = 1; co.normal_deviation_weight = 1.2; co.max_cost = 4.; po = xatlas.PackOptions(); po.padding = 5; po.bilinear = True; po.resolution = s.size; po.bruteForce = False
         lo, hi = 30., 6000.; area = sum(float(np.linalg.norm(np.cross(p.v[p.f[:, 1]] - p.v[p.f[:, 0]], p.v[p.f[:, 2]] - p.v[p.f[:, 0]]), axis=1).sum() / 2) * p.dense ** 2 for p in s.pieces); po.texels_per_unit = sqrt(s.size ** 2 * .60 / area)
-        for t in range(7):
+        for t in range(30):
             A.generate(co, po) if t == 0 else A.generate(co, po)
             if A.atlas_count <= 1 and max(A.width, A.height) <= s.size: break
             po.texels_per_unit *= .93

@@ -6,12 +6,12 @@ class Biped:
     # arms, legs: their own scale against the goblin's, where the build is not a goblin's.
     # dip: how far the weapon tips down at the end of an overhead. dead: what is different about how it lies.
     # k: size against the goblin. crouch: how far it sinks into its stance. stoop: how it hangs forward. loose: how much it sways. shield: the left arm carries one.
-    def __init__(s, B, strikes, speed, k=1., crouch=.05, stoop=0., loose=1., shield=False, springs=(), grips=None, guard=None, idle=None, heavy=1., step=.10, wide=.02, dip=-4., dead=None, arms=None, legs=None, lock=None, reach=1.):
+    def __init__(s, B, strikes, speed, k=1., crouch=.05, stoop=0., loose=1., shield=False, springs=(), grips=None, guard=None, idle=None, heavy=1., step=.10, wide=.02, dip=-4., dead=None, arms=None, legs=None, lock=None, reach=1., floor=.085):
         # lock: the left hand on the right's weapon. reach: how wide the horizontal blows are drawn.
         s.reach = reach
         s.dip, s.dead = dip, dead
         s.B, s.S, s.k, s.loose, s.shield, s.heavy, s.speed = B, strikes, k, loose, shield, heavy, speed; limbs = {}
-        for q in 'LR': limbs['Hand' + q] = Limb('Arm' + q, 'Elbow' + q, 'Palm' + q, space='Chest', floor=.085 * k, lock=lock if q == 'L' else None); limbs['Foot' + q] = Limb('Thigh' + q, 'Shin' + q, 'Foot' + q, grip=(B['Toe' + q][0][0], B['Toe' + q][0][1], 0), toe='Toe' + q)
+        for q in 'LR': limbs['Hand' + q] = Limb('Arm' + q, 'Elbow' + q, 'Palm' + q, space='Chest', floor=floor * k, lock=lock if q == 'L' else None); limbs['Foot' + q] = Limb('Thigh' + q, 'Shin' + q, 'Foot' + q, grip=(B['Toe' + q][0][0], B['Toe' + q][0][1], 0), toe='Toe' + q)
         o = lambda *a: tuple(V(*a) * k); s.o = o
         s.st = {'Body': o(0, 0, -crouch), 'Hip': (4 + stoop * .4, -12, 0), 'Chest': (6 + stoop * .6, -6, 0), 'Neck': (0, 8, 0), 'Head': (-8 - stoop, 10, 0), 'Jaw': (4, 0, 0), 'HandR': o(.045, -.10, .17), 'HandR.turn': (-14, 8, 0), 'HandL': o(-.03, -.11, .16), 'HandL.turn': (-30, 0, 0), 'FootL': o(wide, -step, 0), 'FootR': o(-wide, step * .9, 0), 'FootR.turn': (0, -24, 0), 'FootL.turn': (0, 6, 0)}
         s.st.update(guard or {}); s.rest = {'Body': o(0, 0, -crouch * .25), 'Hip': (0, 0, 0), 'Chest': (2 + stoop * .5, 0, 0), 'Neck': (0, 0, 0), 'Head': (-2 - stoop * .5, 0, 0), 'Jaw': (2, 0, 0), 'HandR': (0, 0, 0), 'HandR.turn': (22, 0, 0), 'HandL': (0, 0, 0), 'HandL.turn': (0, 0, 0), 'FootL': (0, 0, 0), 'FootR': (0, 0, 0), 'FootR.turn': (0, -8, 0), 'FootL.turn': (0, 8, 0)}; s.rest.update(idle or {}); s.R = Rig(B, limbs, springs, 'Hip', s.st, {'HandL': (arms or k) / k, 'HandR': (arms or k) / k, 'Body': (legs or k) / k, 'FootL': (legs or k) / k, 'FootR': (legs or k) / k}); s.C = s.R.clip
