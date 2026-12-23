@@ -2579,7 +2579,7 @@
     "after": "CrossL",
     "on": "any",
     "next": "Reverse",
-    "at": 1.135,
+    "at": 1.168,
     "beat": 0.44,
     "weight": 1.4,
     "clip": "CrossL_Reverse"
@@ -2588,7 +2588,7 @@
     "after": "CrossL",
     "on": "any",
     "next": "Reverse",
-    "at": 1.135,
+    "at": 1.168,
     "beat": 0.8,
     "weight": 0.7,
     "clip": "CrossL_held_Reverse"
@@ -2597,7 +2597,7 @@
     "after": "CrossL",
     "on": "miss",
     "next": "Thrust",
-    "at": 1.135,
+    "at": 1.168,
     "beat": 0.6,
     "weight": 1.0,
     "clip": "CrossL_miss_Thrust"

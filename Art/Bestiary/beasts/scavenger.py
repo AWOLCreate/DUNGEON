@@ -169,7 +169,7 @@ STRIKES = dict(
     Whirl=dict(socket='Tip', damage=11, reach=1.35, time=(.34, .34, .46), cooldown=1.8, radius=.22, weight=1., stagger=.5, push=.8, clash=.9, flank=True, note='spins on whoever got behind it'))
 def rig():
     sp = [('EarL', J('EarTipL'), 520, 20, .015, .5), ('EarR', J('EarTipR'), 520, 20, .015, .5), ('EarTipL', (.300, .005, 1.135), 300, 12, .02, .8), ('EarTipR', (-.300, .005, 1.135), 300, 12, .02, .8), ('Sack', (.03, .24, .72), 190, 9, .0, .45), ('Scarf', (.07, -.12, .70), 120, 8, .0, .8), ('ClothF', (0, -.10, .32), 150, 9, .0, .75), ('ClothB', (0, .15, .32), 130, 8, .0, .75)]
-    b = Biped(B, STRIKES, 3.5, 1., .055, 4, 1.25, springs=sp).common(); b.swing(); b.reverse(); b.overhead(); b.thrust('Jab', .12); b.swing('Ankles', .9, 1., .08); b.leap(); b.kick(); b.whirl(); return b.R
+    b = Biped(B, STRIKES, 3.5, 1., .055, 4, 1.25, springs=sp, haft=dict(R=(HR.hold, HAFT))).common(); b.swing(); b.reverse(); b.overhead(); b.thrust('Jab', .12); b.swing('Ankles', .9, 1., .08); b.leap(); b.kick(); b.whirl(); return b.R
 
 
 TINT = dict(jerkin=(.8, .7, .6), red=(1.5, .5, .5)); STAGE = dict(eye=(-2.2, -3, 1.2), at=(0, -.05, .66), wide=2.1)

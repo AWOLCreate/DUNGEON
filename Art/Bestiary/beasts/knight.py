@@ -152,7 +152,7 @@ STRIKES = dict(
 def rig():
     k = 1.25; o = lambda *a: tuple(V(*a)); sp = [('ClothF', (0, -.18, .55), 110, 8, 0, .7), ('ClothB', (0, .19, .52), 100, 8, 0, .7), ('Cloak', J('Cloak2'), 80, 7, 0, .5), ('Cloak2', (0, .32, .42), 60, 6, 0, .7)]
     gd = {'HandR': (.150, -.130, .245), 'HandR.turn': (-34, 16, 0), 'Hip': (4, -20, 0), 'Chest': (4, -12, 0), 'Neck': (0, 14, 0), 'Head': (0, 16, 0)}; idle = {'HandR': (.330, -.150, .225), 'HandR.turn': (118, 0, 8), 'Head': (6, 0, 0), 'Chest': (3, 0, 0), 'FootL': (.03, 0, 0), 'FootR': (-.03, 0, 0)}
-    b = Biped(B, STRIKES, 2.9, k, .04, 0, .55, springs=sp, arms=1.12, legs=1.78, heavy=1.4, dip=0, step=.12, wide=.04, guard=gd, idle=idle, lock=('PalmR', LAT, LQ), dead={'Body': (.06, -.17, -.45), 'Hip': (80, 6, 6), 'HandL.free': (1,), 'HandR': (-.10, .02, .42)}).common()
+    b = Biped(B, STRIKES, 2.9, k, .04, 0, .55, springs=sp, haft=dict(R=(HR.hold, HR.a), L=(HL.hold, HL.a)), arms=1.12, legs=1.78, heavy=1.4, dip=0, step=.12, wide=.04, guard=gd, idle=idle, lock=('PalmR', LAT, LQ), dead={'Body': (.06, -.17, -.45), 'Hip': (80, 6, 6), 'HandL.free': (1,), 'HandR': (-.10, .02, .42)}).common()
     b.swing(big=.9); b.reverse(big=.9); b.overhead(); b.thrust(step=.24); b.swing('Reap', .85, .8); b.leap('Judgement', .16); b.kick('Boot', .34); b.whirl(); return b.R
 STAGE = dict(eye=(-2.2, -3, 1.5), at=(0, -.1, 1.0), wide=3.3)
 SHOTS = [((-2.2, -3, 1.7), (0, -.02, .97), 2.35), ((-4, -.01, 1.1), (0, 0, .97), 2.35), ((0, -4, 1.1), (0, 0, .97), 2.35), ((1.7, -3, 1.9), (0, -.05, 1.62), .75), ((2.2, 3, 1.9), (0, 0, .97), 2.35), ((2.4, -2.6, 1.2), (.05, -.05, 1.12), 1.0)]

@@ -159,6 +159,6 @@ STRIKES = dict(
     Whirl=dict(socket='Tip', damage=10, reach=1.75, time=(.38, .36, .50), cooldown=2., radius=.2, weight=1., stagger=.5, push=.8, clash=1., flank=True))
 def rig():
     sp = [('ClothF', (0, -.10, .60), 120, 7, 0, .75), ('ClothB', (0, .16, .58), 110, 7, 0, .75), ('Shroud', (0, .16, 1.05), 110, 7, 0, .7), ('Jaw', J('Jaw') + V(0, -.07, -.08), 420, 11, .02, .5)]
-    b = Biped(B, STRIKES, 3.1, 1.15, .045, 5, 1.5, springs=sp, arms=1.12, legs=1.65, dip=-2, dead={'Body': tuple(V(.05, -.14, -.425) * 1.15), 'Hip': (78, 6, 10)}, idle={'Neck': (4, 0, 0), 'Head': (-2, 0, 7), 'HandR.turn': (52, 0, 0)}).common(); b.swing(); b.reverse(); b.overhead(); b.thrust(); b.swing('Reap', .9, .9); b.leap('Lurch', .22); b.whirl(); return b.R
+    b = Biped(B, STRIKES, 3.1, 1.15, .045, 5, 1.5, springs=sp, haft=dict(R=(HR.hold, HAFT)), arms=1.12, legs=1.65, dip=-2, dead={'Body': tuple(V(.05, -.14, -.425) * 1.15), 'Hip': (78, 6, 10)}, idle={'Neck': (4, 0, 0), 'Head': (-2, 0, 7), 'HandR.turn': (52, 0, 0)}).common(); b.swing(); b.reverse(); b.overhead(); b.thrust(); b.swing('Reap', .9, .9); b.leap('Lurch', .22); b.whirl(); return b.R
 STAGE = dict(eye=(-2.2, -3, 1.4), at=(0, -.05, .88), wide=2.7)
 SHOTS = [((-2.2, -3, 1.6), (0, -.02, .86), 2.05), ((-4, -.01, 1.0), (0, 0, .86), 2.05), ((0, -4, 1.0), (0, 0, .86), 2.05), ((-1.3, -3, 1.7), (0, -.05, 1.50), .55), ((2.2, 3, 1.8), (0, 0, .86), 2.05), ((2.6, -2.2, 1.4), (.02, -.05, 1.15), .85)]
