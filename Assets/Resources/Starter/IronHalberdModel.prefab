@@ -190,7 +190,7 @@ LODGroup:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 8591428211654535319}
   serializedVersion: 3
-  m_LocalReferencePoint: {x: 0.03033841, y: 0.5255, z: -0.02270297}
+  m_LocalReferencePoint: {x: 0.03033841, y: 0.5255, z: -0.02243894}
   m_Size: 2.351
   m_FadeMode: 0
   m_AnimateCrossFading: 0

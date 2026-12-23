@@ -36,7 +36,7 @@ def glaive(w):
     w.add(eye(-.612, -.560, (.0230, .0225), (.0230, .0225), 'iron', p=2.1, soft=.003), pyramid((0, -.609, 0), (0, -1, 0), .0165, .024, 'iron', up=(1, 0, 0), flat=.08))
 
 
-@arm('IronHalberd', {'steel': st.steel(tone=.50, rough=.38, scale=.50, hammer=1.1e-4, rust=.14, pits=.5, edge=.0135, grind=(120, 900, 120), art=cut(Mark(guild, (-.262, 1.395), .0150))), 'iron': IRON, 'wood': ASH, 'leather': BROWN}, near=(1.12, 1.71), far=(-.66, -.25))
+@arm('IronHalberd', {'steel': st.steel(tone=.46, rough=.45, scale=.22, hammer=1.1e-4, rust=.14, pits=.5, edge=.0135, grind=(120, 900, 120), art=cut(Mark(guild, (-.262, 1.395), .0150))), 'iron': IRON, 'wood': ASH, 'leather': BROWN}, near=(1.12, 1.71), far=(-.66, -.25))
 def halberd(w):
     """The gate guard's weapon, three tools in one: a slanted axe blade pierced with a cross, a hooked beak to drag riders down, and a long stiff spike."""
     w.add(axe([(-.016, 1.330), (-.016, 1.400), (-.016, 1.470)], [(-.290, 1.225), (-.352, 1.315), (-.388, 1.415), (-.400, 1.515)], [(-.016, 1.330), (-.090, 1.330), (-.200, 1.290), (-.290, 1.225)], [(-.016, 1.470), (-.095, 1.452), (-.200, 1.450), (-.310, 1.477), (-.400, 1.515)], (.0145, .0034), 'steel', bevel=.0130, soft=.004, m=54, k=30, cheek=2.2))

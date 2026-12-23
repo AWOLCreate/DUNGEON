@@ -72,7 +72,13 @@ def archmage(w):
 from arms.polearms import socket
 
 
-@arm('Greatstaff', {'wood': st.wood('bog', worn=.7), 'iron': st.steel(tone=.36, hue='b2aea8', dark='171615', rough=.48, scale=.85, hammer=1.3e-4, rust=.16, pits=.5, edge=0), 'crystal': st.gem('58b8a8', '08262a', light='52e0c4', power=.9), 'leather': st.leather('3a2a20', '120b07', '6e5440'), 'chain': IRON}, near=(1.52, 1.93), far=(-.67, -.22))
+def rooted(g, y0=1.690, fall=.050):
+    """A crystal lit from its bed: strong at the root, gone at the point, its own edges catching the last of it."""
+    def go(d): o = g(d); y = d['P'][:, 1]; e = step(d['cv'], .22, .62); up = np.exp(-np.clip(y - y0, 0, 1) / fall); o['glow'] = lin('52e0c4')[None] * (up * (.34 + .30 * np.clip(o['glow'].max(1), 0, 1)) + .30 * e * (.25 + up))[:, None]; o['col'] = mix(o['col'], lin('c8fff2'), .7 * e); return o
+    return go
+
+
+@arm('Greatstaff', {'wood': st.wood('bog', worn=.7), 'iron': st.steel(tone=.36, hue='b2aea8', dark='171615', rough=.48, scale=.85, hammer=1.3e-4, rust=.16, pits=.5, edge=0), 'crystal': rooted(st.gem('3f9c8e', '04181c', light='52e0c4', power=1.)), 'leather': st.leather('3a2a20', '120b07', '6e5440'), 'chain': IRON}, near=(1.52, 1.93), far=(-.67, -.22))
 def greatstaff(w):
     """Ironbound: a beam of bog oak too heavy to lift one-handed, strapped and banded in black iron, crowned by raw sea-green crystal bursting from a four-horned iron crown."""
     r = by((-.62, .0345), (-.3, .0335), (0, .0322), (.12, .0325), (.8, .0330), (1.45, .0350), (1.66, .0370)); w.add(haft(-.610, 1.665, r, 'wood', sz=1., seed=95, knots=5, m=170, wander=.0015, facets=6, n=48, under=[(-.330, -.180), (-.090, .100)]))
@@ -80,7 +86,7 @@ def greatstaff(w):
     for f in (1, -1): w.add(*langets(1.190, 1.600, .0340, .0130, 'iron', sides=(f,), rivets=(1.250, 1.330, 1.400, 1.530), r=.040, th=.0024, rr=.0054))
     c = 1.690
     for k in range(4):
-        a = k * TAU / 4 + pi / 4; w.add(tube(np.array([(q[0] * cos(a), q[1], q[0] * sin(a)) for q in spline([(.034, 1.612), (.052, 1.660), (.074, 1.710), (.084, 1.760), (.076, 1.810), (.062, 1.848)], 50)]), pw(np.linspace(0, 1, 50), (0, .0125), (.3, .0115), (.7, .0085), (1, .0012)), 'iron', n=14, p=3., up=(0, 1, .1), name='horn')); w.add(tube(np.array([(q[0] * cos(a), q[1], q[0] * sin(a)) for q in spline([(.070, 1.700), (.090, 1.690), (.098, 1.664), (.092, 1.640)], 24)]), np.linspace(.0062, .0010, 24), 'iron', n=10, up=(0, 1, .1), name='barb'))
+        a = k * TAU / 4 + pi / 4; w.add(tube(np.array([(q[0] * cos(a), q[1], q[0] * sin(a)) for q in spline([(.034, 1.612), (.052, 1.660), (.074, 1.710), (.084, 1.760), (.076, 1.810), (.062, 1.848)], 50)]), pw(np.linspace(0, 1, 50), (0, .0040), (.10, .0100), (.22, .0122), (.4, .0112), (.7, .0085), (1, .0012)), 'iron', n=14, p=3., up=(0, 1, .1), name='horn')); w.add(tube(np.array([(q[0] * cos(a), q[1], q[0] * sin(a)) for q in spline([(.070, 1.700), (.090, 1.690), (.098, 1.664), (.092, 1.640)], 24)]), np.linspace(.0062, .0010, 24), 'iron', n=10, up=(0, 1, .1), name='barb'))
     w.add(torus((0, 1.722, 0), .0770, .0056, 'iron', n=72, m=12, flat=1.5, p=4)); w.add(lathe(round_corners([(.036, 1.640), (.047, 1.652), (.052, 1.668), (.040, 1.684), (0, 1.690)], [0, .003, .004, .004, 0], 4), 'iron', n=48, name='bed'))
     w.add(shard((0, 1.672, 0), (.03, 1, .02), .0310, .234, 'crystal', seed=2, point=.30)); [w.add(shard((.022 * cos(a), 1.676, .022 * sin(a)), (cos(a) * l, 1, sin(a) * l), q, h, 'crystal', seed=40 + i)) for i, (a, l, q, h) in enumerate(((.3, .42, .0190, .150), (1.5, .55, .0165, .115), (2.7, .38, .0200, .165), (3.9, .60, .0160, .108), (5.1, .45, .0180, .135), (.95, .85, .0110, .080), (3.3, .9, .0115, .078), (5.7, .8, .0105, .072)))]
     for a, b in ((-.330, -.180), (-.088, .098)): w.add(strap_wrap(a, b, lambda v: r(v) + .0004, 'leather', pitch=.0260, lift=.0017, n=44)); [w.add(eye(q - .008, q + .008, float(r(q)) + .0032, float(r(q)) + .0032, 'iron', p=2., soft=.003, name='band')) for q in (a, b)]

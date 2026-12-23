@@ -25,6 +25,16 @@ def thin(P, axis, tol, keep=(), wrap=False):
     return np.array(out)
 
 
+def flat_axes(Q, a, b):
+    """The two directions a flat chart is drawn along. They were given for the part as it was built: one turned since is drawn in its own plane, or it would be squeezed."""
+    a, b = np.asarray(a, float), np.asarray(b, float); X = Q.reshape(-1, 3); X = X - X.mean(0); _, sv, vt = np.linalg.svd(X, full_matrices=False)
+    if sv[2] > .35 * sv[1]: return a, b
+    n = vt[2]; a2, b2 = a - n * (n @ a), b - n * (n @ b); la, lb = np.linalg.norm(a2), np.linalg.norm(b2)
+    if min(la, lb) > .94: return a, b
+    if lb >= la: b2 = b2 / lb; c = np.cross(b2, n); return (c if c @ a >= 0 else -c), b2
+    a2 = a2 / la; c = np.cross(n, a2); return a2, (c if c @ b >= 0 else -c)
+
+
 class Weapon:
     def __init__(s, name, size=2048, about=''):
         s.name, s.size, s.about, s.parts, s.seed = name, size, about, [], sum(map(ord, name)) % 997
@@ -50,7 +60,7 @@ class Weapon:
                         cu = cu / np.maximum(tot, 1e-9) * tot.mean(); w = np.full_like(tot, tot.mean())
                     dv = np.linalg.norm(np.diff(Q, axis=0), axis=2); dv = dv.max(1) if how == 'even' else np.where(du[:-1].sum(1) + du[1:].sum(1) > 0, dv.mean(1), dv.max(1)); v = np.r_[0, np.cumsum(dv)]; uv = np.stack([cu - w / 2, np.repeat(v[:, None], len(cols), 1)], 2)
                 else:
-                    uv = np.stack([Q @ np.asarray(how[0], float), Q @ np.asarray(how[1], float)], 2)
+                    h = flat_axes(Q, how[0], how[1]); uv = np.stack([Q @ h[0], Q @ h[1]], 2)
                     if len(how) > 2:        # the thickness, folded out beside the face it borders (which of the two ends it is on depends on the way round)
                         for e, i1, i2 in ((-1, -2, -3), (0, 1, 2)):
                             thick = np.linalg.norm(Q[:, e] - Q[:, i1], axis=1); flat_ = np.linalg.norm(uv[:, e] - uv[:, i1], axis=1)

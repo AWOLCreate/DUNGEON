@@ -151,10 +151,10 @@ def tower(w):
 
 def mirror(d):
     """Rock crystal ground flat and silvered behind: a cold, almost clean reflection, with ghosts of light under the surface."""
-    P = d['P']; f = fbm(P + d['seed'], 40, 5, .6); g = fbm(P, 300, 3, .6); sc = step(np.abs(fbm(P * st.S(1, .15, 1), 180, 3, .6)), .010, .010); k = step(np.abs(fbm(P, 24, 4, .55)), .035, .035); n = len(P); return dict(col=mix(mix(lin('a9b6be'), lin('e2e8ea'), np.clip(.5 + .8 * f, 0, 1)), lin('5b7686'), .22 * k), rough=np.clip(.055 + .03 * f + .10 * sc + .05 * k, .03, 1), metal=np.full(n, .92, np.float32), H=-1.5e-5 * sc, glow=lin('8fd0ff')[None] * (.05 * k)[:, None])
+    P = d['P']; f = fbm(P + d['seed'], 40, 5, .6); g = fbm(P, 300, 3, .6); sc = step(np.abs(fbm(P * st.S(1, .15, 1), 180, 3, .6)), .010, .010); k = step(np.abs(fbm(P, 24, 4, .55)), .035, .035); n = len(P); return dict(col=mix(mix(lin('b9bbbc'), lin('e4e5e5'), np.clip(.5 + .8 * f, 0, 1)), lin('6d7276'), .10 * k), rough=np.clip(.055 + .03 * f + .10 * sc + .05 * k, .03, 1), metal=np.full(n, .98, np.float32), H=-1.5e-5 * sc, glow=lin('8fd0ff')[None] * (.10 * step(.75 - d['ao'], 0, .35))[:, None])
 
 
-@arm('MirroredBuckler', {'mirror': mirror, 'iron': st.steel(tone=.40, hue='b4b0ac', dark='181716', rough=.40, scale=.7, hammer=6e-5, rust=.08, pits=.3, edge=0), 'silver': st.gilt('silver', tarnish=.6), 'stone': st.gem('6aa8d8', '10263c', light='86ccff', power=.55), 'leather': BROWN, 'back': st.steel(tone=.20, hue='aaa49c', dark='121110', rough=.60, scale=.7, hammer=2.2e-4, rust=.20, pits=.5, edge=0)}, near=(-.165, .165), far=(-.165, .165))
+@arm('MirroredBuckler', {'mirror': mirror, 'iron': st.steel(tone=.40, hue='b4b0ac', dark='181716', rough=.40, scale=.7, hammer=6e-5, rust=.08, pits=.3, edge=0), 'silver': st.gilt('silver', tarnish=.6), 'stone': st.gem('6aa8d8', '10263c', light='86ccff', power=.55), 'leather': BROWN, 'back': st.steel(tone=.20, hue='aaa49c', dark='121110', rough=.60, scale=.7, hammer=2.2e-4, rust=.0, pits=.5, edge=0)}, near=(-.165, .165), far=(-.165, .165))
 def buckler(w):
     """Rare. An iron dish faced with one great crystal, ground to twenty-four planes like a rose and silvered from behind. What looks into it is looked back at."""
     zb = lambda r: .0470 - .75 * r * r; R = .1500

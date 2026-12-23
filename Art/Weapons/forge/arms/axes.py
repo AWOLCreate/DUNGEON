@@ -3,7 +3,7 @@ from arms.kit import *
 AXE = st.steel(tone=.60, rough=.38, scale=.45, hammer=9e-5, rust=.16, pits=.5, edge=.0135, grind=(900, 90, 900))
 
 
-@arm('IronBattleaxe', {'bit': st.steel(tone=.50, rough=.40, scale=.45, hammer=9e-5, rust=.12, pits=.5, edge=.0165, grind=(90, 900, 90), art=cut(Mark(guild, (-.105, .842), .0115))), 'iron': IRON, 'wood': ASH, 'leather': BROWN, 'cord': st.cord('5a4a34')}, near=(.62, 1.03), far=(-.34, .10))
+@arm('IronBattleaxe', {'bit': st.steel(tone=.47, rough=.45, scale=.20, hammer=9e-5, rust=.12, pits=.5, edge=.0165, grind=(90, 900, 90), art=cut(Mark(guild, (-.105, .842), .0115))), 'iron': IRON, 'wood': ASH, 'leather': BROWN, 'cord': st.cord('5a4a34')}, near=(.62, 1.03), far=(-.34, .10))
 def battleaxe(w):
     """The guild's war axe: one broad crescent bit cut away under a hooked heel, a square hammer poll behind, straps riveted down the haft."""
     w.add(axe([(-.018, .775), (-.018, .835), (-.018, .895)], [(-.205, .640), (-.262, .745), (-.280, .850), (-.262, .945), (-.215, 1.012)], [(-.018, .775), (-.080, .780), (-.140, .745), (-.180, .690), (-.205, .640)], [(-.018, .895), (-.080, .900), (-.140, .930), (-.185, .975), (-.215, 1.012)], (.0230, .0042), 'bit', bevel=.017, cheek=2.0))
@@ -14,7 +14,7 @@ def battleaxe(w):
     w.add(eye(-.330, -.285, (.0395, .0385), (.0350, .0340), 'iron', p=2.2, soft=.005)); w.add(place(lathe(round_corners([(0, .014), (.020, .012), (.030, .004), (.031, 0), (0, 0)], [0, .004, .003, 0, 0]), 'iron', n=36, sz=.88), rot((1, 0, 0), 180), (0, -.329, 0))); w.add(place(lathe(round_corners([(0, .010), (.016, .009), (.024, .002), (.025, 0), (0, 0)], [0, .003, .003, 0, 0]), 'iron', n=32, sz=.88, name='wedge'), None, (0, .953, 0)))
 
 
-@arm('IronGreataxe', {'bit': st.steel(tone=.40, rough=.44, scale=.50, hammer=1.5e-4, rust=.16, pits=.65, edge=.0205, grind=(80, 700, 80), art=cut(Mark(guild, (-.120, .985), .0130), Mark(guild, (.115, .985), .0130))), 'iron': BLACK, 'wood': st.wood('oak', worn=.6), 'leather': DARKL, 'rope': st.cord('6a583c', '20170d', twist=700)}, near=(.74, 1.20), far=(-.46, .06))
+@arm('IronGreataxe', {'bit': st.steel(tone=.38, rough=.48, scale=.24, hammer=1.5e-4, rust=.16, pits=.65, edge=.0205, grind=(80, 700, 80), art=cut(Mark(guild, (-.120, .985), .0130), Mark(guild, (.115, .985), .0130))), 'iron': BLACK, 'wood': st.wood('oak', worn=.6), 'leather': DARKL, 'rope': st.cord('6a583c', '20170d', twist=700)}, near=(.74, 1.20), far=(-.46, .06))
 def greataxe(w):
     """All weight: two unequal crescents on a bolted iron barrel, the forward one larger and notched by use, a spear-point above and a haft like a fence post."""
     B = [(-.225, .790), (-.290, .880), (-.312, .985), (-.292, 1.085), (-.235, 1.165)]; w.add(axe([(-.030, .910), (-.030, .985), (-.030, 1.060)], B, [(-.030, .910), (-.095, .905), (-.155, .880), (-.200, .840), (-.225, .790)], [(-.030, 1.060), (-.095, 1.066), (-.155, 1.090), (-.205, 1.130), (-.235, 1.165)], (.0290, .0058), 'bit', bevel=.021, cheek=2.0, soft=.008))
@@ -35,7 +35,7 @@ def knots(line):
     line([(-.86, -1.0), (-.86, 1.0)], .06); line([(.86, -1.0), (.86, 1.0)], .06)
 
 
-@arm('Battleaxe', {'bit': st.steel(tone=.58, rough=.33, scale=.38, hammer=4e-5, rust=.05, pits=.3, edge=.0145, grind=(90, 1000, 90), art=inlay(Mark(knots, (-.078, .903), .027, 0, 1.15, w=.06), colour='c8c2b4', deep=1.2e-4)), 'iron': st.steel(tone=.42, hue='b0aeaa', rough=.38, scale=.7, rust=.08, pits=.3, edge=0), 'wood': st.wood('walnut', worn=.7), 'silver': st.gilt('silver'), 'leather': st.leather('4a3222', '170d07', '84603e'), 'bone': st.bone(polish=.6)}, near=(.66, 1.04), far=(-.29, .10))
+@arm('Battleaxe', {'bit': st.steel(tone=.52, rough=.41, scale=.16, hammer=4e-5, rust=.05, pits=.3, edge=.0145, grind=(90, 1000, 90), art=inlay(Mark(knots, (-.078, .903), .027, 0, 1.15, w=.06), colour='c8c2b4', deep=1.2e-4)), 'iron': st.steel(tone=.42, hue='b0aeaa', rough=.38, scale=.7, rust=.08, pits=.3, edge=0), 'wood': st.wood('walnut', worn=.7), 'silver': st.gilt('silver'), 'leather': st.leather('4a3222', '170d07', '84603e'), 'bone': st.bone(polish=.6)}, near=(.66, 1.04), far=(-.29, .10))
 def bearded(w):
     """A raider's long axe: thin, wide-bearded bit that hooks shields, silver knotwork let into the cheek, a long dark haft with a carved bone foot."""
     w.add(axe([(-.012, .872), (-.012, .905), (-.012, .942)], [(-.226, .655), (-.254, .765), (-.266, .880), (-.260, .968), (-.238, 1.024)], [(-.012, .872), (-.050, .882), (-.096, .872), (-.138, .815), (-.164, .725), (-.190, .668), (-.226, .655)], [(-.012, .942), (-.070, .944), (-.130, .966), (-.190, .990), (-.236, 1.021)], (.0180, .0030), 'bit', bevel=.015, cheek=2.4, soft=.004, m=56, k=30))
