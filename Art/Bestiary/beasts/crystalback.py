@@ -37,7 +37,7 @@ def legs(s):
     s.limb('CalfL', [(*e, .104, .118), (*lerp(e, f, .35), .097, .118), (*lerp(e, f, .78), .084, .090), (*f, .096, .098)], .03, sym=True); s.muscle('CalfL', e + (0, .085, .0), f + (0, .045, .06), .066, .060, .3, .018, (1, 0, 0), (0, .035, .02)); s.muscle('CalfL', e + (.035, .0, -.02), lerp(e, f, .8) + (.018, 0, 0), .046, .050, .3, .016, (0, 1, 0), (.014, 0, 0)); s.limb('CalfL', [(*(lerp(e, f, .55) + (0, .062, .02)), .022), (*(f + (0, .066, .035)), .032)], .02, sym=True)
     for bn, p, z in (('FootL', c, 1.), ('HeelL', f, .95)):
         g = V(p[0], p[1], 0); s.limb(bn, [(*p, .102 * z, .104 * z), (*(g + (0, -.02, .10)), .122 * z, .126 * z), (*(g + (0, -.03, .035)), .140 * z, .140 * z)], .03, sym=True); s.ball(bn, g + (0, .035, .035), V(.105, .085, .040) * z, .025, sym=True)
-        for x, y in TOES: s.ball(bn, g + V(x * .92, y * .88, .048) * z, V(.042, .046, .046) * z, .016, sym=True)
+        for x, y in TOES: d_ = unit(V(x * 1.1, y, 0)); s.limb(bn, [(*(g + V(x * .62, y * .62, .085) * z), .046 * z, .050 * z), (*(g + V(x * .98, y * .98, .064) * z), .052 * z, .046 * z), (*(g + V(x * 1.08, y * 1.08, .034) * z), .050 * z, .032 * z)], .018, wide=V(-d_[1], d_[0], 0), sym=True); s.ball(bn, g + V(x * .55, y * .55, .022) * z, V(.050, .050, .022) * z, .014, sym=True)
         for q in (.0, .5, 1.): s.line([p + V(-.09, -.05, .07 - q * .085), p + V(0, -.10, .055 - q * .085), p + V(.09, -.04, .07 - q * .085)], .014, .006)
         for q in range(4): s.line([lerp(p, g, .1) + V(.085, -.05 + q * .04, .02), lerp(p, g, .5) + V(.10, -.055 + q * .045, .0)], .010, .004)
     for y, z, w in ((-.50, .66, .06), (-.46, .60, .05)): s.line([(.30, y - .03, z), (.42, y - .06, z - .02), (.50, y, z)], .02, .010)
@@ -111,6 +111,15 @@ def horns():
     for i in range(1, 9): p = c[i]; w = np.interp(i, [0, 9], [.115, .055]); s.line([p + V(-w, 0, .005 * (i % 3)), p + HF * w - V(0, 0, .02), p + V(w, 0, .006 * (i % 2)), p - HF * w + V(0, 0, .02), p + V(-w, 0, .005 * (i % 3))], .010, .0050 + .002 * (i % 2), sym=False)
     for x in (-.03, .02, .05): s.line([c[1] + HF * .09 + V(x, 0, 0), c[9] + HF * .05 + V(x * .6, 0, 0), c[16] + HF * .03 + V(x * .3, 0, 0)], .008, .005, sym=False)
     return s
+GL = J('Skull') + V(0, .01, -.235)
+def sac():
+    # The lit gland: a pouch of thin skin hung between the jaws, gathered in pleats at its neck, heavy at the bottom, blood vessels standing on it.
+    c = GL + V(0, -.028, -.030); s = Sculpt(.03).limb('Nape', [(*(c + V(0, .020, .070)), .098, .110), (*(c + V(0, .004, .010)), .104, .112), (*(c + V(0, -.012, -.052)), .090, .096), (*(c + V(0, -.020, -.092)), .050, .054)], .03); s.ball('Nape', c + V(.034, -.030, -.060), (.052, .050, .050), .03); s.ball('Nape', c + V(-.038, .010, -.052), (.050, .054, .046), .03)
+    at = lambda a, z: s.on([c + V(cos(a) * .15, sin(a) * .16 - .01, z)])[0][0]
+    for i in range(17): a = 2 * pi * i / 17 + .1 * sin(i * 2.3); s.line([at(a, .075), at(a + .05, .035), at(a + .10 * sin(i), -.010 - .016 * (i % 3))], .011, .0085, sym=False)
+    for i in range(9): a = 2 * pi * i / 9 + .3; s.line([at(a, .030), at(a + .16, -.012), at(a + .05, -.050), at(a + .28, -.080)], .0050, -.0038, sym=False); s.line([at(a + .16, -.012), at(a + .36, -.040), at(a + .42, -.066)], .0036, -.0026, sym=False)
+    for z in (-.022, -.056): s.line([at(a, z + .008 * sin(a * 3)) for a in np.linspace(0, 2 * pi, 15)], .012, .0045, sym=False)
+    return s
 def club():
     s = Sculpt(.015); r = np.random.default_rng(5); m = []; C_ = V(0, 1.58, .735); Q = 1.38
     for p, q in (((0, 0, .02), (.105, .165, .095)), ((.105, .03, -.005), (.105, .130, .082)), ((-.105, .03, -.005), (.105, .130, .082)), ((0, .15, -.03), (.085, .09, .070)), ((.05, -.11, .02), (.07, .08, .07)), ((-.05, -.11, .02), (.07, .08, .07))): s.ball('Club', C_ + V(*p) * Q, tuple(V(*q) * Q), .012)
@@ -121,8 +130,12 @@ def hoofs():
     m = []
     for b, z in (('FootL', 1.), ('HeelL', .95)):
         p = J(b); g = V(p[0], p[1], 0); q = []
-        for x, y in TOES: d = unit(V(x * 1.1, y, 0)); c = g + V(x, y, 0) * z; sd = V(-d[1], d[0], 0); q.append(swept([(*(c - d * .030 + V(0, 0, .058)), .046 * z, .040), (*(c + d * .010 + V(0, 0, .058)), .053 * z, .046), (*(c + d * .044 + V(0, 0, .042)), .051 * z, .038), (*(c + d * .066 + V(0, 0, .024)), .044 * z, .021), (*(c + d * .072 + V(0, 0, .014)), .024 * z, .009)], 10, sd, 9))
-        m.append(Piece('hoof', *joined(*q), MAT['nail'], b, dense=1.1))
+        for i, (x, y) in enumerate(TOES):
+            # A broad nail, bedded in the toe under a rolled quick: arched across, flat down the front, worn off level where it meets the ground.
+            d = unit(V(x * 1.1, y, 0)); sd = V(-d[1], d[0], 0); c = g + V(x, y, 0) * z * 1.12; f = unit(d + V(0, 0, .42)); A = (sd, unit(np.cross((0, 0, 1), sd)), (0, 0, 1.)); s = Sculpt(.006).ball(b, c + d * .006 * z + V(0, 0, .030), V(.054, .056, .072) * z, axes=A); s.under(c + d * .016 * z, -d, .010, 2); s.under(c + d * .050 * z + V(0, 0, .030), f, .016, 2); s.under(c + V(0, 0, .080) * z, unit(V(0, 0, 1) - d * .55), .010, 2); s.under((0, 0, .004), (0, 0, -1), .004, 2)
+            for k in range(3): u = .030 + .016 * k; s.line(list(s.on([c + d * .055 + sd * w * .05 + V(0, 0, u - abs(w) * .010) for w in (-1, -.5, 0, .5, 1)])[0]), .006, .0022, sym=False)
+            w0 = (-.020, .012, .022)[i]; s.limb(None, [(*(c + d * .060 + sd * w0 + V(0, 0, .000)), .0045), (*(c + d * .054 + sd * (w0 + .004) + V(0, 0, .030)), .0014)], .003, op=1, n=2); q.append(s)
+        for s in q: m.append(Piece.of('hoof', s.field(.0042), MAT['nail'], 420, b, dense=1.1))
     return m + [p.mirrored() for p in m]
 def teeth():
     a, b = [], []
@@ -132,7 +145,7 @@ def teeth():
 def build(size=2048, fine=.0078, layout=True):
     bd = flesh(); sh, sp = shield(); cl, cg = club(); g = bd.field(fine); ps = [Piece.of('hide', g, MAT['hide'], 15000, bd), Piece.of('slabs', slabs(bd, fine * .85), MAT['slab'], 15500, bd, least=.0005)]
     ps += [Piece.of('jaw', jaw().field(fine * .7), MAT['hide'], 1900, 'Jaw'), Piece.of('shield', sh.field(fine * .75), MAT['slab'], 3600, 'Skull', least=.002), Piece.of('horn', horns().field(fine * .7), MAT['horn'], 2600, lambda v: {'Horn': (v @ HF > J('Skull') @ HF + .335).astype(float), 'Skull': (v @ HF <= J('Skull') @ HF + .335).astype(float)}, dense=1.2), Piece.of('club', cl.field(fine * .8), MAT['slab'], 2400, 'Club'), Piece('crystal', *joined(*cg), MAT['crystal'], 'Club')]
-    ps.append(Piece('spike', *joined(*[fang(p, d, l, w, (0, 0, 0), 7) for p, d, l, w in sp]), MAT['horn'], 'Skull')); G = J('Skull') + V(0, .01, -.235); ps.append(Piece('gland', *lathe([(.108 * sin(a), -.108 * cos(a)) for a in np.linspace(0, pi, 11)], G + (0, -.028, -.030), (0, 0, 1), 20, flat=.92), MAT['gland'], 'Nape'))
+    ps.append(Piece('spike', *joined(*[fang(p, d, l, w, (0, 0, 0), 7) for p, d, l, w in sp]), MAT['horn'], 'Skull')); ps.append(Piece.of('gland', sac().field(.0055), MAT['gland'], 1700, 'Nape', dense=1.1))
     for q in (1, -1): ps.append(Piece('eye', *orb(h(q * .117, .214, .040), unit(V(q * .85, -.6, .10)), .029, 16, 10), MAT['eye'], 'Skull', dense=1.6))
     # Young crystal breaking through wherever the blocks have parted: brow, shoulders, haunches, down the tail.
     r = np.random.default_rng(23); m = {}
@@ -154,9 +167,14 @@ def hide(m):
 def hornm(m):
     P = m['P']; n, big = fbm(P * 40, 4, 2), fbm(P * 11, 3, 1); g = fbm(P * (150, 150, 26), 3, 5); tip = smooth((P - J('Skull')) @ HU, .15, .48); c = mix(srgb('3b3834'), srgb('8f8676'), np.clip(tip * .8 + n * .5 + mats.edge(m) * .5, 0, 1)); c = mix(c, srgb('16130f'), np.clip(mats.pit(m) * .8 + mats.grime(m, .4) + smooth(big, .1, .4) * .3, 0, .9)); return dict(col=c * (1 + .2 * g)[:, None], rough=np.clip(.52 - .18 * mats.edge(m) + .12 * n, .2, .9), H=.0012 * g + .0008 * n)
 def gems(m):
-    # Dark and clear at the root, lit along its edges and where it is cloudy inside.
-    P = m['P']; n, v = fbm(P * 24, 4, 2), smooth(abs(fbm(P * (30, 30, 13), 3, 4)), .06, 0); e = mats.edge(m, .05, .8); lo = np.clip(m['ao'] * 1.15 - .1, 0, 1); c = mix(srgb('0b3a44'), srgb('1f8f90'), np.clip(.25 + n * .6 + e * .6 + v * .25, 0, 1)); return dict(col=c * (.35 + .65 * lo)[:, None], rough=np.clip(.10 + .10 * n + .15 * v, .06, .5), H=.0008 * n + .0010 * v, glow=TEAL * (np.clip(.03 + n * .10 + v * .07 + e * .12, 0, .4) * lo)[:, None])
-def gland(m): P = m['P']; v = smooth(abs(fbm(P * 24, 3, 4)), .07, 0); n = fbm(P * 40, 4, 2); return dict(col=mix(srgb('3f8f86'), srgb('123c3c'), np.clip(.4 + n + v * .5, 0, 1)), rough=.22, H=.0012 * v + .0008 * n, glow=TEAL * (np.clip(.55 + n * .9 - v * .5, .05, 1.2) * .34)[:, None])
+    # Cut by its own growth: every face its own tone, flat and clean; inside, a lit core, and fracture planes that catch the light where they cross a face.
+    P, N = m['P'], m['N']; e = .16 * mats.edge(m, .06, .7); lo = np.clip(m['ao'] * 1.2 - .15, 0, 1); k = np.round(N * 3.2) @ np.array([12.99, 78.23, 37.72]); tone = np.modf(np.abs(np.sin(k)) * 437.58)[0]; n = fbm(P * 9, 3, 2); fr = np.zeros(len(P)); r = np.random.default_rng(31)
+    for i in range(4): d = unit(r.normal(size=3) + V(0, 0, .8)); u = (P @ d) * (9 + 4 * i) + .35 * fbm(P * 5, 2, i); fr = np.maximum(fr, smooth(np.abs(u - np.round(u)), .030, .0) * smooth(fbm(P * 6, 2, 20 + i), .05, .28))
+    haze = smooth(n, .0, .4) * .5; band = smooth(np.abs(np.modf(np.abs(P[:, 2] * 46 + n * 1.5))[0] - .5), .10, .0) * .22; core = np.clip(1.15 - lo * .55 + haze * .5, 0, 1.3) * (.35 + .65 * tone)
+    c = mix(srgb('042029'), srgb('187880'), np.clip(.04 + .72 * tone + haze * .40 + e * .5, 0, 1)); c = mix(c, srgb('9ff3ea'), np.clip(fr * .40 + e * .45 + band * .25, 0, .8)); return dict(col=c, rough=np.clip(.07 + .10 * tone + .22 * fr + .10 * e, .05, .45), H=-.0007 * fr - .0003 * band, glow=TEAL * np.clip(.012 + .075 * core * core + .13 * fr + .06 * e, 0, .30)[:, None])
+def gland(m):
+    # Skin first, light second: brown and creased at the neck, thinning to a glow low down that the vessels cross dark.
+    P = m['P']; q = P - GL - V(0, -.028, -.030); n, w = fbm(P * 38, 4, 2), fbm(P * (160, 160, 70), 3, 6); v = smooth(abs(fbm(P * 21, 3, 4)), .045, 0); thin = smooth(q[:, 2] + n * .03, .060, -.045); ridge = mats.edge(m, .08, .6); fold = mats.pit(m, .05, .5); c = mix(srgb('4a4038'), srgb('1f5a58'), np.clip(thin * .9 + n * .2, 0, 1)); c = mix(c, srgb('16302f'), np.clip(v * .6 + fold * .7 + ridge * thin * .55, 0, .9)); g = thin ** 1.6 * np.clip(.62 + n * .8 - v * .5 - ridge * .55 - fold * .5, .03, 1.1); return dict(col=c, rough=np.clip(.50 + .15 * w - .10 * thin, .25, .8), H=.0010 * v + .0007 * w, glow=TEAL * (g * .36)[:, None])
 MAT = dict(hide=hide, slab=_st, crystal=gems, horn=hornm, nail=mats.stone('3a3835', '171513', '8a8478', .5, .4), tooth=mats.bone('a3957a', '4c3b28', 1.2), gland=gland, eye=mats.eye([h(.117, .214, .040), h(-.117, .214, .040)], [V(.85, -.6, .10), V(-.85, -.6, .10)], .0292, 'ffa73a', '6b4a2a', True, 1.1))
 # ---- Its blows ------------------------------------------------------------------------------------------------------------------------
 STRIKES = dict(

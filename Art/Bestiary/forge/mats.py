@@ -14,7 +14,7 @@ def flesh(base, deep, blush, pale=None, warts=0., veins=0., spots=.5, wet=0., be
         if spots: s = smooth(_n(m, 55 * k, 3, 6), .32, .5) * spots; c = mix(c, deep * .6, s)
         if warts: d, _ = cells(P * 62 * k, 7, .9); w = smooth(d, .30, .10) * smooth(_n(m, 9 * k, 2, 8), .02, .3) * warts; H = H + .0022 * w * scale; c = mix(c, blush * 1.1, w * .6)
         if veins: v = smooth(abs(_n(m, 15 * k, 3, 9)), .035, .0) * veins; H = H + .0007 * v * scale; c = mix(c, deep * .7, v * .6)
-        r = .60 + .12 * wr - .10 * edge(m) - .35 * wet; md, mc = mud(m, floor); c = mix(c, mc, md * .7); o = dict(col=c, rough=np.clip(r + .2 * md, .15, .95), H=H, glow=np.zeros_like(P))
+        r = .72 + .14 * wr + .08 * mid - .08 * edge(m) + .10 * pit(m) - .35 * wet; md, mc = mud(m, floor); c = mix(c, mc, md * .7); o = dict(col=c, rough=np.clip(r + .2 * md, .15, .95), H=H, glow=np.zeros_like(P))
         if extra: extra(m, o)
         return o
     return f

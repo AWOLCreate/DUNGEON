@@ -93,9 +93,9 @@ public static class BestiaryImport
         var path=new[]{".jpg",".png"}.Select(e=>at+"_"+map+e).FirstOrDefault(File.Exists);if(path==null)return null;
         var t=(TextureImporter)AssetImporter.GetAtPath(path);var type=map=="Normal"?TextureImporterType.NormalMap:TextureImporterType.Default;bool colour=map is "Color" or "Glow",alpha=map=="Mask";
         var from=alpha?TextureImporterAlphaSource.FromInput:TextureImporterAlphaSource.None;
-        if(t.textureType!=type || t.sRGBTexture!=colour || t.alphaSource!=from || t.maxTextureSize!=2048 || t.anisoLevel!=4 || t.textureCompression!=TextureImporterCompression.CompressedHQ)
+        if(t.textureType!=type || t.sRGBTexture!=colour || t.alphaSource!=from || t.maxTextureSize!=4096 || t.anisoLevel!=4 || t.textureCompression!=TextureImporterCompression.CompressedHQ)
         {
-            t.textureType=type;t.sRGBTexture=colour;t.alphaSource=from;t.maxTextureSize=2048;t.anisoLevel=4;t.mipmapEnabled=true;t.wrapMode=TextureWrapMode.Clamp;t.textureCompression=TextureImporterCompression.CompressedHQ;t.SaveAndReimport();
+            t.textureType=type;t.sRGBTexture=colour;t.alphaSource=from;t.maxTextureSize=4096;t.anisoLevel=4;t.mipmapEnabled=true;t.wrapMode=TextureWrapMode.Clamp;t.textureCompression=TextureImporterCompression.CompressedHQ;t.SaveAndReimport();
         }
         return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
     }
@@ -249,6 +249,7 @@ public static class BestiaryImport
     static void Outfits(Outfit o)
     {
         string dir=Dir+"Variants/";var model=Model(dir+o.model+".fbx",false);var skin=Skin(dir+o.model+"_Worn",o.glow);var afar=Skin(dir+o.model+"_WornFar",o.glow);
+        foreach(var map in new[]{"Color","Mask","Glow"})Sheet(dir+o.model+"_Body",map);          // the shared body in its own colours, for the four that have them
         var whole=Object.Instantiate(model);
         try
         {

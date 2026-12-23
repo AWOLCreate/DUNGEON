@@ -5,13 +5,23 @@
   "triangles": {
    "TrickHood__Head": [
     6502,
-    4168,
-    1266
+    4078,
+    688
    ],
    "TrickMantle__Chest": [
-    13836,
-    6691,
-    1733
+    12110,
+    5430,
+    954
+   ],
+   "TrickCapeL__ArmL": [
+    5452,
+    2592,
+    534
+   ],
+   "TrickCapeR__ArmR": [
+    5452,
+    2536,
+    674
    ]
   },
   "glow": 0.0
@@ -48,24 +58,24 @@
   "model": "Ancient",
   "triangles": {
    "AncientCairnL__ArmL": [
-    6984,
-    3372,
-    694
+    8484,
+    4508,
+    812
    ],
    "AncientCairnR__ArmR": [
-    6226,
-    2862,
-    578
+    7724,
+    3990,
+    684
    ],
    "AncientCrown__Head": [
-    5338,
-    2580,
-    522
+    6706,
+    3090,
+    548
    ],
    "AncientSpine__Chest": [
-    9872,
-    5392,
-    1206
+    9870,
+    4848,
+    870
    ]
   },
   "glow": 0.0
@@ -75,19 +85,19 @@
   "model": "Alpha",
   "triangles": {
    "AlphaMane__Withers": [
-    15600,
-    7756,
-    1832
+    29760,
+    14578,
+    2566
    ],
    "AlphaRidge__Spine": [
     4612,
-    2380,
-    774
+    2498,
+    344
    ],
    "AlphaCrest__Skull": [
-    2258,
-    1098,
-    394
+    3410,
+    1814,
+    176
    ]
   },
   "glow": 0.0
@@ -97,26 +107,51 @@
   "model": "Shadow",
   "triangles": {
    "ShadowEyes__Skull": [
-    2488,
-    1500,
-    496
+    1720,
+    598,
+    134
+   ],
+   "ShadowMane__Withers": [
+    13800,
+    7206,
+    2044
+   ],
+   "ShadowRags__Croup": [
+    6000,
+    2866,
+    894
+   ],
+   "ShadowTail__Plume": [
+    2700,
+    1630,
+    502
+   ],
+   "ShadowHeelL__HockL": [
+    1050,
+    386,
+    142
+   ],
+   "ShadowHeelR__HockR": [
+    1050,
+    394,
+    136
    ]
   },
-  "glow": 4.2
+  "glow": 3.354
  },
  "cursed": {
   "base": "Brute",
   "model": "Cursed",
   "triangles": {
    "CursedShards__Chest": [
-    8274,
-    6048,
-    1804
+    8276,
+    6164,
+    2240
    ],
    "CursedBrand__Head": [
     1774,
-    776,
-    204
+    800,
+    308
    ]
   },
   "glow": 2.0

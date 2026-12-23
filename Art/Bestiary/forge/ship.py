@@ -3,7 +3,13 @@ import os, sys, json, subprocess
 from forge import *
 import fbx, anim
 HOME = os.path.join(HERE, '..'); GAME = os.path.join(HOME, '..', '..', 'Assets', 'Resources', 'World', 'Bestiary'); SHOWN = os.path.join(HOME, 'renders')
-LODS = ((1, 0, 0, .35), (.45, 3, .012, .35), (.16, -3, .035, .0))          # how much is left, which locks go, what is too small to be seen from there (share of the creature's size), how far a face may turn
+LODS = ((1, 0, 0, .35), (.45, 3, .012, .35), (.16, -2, .018, .0))          # how much is left, which locks go, what is too small to be seen from there (share of the creature's size), how far a face may turn
+def entire(v, g0, w0, g, w, least=.88):
+    # Nothing may come apart: a thing standing by itself (a crystal, a strap, a nail) that has lost too much of its surface to the thinning is put back as it was.
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+    e = np.concatenate([g0[:, :2], g0[:, 1:]]); n, own = connected_components(coo_matrix((np.ones(len(e), np.int8), (e[:, 0], e[:, 1])), shape=(len(v), len(v))), directed=False); area = lambda f: np.bincount(own[f[:, 0]], np.linalg.norm(np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]), axis=1), n)
+    bad = area(g) < area(g0) * least; bad &= np.bincount(own[g0[:, 0]], minlength=n) < 4000; return np.concatenate([w[~bad[own[g[:, 0]]]], w0[bad[own[g0[:, 0]]]]])
 def lighter(b, share, sparse=0, small=0, turn=.35):
     # A copy with this share of the triangles: collapses only, so every point left keeps its place in the layout, its normal and its weights.
     # Of loose locks (sheer pieces) every sparse-th is left out, or with sparse=-n only every n-th is kept. What shines is never left out.
@@ -13,18 +19,37 @@ def lighter(b, share, sparse=0, small=0, turn=.35):
         if small and np.linalg.norm(np.ptp(p.v, axis=0)) < size and not p.name.startswith(('eye', 'light', 'orb')): keep[b.own == i] = False
     want = int(len(b.f) * share)
     f = b.f[keep]; _, first, same = np.unique(np.round(b.v * 1e5).astype(np.int64), axis=0, return_index=True, return_inverse=True); same = same.ravel(); v = np.ascontiguousarray(b.v[first], np.float32); g = np.ascontiguousarray(same[f], np.int32); w = np.ascontiguousarray(f, np.int32); lock = np.zeros(len(v), np.uint8); guard = np.ones(len(v), np.float32)
-    left = C.thin(ptr(v), ctypes.c_long(len(v)), ptr(g), ptr(w), ctypes.c_long(len(g)), ptr(lock), ptr(guard), ctypes.c_long(want), ctypes.c_float(turn)); w = w[:left]; g = g[:left]; ok = (g[:, 0] != g[:, 1]) & (g[:, 1] != g[:, 2]) & (g[:, 0] != g[:, 2]); w = w[ok]; u = np.unique(w); r = np.full(len(b.v), -1); r[u] = np.arange(len(u)); return dict(v=b.v[u], n=b.n[u], uv=b.t[u], f=r[w].astype(np.int32), w=b.w[u])
+    whole_g, whole_w = g.copy(), w.copy(); left = C.thin(ptr(v), ctypes.c_long(len(v)), ptr(g), ptr(w), ctypes.c_long(len(g)), ptr(lock), ptr(guard), ctypes.c_long(want), ctypes.c_float(turn)); w = w[:left]; g = g[:left]; ok = (g[:, 0] != g[:, 1]) & (g[:, 1] != g[:, 2]) & (g[:, 0] != g[:, 2]); w = entire(v, whole_g, whole_w, g[ok], w[ok]); u = np.unique(w); r = np.full(len(b.v), -1); r[u] = np.arange(len(u)); return dict(v=b.v[u], n=b.n[u], uv=b.t[u], f=r[w].astype(np.int32), w=b.w[u])
 def lod(b, i): s, q, z, t = LODS[i]; return lighter(b, s, q, z, t) if i else dict(v=b.v, n=b.n, uv=b.t, f=b.f, w=b.w)
 def far(b, most=9000, size=512):
     # The copy for a distance is a skin of its own: thinned as one surface, without the seams of the near one's layout, laid out again and
     # given a small sheet taken from the large one. Returns a creature that looks and bends like the other.
     import xatlas
-    _, sparse, small, turn = LODS[2]; keep = np.ones(len(b.f), bool); n = 0; big = float(np.ptp(b.v, axis=0).max()) * small
+    _, sparse, small, turn = LODS[2]; keep = np.ones(len(b.f), bool); n = 0; big = float(np.ptp(b.v, axis=0).max()) * small; hairs = sum(p.sheer for p in b.pieces)
     for i, p in enumerate(b.pieces):
-        if p.sheer: n += 1; keep[b.own == i] = n % -sparse == 0
+        if p.sheer and p.name in ('fur', 'hair', 'mane', 'hackle') and hairs > 12: n += 1; keep[b.own == i] = n % -sparse == 0
         if np.linalg.norm(np.ptp(p.v, axis=0)) < big and not p.name.startswith(('eye', 'light', 'orb')): keep[b.own == i] = False
-    f = b.f[keep]; _, first, same = np.unique(np.round(b.v * 1e5).astype(np.int64), axis=0, return_index=True, return_inverse=True); same = same.ravel(); v = np.ascontiguousarray(b.v[first], np.float32); g = np.ascontiguousarray(same[f], np.int32); w = g.copy(); g = g[(g[:, 0] != g[:, 1]) & (g[:, 1] != g[:, 2]) & (g[:, 0] != g[:, 2])]; w = g.copy(); lock = np.zeros(len(v), np.uint8); guard = np.ones(len(v), np.float32)
-    left = C.thin(ptr(v), ctypes.c_long(len(v)), ptr(g), ptr(w), ctypes.c_long(len(g)), ptr(lock), ptr(guard), ctypes.c_long(min(most, int(len(b.f) * .2))), ctypes.c_float(.15)); g = g[:left]; u = np.unique(g); r = np.full(len(v), -1); r[u] = np.arange(len(u)); g = r[g].astype(np.int32); v = v[u]; N = b.n[first][u]; W = b.w[first][u]
+    # Every piece is thinned by itself and has its share: one budget for all of it would be saved on whatever is thin (a frill, a crystal, a feeler).
+    ids = [i for i in range(len(b.pieces)) if keep[b.own == i].any()]; area = np.linalg.norm(np.cross(b.v[b.f[:, 1]] - b.v[b.f[:, 0]], b.v[b.f[:, 2]] - b.v[b.f[:, 0]]), axis=1) / 2; F = {i: b.f[(b.own == i) & keep] for i in ids}; W = {i: max(float(area[b.own == i].sum()), 1e-9) ** .62 for i in ids}; want = {i: 0 for i in ids}; free = set(ids); left = min(most, int(len(b.f) * .24))
+    for i in ids: want[i] = min(len(F[i]), 16)
+    left -= sum(want.values())
+    for _ in range(12):          # what a small piece cannot use goes to the others
+        t = sum(W[i] for i in free)
+        if left < 8 or not free: break
+        give = {i: min(len(F[i]) - want[i], int(left * W[i] / t)) for i in free}
+        for i, x in give.items(): want[i] += x; left -= x
+        free = {i for i in free if want[i] < len(F[i])}
+    vs, gs, Ns, Ws, o = [], [], [], [], 0
+    for tries in range(3):
+        vs, gs, Ns, Ws, o = [], [], [], [], 0
+        for i in ids:
+            q = np.unique(F[i]); r = np.full(len(b.v), -1); r[q] = np.arange(len(q)); f = r[F[i]]; pv = b.v[q]; _, first, same = np.unique(np.round(pv * 1e5).astype(np.int64), axis=0, return_index=True, return_inverse=True); same = same.ravel(); v = np.ascontiguousarray(pv[first], np.float32); g = np.ascontiguousarray(same[f], np.int32); g = np.ascontiguousarray(g[(g[:, 0] != g[:, 1]) & (g[:, 1] != g[:, 2]) & (g[:, 0] != g[:, 2])]); w = g.copy()
+            if not len(g): continue
+            n = C.thin(ptr(v), ctypes.c_long(len(v)), ptr(g), ptr(w), ctypes.c_long(len(g)), ptr(np.zeros(len(v), np.uint8)), ptr(np.ones(len(v), np.float32)), ctypes.c_long(want[i]), ctypes.c_float(.05)); g = g[:n]; u = np.unique(g); r = np.full(len(v), -1); r[u] = np.arange(len(u)); vs.append(v[u]); gs.append(r[g] + o); Ns.append(b.n[q][first][u]); Ws.append(b.w[q][first][u]); o += len(u)
+        n = sum(map(len, gs))
+        if n <= most: break
+        k = (most / n) ** 1.5; want = {i: max(8, int(x * k)) for i, x in want.items()}
+    v, g, N, W = np.concatenate(vs), np.concatenate(gs).astype(np.int32), np.concatenate(Ns), np.concatenate(Ws)
     A = xatlas.Atlas(); A.add_mesh(v, g.astype(np.uint32), N); co = xatlas.ChartOptions(); co.max_iterations = 1; co.max_cost = 14.; co.normal_deviation_weight = .8; po = xatlas.PackOptions(); po.padding = 2; po.bilinear = True; po.resolution = size; area = float(np.linalg.norm(np.cross(v[g[:, 1]] - v[g[:, 0]], v[g[:, 2]] - v[g[:, 0]]), axis=1).sum() / 2); po.texels_per_unit = sqrt(size ** 2 * .62 / area)
     for t in range(40):
         A.generate(co, po)
@@ -38,7 +63,7 @@ def far(b, most=9000, size=512):
     for key in ('col', 'rough', 'metal', 'glow', 'ao'): x = sm(b.R[key].astype(np.float32)); y = np.zeros((size, size) + x.shape[1:], np.float32); y[ok] = x[j]; R[key] = y
     x = wn[j]; L = np.zeros((size, size, 3), np.float32); L[..., 2] = 1; L[ok] = np.stack([(x * et).sum(1), (x * eb).sum(1), np.maximum((x * en).sum(1), .08)], 1); L /= np.linalg.norm(L, axis=2, keepdims=True); bleed(ok, R['col'], R['rough'], R['metal'], R['glow'], R['ao'], L, px=6); R['ts'] = L; R['hit'] = ok; o.R = R; return o
 def sheets(b, name, out):
-    R = b.R; w = lambda k, a, q=93: cv2.imwrite(f'{out}/{name}_{k}', a, [cv2.IMWRITE_JPEG_QUALITY, q] if k.endswith('jpg') else []); g8 = lambda a: np.clip(a * 255 + .5, 0, 255).astype(np.uint8); w('Color.jpg', g8(tosrgb(R['col']))[..., ::-1]); w('Normal.jpg', g8(R['ts'] * .5 + .5)[..., ::-1], 95); m = np.zeros((*R['ao'].shape, 4), np.uint8); m[..., 2] = g8(R['metal']); m[..., 1] = g8(R['ao']); m[..., 3] = g8(1 - R['rough']); w('Mask.png', m); glow = R['glow'].max() > .01
+    R = b.R; w = lambda k, a, q=93: cv2.imwrite(f'{out}/{name}_{k}', a, [cv2.IMWRITE_JPEG_QUALITY, q] if k.endswith('jpg') else []); g8 = lambda a: np.clip(a * 255 + .5, 0, 255).astype(np.uint8); w('Color.jpg', g8(tosrgb(R['col']))[..., ::-1]); w('Normal.jpg', g8(R['ts'] * .5 + .5)[..., ::-1], 95); m = np.zeros((*R['ao'].shape, 4), np.uint8); m[..., 2] = g8(R['metal']); m[..., 1] = g8(R['ao']); m[..., 3] = g8(1 - R['rough']); m = cv2.resize(m, (2048, 2048), interpolation=cv2.INTER_AREA) if len(m) > 2048 else m; w('Mask.png', m); glow = R['glow'].max() > .01
     if glow: k = max(1., float(R['glow'].max())); w('Glow.jpg', g8(tosrgb(R['glow'] / k))[..., ::-1]); return k
     return 0.
 def told(strikes, rig=None):

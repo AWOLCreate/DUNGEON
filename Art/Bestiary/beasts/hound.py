@@ -45,12 +45,14 @@ def foreleg(s):
     s.muscle('ForeL', el + (.010, -.012, .012), lerp(el, wr, .82) + (.004, -.008, 0), .017, .019, k=.007, at=.28, bow=(.003, -.006, 0)); s.muscle('ForeL', el + (-.006, .012, .005), lerp(el, wr, .9) + (0, .012, 0), .014, .016, k=.007, at=.25); s.muscle('ForeL', el + (.013, .008, .0), lerp(el, wr, .72) + (.006, .005, 0), .010, .013, k=.006, at=.3)
     s.ball('PawL', wr + (0, -.002, 0), (.0185, .0185, .020), .010, sym=True); s.ball('PawL', wr + (0, .018, -.006), (.009, .010, .013), .008, sym=True); s.limb('PawL', [(*wr, .016, .015), (*lerp(wr, to, .6), .019, .0145), (*to, .024, .017)], .012, sym=True)
     paw(s, 'ToeL', to + (0, 0, 0), 1.05)
+TOES = ((-.0265, .009, .027), (-.0093, -.005, .037), (.0093, -.005, .037), (.0265, .009, .027))
 def paw(s, b, c, k):
-    # Four knuckled toes and the pads they stand on; the claws are pieces of their own (see claws()).
-    for i, (x, y, l) in enumerate(((-.021, .008, .028), (-.0078, -.004, .036), (.0078, -.004, .036), (.021, .008, .028))):
-        a = c + V(x * .8, y + .004, -.002) * k; m = c + V(x * 1.15, y - l * .55, .004) * k; e = c + V(x * 1.25, y - l, -.022) * k; s.limb(b, [(*a, .0125 * k, .013 * k), (*m, .0128 * k, .0150 * k), (*e, .0112 * k, .0115 * k)], .006, sym=True, n=7); s.ball(b, e + V(0, .010, -.009) * k, V(.0085, .012, .0065) * k, .004, sym=True)
-    s.ball(b, c + V(0, .008, -.028) * k, V(.019, .017, .013) * k, .008, sym=True)
-def toes(c, k): return [(c + V(x * 1.26, y - l - .004, -.020) * k, unit((x * 1.5, -1, -.30)), .031 * k) for x, y, l in ((-.021, .008, .028), (-.0078, -.004, .036), (.0078, -.004, .036), (.021, .008, .028))]
+    # Four toes that part, each arched over its own joint onto its own pad, the web set back between them; the claws are pieces of their own (see claws()).
+    for i, (x, y, l) in enumerate(TOES):
+        a = c + V(x * .62, y + .016, .000) * k; n = c + V(x * .95, y - l * .20, .0065) * k; m = c + V(x * 1.10, y - l * .62, .001) * k; e = c + V(x * 1.18, y - l, -.0235) * k; s.limb(b, [(*a, .0098 * k, .0125 * k), (*n, .0092 * k, .0120 * k), (*m, .0098 * k, .0128 * k), (*e, .0078 * k, .0092 * k)], .0035, sym=True, n=11); s.ball(b, n + V(0, -.001, .004) * k, .0088 * k, .004, sym=True); s.ball(b, e + V(0, .011, -.0085) * k, V(.0088, .0125, .0062) * k, .003, sym=True)
+    for x, y in ((-.0179, .002), (0, -.007), (.0179, .002)): s.limb(None, [(*(c + V(x * 1.0, y - .002, .020) * k), .0016 * k, .006 * k), (*(c + V(x * 1.12, y - .020, .004) * k), .0024 * k, .012 * k), (*(c + V(x * 1.16, y - .034, -.018) * k), .0034 * k, .016 * k)], .003, op=1, sym=True, n=7)
+    s.limb(b, [(*(c + V(-.016, .016, -.028) * k), .0095 * k, .010 * k), (*(c + V(0, .003, -.027) * k), .0125 * k, .012 * k), (*(c + V(.016, .016, -.028) * k), .0095 * k, .010 * k)], .006, sym=True, n=7)
+def toes(c, k): return [(c + V(x * 1.20, y - l - .003, -.019) * k, unit((x * 1.5, -1, -.30)), .031 * k) for x, y, l in TOES]
 def hindleg(s):
     hp, kn, hk, he, pd = (J(k) for k in ('HaunchL', 'CalfL', 'HockL', 'HeelL', 'PadL'))
     s.ball('Croup', (.046, .245, .632), (.016, .030, .014), .014, axes=(unit((1, .3, 0)), unit((-.3, 1, -.2)), (0, 0, 1)), sym=True); s.ball('Croup', (.036, .425, .572), (.013, .016, .014), .014, sym=True)      # the points of the hip
@@ -96,7 +98,8 @@ def jaw(s):
     s.limb(S, [(*h(0, .06, -.062), .034, .012), (*h(0, .16, -.066), .024, .010), (*h(0, .27, -.060), .016, .009), (*h(0, .325, -.054), .009, .008)], .014); s.muscle(S, h(.050, .032, -.004), h(.043, .078, -.066), .024, .014, wide=(0, 1, 0), k=.010)
 def ears(s):
     for i in range(1):
-        a, m, e = V(.046, -.480, .838), V(.066, -.448, .890), V(.080, -.405, .930); s.limb('EarL', [(*a, .023, .0085), (*lerp(a, m, .5), .027, .0065), (*m, .022, .0045), (*lerp(m, e, .5), .014, .0032), (*e, .004, .002)], .010, wide=(.55, .8, 0), sym=True); s.limb('EarL', [(*a + V(.004, -.014, .008), .012, .010), (*m + V(.003, -.012, 0), .013, .006), (*lerp(m, e, .8) + V(0, -.006, 0), .005, .003)], .005, wide=(.55, .8, 0), sym=True, op=1)
+        a, m, e = V(.046, -.480, .838), V(.066, -.448, .890), V(.080, -.405, .930); s.limb('EarL', [(*a, .023, .0120), (*lerp(a, m, .5), .027, .0095), (*m, .022, .0070), (*lerp(m, e, .5), .014, .0045), (*e, .004, .0024)], .010, wide=(.55, .8, 0), sym=True); s.limb('EarL', [(*(a + V(.004, -.016, .008)), .012, .012), (*(lerp(a, m, .5) + V(.005, -.015, .002)), .017, .010), (*(m + V(.004, -.013, 0)), .013, .008), (*(lerp(m, e, .7) + V(0, -.008, 0)), .005, .004)], .004, wide=(.55, .8, 0), sym=True, op=1)
+        w = unit((.55, .8, 0)); [s.limb('EarL', [(*(a + w * g * .020 + V(0, -.006, .0)), .0045), (*(lerp(a, m, .5) + w * g * .0255 + V(0, -.004, 0)), .0042), (*(m + w * g * .0205 + V(0, -.003, 0)), .0036), (*(lerp(m, e, .5) + w * g * .0125), .0028), (*e, .0018)], .003, sym=True, n=13) for g in (1, -1)]
         s.ball('EarL', V(.095, -.425, .905), .010, .003, sym=False, op=1); s.ball('EarL', V(-.078, -.462, .868), .0085, .003, op=1); s.ball('EarL', V(-.087, -.390, .932), .016, .003, op=1)
 # The hole in its side.
 HOLE = [(.0, .115, .555, .050), (.0, .04, .545, .070), (0, -.05, .528, .078)]
@@ -157,6 +160,14 @@ def coat():
         S = 'L' if sg > 0 else 'R'; hp, kn = J('HaunchL'), J('CalfL')
         for i in range(9): u = i / 8; p = lerp((.085, .425, .545), (.108, .285, .375), u); out.append(('Haunch' + S, tuft((sg * p[0], p[1] - .006, p[2]), (sg * .15 + J1(.2), .75, -.8), .080 * r.uniform(.7, 1.2), .0135, .5, (1, 0, 0), curl=J1(.3))))
         for i in range(5): u = i / 4; p = lerp((.105, -.150, .395), (.105, -.180, .27), u); out.append(('Fore' + S, tuft((sg * p[0], p[1], p[2]), (sg * .1 + J1(.2), .8, -.8), .055 * r.uniform(.7, 1.2), .0095, .4, (1, 0, 0), curl=J1(.3))))
+    # Long guard hair where a starved coat still holds it: down the breast, behind the elbow, over the haunch and along the belly.
+    def lay(b, pts, d, l, w, droop=.5, sg=1):
+        q, n = hide(False).on(pts)
+        for p, m in zip(q, n): e = V(*d) + V(J1(.25), J1(.15), J1(.2)); e = e - m * min(0, e @ m) + m * .16; out.append((b, tuft(p - m * .001, e, l * r.uniform(.65, 1.25), w * r.uniform(.8, 1.2), droop, unit(np.cross(m, e)), .22, 5, 5, J1(.4))))
+    lay('Withers', [(.045 * r.uniform(-1, 1), -.325 + .10 * u, .53 - .13 * u) for u in np.linspace(0, 1, 34)], (0, .35, -1), .070, .0085)
+    for sg in (1, -1):
+        S = 'L' if sg > 0 else 'R'; el = J('ForeL'); lay('Shoulder' + S, [(sg * (.100 + J1(.012)), -.150 + .02 * u, .55 - .13 * u) for u in np.linspace(0, 1, 9)], (sg * .1, .75, -.7), .070, .0100); lay('Haunch' + S, [(sg * .12, .40 - .05 * u + J1(.018), .60 - .17 * u) for u in np.linspace(0, 1, 13)], (sg * .05, .8, -.65), .072, .0105); lay('Withers', [(sg * .10, -.10 + .10 * u + J1(.01), .46 + .02 * u) for u in np.linspace(0, 1, 7)], (0, .8, -.6), .055, .0090); lay('Nape', [(sg * (.075 + J1(.01)), -.42 + .16 * u, .70 - .08 * u + J1(.03)) for u in np.linspace(0, 1, 12)], (sg * .05, 1, -.55), .078, .0110)
+        lay('Crest', [(sg * (.055 + J1(.006)), -.435 + J1(.02), .70 + .045 * J1(1)) for _ in range(7)], (sg * .2, 1, -.35), .055, .0085)
     for i in range(46):
         u = i / 45; y = .60 + .30 * u; z = float(np.interp(y, [.60, .67, .74, .80, .90], [.567, .565, .577, .60, .66])); a = r.uniform(0, 2 * pi); b = 'Tail2' if y < .67 else 'Plume' if y < .80 else 'Plume2'; out.append((b, tuft((.007 * cos(a), y, z + .007 * sin(a)), (cos(a) * .55, 1.1, sin(a) * .5 - .25), (.085 + .06 * sin(pi * u)) * r.uniform(.8, 1.2), .0115, .35, (sin(a) + .01, 0, -cos(a)), curl=J1(.2))))
     return out
@@ -167,25 +178,33 @@ ASH, SLATE, GREY, SKINC, BONE, OLD, RIFT = (srgb(c) for c in ('4a4654', '25232c'
 def flow(P): # which way the hair lies: back along the body and down the limbs
     leg = smooth(P[:, 2], .46, .34)[:, None]; d = np.zeros_like(P); d[:, 1] = 1; d[:, 2] = -.35; e = np.zeros_like(P); e[:, 2] = -1; e[:, 1] = .25; d = d * (1 - leg) + e * leg; return d / np.linalg.norm(d, axis=1, keepdims=True)
 def hair(P, N, wide=.0030, long=.045, seed=3):
-    # Short coat: noise drawn out along the lie of the hair.
-    d = flow(P); a = np.cross(N, d); a /= np.maximum(np.linalg.norm(a, axis=1, keepdims=True), 1e-6); b = np.cross(a, N); bend = fbm(P * 14, 2, seed=seed + 9)[:, None] * .5; u = (a * P).sum(1, keepdims=True); q = P + (a * bend) * .004; k = q @ np.eye(3) ; along = (d * k).sum(1, keepdims=True); return fbm((k - d * along * (1 - wide / long)) / wide * .8, 3, seed=seed)
+    # Short coat: fine noise drawn out along the lie of the hair, wherever the surface turns; locks part and cross a little.
+    d = flow(P); d = d + .35 * np.stack([fbm(P * 11, 2, seed=seed + k) for k in (9, 10, 11)], 1); t = d - N * (d * N).sum(1, keepdims=True); w = smooth(np.linalg.norm(t, axis=1), .50, .15)[:, None]; e = V(0, .25, -1) - N * (N @ V(0, .25, -1))[:, None]; d = t + e * w; d = d / np.maximum(np.linalg.norm(d, axis=1, keepdims=True), 1e-6); d = d.astype(np.float32); T = np.linspace(-.5, .5, max(7, min(17, int(long / wide * .9)))) * long; o = 0
+    for x in T: o = o + fbm((P + d * x) * (.62 / wide), 2, seed=seed)
+    return np.clip(o / len(T) * len(T) ** .5 * 1.15, -.8, .8)
 def bone_stuff(m, col=None, k=1.):
     P = m['P']; n = fbm(P * 60 + m['seed'], 4, seed=2); g = fbm(P * (400, 90, 400), 3, seed=5); dirt = np.clip(1.25 - m['ao'] * 1.3 + n * .35, 0, 1); c = mix(srgb('b9ae96') if col is None else col, OLD, dirt[:, None]); c = c * (.86 + .14 * g + .22 * fbm(P * 22, 3, seed=6))[:, None]; crack = smooth(abs(fbm(P * (55, 26, 55), 3, seed=8)), .035, .0); return dict(col=c * (1 - .55 * crack[:, None]), rough=.52 + .2 * dirt + .05 * g, H=.0002 * n + .00012 * g - .0004 * crack * k)
+def worn(P):
+    # Where the left of the face has come away: over the muzzle, and in a second patch on the crown.
+    x, z = P[:, 0], P[:, 2]; f = (P - J('Skull')) @ HF; up = (P - J('Skull')) @ HU; mid = fbm(P * 34, 4, seed=2); r = fbm(P * 75, 3, seed=14); q = smooth(((f - .150) / .085) ** 2 + ((up - .012) / .040) ** 2 + mid * .5 + r * .35, 1.05, .86) * (x < -.004) * (z > .55) + smooth(((f + .0) / .07) ** 2 + ((up - .075) / .022) ** 2 + mid * .6 + r * .35, 1.0, .80) * (z > .8); return np.clip(q, 0, 1) * (1 - smooth(abs(x), .030, .040) * smooth(z, .822, .832))
+def flay(g):
+    # Skin has a thickness: it stands proud round the bone in a curled, notched edge, and the bone lies below it with the sutures showing.
+    near = (abs(g.g) < .015); P = g.points()[near]; a = P[:, 2] > .66; P = P[a]; k = worn(P); e = smooth(abs(k - .35), .35, .0); d = np.zeros(len(a), np.float32); k = k * smooth(np.abs(P[:, 0]), .052, .042); d[a] = .0046 * smooth(k, .45, .8) - .0030 * e + .0011 * smooth(k, .7, .9) * smooth(abs(fbm(P * 48, 3, 15)), .05, .0); g.g[near] += d; return g
 def hide_stuff(m):
-    P, N, cv, ao = m['P'], m['N'], m['cv'], m['ao']; x, y, z = P.T; big = fbm(P * 9, 4, seed=1); mid = fbm(P * 34, 4, seed=2); h1 = hair(P, N)
+    P, N, cv, ao = m['P'], m['N'], m['cv'], m['ao']; x, y, z = P.T; big = fbm(P * 9, 4, seed=1); mid = fbm(P * 34, 4, seed=2); h0 = hair(P, N, .0060, .060, 5); h1 = hair(P, N, .0021, .034) * .75 + h0 * .55
     # Where the coat has gone: the face, the legs below the joint, the edge of the wound, and in patches.
     f = (P - J('Skull')) @ HF; up = (P - J('Skull')) @ HU; face = smooth(f, .02, .12) * (z > .5); hole = np.sqrt(((y - .035) / .155) ** 2 + ((z - .552) / .080) ** 2); torn = smooth(hole, 1.42, 1.02) * (abs(x) < .14) * (z > .4); inside = smooth(-(N[:, 0] * np.sign(x)), -.1, .35) * (hole < 1.15) * (abs(y - .03) < .19) * (abs(z - .55) < .12)
     bare = np.clip(smooth(big + mid * .5, .22, .42) + face * .85 + torn + smooth(z, .16, .07) * .7, 0, 1); fur = 1 - bare
     lay = smooth(-N[:, 2], -.2, .7); c = mix(SLATE, ASH, np.clip(.45 + big * .8 + h1 * .55, 0, 1)[:, None]); c = mix(c, GREY, np.clip((h1 - .05) * 1.2 + lay * .30 - .12 + smooth(cv, .1, .5) * .3, 0, .8)[:, None] * .7); wr = fbm(P * (120, 120, 60), 4, seed=6); pore = cells(P * 620, 3)[0]
     s = mix(SKINC, SLATE, np.clip(.45 + wr * .8 + big * .6, 0, 1)[:, None]); s = mix(s, srgb('6d565e'), np.clip(smooth(cv, .05, .5) * .6, 0, 1)[:, None]); s = mix(s, srgb('241419'), np.clip(torn * smooth(hole, 1.22, 1.0) * .9 + inside, 0, 1)[:, None]); c = mix(s, c, fur[:, None])
     # The left of the face is worn to the skull.
-    sk = smooth(((f - .150) / .085) ** 2 + ((up - .012) / .040) ** 2 + mid * .5, 1.05, .8) * (x < -.004) * (z > .55) + smooth(((f + .0) / .07) ** 2 + ((up - .075) / .022) ** 2 + mid * .6, 1.0, .75) * (z > .8); sk = np.clip(sk, 0, 1) * (1 - smooth(abs(x), .030, .040) * smooth(z, .822, .832)); b = bone_stuff(m, srgb('b5aa92')); c = mix(c, b['col'], sk[:, None]); rim = smooth(abs(sk - .5), .5, .1); c = mix(c, srgb('3a1a20'), (rim * .8)[:, None])
+    sk = smooth(worn(P), .35, .65); b = bone_stuff(m, srgb('b5aa92')); c = mix(c, b['col'], sk[:, None]); rim = smooth(abs(sk - .5), .5, .1); c = mix(c, srgb('3a1a20'), (rim * .8)[:, None])
     nose = smooth(np.linalg.norm(P - h(0, .372, .004), axis=1), .030, .018); c = mix(c, srgb('17151a'), nose[:, None]); lip = smooth(up, -.012, -.028) * smooth(f, .09, .13) * (z > .5); c = mix(c, srgb('2a171c'), (lip * .8 * (1 - sk))[:, None]); eye = smooth(np.linalg.norm(np.abs(P * (1, 0, 0)) + P * (0, 1, 1) - EYE, axis=1), .034, .014); c = mix(c, srgb('120d14'), (eye * .85)[:, None])
     mud = smooth(z, .20, .02) * np.clip(.6 + mid, 0, 1); c = mix(c, srgb('3b3028'), (mud * .6)[:, None]); c = c * (1 - .45 * smooth(-cv, .05, .5))[:, None]
     g = np.zeros_like(P); vein = smooth(abs(fbm(P * 17, 2, seed=12)), .07, .0) * smooth(hole, 1.75, 1.05) * (abs(x) > .03) * smooth(y, .235, .19) * smooth(y, -.26, -.20) * (z > .4) * (z < .68); g += RIFT * ((vein * .9 + inside * .30 * np.clip(.5 + mid, 0, 1)) * (1 - sk))[:, None]
-    return dict(col=c, rough=np.clip(mix(.55 + .1 * wr, .80 - .1 * h1, fur) - .2 * nose - .12 * lip - .2 * inside, .2, .95) * (1 - sk) + b['rough'] * sk, H=.0011 * h1 * fur + bare * (1 - sk) * (.0009 * wr - .00025 * pore) - .0014 * sk + b['H'] * sk, glow=g)
+    return dict(col=c, rough=np.clip(mix(.62 + .1 * wr, .90 - .08 * h1, fur) - .2 * nose - .12 * lip - .2 * inside, .2, .95) * (1 - sk) + b['rough'] * sk, H=(.0013 * h1 + .0012 * np.maximum(h0, -.2)) * fur + bare * (1 - sk) * (.0009 * wr - .00025 * pore) - .0014 * sk + b['H'] * sk, glow=g)
 def fur_stuff(m):
-    P = m['P']; n = fbm(P * (300, 60, 60), 3, seed=4); c = mix(SLATE, GREY, np.clip(.30 + n * .9 + fbm(P * 12, 3, seed=1) * .7, 0, 1)[:, None] * .75); return dict(col=c, rough=.72 + .1 * n, H=.0006 * n)
+    P = m['P']; n = fbm(P * (300, 60, 60), 3, seed=4); c = mix(SLATE, GREY, np.clip(.30 + n * .9 + fbm(P * 12, 3, seed=1) * .7, 0, 1)[:, None] * .75); return dict(col=c, rough=.86 + .08 * n, H=.0006 * n)
 def rift_stuff(m):
     P = m['P']; n = fbm(P * 30, 4, seed=3); k = np.clip(.55 + n * 1.1 + m['cv'] * .2, .1, 1.4)[:, None]; return dict(col=np.tile(srgb('2a0f3a'), (len(P), 1)), rough=.45, glow=mix(RIFT * 1.1, srgb('f0d0ff') * 2.2, np.clip(k - .55, 0, 1)) * (.35 + k), H=.001 * n)
 def eye_stuff(m):
@@ -193,9 +212,12 @@ def eye_stuff(m):
 def tooth_stuff(m): r = bone_stuff(m, srgb('d8c9a0')); r['rough'] = r['rough'] - .22; return r
 def claw_stuff(m): n = fbm(m['P'] * (300, 40, 300), 3, seed=7); return dict(col=mix(srgb('1b181a'), srgb('6a5c4c'), np.clip(.25 + n * .7 + m['cv'] * .4, 0, 1)[:, None]), rough=.38 + .12 * n, H=.0002 * n)
 def tongue_stuff(m): n = fbm(m['P'] * 250, 3, seed=7); return dict(col=mix(srgb('5a2f3c'), srgb('2f1826'), np.clip(.5 + n, 0, 1)[:, None]), rough=.32, H=.0004 * n)
-def build(size=2048, fine=.0032, layout=True):
+def drawn(g):
+    # The hide bridges the hollows of the body, but not between the toes.
+    a = g.g.copy(); g.skin(.014); z = g.org[2] + np.arange(g.g.shape[2]) * g.step; k = smooth(z, .10, .065).astype(np.float32); g.g = g.g * (1 - k) + a * k; return flay(g)
+def build(size=2048, fine=.0030, layout=True):
     body = hide(); jw = Sculpt(); jaw(jw); rb, rf, tg = ribs(), rift(), tongue(); one = lambda n, L, mat, thin=False: [Piece(n, *q, mat, b, thin=thin) for b, q in L]
-    ps = [Piece.of('hide', body.field(fine).skin(.014), hide_stuff, 15000), Piece.of('ribs', rb.field(.0018), bone_stuff, 3600, rb), Piece.of('rift', rf.field(.0025), rift_stuff, 1100, 'Spine'), Piece.of('jaw', jw.field(.0022), hide_stuff, 1900, 'Jaw'), Piece('eye', *eyes(), eye_stuff, 'Skull', dense=1.6), Piece.of('tongue', tg.field(.002), tongue_stuff, 420, tg)] + one('tooth', teeth(), tooth_stuff) + one('claw', claws(), claw_stuff) + one('fur', coat(), fur_stuff, True)
+    ps = [Piece.of('hide', drawn(body.field(fine)), hide_stuff, 17000), Piece.of('ribs', rb.field(.0018), bone_stuff, 3600, rb), Piece.of('rift', rf.field(.0025), rift_stuff, 1100, 'Spine'), Piece.of('jaw', jw.field(.0022), hide_stuff, 1900, 'Jaw'), Piece('eye', *eyes(), eye_stuff, 'Skull', dense=1.6), Piece.of('tongue', tg.field(.002), tongue_stuff, 420, tg)] + one('tooth', teeth(), tooth_stuff) + one('claw', claws(), claw_stuff) + one('fur', coat(), fur_stuff, True)
     return Beast(NAME, B, ps, size, body, .012, 8) if layout else ps
 
 

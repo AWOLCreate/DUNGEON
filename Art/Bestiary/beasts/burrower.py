@@ -55,6 +55,13 @@ def head(s):
     s.ball(S, h(.108, .175, .038), .0135, .004, op=1, sym=True); [s.limb(S, [(*h(.094, .196, .036 + g * .004), .006), (*h(.113, .180, .037 + g * .013), .0075), (*h(.122, .156, .037 + g * .003), .006)], .006, sym=True) for g in (1, -1)]
     for i in range(5): s.line([h(.090 + .004 * i, .215 + .022 * i, .030 - .008 * i), h(.105, .220 + .022 * i, -.005 - .008 * i), h(.105 - .005 * i, .210 + .022 * i, -.045)], .010, .005)
     s.ball(S, h(.132, .015, .010), (.014, .018, .020), .010, axes=HA, op=1, sym=True); s.limb(S, [(*h(.128, -.012, .02), .009), (*h(.140, .015, .036), .010), (*h(.136, .042, .015), .009), (*h(.136, .018, -.014), .009), (*h(.128, -.012, .02), .009)], .008, sym=True)
+    # Skin rolled up over the margin of the shield, and the muscle that spreads the hearing fans.
+    s.limb(S, [(*h(.070, -.075, .100), .026), (*h(.118, .02, .078), .026), (*h(.146, .16, .048), .023), (*h(.150, .30, .010), .018), (*h(.120, .42, -.020), .014)], .016, sym=True, n=17); [s.line([h(.10, f, .10 - f * .26), h(.135, f + .012, .075 - f * .24), h(.150, f + .03, .035 - f * .22)], .009, .0055) for f in (.0, .055, .11, .165, .22, .275)]
+    O = J('FrillL')
+    for i, a in enumerate(np.radians(np.linspace(-48, 92, 7))): d = unit(V(cos(a), .34, sin(a))); s.limb('FrillL', [(*(O - d * .030 - V(.03, 0, 0)), .024), (*(O + d * .020), .022), (*(O + d * .075), .0155), (*(O + d * .135 + V(0, .004, 0)), .0085)], .009, sym=True, n=9)
+    s.ball(S, O - V(.030, -.01, 0), (.045, .055, .075), .025, sym=True)
+    for f in (.30, .34, .38):
+        for u in (-.02, -.045, -.07): s.ball(S, s.on([h(.2, f, u)])[0][0], (.0085, .0095, .0085), .006, axes=HA, sym=True)
     s.ball(S, h(0, .478, -.044), (.044, .030, .034), .02, axes=HA); s.ball(S, h(.016, .505, -.040), (.009, .016, .009), .004, axes=HA, op=1, sym=True); s.limb(None, [(*h(0, .10, -.098), .072, .012), (*h(0, .32, -.098), .060, .012), (*h(0, .50, -.104), .045, .010)], .008, op=1)
     for i in range(12): a = 2 * pi * i / 12 + .26; p = h(.038 * cos(a), .478, -.044 + .030 * sin(a)); q = p + V(cos(a), 0, 0) * .034 + HU * sin(a) * .030 + HF * .030; s.limb(S, [(*p, .0085), (*lerp(p, q, .6), .0072), (*(q + HF * .012), .0045)], .004)
 def jaw():
@@ -64,9 +71,12 @@ def jaw():
 def shovel():
     # A plate of horn from the crown to past the nose: dished, flanged, its lip chipped by rock.
     s = Sculpt(.006); S = 'Skull'; s.limb(S, [(*h(0, -.03, .125), .070, .024), (*h(0, .10, .118), .112, .026), (*h(0, .25, .082), .142, .024), (*h(0, .40, .036), .150, .022), (*h(0, .50, .004), .128, .017), (*h(0, .565, -.012), .080, .010), (*h(0, .59, -.016), .04, .006)], .012, n=30)
-    s.limb(None, [(*h(0, .12, .190), .055, .050), (*h(0, .30, .158), .088, .062), (*h(0, .50, .066), .070, .050)], .02, op=1); s.limb(S, [(*h(0, -.04, .140), .018, .014), (*h(0, .14, .128), .020, .018), (*h(0, .34, .070), .015, .014), (*h(0, .54, .004), .008, .006)], .012)
+    s.limb(S, [(*h(.085, .02, .100), .050, .020), (*h(.128, .20, .066), .046, .020), (*h(.142, .36, .020), .042, .018), (*h(.112, .49, -.012), .038, .012)], .026, sym=True, wide=(1, 0, -.75)); s.limb(None, [(*h(.052, .12, .180), .034, .044), (*h(.070, .30, .137), .046, .050), (*h(.055, .49, .056), .040, .040)], .022, op=1, sym=True, wide=(1, 0, -.35))
+    s.limb(S, [(*h(0, -.06, .138), .030, .022), (*h(0, .06, .140), .026, .026), (*h(.004, .18, .124), .021, .024), (*h(-.003, .34, .074), .016, .018), (*h(0, .54, .004), .009, .007)], .016); [s.ball(S, h(x, f, u), r_, .012, axes=HA) for x, f, u, r_ in ((.004, .055, .158, (.020, .030, .014)), (-.003, .150, .146, (.017, .026, .013)), (.002, .240, .118, (.014, .022, .011)))]
     s.limb(S, [(*h(.075, .02, .125), .016), (*h(.132, .20, .098), .019), (*h(.150, .36, .050), .017), (*h(.128, .49, .012), .012)], .012, sym=True)
-    for j in range(7): f = .06 + .062 * j; s.line([h(0, f + .02, .17 - f * .27), h(.07, f + .012, .16 - f * .27), h(.15, f - .02, .14 - f * .26)], .009, .0035)
+    for j in range(7): f = .06 + .062 * j; s.line([h(0, f + .035, .17 - f * .27), h(.06, f + .022, .16 - f * .27), h(.12, f - .015, .14 - f * .26), h(.17, f - .075, .10 - f * .24)], .007 + .003 * (j % 2), .0030 + .0022 * (j % 3))
+    s.line([h(.062, .56, .02), h(.050, .47, .05), h(.066, .39, .06), h(.052, .33, .08), h(.060, .28, .09)], .0045, .010, sym=False); s.line([h(-.090, .52, .02), h(-.082, .45, .04), h(-.096, .40, .05)], .0045, .009, sym=False); s.line([h(-.16, .27, .06), h(-.12, .25, .09), h(-.09, .265, .09)], .0045, .008, sym=False)
+    for x, f, r0 in ((.176, .31, .015), (.172, .24, .010), (-.178, .36, .017), (-.166, .19, .011)): s.ball(None, h(x, f, .06 - f * .12), (r0, r0 * 1.4, .05), .004, axes=HA, op=1)
     r = np.random.default_rng(5)
     for x in (-.105, -.062, -.02, .038, .085, .118): f = .60 - 3.6 * x * x - (.035 if abs(x) > .1 else 0); s.ball(None, h(x, f + r.uniform(-.004, .008), 0), (r.uniform(.010, .018), .020, .05), .004, axes=HA, op=1)
     return s
@@ -102,7 +112,7 @@ def hairs(bd):
     r = np.random.default_rng(6); out = {}
     def put(b, p, d, l, w): out.setdefault(b, []).append(swept([(*(p - d * .006), w), (*(p + d * l * .5 + V(0, 0, -.05 * l)), w * .7), (*(p + d * l + V(0, 0, -.28 * l)), w * .08)], 3, (1, .3, 0)))
     P, N = bd.on(np.array([V(0, y, .84) + V(sin(a), 0, cos(a)) * .5 for y, a in zip(r.uniform(-.45, .65, 90), r.uniform(-2.2, 2.2, 90))])); [put('Withers' if p[1] < -.1 else 'Spine' if p[1] < .3 else 'Croup', p, unit(n + V(0, .7, 0)), r.uniform(.04, .09), .0016) for p, n in zip(P, N)]
-    P, N = bd.on(np.array([h(sg * .2, f, u) for sg in (1, -1) for f in (.30, .34, .38) for u in (-.02, -.045, -.07)])); [put('Skull', p, unit(n + HF * .3), r.uniform(.12, .20), .0017) for p, n in zip(P, N)]; return [Piece('hair', *joined(*m), MAT['hair'], b, thin=True, dense=.7) for b, m in out.items()]
+    P, N = bd.on(np.array([h(sg * .2, f, u) for sg in (1, -1) for f in (.30, .34, .38) for u in (-.02, -.045, -.07)])); [out.setdefault('Skull', []).append(swept([(*(p + d * l * a + V(0, .10 * l * a * a, -.34 * l * a * a)), .0036 * (1 - a) ** .7 + .0004) for a in np.linspace(-.04, 1, 7)], 5, (1, .3, 0))) for p, n in zip(P, N) for d, l in [(unit(n + HF * .35 + V(*r.normal(0, .10, 3))), r.uniform(.15, .25))]]; return [Piece('hair', *joined(*m), MAT['hair'], b, thin=True, dense=.7) for b, m in out.items()]
 def build(size=2048, fine=.0062, layout=True):
     bd = flesh(); ps = [Piece.of('skin', bd.field(fine), MAT['skin'], 19000, bd), Piece.of('jaw', jaw().field(fine * .75), MAT['skin'], 1700, 'Jaw'), Piece.of('shovel', shovel().field(fine * .72), MAT['horn'], 3600, 'Skull', dense=1.2), Piece.of('scales', horny(bd, fine * .85), MAT['horn'], 6200, bd, least=.0005)] + fan(1) + fan(-1) + ivory() + hairs(bd)
     ps += [Piece('eye', *orb(h(q * .107, .176, .037), unit(V(q, -.4, .2)), .0125, 12, 8), MAT['eye'], 'Skull', dense=1.5) for q in (1, -1)]; return Beast(NAME, B, ps, size, bd, .022, 6) if layout else ps

@@ -86,7 +86,7 @@ public sealed class VariantTuning
             caution=.15f,fleeAt=.12f,nerve=6,guard=.6f,pitch=.88f,
             spoils=new[]{new VariantSpoil("ScrapPlate",1,1,2)},fromDepth=.15f,chance=.22f,perDay=.04f,arrival=.1f},
         new(){id="trickster",title="Scavenger Trickster",tribe=Tribe.Scavenger,role="A harasser: feints, strikes when a back is turned, and is gone again. Frail when caught.",
-            hp=.8f,poise=.8f,speed=1.24f,scale=.92f,pieces=new[]{"TrickHood__Head","TrickMantle__Chest"},
+            hp=.8f,poise=.8f,speed=1.24f,scale=.92f,pieces=new[]{"TrickHood__Head","TrickMantle__Chest","TrickCapeL__ArmL","TrickCapeR__ArmR"},
             caution=.85f,fleeAt=.55f,fleeSeconds=3.5f,nerve=1.2f,ambush=9,ambushSeconds=18,fickle=2,preyOnWounded=1.5f,feint=.45f,slip=.55f,pitch=1.22f,
             spoils=new[]{new VariantSpoil("TrickCharm",.8f)},fromDepth=.1f,chance=.2f,perDay=.03f,arrival=.12f},
         new(){id="alpha",title="Alpha Hollow Hound",tribe=Tribe.Hound,role="A pack leader: larger than its pack, calls them in from far off, and they break when it falls.",
@@ -94,7 +94,7 @@ public sealed class VariantTuning
             caution=.3f,callRange=26,territory=9,stalkSeconds=3,rally=24,pitch=.7f,leads=true,
             spoils=new[]{new VariantSpoil("AlphaFang",1,1,2)},fromDepth=.4f,chance=.24f,perDay=.05f,arrival=.15f},
         new(){id="shadow",title="Shadow Hound",tribe=Tribe.Hound,role="A stalker of dark rooms: all but unseen out of the light except for its eyes, shown whole and hurt worse in it, and never where it was a moment ago.",
-            hp=.85f,speed=1.1f,tint=new Color(.07f,.06f,.1f),tintStrength=.9f,pieces=new[]{"ShadowEyes__Skull"},
+            hp=.85f,speed=1.1f,tint=new Color(.07f,.06f,.1f),tintStrength=.9f,pieces=new[]{"ShadowEyes__Skull","ShadowMane__Withers","ShadowRags__Croup","ShadowTail__Plume","ShadowHeelL__HockL","ShadowHeelR__HockR"},
             caution=.75f,stalk=8.5f,stalkSeconds=9,lightShy=1,darkSight=1,nerve=1.5f,slip=.6f,fade=.86f,glare=.05f,glareHurt=1.35f,pitch=1.12f,
             spoils=new[]{new VariantSpoil("ShadowPelt",.9f)},fromDepth=.45f,chance=.3f,perDay=.04f,arrival=.2f,darkOnly=true},
         new(){id="ancient",title="Ancient Grave Brute",tribe=Tribe.Brute,role="A siege piece: slower to turn and to recover, but nothing short of a break stops its blows, and its smash throws a ring through the floor.",
@@ -319,6 +319,20 @@ public sealed class CreatureVariant : MonoBehaviour
     public bool Lit=>lit;
     double Roll()=>dice!=null?dice.NextDouble():UnityEngine.Random.value;
     static readonly int baseColor=Shader.PropertyToID("_BaseColor");
+    // How bright white is in a variant's own sheet of light (Art/Bestiary/forge/dress.py writes it so).
+    const float Burn=2;
+    // Some have the body they share painted over again in their own colours. Seen from far off it is the shared one, tinted.
+    bool Repaint(Material m)
+    {
+        if(!m.name.Contains("_Skin"))return false;
+        string at="World/Bestiary/Variants/"+char.ToUpperInvariant(rule.id[0])+rule.id.Substring(1)+"_Body_";
+        var colour=Resources.Load<Texture2D>(at+"Color");var mask=Resources.Load<Texture2D>(at+"Mask");var light=Resources.Load<Texture2D>(at+"Glow");
+        if(!colour)return false;
+        m.SetTexture("_BaseMap",colour);
+        if(mask){m.SetTexture("_MetallicGlossMap",mask);m.SetTexture("_OcclusionMap",mask);}
+        if(light){m.SetTexture("_EmissionMap",light);m.SetColor("_EmissionColor",Color.white*Burn);m.EnableKeyword("_EMISSION");}
+        return true;
+    }
     void Awake()
     {
         brain=GetComponent<MonsterBrain>();life=GetComponent<Health>();
@@ -332,7 +346,7 @@ public sealed class CreatureVariant : MonoBehaviour
             var mats=r.materials;
             foreach(var m in mats)
             {
-                if(rule.tintStrength>0 && m.HasProperty(baseColor))m.SetColor(baseColor,Color.Lerp(m.GetColor(baseColor),rule.tint,rule.tintStrength));
+                if(!Repaint(m) && rule.tintStrength>0 && m.HasProperty(baseColor))m.SetColor(baseColor,Color.Lerp(m.GetColor(baseColor),rule.tint,rule.tintStrength));
                 if(rule.fade>0)Sheer(m);
                 skins.Add(m);
             }
@@ -350,6 +364,13 @@ public sealed class CreatureVariant : MonoBehaviour
             foreach(var r in worn1.GetComponentsInChildren<Renderer>())
             {
                 worn.Add(r);
+                // What fades takes its smoke with it. Only the eyes stay.
+                if(rule.fade>0 && !key.Contains("Eyes"))
+                {
+                    var own=r.materials;
+                    foreach(var m in own){Sheer(m);skins.Add(m);}
+                    r.materials=own;
+                }
                 // What glows must glow however the material was last saved.
                 foreach(var m in r.sharedMaterials)if(m && m.HasProperty("_EmissionColor") && m.GetColor("_EmissionColor").maxColorComponent>.01f)m.EnableKeyword("_EMISSION");
             }

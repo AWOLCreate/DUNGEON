@@ -233,10 +233,12 @@ def tangents(v, f, uv):
     p, q = v[f], uv[f]; e1, e2, d1, d2 = p[:, 1] - p[:, 0], p[:, 2] - p[:, 0], q[:, 1] - q[:, 0], q[:, 2] - q[:, 0]; r = d1[:, 0] * d2[:, 1] - d2[:, 0] * d1[:, 1]; r = np.where(abs(r) < 1e-14, 1e-14, r); t = (e1 * d2[:, 1:] - e2 * d1[:, 1:]) / r[:, None]; a = np.linalg.norm(np.cross(e1, e2), axis=1, keepdims=True); t = t / np.maximum(np.linalg.norm(t, axis=1, keepdims=True), 1e-12) * a; o = np.zeros_like(v); [np.add.at(o, f[:, i], t) for i in range(3)]; return (o / np.maximum(np.linalg.norm(o, axis=1, keepdims=True), 1e-12)).astype(np.float32)
 
 
+# What is larger than a man has a sheet to match: at arm's length it should be as sharp as the rest.
+BIG = {'Sentinel', 'Brute', 'Crystalback', 'Deepcrawler', 'Broodmother', 'Mimic'}
 class Beast:
     def __init__(s, name, bones, pieces, size=2048, skin=None, sigma=.016, spread=8):
         # bones: name -> (place, parent). skin: the sculpt whose shapes say which bone owns what.
-        s.name, s.B, s.size = name, {k: (np.asarray(a, float), u) for k, (a, u) in bones.items()}, size; s.names = list(s.B); s.ix = {k: i for i, k in enumerate(s.names)}; s.pieces = pieces; near = s._near()
+        size = 4096 if name in BIG and size == 2048 else size; s.name, s.B, s.size = name, {k: (np.asarray(a, float), u) for k, (a, u) in bones.items()}, size; s.names = list(s.B); s.ix = {k: i for i, k in enumerate(s.names)}; s.pieces = pieces; near = s._near()
         for p in pieces: p.w = s._weigh(p, skin, sigma, spread, near)
         s._lay()
     def _near(s, far=2):
@@ -260,12 +262,12 @@ class Beast:
         import xatlas
         key = [(p.v.tobytes(), p.f.tobytes()) for p in s.pieces]; A = xatlas.Atlas()
         for p in s.pieces: A.add_mesh(p.v * p.dense, p.f.astype(np.uint32), p.n)
-        co = xatlas.ChartOptions(); co.max_iterations = 1; co.normal_deviation_weight = 1.; co.max_cost = 9.; po = xatlas.PackOptions(); po.padding = 5; po.bilinear = True; po.resolution = s.size; po.bruteForce = False
-        lo, hi = 30., 6000.; area = sum(float(np.linalg.norm(np.cross(p.v[p.f[:, 1]] - p.v[p.f[:, 0]], p.v[p.f[:, 2]] - p.v[p.f[:, 0]]), axis=1).sum() / 2) * p.dense ** 2 for p in s.pieces); po.texels_per_unit = sqrt(s.size ** 2 * .60 / area)
-        for t in range(30):
+        co = xatlas.ChartOptions(); co.max_iterations = 1; co.normal_deviation_weight = 1.; co.max_cost = 9.; po = xatlas.PackOptions(); po.padding = 3 if s.size == 2048 else 5; po.bilinear = True; po.resolution = s.size; po.bruteForce = False
+        lo, hi = 30., 6000.; area = sum(float(np.linalg.norm(np.cross(p.v[p.f[:, 1]] - p.v[p.f[:, 0]], p.v[p.f[:, 2]] - p.v[p.f[:, 0]]), axis=1).sum() / 2) * p.dense ** 2 for p in s.pieces); po.texels_per_unit = sqrt(s.size ** 2 * .46 / area)
+        for t in range(40):
             A.generate(co, po) if t == 0 else A.generate(co, po)
             if A.atlas_count <= 1 and max(A.width, A.height) <= s.size: break
-            po.texels_per_unit *= .93
+            po.texels_per_unit *= .955
         s.density = po.texels_per_unit; W, H = s.size, s.size; k = np.array((A.width / W, A.height / H), np.float32); s.v, s.n, s.f, s.t, s.w, s.own = [], [], [], [], [], []; o = 0; s.hid = np.concatenate([p.hid if p.hid is not None else np.full(len(p.f), -1, np.int8) for p in s.pieces])
         for i, p in enumerate(s.pieces):
             m, f, uv = A[i]; m = m.astype(np.int64); uv = np.asarray(uv, np.float32) * k; p.slot = (o, o + len(m)); s.v.append(p.v[m]); s.n.append(p.n[m]); s.f.append(np.asarray(f, np.int32) + o); s.t.append(np.stack([uv[:, 0], 1 - uv[:, 1]], 1)); s.w.append(p.w[m]); s.own.append(np.full(len(f), i)); o += len(m)
