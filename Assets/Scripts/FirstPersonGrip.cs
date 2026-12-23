@@ -3,8 +3,7 @@ using System.Threading.Tasks;
 using UnityEngine;
 
 // What a hand needs to know of a weapon to hold it, measured from the weapon's own mesh the first time it is taken up: where the part
-// made to be held begins and ends, how thick it is there, which way its cutting edge (or its head) faces, and its surface, which the
-// fingers close on. All in the model's own space: +Y toward the head or the tip.
+// made to be held begins and ends, how thick it is there, which way its cutting edge (or its head) faces, and its surface. All in the model's own space: +Y toward the head or the tip.
 // Handles made for the body's broad fists are also turned down to a hand's measure for the player's own view (Slim): the same weapon,
 // its handle and pommel in proportion to its blade.
 public sealed class FirstPersonGrip
@@ -115,6 +114,14 @@ public sealed class FirstPersonGrip
         int at=Mathf.Clamp((int)((core.y-bottom)/Bin),0,n-1);
         var near=new List<float>();for(int i=Mathf.Max(0,at-4);i<=Mathf.Min(n-1,at+4);i++)near.Add(r[i]);near.Sort();
         float mean=near[near.Count/2];
+        // How thick it is: a knuckle bow, a ring or a ridge stands out on one side and says nothing of the handle itself.
+        var round=new List<float>[16];foreach(var p in all)
+        {
+            if(Mathf.Abs(p.y-core.y)>.04f)continue;float x=p.x-core.x,z=p.z-core.z,d=Mathf.Sqrt(x*x+z*z);if(d>mean*1.1f)continue;
+            (round[(int)((Mathf.Atan2(x,z)*Mathf.Rad2Deg+360)/22.5f)%16]??=new()).Add(d);
+        }
+        near.Clear();foreach(var l in round)if(l!=null){l.Sort();near.Add(l[l.Count*3/4]);}
+        near.Sort();float body=near.Count>5?near[near.Count/2]:mean;
         handle=held && mean<.075f && !book && !(orb && mean>.032f);
         float cap=mean*1.42f+.004f;int low=at,high=at;
         while(low>0 && r[low-1]<cap)low--;
@@ -139,11 +146,23 @@ public sealed class FirstPersonGrip
                 edge=Vector3.Dot(way,edge)>=0?way:-way;
             }
         }
-        radius=mean;
-        float shown=Mathf.Min(mean,most*FirstPersonArms.Broad);
-        if(handle && shown<mean*.96f)
+        radius=body;
+        // A knuckle bow guards the knuckles: the side it stands on is the side they face, and there is room under it for them.
+        var bowed=Vector2.zero;int stands=0;
+        if(handle)foreach(var p in all)
         {
-            float f=shown/mean;
+            if(p.y<lo+.03f || p.y>hi-.03f)continue;float x=p.x-core.x,z=p.z-core.z,d=Mathf.Sqrt(x*x+z*z);
+            if(d>body*1.45f && d<.09f){bowed+=new Vector2(x,z)/d;stands++;}
+        }
+        if(stands>12 && bowed.magnitude>stands*.75f)
+        {
+            Bow=new Vector3(bowed.x,0,bowed.y).normalized;if(Vector3.Dot(edge,Bow)<0)edge=-edge;
+        }
+        thick=body;
+        float shown=Mathf.Min(body,most*FirstPersonArms.Broad);
+        if(handle && (shown<body*.96f || Bow!=default))
+        {
+            float f=shown/body;
             for(int i=0;i<all.Count;i++)all[i]=Turned(all[i],f);
             radius=shown;Factor=f;
         }
@@ -157,6 +176,8 @@ public sealed class FirstPersonGrip
         }
     }
     public float Factor {get;private set;}=1;
+    // Which way a knuckle bow stands off the handle, if it has one.
+    public Vector3 Bow {get;private set;}float thick;const float Clear=.047f;
     // A point of the model after its handle is turned down: all along the held part, a little less at the pommel, not at all at the guard.
     Vector3 Turned(Vector3 p,float f)
     {
@@ -164,16 +185,22 @@ public sealed class FirstPersonGrip
         if(p.y>hi)k=Mathf.Lerp(f,1,Mathf.SmoothStep(0,1,(p.y-hi)/.03f));
         else if(p.y<lo)k=Mathf.Lerp(f,Mathf.Lerp(f,1,.18f),Mathf.SmoothStep(0,1,(lo-p.y)/.02f));
         else k=f;
+        if(Bow!=default && p.y>lo-.01f && p.y<hi+.01f)
+        {
+            // The bow keeps its own thickness and is set out over the fingers, its ends where they were.
+            float x=p.x-core.x,z=p.z-core.z,d=Mathf.Sqrt(x*x+z*z),own=Mathf.InverseLerp(thick*1.2f,thick*1.5f,d);
+            if(own>0){float along=Mathf.InverseLerp(lo,hi,p.y);k=Mathf.Lerp(k,1+Mathf.Max(0,Clear-d)/Mathf.Max(.005f,d)*Mathf.SmoothStep(0,1,Mathf.Min(along,1-along)/.22f),own);}
+        }
         return new Vector3(core.x+(p.x-core.x)*k,p.y,core.z+(p.z-core.z)*k);
     }
     // Gives a copy of the model its turned-down handle.
     public void Slim(Transform copy)
     {
-        if(Factor>=.96f)return;
+        if(Factor>=.96f && Bow==default)return;
         foreach(var f in copy.GetComponentsInChildren<MeshFilter>(true))
         {
             var m=f.sharedMesh;if(!m || !m.isReadable)continue;
-            var key=(m,Mathf.RoundToInt(Factor*1000));
+            var key=(m,Mathf.RoundToInt(Factor*1000)+(Bow!=default?5000:0));
             if(!slim.TryGetValue(key,out var made) || !made)
             {
                 var to=copy.worldToLocalMatrix*f.transform.localToWorldMatrix;var back=to.inverse;
@@ -187,55 +214,34 @@ public sealed class FirstPersonGrip
     }
     static Mesh Instantiated(Mesh m){var c=Object.Instantiate(m);c.name=m.name;return c;}
 
-    // The bends that close this hand on the weapon at a place along it, rolled round it by roll degrees. Worked out once for each place,
-    // beside the game: until the answer comes the hand keeps the nearest one it knows. at once: waited for.
-    readonly Dictionary<(int,int,int,int),float[]> closed=new();
-    readonly List<((int,int,int,int) key,Task<float[]> work)> closing=new();
+    // The fist that closes on this handle when it lies across the palm at this slant, degrees. Worked out once for each, beside the game:
+    // until the answer comes the hand keeps the nearest one it knows. at once: waited for.
+    const int Step=3;
+    readonly Dictionary<(int hand,int slant),float[]> closed=new();
+    readonly List<((int hand,int slant) key,Task<float[]> work)> closing=new();
     static readonly float[][] latest=new float[2][];
-    public float[] Fingers(FirstPersonArms arms,FirstPersonArms.Side a,float y,float slant,float roll,bool atOnce=false)
+    public float[] Fingers(FirstPersonArms arms,FirstPersonArms.Side a,float slant,bool atOnce=false)
     {
-        roll=Mathf.DeltaAngle(0,roll);
-        var key=((int)a.s,Mathf.RoundToInt(y*50),Mathf.RoundToInt(slant/6),Mathf.RoundToInt(roll/12));
+        int hand=a.s<0?0:1;var key=(hand,Mathf.RoundToInt(slant/Step));
         for(int i=closing.Count-1;i>=0;i--)if(closing[i].work.IsCompleted){closed[closing[i].key]=closing[i].work.GetAwaiter().GetResult();closing.RemoveAt(i);}
-        int hand=a.s<0?0:1;
         if(closed.TryGetValue(key,out var shape))return latest[hand]=shape;
-        if(atOnce)return closed[key]=Closed(arms,a,y,slant,roll);
+        if(atOnce)return closed[key]=Closed(arms,a,key.Item2*Step);
         bool asked=false;foreach(var c in closing)asked|=c.key==key;
-        if(!asked && closing.Count<3)Start(key,arms.Beside(),a,y,slant,roll);
+        if(!asked && closing.Count<3)Start(key,arms,a);
         int best=int.MaxValue;
         foreach(var k in closed)
         {
-            if(k.Key.Item1!=key.Item1)continue;
-            // Round the handle and back again is the same place.
-            int round=Mathf.Abs(k.Key.Item4-key.Item4);round=Mathf.Min(round,30-round);
-            int off=Mathf.Abs(k.Key.Item2-key.Item2)*2+Mathf.Abs(k.Key.Item3-key.Item3)+round;
-            if(off<best){best=off;shape=k.Value;}
+            int off=Mathf.Abs(k.Key.slant-key.Item2);
+            if(k.Key.hand==hand && off<best){best=off;shape=k.Value;}
         }
         // Nothing known of this weapon yet: as the hand held the last one.
         return shape??latest[hand]??FirstPersonArms.Fist;
     }
     // On its own, so that nothing is set aside for it on the frames that start nothing.
-    void Start((int,int,int,int) key,FirstPersonArms arms,FirstPersonArms.Side a,float y,float slant,float roll)=>closing.Add((key,Task.Run(()=>Closed(arms,a,y,slant,roll))));
-    float[] Closed(FirstPersonArms arms,FirstPersonArms.Side a,float y,float slant,float roll)
+    void Start((int hand,int slant) key,FirstPersonArms arms,FirstPersonArms.Side a)=>closing.Add((key,Task.Run(()=>Closed(arms,a,key.slant*Step))));
+    float[] Closed(FirstPersonArms arms,FirstPersonArms.Side a,float slant)
     {
         FirstPersonArms.Handle(a,radius,slant,out var at,out var line);
-        var front=Vector3.ProjectOnPlane(a.fingers,line).normalized;
-        // The hand is rolled by roll from the edge, so in the hand the edge lies that far the other way.
-        var turn=Quaternion.LookRotation(Quaternion.AngleAxis(-roll,line)*front,line)*Quaternion.Inverse(Quaternion.LookRotation(edge,Vector3.up));
-        // Only what a fist closes on: a cross-guard beside it is not the handle.
-        float reach=radius*1.45f+.004f;var here=new List<Vector3>();var from=On(y);
-        foreach(var p in surface)if(Mathf.Abs(p.y-y)<.085f && new Vector2(p.x-core.x,p.z-core.z).sqrMagnitude<reach*reach)here.Add(at+turn*(p-from));
-        // Thinned: about one point every five millimetres is enough for a finger.
-        var cells=new HashSet<long>();var few=new List<Vector3>();
-        foreach(var p in here)if(cells.Add(Cell(p,200)))few.Add(p);
-        if(few.Count<12)few=Round(at,line,radius);
-        return arms.Close(a,few,radius,at,line);
-    }
-    // A plain round handle, for what has no readable mesh, and for a fist round nothing in particular.
-    public static List<Vector3> Round(Vector3 at,Vector3 line,float r)
-    {
-        var list=new List<Vector3>();var x=Vector3.Cross(line,Mathf.Abs(line.y)<.9f?Vector3.up:Vector3.right).normalized;var z=Vector3.Cross(line,x);
-        for(float y=-.07f;y<=.07f;y+=.005f)for(int i=0;i<16;i++){float w=i*Mathf.PI/8;list.Add(at+line*y+(x*Mathf.Cos(w)+z*Mathf.Sin(w))*r);}
-        return list;
+        return arms.Closed(a,radius,at,line);
     }
 }

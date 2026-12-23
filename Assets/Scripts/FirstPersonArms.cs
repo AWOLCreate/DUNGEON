@@ -13,7 +13,7 @@ public sealed class FirstPersonArms
     public const string Path="FirstPerson/Arms";
     // The hands are the body's own, broad and short in the finger (Art/FirstPerson/body.py): half of what a fist covers of a handle, and
     // how much thicker a handle may be shown in them than in a grown man's hand.
-    public const float FistHalf=.056f,Broad=1.2f;
+    public const float FistHalf=.056f,Broad=.78f;
     public static readonly string[] Digits={"Thumb","Index","Middle","Ring","Little"};
     static readonly string[] Parts={"Proximal","Intermediate","Distal"};
 
@@ -32,14 +32,17 @@ public sealed class FirstPersonArms
         public readonly float[,] want=new float[5,3],bend=new float[5,3];
         public readonly float[] spread=new float[5];public float wantSpread;
         // How far the little finger's side of the palm is cupped round what is held (0 to 1), asked for and shown.
-        public float wantCup,cup;
         public float swivel;public bool settled;
         // Results, for whoever hangs something on the arm and for trials.
         public Vector3 elbowAt,wristAt,shoulderAt;public Quaternion handTurn=Quaternion.identity,foreTurn=Quaternion.identity,upperTurn=Quaternion.identity;
         public float wristBent,short_;
         // Where a hand slipping round a handle was the frame before.
         // 1 at rest: the elbow then comes back to where it hangs, wherever the last blow left it.
-        public float slantMost=20,calm;public float[] core;
+        public float slantMost=20,calm;
+        // How far the hand is closed into a fist: the fingers drawn against each other (0 to 1), and the thumb turned to face them, degrees.
+        public float wantGather,gather,wantTurned,turned;
+        // ...and how far the short little finger's knuckle comes in under the palm to reach round (1: the usual).
+        public float wantUnder=1,under=1;
     }
     public readonly Side Left=new(){s=-1},Right=new(){s=1};
     public Side Of(int i)=>i==0?Left:Right;
@@ -108,10 +111,12 @@ public sealed class FirstPersonArms
     // A round handle of this half-thickness in the closed hand, in the model's rest space: a point of its middle line and its way
     // toward the thumb. It lies across the palm just short of the knuckles, slanting from under the index finger to the heel. The steeper it
     // slants the further out it lies: the index finger takes it further along, and the short little finger still gets round it.
+    // How far behind the knuckles the handle lies: against the palm, where a fist closes on it, and not out in the fingers.
+    const float Deep=.028f,PalmAt=.0085f;
     public static void Handle(Side a,float r,float slant,out Vector3 at,out Vector3 line)
     {
         line=(a.thumb*Mathf.Cos(slant*Mathf.Deg2Rad)+a.fingers*Mathf.Sin(slant*Mathf.Deg2Rad)).normalized;
-        at=a.knuckles-a.fingers*Mathf.Lerp(.004f,.014f,Mathf.InverseLerp(.008f,.03f,r))+a.fingers*Mathf.Clamp((slant-30)*.0006f,0,.010f)-a.back*(a.palm+r);
+        at=a.knuckles-a.fingers*Deep-a.back*(PalmAt+r);
     }
     // The turn of a hand that has the handle's line along up and its knuckles toward edge (rolled round the handle by roll degrees),
     // and where its wrist then is when the handle's point is at grip.
@@ -179,18 +184,22 @@ public sealed class FirstPersonArms
         Put(a.hand,hand,wrist);
         for(int d=0;d<5;d++)
         {
-            var r=hand;var p=wrist+hand*(restAt[a.joint[d,0]]+(d==4?Cup(a)*a.cup:Vector3.zero)-a.wrist);
+            var r=hand;var p=wrist+hand*(restAt[a.joint[d,0]]+Gather(a,d,a.under)*a.gather-a.wrist);
             for(int j=0;j<3;j++)
             {
                 if(j==0 && a.spread[d]!=0)r*=Quaternion.AngleAxis(a.spread[d]*a.s,a.back);
                 r*=Quaternion.AngleAxis(a.bend[d,j],a.axis[d,j]);
+                if(d==0){if(j==0)r*=Quaternion.AngleAxis(a.turned*a.s,Along(a,0));}
+                else if(j<2)r*=Quaternion.AngleAxis((j==0?Tilt[d]:Tilt[d]*2)*a.gather*a.s,a.back);
                 Put(a.joint[d,j],r,p);
                 if(j<2)p+=r*(restAt[a.joint[d,j+1]]-restAt[a.joint[d,j]]);
             }
         }
     }
-    // The short little finger gets round a handle because its knuckle comes in under the palm.
-    static Vector3 Cup(Side a)=>-a.back*.0085f-a.fingers*.004f+a.thumb*.002f;
+    // In a fist the fingers lie against each other: their knuckles come together and they lean toward the middle finger.
+    static readonly float[] Draw={0,-.0115f,0,.0110f,.0180f},Tilt={0,-6,0,6,10};
+    static Vector3 Gather(Side a,int d,float under)=>a.thumb*Draw[d]-(d==4?a.fingers*.016f*under+a.back*.010f:d==3?a.fingers*.003f:Vector3.zero);
+    Vector3 Along(Side a,int d)=>(restAt[a.joint[d,1]]-restAt[a.joint[d,0]]).normalized;
     // Palm down is the end of the forearm's turn; its middle is the thumb upward.
     static float Middle(Side a)=>-80*a.s;
     // How far the hand is rolled on the forearm from the middle of its range, degrees.
@@ -237,203 +246,85 @@ public sealed class FirstPersonArms
     {
         for(int d=0;d<5;d++)for(int j=0;j<3;j++)a.want[d,j]=Mathf.Lerp(a.want[d,j],shape[d*3+j],share);
         a.wantSpread=Mathf.Lerp(a.wantSpread,shape.Length>15?shape[15]:0,share);
-        a.wantCup=Mathf.Lerp(a.wantCup,shape.Length>16?shape[16]:0,share);
-        a.core=shape.Length>23 && share==1?shape:null;
+        a.wantGather=Mathf.Lerp(a.wantGather,shape.Length>16?shape[16]:0,share);a.wantTurned=Mathf.Lerp(a.wantTurned,shape.Length>17?shape[17]:0,share);a.wantUnder=Mathf.Lerp(a.wantUnder,shape.Length>18?shape[18]:1,share);
     }
-    // Between one bend and the next a thumb would pass through what it holds: it is lifted over it.
-    public void Over(Side a)
-    {
-        var c=a.core;if(c==null || c[17]<=0)return;
-        var at=new Vector3(c[18],c[19],c[20]);var line=new Vector3(c[21],c[22],c[23]);float need=c[17]+Lift;
-        Vector3 r0=restAt[a.joint[0,0]],r1=restAt[a.joint[0,1]],r2=restAt[a.joint[0,2]];
-        for(int n=0;n<14;n++)
-        {
-            var q=Quaternion.AngleAxis(a.spread[0]*a.s,a.back)*Quaternion.AngleAxis(a.bend[0,0],a.axis[0,0]);var p=r0+q*(r1-r0);
-            q*=Quaternion.AngleAxis(a.bend[0,1],a.axis[0,1]);var m=p+q*(r2-r1);q*=Quaternion.AngleAxis(a.bend[0,2],a.axis[0,2]);var end=m+q*(a.tip[0]-r2);
-            float near=1;for(int i=0;i<4;i++){var v=(i==0?Vector3.Lerp(p,m,.6f):Vector3.Lerp(m,end,(i-1)*.5f))-at;v-=line*Vector3.Dot(v,line);near=Mathf.Min(near,v.magnitude);}
-            if(near>=need)return;
-            a.bend[0,0]-=2.5f;
-        }
-    }
-    public const float Lift=.0050f;
     public static void Ease(Side a,float rate,float dt)
     {
         float k=1-Mathf.Exp(-rate*dt);
         for(int d=0;d<5;d++)for(int j=0;j<3;j++)a.bend[d,j]=Mathf.Lerp(a.bend[d,j],a.want[d,j],k);
-        a.spread[0]=Mathf.Lerp(a.spread[0],a.wantSpread,k);a.cup=Mathf.Lerp(a.cup,a.wantCup,k);
+        a.spread[0]=Mathf.Lerp(a.spread[0],a.wantSpread,k);a.gather=Mathf.Lerp(a.gather,a.wantGather,k);a.turned=Mathf.Lerp(a.turned,a.wantTurned,k);a.under=Mathf.Lerp(a.under,a.wantUnder,k);
     }
-    // Closes a hand on a real handle: each joint in turn bends until the finger it moves lies on the surface. points: the handle's surface
-    // about the held place, in this hand's rest space. The answer is a shape like those above.
-    public float[] Close(Side a,List<Vector3> points,float r,Vector3 middle=default,Vector3 line=default)
+    // ---- A fist ---------------------------------------------------------------------------------------------------------------------
+    // Closes a hand on a handle as a hand does: all four fingers go round it together, each joint as far from its middle line as the finger is
+    // thick, and the thumb comes over them from the other side. r: half its thickness; at, line: a point of its middle line and its way toward the
+    // thumb, in this hand's rest space. The answer is a shape like those above.
+    static readonly float[,] girth={{.0140f,.0118f,.0100f,.0080f},{.0130f,.0128f,.0118f,.0088f},{.0140f,.0136f,.0125f,.0096f},{.0135f,.0133f,.0122f,.0092f},{.0118f,.0116f,.0102f,.0074f}};
+    const float ThumbOver=.020f,Flesh=.0015f;
+    public float[] Closed(Side a,float r,Vector3 at,Vector3 line)
     {
-        coreAt=middle;coreLine=line;coreThick=0;
-        // The thin of the handle, not what stands out from it: a knuckle bow or a ring measures as thick.
-        if(line!=default && points.Count>0)
-        {
-            var away=new float[points.Count];for(int i=0;i<away.Length;i++){var v=points[i]-middle;away[i]=(v-line*Vector3.Dot(v,line)).magnitude;}
-            System.Array.Sort(away);coreThick=Mathf.Min(r,away[away.Length/3])*.8f;
-        }
-        // The bends, the thumb's lean, the cup, and the middle line of what is held with how thick it is.
-        var shape=new float[24];shape[17]=coreThick/.8f;for(int i=0;i<3;i++){shape[18+i]=middle[i];shape[21+i]=line[i];}
-        // Bent further than 78 at its knuckle, the little finger leaves a ridge of skin standing on the back of the hand.
-        float[] half={.0118f,.0127f,.0137f,.0132f,.0114f},limitK={48,92,94,96,78},limitM={58,108,110,110,108},limitE={70,66,66,66,64};
-        // A finger closes in one plane: only the points beside that plane can stop it. (The thumb comes round, and is tried on all.)
-        var beside=new List<Vector3>();
-        Thumb(a,points,half[0]*.92f,limitK[0],limitM[0],limitE[0],shape);
+        var shape=new float[19];shape[16]=1;shape[18]=1;
+        // Where the first two fingers end up, for the thumb to lie on.
+        var on=new Vector3[3,4];
         for(int d=1;d<5;d++)
         {
-            float t=half[d]*.92f;var turn=Quaternion.identity;var p=restAt[a.joint[d,0]];
-            if(d>0){beside.Clear();var out_=a.axis[d,0].normalized;foreach(var x in points)if(Mathf.Abs(Vector3.Dot(x-p,out_))<half[d]+.009f)beside.Add(x);}
-            var near=d>0 && beside.Count>8?beside:points;
-            shape[d*3]=Touch(a,near,d,0,p,turn,t,limitK[d],10);
-            turn=Quaternion.AngleAxis(shape[d*3],a.axis[d,0]);p+=turn*(restAt[a.joint[d,1]]-restAt[a.joint[d,0]]);
-            shape[d*3+1]=Touch(a,near,d,1,p,turn,t*.96f,limitM[d],d==0?6:24);
-            turn*=Quaternion.AngleAxis(shape[d*3+1],a.axis[d,1]);p+=turn*(restAt[a.joint[d,2]]-restAt[a.joint[d,1]]);
-            shape[d*3+2]=Mathf.Min(Touch(a,near,d,2,p,turn,t*.88f,limitE[d],d==0?4:12),shape[d*3+1]*.85f+12);
-            // Joint by joint a short finger, or one out at the edge of the handle, can close past it and stand in the air: it looks for the bend
-            // that lays it on. Where there is no handle left under it, it closes beside its neighbour.
-            float off=Lies(a,near,d,half[d],shape[d*3],shape[d*3+1],shape[d*3+2],0,out _);
-            if(off<.003f && inside<.001f)continue;
-            off=Lay(a,near,d,half[d],limitK[d],limitM[d],limitE[d],shape);
-            if(d<3)continue;
-            float lost=Mathf.InverseLerp(.018f,.026f,off);
-            for(int j=0;j<3;j++)shape[d*3+j]=Mathf.Lerp(shape[d*3+j],shape[d*3-3+j]+(j==0?8:0),lost);
-            shape[16]*=1-lost;
+            var side=a.thumb;Vector3 k=restAt[a.joint[d,0]]+Gather(a,d,shape[18]);
+            var c=at+line*(Vector3.Dot(k-at,side)/Vector3.Dot(line,side));
+            // In the finger's own plane: x along the open fingers, y out of the palm.
+            Vector2 F(Vector3 v)=>new(Vector3.Dot(v,a.fingers),-Vector3.Dot(v,a.back));
+            var mid=F(c-k);var p=Vector2.zero;float turned=0,rest=0,off=0;
+            for(int j=0;j<3;j++)
+            {
+                var from=restAt[a.joint[d,j]];var to=j<2?restAt[a.joint[d,j+1]]:a.tip[d];
+                var open=F(to-from);float len=open.magnitude,flat=Mathf.Atan2(open.y,open.x)*Mathf.Rad2Deg;
+                float ring=r+girth[d,j+1]-Flesh;var v=mid-p;float away=v.magnitude;
+                float cos=Mathf.Clamp((len*len+away*away-ring*ring)/(2*len*Mathf.Max(1e-4f,away)),-1,1);
+                float way=Mathf.Atan2(v.y,v.x)*Mathf.Rad2Deg-Mathf.Acos(cos)*Mathf.Rad2Deg;
+                float bend=way-flat-(turned-rest);
+                bend=Mathf.Clamp(Mathf.DeltaAngle(0,bend),j==0?0:12,j==0?d==4?78:90:j==1?112:76);
+                shape[d*3+j]=bend;turned+=bend+(flat-rest);rest=flat;
+                float w=turned*Mathf.Deg2Rad;p+=new Vector2(Mathf.Cos(w),Mathf.Sin(w))*len;off=Mathf.Max(off,j>0?(p-mid).magnitude-ring:0);
+                if(d<3){if(j==0)on[d,0]=k;on[d,j+1]=k+a.fingers*p.x-a.back*p.y+side*(Vector3.Dot(to-restAt[a.joint[d,0]],side)*.3f);}
+            }
+            // The little finger is too short for some handles from where it stands: its knuckle comes further in, and it closes again.
+            if(d==4 && off>.0025f && shape[18]<2.6f){shape[18]+=.15f;d--;}
         }
+        FistThumb(a,r,at,line,on,shape);
         return shape;
     }
-    // How far the last two parts of a finger bent so are from the points (the end counts most), and how deep any of it is in them, metres.
-    float Lies(Side a,List<Vector3> points,int d,float half,float b0,float b1,float b2,float cup,out float deep)
+    static float Apart(Vector3 p,Vector3 a,Vector3 b){var w=b-a;return (p-a-w*Mathf.Clamp01(Vector3.Dot(p-a,w)/Mathf.Max(1e-8f,w.sqrMagnitude))).magnitude;}
+    // The thumb goes round the handle the other way and closes over the first fingers. Every way it can come is weighed: it lies on what is under
+    // it, goes through nothing, and ends over the forefinger.
+    void FistThumb(Side a,float r,Vector3 at,Vector3 line,Vector3[,] on,float[] shape)
     {
-        Vector3 r0=restAt[a.joint[d,0]],r1=restAt[a.joint[d,1]],r2=restAt[a.joint[d,2]];
-        var from=r0+Cup(a)*cup;
-        var q=Quaternion.AngleAxis(b0,a.axis[d,0]);var p1=from+q*(r1-r0);q*=Quaternion.AngleAxis(b1,a.axis[d,1]);var p2=p1+q*(r2-r1);
-        q*=Quaternion.AngleAxis(b2,a.axis[d,2]);var end=p2+q*(a.tip[d]-r2);
-        Vector3 w0=p1-from,w1=p2-p1,w2=end-p2;float l0=w0.sqrMagnitude,l1=w1.sqrMagnitude,l2=w2.sqrMagnitude,c0=1,c1=1,c2=1;
-        foreach(var x in points)
+        Vector3 r0=restAt[a.joint[0,0]],r1=restAt[a.joint[0,1]],r2=restAt[a.joint[0,2]],r3=a.tip[0],along=Along(a,0);
+        float best=float.MaxValue;var pick=new float[5];var now=new float[5];
+        float target=Vector3.Dot(on[1,2]-at,a.thumb)-ThumbOver;
+        float Cost(float[] x)
         {
-            var v=x-from;c0=Mathf.Min(c0,(v-w0*Mathf.Clamp(Vector3.Dot(v,w0)/l0,.3f,1)).sqrMagnitude);
-            v=x-p1;c1=Mathf.Min(c1,(v-w1*Mathf.Clamp01(Vector3.Dot(v,w1)/l1)).sqrMagnitude);
-            v=x-p2;c2=Mathf.Min(c2,(v-w2*Mathf.Clamp01(Vector3.Dot(v,w2)/l2)).sqrMagnitude);
-        }
-        c0=Mathf.Sqrt(c0)-half;c1=Mathf.Sqrt(c1)-half;c2=Mathf.Sqrt(c2)-half;
-        // The surface alone does not say on which side of it a finger is: one that has gone in as far as the middle is through, not on.
-        inside=Through(p1,p2,end);
-        deep=inside*1.5f+Mathf.Max(0,-c0-.007f)+Mathf.Max(0,-c1-.009f)+Mathf.Max(0,-c2-.009f);
-        // Flesh gives: a finger that only just touches looks as if it were held away.
-        return Mathf.Max(0,c2+.006f)*.6f+Mathf.Max(0,c1+.006f)*.4f;
-    }
-    float Through(Vector3 p,Vector3 q,Vector3 end)
-    {
-        float sum=0;if(coreThick>0)for(int i=1;i<=4;i++)
-        {
-            var v=(i<3?Vector3.Lerp(p,q,i*.5f):Vector3.Lerp(q,end,(i-2)*.5f))-coreAt;v-=coreLine*Vector3.Dot(v,coreLine);sum+=Mathf.Max(0,coreThick-v.magnitude);
-        }
-        return sum;
-    }
-    // The middle line of the handle being closed on, and how near it is inside it (0: not known).
-    Vector3 coreAt,coreLine;float coreThick,inside;
-    List<Vector3> thin=new();
-    float Lay(Side a,List<Vector3> all,int d,float half,float limitK,float limitM,float limitE,float[] shape)
-    {
-        // Roughly first on a few points, then closely on more.
-        void Thin(int n){thin.Clear();float skip=Mathf.Max(1,all.Count/(float)n);for(float i=0;i<all.Count;i+=skip)thin.Add(all[(int)i]);}
-        Thin(34);
-        float best=float.MaxValue,off=1,k=0,m=0,e=0,u=0;
-        void Try(float b0,float b1,float b2,float cup)
-        {
-            b0=Mathf.Clamp(b0,-4,limitK);b1=Mathf.Clamp(b1,0,limitM);b2=Mathf.Clamp(b2,0,limitE);
-            float o=Lies(a,thin,d,half,b0,b1,b2,cup,out float deep);
-            // As a finger bends by itself: the end joint with the middle one, and not far from the finger beside it.
-            float cost=o*1.4f+deep*1.2f+Mathf.Abs(b2-b1*.6f)*.00003f+(d>1?(Mathf.Abs(b0-shape[d*3-3])+Mathf.Abs(b1-shape[d*3-2]))*.00002f:0)+cup*.0004f+Mathf.Max(0,b0-88)*.00004f;
-            if(cost<best){best=cost;off=o;k=b0;m=b1;e=b2;u=cup;}
-        }
-        for(float b0=4;b0<=limitK+3;b0+=14)for(float b1=8;b1<=limitM;b1+=16)Try(b0,b1,b1*.6f+3,d==4?1:0);
-        Thin(64);best=float.MaxValue;float x=k,y=m,z=e;
-        Try(x,y,z,u);if(d==4){Try(x,y,z,.5f);Try(x,y,z,0);foreach(float c in deeper)for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++)Try(x+i*10,y+j*10,z+j*6,c);}
-        for(float step=8;step>=1;step*=.5f){x=k;y=m;z=e;for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++)if(i!=0 || j!=0)Try(x+i*step,y+j*step,z+j*step*.6f,u);x=k;y=m;z=e;Try(x,y,z+step*1.5f,u);Try(x,y,z-step*1.5f,u);}
-        shape[d*3]=k;shape[d*3+1]=m;shape[d*3+2]=e;if(d==4)shape[16]=u;
-        return off;
-    }
-    // The thumb closes over the handle from the other side. How far it comes round and which way it leans is tried, and the way that leaves its
-    // end lying on the handle, up beside the first fingers, is taken: a thumb that misses the handle only curls into the air.
-    List<Vector3> reach=new(),few=new();
-    // The same hands with a slate of their own, to be closed on something beside the game.
-    public FirstPersonArms Beside(){var b=(FirstPersonArms)MemberwiseClone();b.thin=new();b.reach=new();b.few=new();return b;}
-    void Thumb(Side a,List<Vector3> all,float t,float limitK,float limitM,float limitE,float[] shape)
-    {
-        // The ways are tried on a thinned surface, and only the one taken is laid on the whole of it.
-        reach.Clear();few.Clear();float far=((a.tip[0]-restAt[a.joint[0,0]]).magnitude+.02f);far*=far;
-        foreach(var x in all)if((x-restAt[a.joint[0,0]]).sqrMagnitude<far)reach.Add(x);
-        if(reach.Count==0)reach.AddRange(all);
-        int skip=Mathf.Max(1,reach.Count/70);for(int i=0;i<reach.Count;i+=skip)few.Add(reach[i]);
-        var points=few;int way_=0;
-        float Gap(Vector3 from,Vector3 to)
-        {
-            var way=to-from;float len=way.sqrMagnitude,close=1;
-            foreach(var x in points){float k=Mathf.Clamp01(Vector3.Dot(x-from,way)/len);close=Mathf.Min(close,(x-from-way*k).sqrMagnitude);}
-            return Mathf.Sqrt(close);
-        }
-        // A thumb whose root already lies on the handle opens away from it instead.
-        float Opened(float most,int n)=>most<8 && a.s<0?most-n*7:most*(1-n*.3f);
-        // How far the end of it is sunk in, measured from the handle's middle line: the surface is only points, and between them it reads as clear.
-        // Only the second hand: its thumb is seen from the inside, where a sunk one is a sliver. The first hand's lies along the handle and stays.
-        float Sunk(Vector3 from,Vector3 to)
-        {
-            float sum=0;if(coreThick>0 && a.s<0)for(int i=1;i<=3;i++)
+            for(int i=0;i<5;i++)x[i]=Mathf.Clamp(x[i],LeastThumb[i],MostThumb[i]);
+            var q=Quaternion.AngleAxis(x[0]*a.s,a.back)*Quaternion.AngleAxis(x[1],a.axis[0,0])*Quaternion.AngleAxis(x[2]*a.s,along);var p1=r0+q*(r1-r0);
+            q*=Quaternion.AngleAxis(x[3],a.axis[0,1]);var p2=p1+q*(r2-r1);q*=Quaternion.AngleAxis(x[4],a.axis[0,2]);var p3=p2+q*(r3-r2);
+            float cost=0;
+            for(int i=0;i<7;i++)
             {
-                var v=Vector3.Lerp(from,to,i/3f)-coreAt;v-=coreLine*Vector3.Dot(v,coreLine);sum+=Mathf.Max(0,coreThick/.8f+t*.25f-v.magnitude);
+                var p=i<2?Vector3.Lerp(r0,p1,.55f+.45f*i):i<4?Vector3.Lerp(p1,p2,(i-1)*.5f):Vector3.Lerp(p2,p3,(i-3)/3f);
+                float t=i<2?Mathf.Lerp(girth[0,0],girth[0,1],i):i<4?Mathf.Lerp(girth[0,1],girth[0,2],(i-1)*.5f):Mathf.Lerp(girth[0,2],girth[0,3],(i-3)/3f);
+                var v=p-at;v-=line*Vector3.Dot(v,line);float gap=v.magnitude-r-t;
+                for(int d=1;d<3;d++)for(int j=0;j<3;j++)gap=Mathf.Min(gap,Apart(p,on[d,j],on[d,j+1])-t-(girth[d,j]+girth[d,j+1])*.5f);
+                // The palm is under the root of it.
+                cost+=Mathf.Max(0,-gap-.0015f)*(i<2?2:4)+(i>=4?Mathf.Max(0,gap)*(i-3)*.45f:i>1?Mathf.Max(0,gap)*.3f:0);
             }
-            return sum;
+            float end=Vector3.Dot(p3-at,a.thumb);
+            // It crosses the front of the fist, and its nail looks away from it.
+            var nail=q*Vector3.Cross(a.axis[0,2],r3-r2).normalized;var outward=p3-at;outward-=line*Vector3.Dot(outward,line);
+            cost+=Mathf.Abs(end-target)*.5f+Mathf.Max(0,Vector3.Dot(nail,outward.normalized)+.55f)*.010f-Vector3.Dot(p3-r0,a.fingers)*.12f;
+            cost+=(Mathf.Abs(x[0])*2.2f+Mathf.Abs(x[2])*.6f+Mathf.Max(0,x[3]-45)+Mathf.Max(0,x[4]-50))*.00004f+Mathf.Abs(x[3]-x[4])*.00008f;
+            return cost;
         }
-        float best=float.MaxValue;var root=restAt[a.joint[0,0]];
-        for(int i=-3;i<=3;i++)
-        {
-            float w=i*11;var lean=Quaternion.AngleAxis(w*a.s,a.back);float most=Touch(a,points,0,0,root,lean,t,limitK,0);
-            for(int n=0;n<4;n++)
-            {
-                if(n>0 && most<8 && a.s>0)break;float b0=Opened(most,n);
-                var turn=lean*Quaternion.AngleAxis(b0,a.axis[0,0]);var p=root+turn*(restAt[a.joint[0,1]]-root);
-                float b1=Touch(a,points,0,1,p,turn,t*.96f,limitM,4);
-                turn*=Quaternion.AngleAxis(b1,a.axis[0,1]);var q=p+turn*(restAt[a.joint[0,2]]-restAt[a.joint[0,1]]);
-                float b2=Mathf.Min(Touch(a,points,0,2,q,turn,t*.88f,limitE,2),b1*.85f+14);
-                var end=q+turn*Quaternion.AngleAxis(b2,a.axis[0,2])*(a.tip[0]-restAt[a.joint[0,2]]);
-                float cost=Mathf.Max(0,Gap(q,end)-t)*1.6f+Mathf.Max(0,Gap(Vector3.Lerp(q,end,.6f),end)-t)+Mathf.Max(0,Gap(p,q)-t)*.4f
-                    -Vector3.Dot(end-root,a.thumb)*.16f-Vector3.Dot(end-root,a.fingers)*.05f+Mathf.Abs(w)*.00006f+(b1+b2)*.00003f+Through(p,q,end)*1.5f+Sunk(q,end)*1.2f;
-                if(cost<best){best=cost;shape[15]=w;way_=n;}
-            }
-        }
-        {
-            var lean=Quaternion.AngleAxis(shape[15]*a.s,a.back);float b0=Opened(Touch(a,reach,0,0,root,lean,t,limitK,0),way_);
-            var turn=lean*Quaternion.AngleAxis(b0,a.axis[0,0]);var p=root+turn*(restAt[a.joint[0,1]]-root);
-            float b1=Touch(a,reach,0,1,p,turn,t*.96f,limitM,4);
-            turn*=Quaternion.AngleAxis(b1,a.axis[0,1]);p+=turn*(restAt[a.joint[0,2]]-restAt[a.joint[0,1]]);
-            shape[0]=b0;shape[1]=b1;shape[2]=Mathf.Min(Touch(a,reach,0,2,p,turn,t*.88f,limitE,2),b1*.85f+14);
-        }
+        void Try(float[] x){float c=Cost(x);if(c<best){best=c;x.CopyTo(pick,0);}}
+        for(float w=-40;w<=40;w+=20)for(float b=0;b<=75;b+=15)for(float t=-20;t<=60;t+=20)for(float m=5;m<=65;m+=20)for(float e=5;e<=65;e+=20){now[0]=w;now[1]=b;now[2]=t;now[3]=m;now[4]=e;Try(now);}
+        for(float step=10;step>.6f;step*=.6f)for(int round=0;round<3;round++)for(int i=0;i<5;i++)for(int g=-1;g<=1;g+=2){pick.CopyTo(now,0);now[i]+=g*step;Try(now);}
+        shape[15]=pick[0];shape[0]=pick[1];shape[17]=pick[2];shape[1]=pick[3];shape[2]=pick[4];
     }
-    // The furthest a joint bends before the part beyond it (and what hangs on from it, held as it is) comes onto the points.
-    float Touch(Side a,List<Vector3> points,int d,int j,Vector3 pivot,Quaternion turn,float thick,float limit,float least)
-    {
-        var from=restAt[a.joint[d,j]];var to=j<2?restAt[a.joint[d,j+1]]:a.tip[d];
-        // How far into the surface it lies at this bend, metres.
-        float Deep(float deg)
-        {
-            var q=turn*Quaternion.AngleAxis(deg,a.axis[d,j]);
-            var end=pivot+q*(to-from);var way=end-pivot;float len=way.sqrMagnitude;
-            float close=1;
-            foreach(var x in points)
-            {
-                float k=Mathf.Clamp(Vector3.Dot(x-pivot,way)/len,.12f,1);
-                close=Mathf.Min(close,(x-pivot-way*k).sqrMagnitude);
-            }
-            return thick-Mathf.Sqrt(close);
-        }
-        // A joint that already lies on the handle still folds round it, as long as it goes no deeper than flesh gives.
-        float at=least,give=Mathf.Clamp(Deep(least),0,.005f)+.0010f;bool Meets(float deg)=>Deep(deg)>give;
-        if(Meets(at))return at;
-        for(float next=at+4;next<=limit;next+=4){if(Meets(next))break;at=next;}
-        if(at+4>limit)return limit;
-        for(float step=2;step>.4f;step*=.5f)if(!Meets(at+step))at+=step;
-        return at;
-    }
+    static readonly float[] LeastThumb={-45,-10,-30,0,0},MostThumb={45,80,60,65,75};
 }
