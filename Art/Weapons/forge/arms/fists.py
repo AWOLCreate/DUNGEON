@@ -74,9 +74,9 @@ def gauntlet(w):
     from scipy.ndimage import gaussian_filter1d as gf
     # finger plates: three arched lames down the front of each closed finger, each tucked under the one before it, with a rolled lip
     for z, _, nm in KN:
-        c = z * .96 + .0015; xx = np.linspace(-.022, .014, 30); fit = np.polynomial.Polynomial.fit(xx, gf(np.asarray(front(xx, np.full(30, c)), float), 2.), 2); under = lambda X: fit(np.clip(X, -.021, .012)); hw = .0148
-        for j, (x0, x1, up) in enumerate(((.0205, .0025, .0066), (.0075, -.0100, .0050), (-.0050, -.0235, .0034))):
-            v = np.linspace(0, 1, 18)[:, None]; u = np.linspace(-1, 1, 25)[None]; X = x0 + (x1 - x0) * v - .0030 * (1 - u ** 2) * (v - .1); w_ = 1.05 * hw * (1 - .04 * j) * np.clip(1 - np.abs(2 * v - 1) ** 7, .0, 1) ** .30 * .55 + .45 * hw * (1 - .04 * j); Z = c + w_ * u; arch = .0062 * (1 - np.sqrt(1 - (.93 * u) ** 2)) / (1 - np.sqrt(1 - .93 ** 2)); Yp = under(X) + up - arch - .0068 * np.clip((X - .010) / .0105, 0, 1) ** 2 + .0010 * np.exp(-(u / .13) ** 2)
+        c = z * .96 + .0015; xx = np.linspace(-.022, .014, 30); fit = np.polynomial.Polynomial.fit(xx, gf(np.asarray(front(xx, np.full(30, c)), float), 2.), 2); under = lambda X: fit(np.clip(X, -.010, .012)) - 14. * np.clip(-.004 - X, 0, .03) ** 2; hw = .0148
+        for j, (x0, x1, up) in enumerate(((.0205, .0025, .0058), (.0070, -.0100, .0046), (-.0055, -.0230, .0034))):
+            v = np.linspace(0, 1, 18)[:, None]; u = np.linspace(-1, 1, 25)[None]; X = x0 + (x1 - x0) * v - .0016 * (1 - u ** 2) * (v - .1); w_ = 1.05 * hw * (1 - .04 * j) * np.clip(1 - np.abs(2 * v - 1) ** 7, .0, 1) ** .30 * .55 + .45 * hw * (1 - .04 * j); Z = c + w_ * u; arch = .0040 * (1 - np.sqrt(1 - (.93 * u) ** 2)) / (1 - np.sqrt(1 - .93 ** 2)); Yp = under(X) + up - arch - .0068 * np.clip((X - .010) / .0105, 0, 1) ** 2 + .0010 * np.exp(-(u / .13) ** 2)
             lip = .0013 * np.exp(-((v - .91) / .055) ** 2) + .0007 * np.exp(-((np.abs(u) - .90) / .06) ** 2); th = (.0019 + lip) * np.sqrt(np.clip(1 - np.abs(2 * v - 1) ** 22, .03, 1)) * np.sqrt(np.clip(1 - np.abs(u) ** 22, .03, 1)); X, Yp, Z, th = np.broadcast_arrays(X, Yp, Z, th); w.add(Part(np.concatenate([np.stack([X, Yp + th, Z], 2), np.stack([X, Yp, Z], 2)[:, ::-1]], 1), 'iron', name='finger', crease=40).outward())
             for s in (1, -1): k = 12 + s * 8; w.add(rivet((float(X[5, k]), float(Yp[5, k] + th[5, k] - .0002), float(Z[5, k])), (0, 1, s * .55), .0021, .0014, 'edge', n=9))
     # stone on the wrist, straps on the palm side

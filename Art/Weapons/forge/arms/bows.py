@@ -103,11 +103,16 @@ def nock(w, y, r, mat, d=1):
     w.add(collar(y + .0100, y + .0140, r * 1.22, r * 1.22, 'thread', lip=.0002)); w.add(lathe(round_corners([(r, y + .0160), (r * 1.10, y + .010), (r * 1.10, y + .0075), (0, y + .0074)], [0, .001, .0005, 0], 3), mat, n=18, name='nock')); [w.add(block([(s * r * .66, y + .0085, 0), (s * r * .74, y + .0040, 0), (s * r * .70, y, 0)], [(r * .34, r * .80), (r * .34, r * .78), (r * .22, r * .50)], mat, p=2.6, soft=r * .14, n=14, name='horn', up=(0, 0, 1.))) for s in (1, -1)]
 
 
-@arm('IronArrow', {'wood': st.wood('ash', worn=.5), 'iron': st.steel(tone=.52, hue='bab6b0', dark='1c1a19', rough=.36, scale=.6, rust=.14, pits=.4), 'grey': feather('8c8578', '3a352e'), 'cock': feather('8a3a26', '2c100a', .3), 'quill': st.bone('d8ccb0'), 'thread': st.cord('4a3a28', twist=1600)}, size=1024, near=(-.38, -.22), far=(.26, .41), levels=dict(most=(7000, 1100)))
+def swell(*pts):
+    """A head's outline drawn through its points in one smooth curve, so its four faces swell and taper without a step."""
+    q = np.array(pts, float); from scipy.interpolate import PchipInterpolator as pc; y = np.linspace(q[0, 1], q[-1, 1], 22); return np.c_[pc(q[:, 1], q[:, 0])(y), y]
+
+
+@arm('IronArrow', {'wood': st.wood('ash', worn=.5), 'iron': st.steel(tone=.40, hue='bab6b0', dark='1c1a19', rough=.44, scale=.6, hammer=3e-5, rust=.16, pits=.5), 'grey': feather('8c8578', '3a352e'), 'cock': feather('8a3a26', '2c100a', .3), 'quill': st.bone('d8ccb0'), 'thread': st.cord('4a3a28', twist=1600)}, size=1024, near=(-.38, -.22), far=(.26, .41), levels=dict(most=(7000, 1100)))
 def iron_arrow(w):
     """The guild's issue: ash shaft, socketed bodkin, grey goose with one russet cock feather."""
     r = .0044; w.add(lathe([(0, -.3600), (r, -.3600), (r, -.20), (r * 1.06, 0), (r, .20), (r * .92, .3350), (0, .3352)], 'wood', n=16, name='shaft', tol=.3)); nock(w, -.3750, r, 'wood'); fletch(w, -.350, -.262, r, .0125, ('cock', 'grey', 'grey'), turn=pi / 2); [w.add(cord_wrap(a, b, lambda v: r + .0001 + 0 * np.asarray(v, float), 'thread', d=.0011, n=14)) for a, b in ((-.3560, -.3490), (-.2640, -.2550))]
-    w.add(lathe(round_corners([(r * .9, .3180), (.0060, .3182), (.0062, .3210), (.0052, .3240), (.0044, .3440), (.0040, .3520)], [0, .0004, .001, .002, .003, 0], 3), 'iron', n=20, name='socket'), facet_pommel([(.0030, .3480), (.0062, .3560), (.0078, .3650), (.0058, .3850), (.0022, .4030), (0, .4100)], 4, 'iron', n=6, crease=12, name='bodkin'))
+    w.add(lathe(round_corners([(r * .9, .3180), (.0060, .3182), (.0062, .3210), (.0052, .3240), (.0044, .3440), (.0040, .3520)], [0, .0004, .001, .002, .003, 0], 3), 'iron', n=20, name='socket'), facet_pommel(swell((.0034, .3440), (.0044, .3510), (.0066, .3590), (.0074, .3660), (.0062, .3790), (.0040, .3950), (.0014, .4070), (0, .4100)), 4, 'iron', n=6, crease=24, name='bodkin'), lathe(round_corners([(.0036, .3470), (.0054, .3474), (.0056, .3490), (.0054, .3506), (.0036, .3510)], [0, .0006, .0006, .0006, 0], 3), 'iron', n=18, name='bead'))
 
 
 @arm('Arrow', {'wood': st.wood('ash', worn=.4), 'steel': BRIGHT, 'white': feather('c8c0ae', '6a5e4c', .35), 'cock': feather('2f4a3a', '101a14', .4), 'quill': st.bone('d8ccb0'), 'thread': st.cord('7a2a20', '240a08', twist=1600), 'crest': st.paint_over(st.wood('ash', worn=.4), '27402f', hold=1.6, chip=.1)}, size=1024, near=(-.395, -.20), far=(.28, .44), levels=dict(most=(7000, 1100)))
@@ -120,10 +125,10 @@ def arrow(w):
     for s in (1, -1): inn = np.where(v < .20, .0030 + .0070 * np.clip(1 - v / .20, 0, 1) ** 1.2, 0.); w.add(slab(np.c_[s * inn, y - .0 * v, 0 * v], np.c_[s * o, y - .0110 * (1 - v) ** 3, 0 * v], lambda a, b: .0016 * (1 - a) ** .7 * (1 - .4 * b) + .00012, 'steel', ncol=10, name='barb', crease=20))
 
 
-@arm('Bolt', {'wood': st.wood('oak', worn=.5), 'iron': st.steel(tone=.50, hue='b8b4ae', dark='1b1918', rough=.38, scale=.7, rust=.12, pits=.4), 'vane': st.leather('8a6a40', '3a2612', 'b89868', grain=.7), 'quill': st.leather('5a4024'), 'thread': st.cord('3a2c1c', twist=1400), 'brass': BRASS}, size=1024, near=(-.245, -.10), far=(.14, .275), levels=dict(most=(7000, 1100)))
+@arm('Bolt', {'wood': st.wood('oak', worn=.5), 'iron': st.steel(tone=.40, hue='b8b4ae', dark='1b1918', rough=.45, scale=.7, hammer=5e-5, rust=.16, pits=.5), 'vane': st.leather('8a6a40', '3a2612', 'b89868', grain=.7), 'quill': st.leather('5a4024'), 'thread': st.cord('3a2c1c', twist=1400), 'brass': BRASS}, size=1024, near=(-.245, -.10), far=(.14, .275), levels=dict(most=(7000, 1100)))
 def bolt(w):
     """A quarrel for the arbalest: stubby oak, thick as a finger, stiff hide vanes and a square armour-breaking head."""
     r = .0074; w.add(lathe([(0, -.2385), (r * .92, -.2380), (r * .98, -.232), (r, -.10), (r * 1.06, 0), (r * .96, .12), (r * .86, .2080), (0, .2082)], 'wood', n=18, name='shaft', tol=.3)); w.add(collar(-.2420, -.2300, r * 1.10, r * 1.10, 'brass', lip=.0005))
     for k in range(3): a = pi / 2 + k * TAU / 3; v = np.linspace(0, 1, 26); h = .0290 * pw(v, (0, .80), (.10, 1.), (.45, .88), (1, .10)); y = -.224 + .096 * v; c, s = cos(a), sin(a); w.add(slab(np.c_[(r * .9) * c + 0 * v, y, (r * .9) * s + 0 * v], np.c_[(r + h) * c, y - .010 * h / .03, (r + h) * s], lambda p, q: .0011 * (1 - .45 * p), 'vane', ncol=8, flat=((c, 0, s), (0, 1, 0)), name='vane'))
     [w.add(cord_wrap(a, b, lambda v: r + .0002 + 0 * np.asarray(v, float), 'thread', d=.0015, n=16)) for a, b in ((-.2290, -.2230), (-.1300, -.1180), (.1560, .1660))]
-    w.add(lathe(round_corners([(r * .9, .1650), (.0098, .1652), (.0102, .1690), (.0088, .1740), (.0074, .2000), (.0070, .2100)], [0, .0006, .002, .003, .004, 0], 3), 'iron', n=20, name='socket'), facet_pommel([(.0050, .2040), (.0112, .2140), (.0138, .2240), (.0108, .2440), (.0040, .2660), (0, .2730)], 4, 'iron', n=7, crease=12, name='head'))
+    w.add(lathe(round_corners([(r * .9, .1650), (.0098, .1652), (.0102, .1690), (.0088, .1740), (.0074, .2000), (.0070, .2100)], [0, .0006, .002, .003, .004, 0], 3), 'iron', n=20, name='socket'), facet_pommel(swell((.0060, .1990), (.0078, .2080), (.0118, .2170), (.0131, .2250), (.0114, .2400), (.0074, .2560), (.0026, .2690), (0, .2730)), 4, 'iron', n=7, crease=24, name='head'), lathe(round_corners([(.0066, .2040), (.0092, .2046), (.0096, .2068), (.0092, .2090), (.0066, .2096)], [0, .0009, .0009, .0009, 0], 3), 'iron', n=20, name='bead'))

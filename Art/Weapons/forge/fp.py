@@ -18,9 +18,9 @@ def room(name):
     """How far off the skin the inside of a fist weapon lies, over the heights and angles of fists._hand: every glove goes under it, but for the flared cuffs of plate ones, which hang over a winding."""
     from scipy.ndimage import gaussian_filter, maximum_filter; q = np.load(HERE + '/gloves.npz'); Y, E = q['Y'][:, None], q['E']; top = np.clip((Y - .045) / .015, 0, 1); E = np.maximum(E, top * maximum_filter(E, (9, 11), mode=('nearest', 'wrap'))); r = gaussian_filter(maximum_filter(E, (4, 5), mode=('nearest', 'wrap')), (1.5, 2), mode=('nearest', 'wrap')) + .0009
     a = np.abs((np.arange(96) / 96 * 2 * np.pi + np.pi) % (2 * np.pi) - np.pi)[None]; palm = np.clip((a - 80 * D) / (30 * D), 0, 1) * np.clip((Y - .005) / .015, 0, 1)      # the heel of the hand and the root of the thumb swell most in a glove
-    most = np.interp(Y, [-.10, -.04, -.012, .01, .055, .080, .10], [.0165, .0150, .0120, .0105, .0105, .0105, .0105] if name == 'Gauntlet' else [.0085, .0100, .0118, .0098, .0100, .0175, .0175]) + .0035 * palm; r = np.clip(r + .0022 * palm + (.0030 * top if name == 'Cestus' else 0), .0024, most)
+    most = np.interp(Y, [-.10, -.04, -.012, .01, .055, .080, .10], [.0165, .0150, .0120, .0105, .0105, .0105, .0105] if name == 'Gauntlet' else [.0085, .0100, .0118, .0098, .0100, .0175, .0175]) + (.0060 if name == 'Claws' else .0035) * palm; r = np.clip(r + .0022 * palm + (.0030 * top if name == 'Cestus' else .0026 * palm if name == 'Claws' else 0), .0024, most)
     # a winding draws in where it ends on the arm, so a plate glove's cuff comes out over it in one clean line
-    return r if name == 'Gauntlet' else r * np.interp(Y, [-.10, -.046, -.026], [.30, .34, 1.])
+    return r if name == 'Gauntlet' else r * np.interp(Y, *(([-.10, -.040, -.018], [.12, .16, 1.]) if name == 'Claws' else ([-.10, -.046, -.026], [.30, .34, 1.])))
 
 
 def fit(name):
