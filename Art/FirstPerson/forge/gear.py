@@ -37,18 +37,18 @@ TOP = {'Thumb': 3.0, 'Index': 3.0, 'Middle': 3.0, 'Ring': 3.0, 'Little': 2.8}
 def lame(d, t0, t1, half, lift, mat, W, th=1.1, nu=5, nv=12, point=0., ridge_=0., flare=0., name='lame', tip=False, paint=None, back0=0., cutside=.0, h0=None):
     """a plate over the back of a finger: from t0 to t1 along it, half round to each side; point: how far its fore edge runs out in the middle; flare: how much it widens toward its near end"""
     def S(U, V):
-        s = V * 2 - 1; f = np.abs(s); a0, a1 = t0 - back0 * (1 - f ** 2) + cutside * f ** 3, t1 + point * (1 - f ** 1.8) - cutside * .6 * f ** 3; t = a0 + (a1 - a0) * U; return H.digit(d, t, s * half, lift + flare * (1 - U) + ridge_ * np.exp(-(s * half / 11) ** 2))
-    return sheet(S, lines(nu, t1 - t0, (.9,)), lines(nv, half * .3, (.9,)), mat, th, W=W, rim=BEVEL(th, .5), inner=2.2, name=name, paint=paint, h=h0)
+        s = V * 2 - 1; f = np.abs(s); ang = s * np.where(s < 0, *(half if isinstance(half, tuple) else (half, half))); a0, a1 = t0 - back0 * (1 - f ** 2) + cutside * f ** 3, t1 + point * (1 - f ** 1.8) - cutside * .6 * f ** 3; t = a0 + (a1 - a0) * U; return H.digit(d, t, ang, lift + flare * (1 - U) + ridge_ * np.exp(-(ang / 11) ** 2))
+    return sheet(S, lines(nu, t1 - t0, (.9,)), lines(nv, (min(half) if isinstance(half, tuple) else half) * .3, (.9,)), mat, th, W=W, rim=BEVEL(th, .5), inner=2.2, name=name, paint=paint, h=h0)
 def finger_plates(mat, lift=2.9, ridge_=.9, step=.75, th=1.35, paint=None, cop=2.1, tip=True, wide=66, thumb=True, point=3.4):
     """for each finger a plate, the cup over its middle knuckle, a second plate and a pointed one over the end; each slides under the one behind it"""
     out = []; g = lift
     for d in DIG[1:]:
-        L = H.dig[d]['L']; a, b, c = L[1:]; k = .82 if d == 'Little' else 1.
-        out.append(lame(d, 3.5, a - 3.6 * k, wide + 2, g + step * 1.0, mat, d + 'Proximal', th, 5, 12, 1.2, ridge_, 0, paint=paint))
-        def S(U, V, d=d, a=a, k=k): s = V * 2 - 1; t = a - 7.6 * k + 14.6 * k * U; q = np.hypot((U - .5) * 2.0, s * 1.2); return H.digit(d, t, s * (wide + 2) * (1 - .30 * np.abs(U * 2 - 1) ** 2), g + step * 2.6 + cop * k * np.maximum(1 - q ** 2.2, 0) ** .8 + ridge_ * np.exp(-(s * 80 / 9) ** 2) * (1 - np.abs(U * 2 - 1) ** 3))
+        L = H.dig[d]['L']; a, b, c = L[1:]; k = .82 if d == 'Little' else 1.; near_ = wide - 19; q_ = lambda x, d=d: (x if d == 'Index' else min(x, near_), x if d == 'Little' else min(x, near_))          # narrower where the next finger lies: a fist presses them together
+        out.append(lame(d, 3.5, a - 3.6 * k, q_(wide + 2), g + step * 1.0, mat, d + 'Proximal', th, 5, 12, 1.2, ridge_, 0, paint=paint))
+        def S(U, V, d=d, a=a, k=k): s = V * 2 - 1; t = a - 7.6 * k + 14.6 * k * U; q = np.hypot((U - .5) * 2.0, s * 1.2); return H.digit(d, t, s * np.where(s < 0, *q_(wide + 2)) * (1 - .30 * np.abs(U * 2 - 1) ** 2), g + step * 2.6 + cop * k * np.maximum(1 - q ** 2.2, 0) ** .8 + ridge_ * np.exp(-(s * 80 / 9) ** 2) * (1 - np.abs(U * 2 - 1) ** 3))
         out.append(sheet(S, lines(7, 14, (.9,)), lines(14, 26, (.9,)), mat, th, W=one(H.digit(d, a, 0.)), rim=BEVEL(th, .5), inner=2., name='cop', paint=paint)); m = a + (b - a) * .5
-        out.append(lame(d, a + 3.6 * k, b - 1.0, wide - 2, g + step * 1.2, mat, d + 'Intermediate', th, 5, 13, 1.0, ridge_ * .8, 0, paint=paint))
-        if tip: out.append(lame(d, b - 4.6 * k, b + (c - b) * .62, wide - 6, g + step * 2.0, mat, d + 'Distal', th, 6, 12, point * k, ridge_ * .8, .4, paint=paint, name='tip'))
+        out.append(lame(d, a + 3.6 * k, b - 1.0, q_(wide - 2), g + step * 1.2, mat, d + 'Intermediate', th, 5, 13, 1.0, ridge_ * .8, 0, paint=paint))
+        if tip: out.append(lame(d, b - 4.6 * k, b + (c - b) * .62, q_(wide - 6), g + step * 2.0, mat, d + 'Distal', th, 6, 12, point * k, ridge_ * .8, .4, paint=paint, name='tip'))
     if not thumb: return out
     L = H.dig['Thumb']['L']; a, b, c = L[1:]
     return out + [lame('Thumb', a * .36, a - 3., 62, lift + step * 2.8, mat, 'ThumbProximal', th, 6, 14, 2., ridge_, 1.6, paint=paint), lame('Thumb', a - 6., a + (b - a) * .58, 70, lift + step * 1.9, mat, 'ThumbIntermediate', th, 6, 14, 1.6, ridge_, 0, paint=paint), lame('Thumb', a + (b - a) * .42, b - 1.5, 72, lift + step * .9, mat, 'ThumbIntermediate', th, 5, 13, 1.4, ridge_, 0, paint=paint), lame('Thumb', b - 4.6, b + (c - b) * .62, 70, lift + step * 1.8, mat, 'ThumbDistal', th, 6, 12, point, ridge_, .4, paint=paint, name='tip')]
@@ -94,7 +94,7 @@ def iron_plate(sov=False):
     def S(U, V): a = V * 360.; z = -5 + (zend(a) + 5) * U; return H.limb(z, a, 10.2 + 14 * U ** 1.7, True)
     out.append(sheet(S, lines(14, 99, (1.2,)), around(84), m, 1.6, True, W=armw, rim=BEVEL(1.6, .6), name='cuff', h=fl, paint=filigree if sov else None)); a = np.arange(56) * 360 / 56; out.append(cord(H.limb(zend(a), a, 24.2 + amp * np.abs(np.cos(a * D2R / 2 * n)) ** .6, True), 2.4, trim, armw, 7, True, name='roll'))
     for q in range(n): a = (q + .5) * 360 / n; z = zend(a) + 9; p, k = on(z, a, 10.2 + 14 * ((-5 - z) / (-5 - zend(a))) ** 1.7 - .35); out.append(rivet(p, k, 2.1, brass, at_z(-98)))
-    out.append(ring(-3.5, -12, 11.2, brass, 1.4, 3, 48, W=armw, rim=ROUND(1.4), name='edge'))
+    out.append(ring(-3.5, -12 if sov else -8.5, 11.2, brass, 1.4, 3, 48, W=armw, rim=ROUND(1.4), name='edge'))
     # the vambrace: two shells hinged on the little finger's side and strapped on the thumb's
     e0, e1 = -86, -214; lf = lambda z, a: 5.0 + 2.0 * np.exp(-(wrap(a) / 6) ** 2) + 2.2 * smoothstep(e1 + 22, e1, z); bd = border(5, .8, .8); dp = 13 if sov else 6
     out.append(sheet(lambda U, V: H.limb(e0 + (e1 - e0) * U - dp * U * np.cos((V * 2 - 1) * np.pi / 2) ** 3, V * 200 - 100, lf(e0 + (e1 - e0) * U, V * 200 - 100), True), lines(12, 130, (1.2, 4, 5.8)), lines(36, 170, (1.2, 4, 5.8)), m, 1.7, W=armw, rim=BEVEL(1.7, .6), name='vambrace', h=bd, paint=edge(4.4)))
@@ -140,7 +140,7 @@ def band(z, w, lift, mat, th=1.8, W=None, paint=None): return [ring(z - w / 2, z
 # ---- the hunter of Hollowdeep's, the plain leather, and what they share ------------------------------------------------------
 def leather_arms(deep=False):
     T_ = 'a58c5c' if not deep else '7f8790'; sew = lambda at=2.4, p=4.6: (lambda d: hem(d, at, T_, p))
-    out = glove('leather', lambda N, pal, own, z: 1.35 + .35 * pal, -50, fold=1.9)
+    out = glove('leather', lambda N, pal, own, z: 1.35 + .35 * pal, -74, fold=1.9)
     bx = lambda s, f=.80: (lambda z: np.interp(z, ZW, [XL, XR][s]) * f)
     if deep:
         q = lambda x: 58 + 4 * np.cos((x - 8) / 30 * np.pi * .8); out.append(handplate(lambda x: 14 + .010 * (x - 8) ** 2, q, 3.8, 'iron', x0=lambda z: -24 + 0 * z, x1=lambda z: 40 + 0 * z, nu=11, nv=22, crown=2.6, lap=1., th=1.8, W='Hand', h=border(5, .8, .8), rim=BEVEL(1.8, .6), name='deepplate')); p = H.back(np.array(8.), np.array(37.), 6.4); out += bezel(p, (.02, 1, -.1), (1, 0, 0), 16, 23, 'iron', 'Hand') + gem(p, (.02, 1, -.1), (1, 0, 0), 16, 23, 8., 'gem', 'Hand')
@@ -159,7 +159,7 @@ def leather_arms(deep=False):
     def brace(d):
         hem(d, 3., T_, 5.); z = -(d.a + 56); x = d.b * .92; mz = (z + 139) / 52; q = np.maximum(np.abs(x) / (30 - 6 * mz), np.abs(mz)); box = (1 - q) * 28; seam(d, box - 4.2, .3, .7, .35, d.top); inside = smoothstep(4.5, 6, box) * d.top; v = np.minimum(np.abs(np.abs(np.sin(z / 14.) * 10) - np.abs(x)), np.abs(np.abs(np.cos(z / 14.) * 10) - np.abs(x))); lo = inside * smoothstep(1.6, 2.4, v); d.col *= (1 - .30 * lo)[:, None]; pip = np.hypot((d.a % 2.6) - 1.3, (d.b % 2.6) - 1.3); d.H -= .16 * np.exp(-(pip / .55) ** 2) * lo; seam(d, v - 1.9, .2, .5, .25, inside)
     out.append(sheet(S, lines(32, 150, (1.4, 3.)), lines(66, 230, (1.4, 3.)), 'bracer', 2.8, W=armw, rim=ROUND(2.8), name='bracer', paint=brace, h=emboss))
-    out.append(ring(z0 + 9, z1 - 6, 1.0, 'cloth', 1.2, 14, 44, W=armw, name='lining', h=lambda e, a, b, U, V: .5 * np.sin(a * .5 + 2 * np.sin(V * 12.6))))
+    out.append(ring(z0 - 5, z1 - 6, 1.0, 'cloth', 1.2, 14, 44, W=armw, name='lining', h=lambda e, a, b, U, V: .5 * np.sin(a * .5 + 2 * np.sin(V * 12.6))))
     Z = np.linspace(z0 - 9, z1 + 8, 8)
     for i, z in enumerate(Z):
         for s in (-1, 1): p, n = on(z, 180 + s * 19.5, lf(z, 0)); out.append(lathe([(2.9, -.4), (2.8, .5), (2.0, .85), (1.4, -1.)], p, n, 'iron', at_z(z), 9, 'eyelet', 'eyelet'))
@@ -211,11 +211,11 @@ def palmwrap(z, tilt, ph, w, lift, mat, seed=1, th=1.0, wrinkle=.5, paint=None, 
 def frayed(d):
     """the torn edge of a linen strip"""
     m = smoothstep(1.6, .2, d.e) * d.top; f = fbm(np.stack([d.run / .5, d.e / 4, d.e * 0], 1), 1., 2, .5, 3); d.H -= .22 * m * (f > 0); d.col *= (1 - .25 * m * (f > .1))[:, None]; seam(d, d.e - 2.2, .10, .5, .12, d.top)
-def bandages(z1, mat='linen', hand=True, w=21, seed=1, knot=True):
+def bandages(z1, mat='linen', hand=True, w=30, seed=1, knot=True):
     out = glove(mat, lambda N, pal, own, z: .55 + 0 * z, -20, dict(Thumb=9., Index=3.5, Middle=4.5, Ring=3.5, Little=2.), fold=.5, least=.45, rim=.8, relax=3)
-    for i, (z, t, p, l) in enumerate(((-4, 3, 30, 1.0), (10, 6, 60, 1.3), (24, 8, 70, 1.6), (38, 9, 80, 1.9), (52, 8, 85, 2.2), (63, 5, 90, 2.6))): out.append(palmwrap(z, t, p, 20, l, mat, seed + i, paint=frayed))
+    for i, (z, t, p, l) in enumerate(((-4, 3, 30, 1.0), (10, 6, 60, 1.3), (24, 8, 70, 1.6), (38, 9, 80, 1.9), (52, 8, 85, 2.2), (63, 5, 90, 2.6))): out.append(palmwrap(z, t, p, 22, l, mat, seed + i, paint=frayed, wrinkle=.8))
     out.append(palmwrap(30, -26, 90, 17, 3.7, mat, seed + 9, paint=frayed))
-    out.append(wound(-8, z1, w, 1.5, mat, 165, None, seed, paint=frayed, tilt=3.))
+    t = abs(z1 + 8) / (w * .66) * 360; out.append(wound(z1, -8, w, 1.5, mat, 180 - t % 360, None, seed, paint=frayed, tilt=6., wrinkle=.95, over_=1.7))          # wound toward the hand, so that the edges lie to the player's eye
     if knot: out += knot_(z1 + 9, 20, 4.2, mat)
     return out
 def knot_(z, a, l, mat, W=None, k=1.):
@@ -225,7 +225,7 @@ def knot_(z, a, l, mat, W=None, k=1.):
         P = catmull(np.array([on(z, a, l + 1.6)[0], on(z + 4 * k, a + s * 7 * k, l + 2.2)[0], on(z + dz * .6 * k, a + s * 12 * k, l + .6)[0], on(z + dz * 1.3 * k, a + s * 13 * k, l + .9)[0]]), 6); P = along(P, 12); out.append(cord(P, np.interp(np.arange(12), [0, 2, 6, 11], [2.4, 3.2, 4.4, 4.9]) * k, mat, W, 8, False, .26, None, 'tail'))
     out.append(cord(along(np.array([on(z + q * 4 * k, a - 5 * q, l + 1.8 - 1.4 * q * q)[0] for q in (-1.2, -.5, 0, .5, 1.2)]), 9), np.array([2., 3.2, 3.9, 4.2, 4.3, 4.2, 3.9, 3.2, 2.]) * k, mat, W, 10, False, .72, None, 'knot')); out.append(cord(along(np.array([on(z + q * 1.5, a + 9 * q, l + 1.2 - 1.6 * q * q)[0] for q in (-1.3, -.6, 0, .6, 1.3)]), 9), np.array([1.6, 2.6, 3., 3.1, 3.1, 3.1, 3., 2.6, 1.6]) * k, mat, W, 8, False, .7, None, 'knot')); return out
 LINEN = lambda base='b3a585': (lambda d: M.cloth(d, base, 3, 1.25))
-def wraps(): return dict(parts=bandages(-196, seed=3), mats=dict(linen=LINEN('c2b698')))
+def wraps(): return dict(parts=bandages(-196, seed=3), mats=dict(linen=LINEN('d0c5aa')))
 def apprentice():
     out = bandages(-172, seed=1, knot=False); zo = lambda a: -160 - 24 * np.cos(a * D2R) * -1 * -1 + 0 * a          # longer beneath the arm, as it hangs
     lf = lambda z, a: 7 + 46 * smoothstep(-330, -150, z) ** 1.25 * (.62 + .38 * (.5 - .5 * np.cos(a * D2R))) + 3 * np.sin(a * D2R * 3 + 1) * smoothstep(-300, -150, z)
