@@ -89,18 +89,22 @@ class Part:
         a, b, c, d = P[:-1, :-1], P[:-1, 1:], P[1:, 1:], P[1:, :-1]
         g = np.cross(c - a, d - b); area = np.linalg.norm(g, axis=2, keepdims=True); u = g / np.maximum(area, 1e-14); w = np.where(area > 1e-13, area, 0)
         mi, mj = g.shape[:2]; cs = cos(radians(s.crease)); out = np.zeros((mi, mj, 4, 3))
+        # quads of no width (a groove run out to nothing) are looked across: the nearest real quad to the left and to the right of each
+        ok_ = area[..., 0] > 1e-13; ext = np.concatenate([ok_] * 3, 1) if s.wrap else ok_; J0 = np.arange(ext.shape[1]); lm = np.maximum.accumulate(np.where(ext, J0, -1), 1); rm = np.minimum.accumulate(np.where(ext, J0, 10 ** 6)[:, ::-1], 1)[:, ::-1]
+        if s.wrap: lm, rm = lm[:, mj:2 * mj], rm[:, mj:2 * mj]; lm, rm = np.where(lm < 0, -1, lm % mj), np.where(rm >= 10 ** 6, 10 ** 6, rm % mj)
+        cap = 4 * np.median(w[w > 0]) if (w > 0).any() else 1; aj = np.arange(mj); near = u.copy(); L_, R_ = np.take_along_axis(u, np.clip(lm, 0, mj - 1)[..., None], 1) * (lm >= 0)[..., None], np.take_along_axis(u, np.clip(rm, 0, mj - 1)[..., None], 1) * (rm < 10 ** 6)[..., None]; near = np.where(ok_[..., None], u, L_ + R_); near /= np.maximum(np.linalg.norm(near, axis=2, keepdims=True), 1e-12)
         # the four quads round each corner, by offset
         for k, (oi, oj) in enumerate(((0, 0), (0, 1), (1, 1), (1, 0))):
             acc = np.zeros((mi, mj, 3))
             for di in (-1, 0):
+                I = np.arange(mi) + oi + di; okI = (I >= 0) & (I < mi); I = np.clip(I, 0, mi - 1)
                 for dj in (-1, 0):
-                    I = np.arange(mi) + oi + di; J = np.arange(mj) + oj + dj; okI = (I >= 0) & (I < mi)
-                    if s.wrap:
-                        okJ = np.ones(mj, bool); J = J % mj
-                    else:
-                        okJ = (J >= 0) & (J < mj)
-                    n2 = u[np.clip(I, 0, mi - 1)][:, np.clip(J, 0, mj - 1)]; w2 = w[np.clip(I, 0, mi - 1)][:, np.clip(J, 0, mj - 1)]
-                    ok = (okI[:, None] & okJ[None])[..., None] & (((n2 * u).sum(2, keepdims=True) > cs) | (w == 0)); acc += n2 * np.minimum(w2, 4 * np.median(w[w > 0]) if (w > 0).any() else 1) * ok
+                    J = aj + oj + dj; okJ = np.ones(mj, bool) if s.wrap else (J >= 0) & (J < mj); J = J % mj if s.wrap else np.clip(J, 0, mj - 1); side = oj + dj       # -1 left, 0 itself, 1 right
+                    maps = [lm] if side < 0 else [rm] if side > 0 else [lm, rm]
+                    for q_, mp in enumerate(maps):
+                        T = mp[I][:, J]; good = (T >= 0) & (T < 10 ** 6)
+                        if side == 0 and q_ == 1: good = good & ~ok_[I]     # itself, once, when it is real
+                        T = np.clip(T, 0, mj - 1); n2 = u[I[:, None], T]; w2 = w[I[:, None], T]; ok = (okI[:, None] & okJ[None] & good)[..., None] & (((n2 * near).sum(2, keepdims=True) > cs) | (np.linalg.norm(near, axis=2, keepdims=True) < .5)); acc += n2 * np.minimum(w2, cap) * ok
             out[:, :, k] = acc
         # a pole: a row whose points are all one
         for row, side, cn in ((0, 0, (0, 1)), (ni - 1, mi - 1, (3, 2))):
@@ -113,7 +117,7 @@ class Part:
         # quads of no size borrow from a neighbour
         bad = (l[..., 0] <= 1e-14)
         if bad.any():
-            out = np.where(bad[..., None], u[:, :, None], out); z = np.linalg.norm(out, axis=3) < .5; out[z] = (0, 1, 0)
+            out = np.where(bad[..., None], near[:, :, None], out); z = np.linalg.norm(out, axis=3) < .5; out[z] = (0, 1, 0)
         return out
 
     def flip(s):

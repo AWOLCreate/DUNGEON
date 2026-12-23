@@ -3,6 +3,15 @@ from smith import *
 import stuff as st
 
 
+def guild(line):
+    # The guild's stamp: a lantern in a ring.
+    line([(cos(a) * .9, sin(a) * .9) for a in np.linspace(0, TAU, 40)], .10, True); line([(-.32, -.45), (-.42, .15), (0, .5), (.42, .15), (.32, -.45)], .12, True); line([(0, -.3), (0, .15)], .14)
+
+
+mats = {'steel': st.steel(art=cut(Mark(guild, (0, .232), .0062, 1)), tone=.92, rough=.33, scale=.62, rust=.10, pits=.35), 'dark iron': st.steel(tone=.44, hue='b8b2aa', dark='1e1c1b', rough=.46, scale=.80, hammer=6e-5, grind=(500, 90, 500), rust=.22, pits=.5, edge=0), 'leather': st.leather('3f2a1c', '160d08', '7a5738')}
+
+
+@arm('IronSword', mats)
 def build(w):
     # Blade: broad at the hilt, one wide fuller to two thirds, point for the thrust.
     y = rows(.139, .792, 150, tip=.35, base=.1); half = pw(y, (.139, .0247), (.20, .0232), (.45, .0212), (.65, .0190), (.735, .0150), (.772, .0085), (.788, .0030), (.792, .0))
@@ -20,11 +29,3 @@ def build(w):
     # Pommel: a chamfered wheel, peened over the tang.
     w.add(pommel_disc(-.0665 - .001, .0262, .0155, 'dark iron', stretch=1.06))
     w.add(lathe(round_corners([(0, -.0985), (.0050, -.0985), (.0068, -.0960), (.0072, -.0915), (.0, -.0900)], [0, .001, .001, 0, 0]) + (0, .0065), 'dark iron', n=8, name='peen'))
-
-
-def guild(line):
-    # The guild's stamp: a lantern in a ring.
-    line([(cos(a) * .9, sin(a) * .9) for a in np.linspace(0, TAU, 40)], .10, True); line([(-.32, -.45), (-.42, .15), (0, .5), (.42, .15), (.32, -.45)], .12, True); line([(0, -.3), (0, .15)], .14)
-
-
-mats = {'steel': st.steel(art=cut(Mark(guild, (0, .232), .0062, 1)), tone=.92, rough=.33, scale=.62, rust=.10, pits=.35), 'dark iron': st.steel(tone=.44, hue='b8b2aa', dark='1e1c1b', rough=.46, scale=.80, hammer=6e-5, grind=(500, 90, 500), rust=.22, pits=.5, edge=0), 'leather': st.leather('3f2a1c', '160d08', '7a5738')}

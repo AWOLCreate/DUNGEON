@@ -150,3 +150,58 @@ def rope_ring(y, rx, rz, r, mat, ply=2, turns=9, n=60, **kw):
 def surface_patch(host, i0, i1, j0, j1, rise, mat, **kw):
     """A strip laid on another part's surface, following it."""
     P = host.P[i0:i1 + 1, j0:j1 + 1]; N = np.cross(np.gradient(P, axis=0), np.gradient(P, axis=1)); N /= np.linalg.norm(N, axis=2, keepdims=True); return Part(P + N * rise, mat, wrap=False, **kw)
+
+
+# ---- the list of weapons, and pieces several of them share -------------------------------------------------------------------
+ARMS = {}
+def arm(name, mats, **kw):
+    """Marks a function as the maker of a weapon of the project."""
+    def go(f): ARMS[name] = dict(build=f, mats=mats, about=(f.__doc__ or '').strip(), **kw); return f
+    return go
+
+
+def by(*pts): return lambda v: pw(np.clip(v, pts[0][0], pts[-1][0]), *pts)
+def ribs(r, at, high=.0022, wide=.0040): return lambda v: r(v) + sum(high * np.exp(-((np.asarray(v, float) - c) / wide) ** 2) for c in at)
+def rings(y, r, d, mat, sz=1., n=36, m=8, name='ring', **kw): t = np.linspace(0, TAU, n, endpoint=False); return loop(np.stack([r * np.cos(t), np.full(n, y), r * sz * np.sin(t)], 1), d, mat, n=m, up=(0, 1, 0), name=name, **kw)
+
+
+def side_ring(y, x, z0, reach, r, mat, face=1, n=34, drop=0., tall=.6):
+    """A ring standing off the flat of the cross to guard the fingers; its feet are forged into the bar."""
+    a = np.linspace(-.12, pi + .12, n); p = np.stack([x * np.cos(a), y + drop * np.sin(a), face * (z0 + reach * np.sin(a))], 1); return tube(p, r * (1 + .28 * np.abs(np.cos(a)) ** 3), mat, n=10, p=2.4, flat=1.25, up=(0, 1., 0), name='side ring')
+
+
+def facet_pommel(rows_, facets, mat, turn=0., sx=1., sz=1., n=6, crease=22, name='pommel', twist=0.):
+    """A pommel filed to flats. rows_: (radius, y)."""
+    p = np.asarray(rows_, float); k = facets * n; t = np.arange(k) / k * TAU; a = (t * facets / TAU) % 1 - .5; q = cos(pi / facets) / np.cos(a * TAU / facets); y0, y1 = p[0, 1], p[-1, 1]
+    P = np.stack([np.stack([r * q * np.cos(t + turn + twist * (y - y0) / (y1 - y0)) * sx, np.full(k, y), r * q * np.sin(t + turn + twist * (y - y0) / (y1 - y0)) * sz], 1) for r, y in p]); return Part(P, mat, name=name, crease=crease).outward()
+
+
+def fishtail(y0, y1, w0, w1, d0, d1, mat, notch=.006, n=30, name='pommel'):
+    """A flat pommel widening to two horns."""
+    t = np.linspace(0, 1, n); y = y0 + (y1 - y0) * t; hw = w0 + (w1 - w0) * t ** 1.7; hd = d0 + (d1 - d0) * t; u = ring(44, 1, 1, 2.8); P = np.stack([np.stack([u[:, 0] * a, np.full(44, q), u[:, 1] * b * (1 - .30 * np.abs(u[:, 0]) ** 3 * s)], 1) for q, a, b, s in zip(y, hw, hd, t)])
+    lift = np.sign(y1 - y0) * notch; P[:, :, 1] += lift * (np.abs(P[:, :, 0]) / w1) ** 2 * t[:, None] ** 2 * 1.4 - lift * .5 * t[:, None] ** 2; e = P[-1]; m = e.mean(0)
+    cap = [np.c_[e[:, 0] * s, e[:, 1] * 1. + np.sign(y1 - y0) * q, e[:, 2] * s2] for s, s2, q in ((.985, .90, .0012), (.95, .70, .0018), (.93, .35, .0021), (.92, .0, .0022))]; P = np.concatenate([P, np.stack(cap)]); P = np.concatenate([(P[0] * (0, 1, 0) + P[0] * (.2, 0, .2))[None], P]); return Part(P, mat, name=name, crease=34).outward()
+
+
+def scales(y0, y1, rx, rz, tang, mat, n=26, m=44, bow=None, name='scale', p=2.5):
+    """Two cheeks of wood, horn or bone on a flat tang. rx, rz by height; bow: the grip's own bend in x."""
+    out = []; y = np.linspace(y0, y1, m); b = np.zeros(m) if bow is None else np.array([float(bow(v)) for v in y])
+    for f in (1, -1):
+        a = np.linspace(-.06, pi + .06, n); c, s = np.cos(a), np.sin(a); k = (np.abs(c) ** p + np.abs(s) ** p) ** (-1 / p); c, s = c * k, np.maximum(s * k, 0); P = np.stack([np.stack([c * rx(q) + e, np.full(n, q), f * (tang + s * (rz(q) - tang))], 1) for q, e in zip(y, b)]); lo, hi = P[0].copy(), P[-1].copy()
+        for z in (lo, hi): z[:, 2] = f * tang
+        P = np.concatenate([lo[None], P[:1] * 1 + np.array((0, .0, 0)), P[1:-1], P[-1:], hi[None]]); back = P[:, [0, -1]].copy(); q = Part(P, mat, wrap=False, name=name, crease=40, weight=1.15)
+        if ((q.normals()[m // 2, n // 2 - 1, 0] * (0, 0, f)).sum()) < 0: q.flip()
+        out.append(q)
+    return out
+
+
+def ito(y0, y1, r, mat, pitch=.022, wide=.0095, thick=.0013, sz=.72, n=11, name='braid'):
+    """Flat braid wound both ways so the bands cross on the flats and leave lozenges."""
+    out = []; turns = (y1 - y0) / pitch
+    for h in (1, -1):
+        for ph in (0, pi):
+            t = np.linspace(0, turns / 2 * TAU, int(turns / 2 * 36) + 1); a = ph + h * t; y = y0 + t / TAU * 2 * pitch; e = (1 + .5 * thick / .02 * (np.sin(a * 2 + (0 if h > 0 else pi)) * 0 + (1 if h > 0 else 0) * np.abs(np.sin(a)) ** 4)); R = np.array([float(r(v)) for v in y]) + (.0009 * np.abs(np.sin(a)) ** 6 if h > 0 else 0); c = np.stack([R * np.cos(a), y, R * sz * np.sin(a)], 1); nor = np.stack([np.cos(a) * sz, 0 * a, np.sin(a)], 1); nor /= np.linalg.norm(nor, axis=1, keepdims=True); T = np.gradient(c, axis=0); T /= np.linalg.norm(T, axis=1, keepdims=True); S_ = np.cross(nor, T)
+            pinch = 1 - .34 * np.abs(np.sin(a)) ** 8; s = np.linspace(-1, 1, n); prof = thick * np.sqrt(np.clip(1 - s ** 4, 0, 1)); w_ = s[None] * (wide / 2 * pinch)[:, None]; P = c[:, None] + S_[:, None] * w_[..., None] + nor[:, None] * ((prof - .0006)[None, :, None] * (1 + .5 * (1 - pinch))[:, None, None]); P[..., 1] = np.clip(P[..., 1], y0, y1); q = Part(P, mat, wrap=False, name=name, crease=60, weight=1.1); m = len(P) // 2
+            if (q.normals()[m, n // 2, 0] * nor[m]).sum() < 0: q.flip()
+            out.append(q)
+    return out
