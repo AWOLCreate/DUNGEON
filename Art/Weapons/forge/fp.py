@@ -8,7 +8,7 @@ D = np.pi / 180; GEAR = fparm.FP + 'Gear/'
 SOFT = ('glove', 'winding', 'rag', 'lining'); LIMB = ('ForearmTwist', 'WristHelp', 'Hand', 'ThumbProximal', 'ThumbIntermediate')
 
 
-def gloves(base=GEAR):
+def gloves(base=fparm.ARMS + 'Gear/'):
     """python3 fp.py gloves [folder of the glove files] : how far the outermost glove stands off the bare arm, all round the fist, kept in gloves.npz."""
     def r(p): s, P, T, W = fparm.hand(p); fists._c.clear(); fists.HAND = (P, T); fists._hand(); return fists._c['r']
     Y, b = r(os.path.dirname(base.rstrip('/')) + '/Arms.fbx'); E = np.max([r(f'{base}{g}.fbx')[1] - b for g in ('IronPlateArms', 'PaddedArms', 'LeatherArms', 'ChainmailArms', 'ApprenticeArms', 'HollowdeepHands', 'HollowHunterHands', 'SovereignHands')], axis=0); np.savez_compressed(HERE + '/gloves.npz', Y=Y, E=E.astype(np.float32))
@@ -75,7 +75,7 @@ def pictures(name, g, H=460, spp=22):
     import look; w, s = g['w'], g['s']; sk = look.skin(w.maps); out = []
     def on(path, shape, dirs, mat):
         _, P, T, _ = fparm.hand(path, shape); v, n = pose(s, g['B'], g['K'], g['v'], g['n'], shape); f = w.lod[0]['f']; box = np.minimum(v.min(0), P[P[:, 1] > -.10].min(0)), np.maximum(v.max(0), P[P[:, 1] > -.10].max(0)); lo, hi = np.array([-box[1][0], box[0][1], box[0][2]]), np.array([-box[0][0], box[1][1], box[1][2]]); arm = look.mesh(solid(P, T), look.CLAY, flipx=False); me = look.mesh(dict(v=v, n=n, t=w.lod[0]['t'], f=f), sk if mat else look.CLAY); return [look.view([me, arm], (lo, hi), d, res=(H, H), spp=spp * 2) for d in dirs]
-    A = ((-1, -.35, .10), (-.5, -.9, -.45), (.5, .15, -1), (1, .1, .2)); bare = fparm.FP + 'Arms.fbx'; out.append(np.hstack(on(bare, fparm.FIST, A, 1))); out.append(np.hstack(on(bare, fparm.FIST, A[:2], 0) + on(bare, SPELL, A[:2], 1))); out.append(np.hstack(on(GEAR + 'LeatherArms.fbx', fparm.FIST, A[:2], 1) + on(GEAR + 'IronPlateArms.fbx', fparm.FIST, A[:2], 1))); return np.vstack(out)
+    A = ((-1, -.35, .10), (-.5, -.9, -.45), (.5, .15, -1), (1, .1, .2)); bare, GV = fparm.ARMS + 'Arms.fbx', fparm.ARMS + 'Gear/'; out.append(np.hstack(on(bare, fparm.FIST, A, 1))); out.append(np.hstack(on(bare, fparm.FIST, A[:2], 0) + on(bare, SPELL, A[:2], 1))); out.append(np.hstack(on(GV + 'LeatherArms.fbx', fparm.FIST, A[:2], 1) + on(GV + 'IronPlateArms.fbx', fparm.FIST, A[:2], 1))); return np.vstack(out)
 
 
 def hung(old, B, K, v, n, uv, f, side):
