@@ -34,3 +34,9 @@ The Blender scripts beside this folder (`../build.py`, `../Gear/pieces.py` ...) 
 - Nothing has been opened in Unity. Run `FirstPersonCheck.Grips` and `FirstPersonFist.Run` there.
 - 47,000 to 93,000 triangles a pair for the nine gloves, 21,000 to 55,000 for the four sleeves (gloves had 18,000 to 36,000 before; the old notes asked for 25,000). `thin()` in kit.py sets how much is left out.
 - Fist weapons were fitted over the old gloves: look at them over the new ones.
+
+## The little finger in a fist (Dec 23)
+The pinky looked distorted in the fist pictures: the pose drew its knuckle 18 mm toward the ring finger and 16 mm down, but left it 11.6 mm further forward than the ring finger's, so it hung ahead of and below the row and the web between them tore open.
+- Pose (`rig.py`, `close`): each knuckle moves, at full fist, index 8 mm toward the middle finger, ring 9 mm toward it, little 22 mm toward the ring finger, 2 mm down (-back) and 7 mm back toward the wrist (-fingers). Finger angles are unchanged.
+- Skin (`hand.py`, `weights`): the outer edge of the hand and the web beside the little finger give over a longer stretch.
+- No bone, joint position or finger thickness changed. The game's own code on the PC holds the pose, so the same knuckle numbers have to go in there; with the old ones the pinky still droops. Not seen in Unity.

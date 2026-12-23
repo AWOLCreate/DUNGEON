@@ -33,13 +33,14 @@ def shape(V, F, tags, arm, rig):
     d += np.exp(-((z + 13) / 10) ** 2) * .9 * np.exp(-((np.degrees(np.arctan2(x, V[:, 1])) - 48) / 24) ** 2) * (T_ == 'arm')          # the end of the ulna
     return V + N * d[:, None]
 
+WEB = 14; UL = 16.          # the outer edge of the hand gives further back, or the little finger steps in from it when a fist gathers the knuckles
 def weights(V, F, tags, arm, rig):
     """Every joint bends the skin that lies about it: half of the turn at the joint itself, on both sides of it."""
     ix = {n: i for i, n in enumerate(rig.names)}; W = np.zeros((len(V), len(ix))); names, W0 = A.weights(_limb(), V, tags); z = V[:, 2]
     for b in ('UpperArm', 'LowerArm', 'ForearmTwist', 'WristHelp', 'Hand', 'ElbowHelp'): W[:, ix[b]] = W0[:, names.index(b)]
     s = W.sum(1); W[:, ix['Hand']] += 1 - s; kind = np.array([t[0] for t in tags]); own = np.array([int(t[1]) if t[0] == 'finger' else -1 for t in tags]); share = np.zeros((len(V), 5)); parts = {}; N = vnormals(V, F)
     for i, f in enumerate(FN):
-        a, b, c, e = [rig.at[f + q] for q in P3 + ['Tip']]; x = nrm(b - a); t = (V - a) @ x; side = nrm(np.cross(rig.back, x)); u = (V - a) @ side; top = smoothstep(-.3, .5, N @ rig.back); lo, hi = -9.5 + 1.5 * top, 9.5 + 4 * (1 - top); g = smoothstep(lo, hi, t); half = 10.5 if f == 'Little' else 13.5
+        a, b, c, e = [rig.at[f + q] for q in P3 + ['Tip']]; x = nrm(b - a); t = (V - a) @ x; side = nrm(np.cross(rig.back, x)); u = (V - a) @ side; top = smoothstep(-.3, .5, N @ rig.back); lo, hi = -9.5 + 1.5 * top, 9.5 + 4 * (1 - top); lo = lo - (UL * smoothstep(.2, .85, N @ -rig.thumb) if f == 'Little' else 0); g = smoothstep(lo, hi, t); half = 10.5 if f == 'Little' else 13.5
         lat = np.where(own == i, 1, smoothstep(half + 5, half - 4, np.abs(u))) * ((own == i) | (own < 0)); lat = np.where(kind == 'thumb', 0, lat); share[:, i + 1] = g * lat
         t2 = (V - b) @ nrm(nrm(b - a) + nrm(c - b)); t3 = (V - c) @ nrm(nrm(c - b) + nrm(e - c)); k = .8 if f == 'Little' else 1.; parts[i + 1] = smoothstep(-6.5 * k, 6.5 * k, t2), smoothstep(-5.2 * k, 5.2 * k, t3)
     a, b, c, e = [rig.at['Thumb' + q] for q in P3 + ['Tip']]; T = arm.thumb; t, u, v = T.local(V); r = np.sqrt(u * u + v * v); th = kind == 'thumb'; pm = kind == 'palm'; share[:, 0] = np.where(th, np.maximum(smoothstep(-6, 26, t) * smoothstep(38, 12, r), smoothstep(20, 34, t)), np.where(pm, smoothstep(-6, 26, t) * smoothstep(30, 10, r) * .8, 0))
@@ -48,6 +49,8 @@ def weights(V, F, tags, arm, rig):
     for i, d in enumerate(DIG): p, r = parts[i]; W[:, ix[d + 'Proximal']] = share[:, i] * (1 - p); W[:, ix[d + 'Intermediate']] = share[:, i] * p * (1 - r); W[:, ix[d + 'Distal']] = share[:, i] * p * r
     e = edges(F); n = len(V); M = sparse.coo_matrix((np.ones(len(e) * 2), (np.r_[e[:, 0], e[:, 1]], np.r_[e[:, 1], e[:, 0]])), (n, n)).tocsr(); M = sparse.diags(1 / np.maximum(np.asarray(M.sum(1)).ravel(), 1)) @ M; near = np.where(z > 20, .5, 0) * np.where((own >= 0), .55, 1); near = near[:, None]
     for _ in range(5): W = W * (1 - near) + (M @ W) * near
+    x = .5 * (rig.at['RingProximal'] + rig.at['LittleProximal']); q = V - x; web = (smoothstep(15, 6, np.abs(q @ rig.thumb)) * smoothstep(26, 12, np.abs(q @ nrm(rig.at['RingTip'] - rig.at['RingProximal']) - 4)) * .5)[:, None]
+    for _ in range(WEB): W = W * (1 - web) + (M @ W) * web          # the web beside the little finger is stretched furthest in a fist: it gives gradually
     return tidy(W)
 def tidy(W): W = W.copy(); W[W < .006] = 0; o = np.argsort(-W, 1)[:, 4:]; np.put_along_axis(W, o, 0, 1); return W / W.sum(1, keepdims=True)
 _L = []

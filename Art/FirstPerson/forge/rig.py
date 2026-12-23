@@ -32,7 +32,7 @@ class Rig:
         w = s.at['Hand']; wp = E @ (w - e) + e; H = E @ turn((0, 0, 1), wrist[2]) @ turn((0, 1, 0), wrist[1]) @ turn((1, 0, 0), wrist[0]); G['Hand'] = about(H, w, wp); G['WristHelp'] = about(half(tw, H), w, wp); cupv = -s.back * 8.5 - s.fingers * 4 + s.thumb * 2
         for i, d_ in enumerate(DIG):
             r = H; p = wp + H @ (s.at[d_ + 'Proximal'] + (cupv * cup if i == 4 else 0) - w)
-            p = p + H @ (close * ((0, 11, 0, -11, -18)[i] * -s.thumb - (16 if i == 4 else 0) * s.back))         # a fist draws its knuckles together
+            p = p + H @ (close * ((0, 8, 0, -9, -22)[i] * -s.thumb - (2 * s.back + 7 * s.fingers if i == 4 else 0)))         # a fist draws its knuckles together; the little one, which rests furthest forward, also goes back into the row
             if i == 0 and spread: r = r @ turn(s.back, -spread)
             for j, q in enumerate(P3):
                 r = r @ turn(s.axis[d_ + q], sh[i * 3 + j]); G[d_ + q] = about(r, s.at[d_ + q], p)
