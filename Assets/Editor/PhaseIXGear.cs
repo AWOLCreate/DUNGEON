@@ -22,7 +22,7 @@ public static partial class PhaseIIITest
 
         // --- The table ------------------------------------------------------------------------------------------------
         bool table=rules.tiers.Length==6 && rules.tiers.Select(t=>t.name).Distinct().Count()==6 && rules.table.Select(e=>e.id).Distinct().Count()==rules.table.Length && rules.table.Length>=18 &&
-            rules.table.All(e=>e.description.Length>12 && e.name!="" && e.weapon!=e.armour) && System.Enum.GetValues(typeof(EnchantKind)).Cast<EnchantKind>().Where(k=>k<EnchantKind.Poise).All(k=>rules.table.Any(e=>e.kind==k)) && !rules.table.Any(e=>e.kind>=EnchantKind.Poise) &&
+            rules.table.All(e=>e.description.Length>12 && e.name!="" && e.weapon!=e.armour) && System.Enum.GetValues(typeof(EnchantKind)).Cast<EnchantKind>().Where(k=>k<EnchantKind.Poise || k==EnchantKind.Warding).All(k=>rules.table.Any(e=>e.kind==k)) && !rules.table.Any(e=>e.kind>=EnchantKind.Poise && e.kind!=EnchantKind.Warding) &&
             rules.uniques.All(u=>Def(u.item) && u.enchants.All(x=>rules.For(x)!=null)) && rules.table.Count(e=>e.Priced)>=4;
         Check(table,$"six rarities and {rules.table.Length} enchantments are data: each has an id, a name, a sentence saying what it does, and sits on weapons or on armour; every kind of effect has at least one; {rules.table.Count(e=>e.Priced)} carry a price; {rules.uniques.Length} uniques are named sets of them");
 

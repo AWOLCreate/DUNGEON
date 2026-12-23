@@ -64,7 +64,7 @@ public class Health : MonoBehaviour
     public void ReceiveHit(CombatImpact hit)
     {
         if(isDead || hit.damage<=0 || !hit.source || hit.source==transform)return;
-        int amount=hit.damage;
+        int amount=DamageKinds.Felt(this,hit);   // what is worn, or what it is, turns part of some kinds away (DamageTypes)
         if(TryGetComponent<CombatController>(out var combat) && combat.isActiveAndEnabled)
         {
             // Section 20: a finishing strike in progress refuses hits (damage, stagger, push, interruption) here, first.

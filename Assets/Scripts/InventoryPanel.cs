@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -221,6 +222,7 @@ public sealed partial class InventoryPanel : MonoBehaviour
             Row("Speed",a.speed,b.speed,"0.00",1);
         }
         Row("Defence",a.defense*100,b.defense*100,"0",1,"%");
+        foreach(var t in DamageKinds.All){float Share(LootItemData i)=>DamageTuning.Live.Of(i.definition).Where(r=>r.type==t).Sum(r=>r.share)+EnchantTuning.On(i).Where(e=>e.kind==EnchantKind.Warding && e.against==t).Sum(e=>e.amount);Row("Resist "+DamageKinds.Name(t).ToLowerInvariant(),Share(other)*100,Share(chosen)*100,"0",1,"%");}
         Row("Block",a.blockBonus*100,b.blockBonus*100,"0",1,"%");
         Row("Effort",a.effort*100,b.effort*100,"0",-1,"%");
         Row("Arcane",a.arcane*100,b.arcane*100,"0",1,"%");

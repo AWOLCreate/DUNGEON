@@ -369,7 +369,7 @@ public sealed class RuneTrap : MonoBehaviour, IMechanism
         var struck=new HashSet<Health>();
         int n=Physics.OverlapSphereNonAlloc(transform.position+Vector3.up*.6f,radius,hits,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore);
         for(int i=0;i<n;i++)
-            if(hits[i].GetComponentInParent<Health>() is Health h && !h.IsDead && struck.Add(h)){h.ReceiveHit(damage,transform.position,.5f,2);if(!h.IsDead)StatusBearer.Apply(h,StatusKind.Cursed);}
+            if(hits[i].GetComponentInParent<Health>() is Health h && !h.IsDead && struck.Add(h)){h.ReceiveHit(DamageKinds.Felt(h,DamageType.Magic,damage),transform.position,.5f,2);if(!h.IsDead)StatusBearer.Apply(h,StatusKind.Cursed);}
     }
 }
 
