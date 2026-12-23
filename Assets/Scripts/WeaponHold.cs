@@ -934,6 +934,7 @@ public static class GripSeat
         ["IronBattleaxeModel"]=new(.001f,0,.001f, 0,0,0, .0335f,.0365f, 0),
         ["IronBroadswordModel"]=new(0,0,0, 0,0,0, .0245f,.0245f, 0),
         ["IronDaggerModel"]=new(0,0,0, 0,0,0, .0135f,.0135f, 0),
+        ["IronDirkModel"]=new(0,0,0, 0,0,0, .0135f,.0135f, 0),
         ["IronGlaiveModel"]=new(.01f,0,0, 0,0,0, .02f,.021f, 0),
         ["IronGreataxeModel"]=new(0,0,-.003f, 0,0,0, .0355f,.041f, .16f),
         ["IronGreatswordModel"]=new(0,0,0, 0,0,0, .026f,.024f, .12f),

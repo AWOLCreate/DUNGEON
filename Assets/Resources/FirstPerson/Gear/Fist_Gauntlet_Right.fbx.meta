@@ -7,11 +7,6 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: Ember
-    second: {fileID: 2100000, guid: 86b663677519b72f2950753732542c39, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
       name: Fist_Gauntlet
     second: {fileID: 2100000, guid: a51e5e356b1be70af1813fbfafb1ab14, type: 2}
   materials:
