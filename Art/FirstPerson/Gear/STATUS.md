@@ -1,3 +1,5 @@
+**2026-12-23:** the 13 gloves and sleeves are now made by `../forge` (no Blender); see `../forge/STATUS.md`. What follows holds for the fist weapons only.
+
 **2026-12-22:** the hand under these is now the player body's (`../body.py`). Pieces are still made on `armlib`'s hand; `piece.py: carry()` takes them over at export. `run.sh <name> nomaps` re-exports without repainting.
 
 # What the player wears on the first-person arms

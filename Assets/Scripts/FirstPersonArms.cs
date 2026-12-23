@@ -43,6 +43,8 @@ public sealed class FirstPersonArms
         public float wantGather,gather,wantTurned,turned;
         // ...and how far the short little finger's knuckle comes in under the palm to reach round (1: the usual).
         public float wantUnder=1,under=1;
+        // ...and how much this is a fist round nothing (or in a fist weapon), whose knuckles stand in one row.
+        public float wantRow,row;
     }
     public readonly Side Left=new(){s=-1},Right=new(){s=1};
     public Side Of(int i)=>i==0?Left:Right;
@@ -75,7 +77,7 @@ public sealed class FirstPersonArms
         Skin.sharedMesh=skin.sharedMesh;Skin.bones=Bones;Skin.rootBone=root;Skin.sharedMaterials=skin.sharedMaterials;
         Skin.updateWhenOffscreen=true;Skin.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
         Valid=Measure(Left,"Left") && Measure(Right,"Right");
-        if(Valid && !closedEmpty){closedEmpty=true;Handle(Right,.0085f,0,out var at,out var line);Fist=Closed(Right,.0085f,at,line);}
+        if(Valid && !closedEmpty){closedEmpty=true;Handle(Right,.0085f,0,out var at,out var line);Fist=Closed(Right,.0085f,at,line,true);}
     }
     bool Measure(Side a,string s)
     {
@@ -185,13 +187,13 @@ public sealed class FirstPersonArms
         Put(a.hand,hand,wrist);
         for(int d=0;d<5;d++)
         {
-            var r=hand;var p=wrist+hand*(restAt[a.joint[d,0]]+Gather(a,d,a.under)*a.gather-a.wrist);
+            var r=hand;var p=wrist+hand*(restAt[a.joint[d,0]]+Gather(a,d,a.under,a.row)*a.gather-a.wrist);
             for(int j=0;j<3;j++)
             {
                 if(j==0 && a.spread[d]!=0)r*=Quaternion.AngleAxis(a.spread[d]*a.s,a.back);
                 r*=Quaternion.AngleAxis(a.bend[d,j],a.axis[d,j]);
                 if(d==0){if(j==0)r*=Quaternion.AngleAxis(a.turned*a.s,Along(a,0));}
-                else if(j<2)r*=Quaternion.AngleAxis((j==0?Tilt[d]:Tilt[d]*2)*a.gather*a.s,a.back);
+                else if(j<2)r*=Quaternion.AngleAxis((j==0?Tilt[d]:Tilt[d]*2)*a.gather*(1-a.row)*a.s,a.back);
                 Put(a.joint[d,j],r,p);
                 if(j<2)p+=r*(restAt[a.joint[d,j+1]]-restAt[a.joint[d,j]]);
             }
@@ -199,7 +201,14 @@ public sealed class FirstPersonArms
     }
     // In a fist the fingers lie against each other: their knuckles come together and they lean toward the middle finger.
     static readonly float[] Draw={0,-.0115f,0,.0110f,.0180f},Tilt={0,-6,0,6,10};
-    static Vector3 Gather(Side a,int d,float under)=>a.thumb*Draw[d]-(d==4?a.fingers*.016f*under+a.back*.010f:d==3?a.fingers*.003f:Vector3.zero);
+    // Row, RowIn, RowBack: the same for a fist round nothing. The hand's and gloves' skin and the fist weapons are made for these numbers
+    // (Art/FirstPerson/forge/STATUS.md): change them in both places or the little finger droops out of its row.
+    static readonly float[] Row={0,-.008f,0,.009f,.022f};const float RowIn=.002f,RowBack=.007f;
+    static Vector3 Gather(Side a,int d,float under,float row)
+    {
+        var held=a.thumb*Draw[d]-(d==4?a.fingers*.016f*under+a.back*.010f:d==3?a.fingers*.003f:Vector3.zero);
+        return row<=0?held:Vector3.Lerp(held,a.thumb*Row[d]-(d==4?a.back*RowIn+a.fingers*RowBack:Vector3.zero),row);
+    }
     Vector3 Along(Side a,int d)=>(restAt[a.joint[d,1]]-restAt[a.joint[d,0]]).normalized;
     // Palm down is the end of the forearm's turn; its middle is the thumb upward.
     static float Middle(Side a)=>-80*a.s;
@@ -250,27 +259,29 @@ public sealed class FirstPersonArms
         for(int d=0;d<5;d++)for(int j=0;j<3;j++)a.want[d,j]=Mathf.Lerp(a.want[d,j],shape[d*3+j],share);
         a.wantSpread=Mathf.Lerp(a.wantSpread,shape.Length>15?shape[15]:0,share);
         a.wantGather=Mathf.Lerp(a.wantGather,shape.Length>16?shape[16]:0,share);a.wantTurned=Mathf.Lerp(a.wantTurned,shape.Length>17?shape[17]:0,share);a.wantUnder=Mathf.Lerp(a.wantUnder,shape.Length>18?shape[18]:1,share);
+        a.wantRow=Mathf.Lerp(a.wantRow,shape.Length>19?shape[19]:0,share);
     }
     public static void Ease(Side a,float rate,float dt)
     {
         float k=1-Mathf.Exp(-rate*dt);
         for(int d=0;d<5;d++)for(int j=0;j<3;j++)a.bend[d,j]=Mathf.Lerp(a.bend[d,j],a.want[d,j],k);
-        a.spread[0]=Mathf.Lerp(a.spread[0],a.wantSpread,k);a.gather=Mathf.Lerp(a.gather,a.wantGather,k);a.turned=Mathf.Lerp(a.turned,a.wantTurned,k);a.under=Mathf.Lerp(a.under,a.wantUnder,k);
+        a.spread[0]=Mathf.Lerp(a.spread[0],a.wantSpread,k);a.gather=Mathf.Lerp(a.gather,a.wantGather,k);a.turned=Mathf.Lerp(a.turned,a.wantTurned,k);a.under=Mathf.Lerp(a.under,a.wantUnder,k);a.row=Mathf.Lerp(a.row,a.wantRow,k);
     }
     // ---- A fist ---------------------------------------------------------------------------------------------------------------------
     // Closes a hand on a handle as a hand does: all four fingers go round it together, each joint as far from its middle line as the finger is
     // thick, and the thumb comes over them from the other side. r: half its thickness; at, line: a point of its middle line and its way toward the
     // thumb, in this hand's rest space. The answer is a shape like those above.
     static readonly float[,] girth={{.0140f,.0118f,.0100f,.0080f},{.0130f,.0128f,.0118f,.0088f},{.0140f,.0136f,.0125f,.0096f},{.0135f,.0133f,.0122f,.0092f},{.0118f,.0116f,.0102f,.0074f}};
+    static readonly float[] Folded={0,0,0, 82,98,58, 84,100,60, 86,100,60, 88,98,58};
     const float ThumbOver=.020f,Flesh=.0015f;
-    public float[] Closed(Side a,float r,Vector3 at,Vector3 line)
+    public float[] Closed(Side a,float r,Vector3 at,Vector3 line,bool empty=false)
     {
-        var shape=new float[19];shape[16]=1;shape[18]=1;
+        var shape=new float[20];shape[16]=1;shape[18]=1;shape[19]=empty?1:0;
         // Where the first two fingers end up, for the thumb to lie on.
         var on=new Vector3[3,4];
         for(int d=1;d<5;d++)
         {
-            var side=a.thumb;Vector3 k=restAt[a.joint[d,0]]+Gather(a,d,shape[18]);
+            var side=a.thumb;Vector3 k=restAt[a.joint[d,0]]+Gather(a,d,shape[18],shape[19]);
             var c=at+line*(Vector3.Dot(k-at,side)/Vector3.Dot(line,side));
             // In the finger's own plane: x along the open fingers, y out of the palm.
             Vector2 F(Vector3 v)=>new(Vector3.Dot(v,a.fingers),-Vector3.Dot(v,a.back));
@@ -284,12 +295,14 @@ public sealed class FirstPersonArms
                 float way=Mathf.Atan2(v.y,v.x)*Mathf.Rad2Deg-Mathf.Acos(cos)*Mathf.Rad2Deg;
                 float bend=way-flat-(turned-rest);
                 bend=Mathf.Clamp(Mathf.DeltaAngle(0,bend),j==0?0:12,j==0?d==4?78:90:j==1?112:76);
+                // Round nothing the fingers fold as far as the skin was shaped for: tips in the palm.
+                if(empty)bend=Folded[d*3+j];
                 shape[d*3+j]=bend;turned+=bend+(flat-rest);rest=flat;
                 float w=turned*Mathf.Deg2Rad;p+=new Vector2(Mathf.Cos(w),Mathf.Sin(w))*len;off=Mathf.Max(off,j>0?(p-mid).magnitude-ring:0);
                 if(d<3){if(j==0)on[d,0]=k;on[d,j+1]=k+a.fingers*p.x-a.back*p.y+side*(Vector3.Dot(to-restAt[a.joint[d,0]],side)*.3f);}
             }
             // The little finger is too short for some handles from where it stands: its knuckle comes further in, and it closes again.
-            if(d==4 && off>.0025f && shape[18]<2.6f){shape[18]+=.15f;d--;}
+            if(d==4 && !empty && off>.0025f && shape[18]<2.6f){shape[18]+=.15f;d--;}
         }
         FistThumb(a,r,at,line,on,shape);
         return shape;

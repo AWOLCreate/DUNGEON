@@ -58,8 +58,9 @@ The hand closes as one fist, not finger by finger (`FirstPersonArms.Closed`). Ea
 knuckles are drawn together (`Gather`), the short little finger's knuckle comes in under the palm until it reaches (`under`), and the
 thumb is searched for so that it lies over the forefinger. The handle lies deep in the palm (`Deep`, `PalmAt`) and square across it: hardly
 slanted at rest, more in a blow, most in a thrust (`Lay`). A diagonal handle opens the forefinger and spreads the hand, and the fingers then
-look like tentacles however well they touch. An empty fist is closed the same way, round a
-handle of 8.5 mm (`FirstPersonArms.Fist`). So blades are carried more upright at rest than they were. Handles are shown 11 to 14 mm in half
+look like tentacles however well they touch. An empty fist (`FirstPersonArms.Fist`) is
+not searched for: its fingers fold by the angles the skin was made for (`Folded`, the same as FIST in Art/FirstPerson/forge/rig.py) with the
+four knuckles set in one row (`Row`), and only the thumb is laid over them. `FirstPersonFist.Run -only bare` photographs it from five sides. So blades are carried more upright at rest than they were. Handles are shown 11 to 14 mm in half
 thickness, and a knuckle bow is turned to the knuckles and set out over them (`FirstPersonGrip.Bow`). That is done to the view's own copy
 while the game runs: no model file is changed.
 
