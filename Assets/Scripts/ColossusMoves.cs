@@ -45,6 +45,8 @@ public enum ColossusWork { None, Cap, Sweep, Rake, Stomp, Fault, Haul, Rush, Hoo
     [Tooltip("A perfect guard stops the blow. Otherwise it only costs him posture.")] public bool stops=true;
     [Tooltip("What a perfect guard is worth, as a multiple of the usual.")] public float pressure=1;
     [Tooltip("Seconds he is stuck after the blow (the Opening column), for the report and the trials.")] public float opening;
+    // Set on a beat he is carried into from another blow (IronColossusFlow.cs): how far into its clip he comes in, and how long the body takes to get there.
+    [NonSerialized] public float enter,blend;
 }
 [Serializable] public sealed class ColossusAction
 {

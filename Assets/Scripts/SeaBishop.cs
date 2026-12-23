@@ -57,14 +57,14 @@ public sealed partial class SeaBishop : MonoBehaviour
         if(Brain.data){var own=Instantiate(Brain.data);own.name=Brain.data.name;Brain.data=own;}
         origin=new GameObject("Impact").transform;origin.SetParent(transform,false);
         candles=GetComponentsInChildren<Light>(true);foreach(var l in candles)LightLife.Skip.Add(l);candleBase=candles.Select(l=>l.intensity).ToArray();
-        ChapelAwake();
+        ChapelAwake();FlowAwake();
         Live=this;
     }
     void OnDestroy()
     {
         if(Live==this)Live=null;
         if(Life)Life.Impact-=Struck;
-        LetGo();
+        flow.Deafen();LetGo();
     }
     public void Bind(KistaWorld world,Transform hall)
     {
@@ -180,7 +180,10 @@ public sealed partial class SeaBishop : MonoBehaviour
     void Deal(Health h,MonsterStrike m,Vector3 from,Vector3 point)
     {
         origin.position=from;
+        h.TryGetComponent<CombatController>(out var guard);int turned=guard?guard.Deflections:0;
         h.ReceiveHit(new CombatImpact(origin,point,m.id,"SeaBishop",m.damage,m.stagger,m.push,m,Flat(point-from)));
+        // A second limb turned aside never reaches the brain: it is only answered.
+        if(guard && guard.Deflections>turned)Aside(m);
     }
     static MonsterStrike Rule(string id,int damage,float stagger,float push,bool blockable=false)=>new(){id=id,damage=damage,stagger=stagger,push=push,blockable=blockable,defense=blockable?Defense.Either:Defense.None};
 

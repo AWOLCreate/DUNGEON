@@ -62,7 +62,8 @@ public sealed partial class IronColossus : IHazardOwner
         }
         boots=Move("ColossusBoots");ring=Move("ColossusRing");
         Brain.Owned=true;
-        Brain.Answer=m=>beat!=null && m==strike?(beat.stops,beat.pressure):(true,1);
+        FlowReady();
+        Brain.Answer=m=>{if(beat==null || m!=strike)return (true,1);bool on=Aside();return (beat.stops && !on,beat.pressure);};
     }
     // ---- Timing ----
     // Where in its clip a beat is. A held wind-up waits at one moment; everything after it comes later by as much.
@@ -123,21 +124,23 @@ public sealed partial class IronColossus : IHazardOwner
         var to=Flat(place-transform.position);float d=to.magnitude;
         return Vector3.SignedAngle(transform.forward,to,Vector3.up)-Mathf.Asin(Mathf.Clamp(right/Mathf.Max(.01f,d),-.95f,.95f))*Mathf.Rad2Deg;
     }
-    bool Fits(ColossusAction a,Health foe,float d)
+    // enter: carried into it from another blow, so far into its wind-up. He has that much less time to come round, and need not be facing them yet.
+    bool Fits(ColossusAction a,Health foe,float d,float enter=-1)
     {
         if(a.below>0 && Brain.Life.HealthPercent>=a.below)return false;
         var first=a.beats.First(b=>b.strike!="" || b.work==ColossusWork.Dash);
         var at=foe.transform.position;
-        if(Vector3.Angle(transform.forward,To(foe))>a.angle)return false;
+        if(enter<0 && Vector3.Angle(transform.forward,To(foe))>a.angle)return false;
+        float left=first.lockAt-Mathf.Max(0,enter);
         // He has to be able to come round onto his aim before it is fixed.
-        if(first.track>0 && first.work is not (ColossusWork.Dash or ColossusWork.Stomp or ColossusWork.Hook) && Mathf.Abs(Off(at,first.aim))>first.track*first.lockAt+3)return false;
+        if(first.track>0 && first.work is not (ColossusWork.Dash or ColossusWork.Stomp or ColossusWork.Hook) && Mathf.Abs(Off(at,first.aim))>first.track*left+3)return false;
         switch(a.id)
         {
             case "Stomp":
                 Boot(at,out var bone,out float aside,out float gap);
                 // Turned onto them, it comes down as far out as it stands from him; behind him he can only slide back.
                 if(Followed && gap<=book.bootRadius+book.body)return true;
-                return Mathf.Abs(aside)<=first.track*first.lockAt && Mathf.Abs(d-(bone=="FootL"?new Vector2(1.83f,.81f):new Vector2(1.65f,.6f)).magnitude)<=book.bootRadius+book.body;
+                return Mathf.Abs(aside)<=first.track*left && Mathf.Abs(d-(bone=="FootL"?new Vector2(1.83f,.81f):new Vector2(1.65f,.6f)).magnitude)<=book.bootRadius+book.body;
             case "Haul":return Course(transform.forward,d-3.4f)>=d-3.6f;
             case "Rush":case "LastShift":return Lane(foe,first,true);
             case "Hook":return Passed(foe);
@@ -213,9 +216,11 @@ public sealed partial class IronColossus : IHazardOwner
     }
     void Play(ColossusBeat b)
     {
-        beat=b;beatAt=Time.time;prior=-1;locked=freed=false;booted.Clear();strike=Blow(b);
+        beat=b;beatAt=Time.time-b.enter;prior=b.enter>0?b.enter:-1;locked=freed=false;booted.Clear();strike=Blow(b);
         heading=transform.eulerAngles.y;priorTip=priorLead=Vector3.zero;mark=dash=Vector3.zero;
         if(strike!=null && !Brain.Throw(strike)){strike=null;beat=null;Cut("no quarry");return;}
+        if(strike!=null)Brain.Ahead(b.enter);
+        FlowBeat(b);
         if(b.work is ColossusWork.Vent or ColossusWork.Jam || b.opening>0 && b.work is ColossusWork.Piston or ColossusWork.Vault)Refuel(b);
         if(b.work==ColossusWork.Vent){release=1;pressure=0;}
         if(b.work==ColossusWork.Vent)AudioCuePlayer.Play("ColossusSteam",Brain.Motion.Point("Core"),Bus.Combat,.5f,false,40);
@@ -231,10 +236,12 @@ public sealed partial class IronColossus : IHazardOwner
     void Finish()
     {
         EndBeat();
+        // A longer string takes a longer breath.
+        int more=Mathf.Max(0,flow.Blows-1);flow.End();
         Say("rest");
         bool hot=Hot;var a=Act;Act=null;index=-1;line.Clear();Brain.KeepTarget=false;opened|=hot;
         // Rest between two cold actions, longer after every second one; hot he only looks for his next line.
-        restUntil=Time.time+(hot?Random.Range(book.reposition.x,book.reposition.y):actions%2==0?book.breath:book.rest);
+        restUntil=Time.time+(hot?Random.Range(book.reposition.x,book.reposition.y):(actions%2==0?book.breath:book.rest)+more*.25f);
         if(hot && fuel<8)fuel=8;
         stand=0;
     }
@@ -274,7 +281,7 @@ public sealed partial class IronColossus : IHazardOwner
     {
         if(!reeling)
         {
-            reeling=true;reeledAt=Time.time;folded=Brain.posture.Broken;reeledFrom=beat;
+            reeling=true;flow.End();reeledAt=Time.time;folded=Brain.posture.Broken;reeledFrom=beat;
             Say(folded?"break":"reel");
             // The jet is out at once and nothing he had begun lands late; his weight carries him a little further.
             if(strike!=null || folded)
@@ -330,7 +337,7 @@ public sealed partial class IronColossus : IHazardOwner
         }
         if(!Travel(b,was,c,t))return;
         float length=book.Clip(b.clip).length;
-        Brain.Motion.Play(b.clip,b.length>0?Mathf.Lerp(b.from/length,1,t/b.length):c/length,1,index==0?.16f:.12f);
+        Brain.Motion.Play(b.clip,b.length>0?Mathf.Lerp(b.from/length,1,t/b.length):c/length,1,b.blend>0?.0001f:index==0?.16f:.12f);
         // Moments, by the clip's own clock.
         bool Past(float at)=>c>=at && (from<at || first && at<=0);
         if(b.snapAt>=0 && Past(b.snapAt))Snap();
@@ -347,6 +354,7 @@ public sealed partial class IronColossus : IHazardOwner
         Brain.OwnedContact();
         if(strike!=null && !freed && Brain.Strike!=strike && t<strike.Duration-.001f)return;
         prior=t;
+        if(Onward(b,t))return;
         if(t>=LengthOf(b))Next();
     }
     // The aim is fixed: from here nothing the target does turns him.

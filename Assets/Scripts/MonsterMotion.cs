@@ -14,6 +14,8 @@ public sealed class MonsterMotion
     readonly MonsterPoseBank poses;
     readonly Transform[] channels;
     internal string Clip=>playing;
+    // After a clip has been laid on the body whole: a boss carried from one blow into another eases it over from there (BossFlow.cs).
+    internal System.Action Settled;
     // Whether it moves by a baked bank, the only thing a player build can pose it from.
     internal bool Baked=>channels!=null;
     internal float Sample {get;private set;}
@@ -76,7 +78,7 @@ public sealed class MonsterMotion
         Sample=progress<0?cycle%clip.length/clip.length:Mathf.Clamp01(progress);
         Apply(clip,Sample);
         fade+=Time.deltaTime/blend;
-        if(fade>=1)return;
+        if(fade>=1){Settled?.Invoke();return;}
         float w=fade*fade*(3-2*fade);
         for(int i=0;i<joints.Length;i++)
         {

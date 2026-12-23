@@ -58,7 +58,7 @@ public sealed partial class IronColossus : MonoBehaviour
         ArmourAwake();
         if(furnace)furnace.intensity=0;
     }
-    void OnDestroy(){FireGone();RoyalHazard.ClearAll();Restore();if(Live==this)Live=null;if(Brain && Brain.Life!=null)Brain.Life.Impact-=Struck;}
+    void OnDestroy(){flow.Deafen();FireGone();RoyalHazard.ClearAll();Restore();if(Live==this)Live=null;if(Brain && Brain.Life!=null)Brain.Life.Impact-=Struck;}
     public void Bind(KistaWorld world,Transform hall)
     {
         World=world;Hall=hall;facing=transform.rotation;
@@ -185,7 +185,7 @@ public sealed partial class IronColossus : MonoBehaviour
     }
     void Fall()
     {
-        beat=null;strike=null;Act=null;line.Clear();index=-1;Burning=false;snapped=false;due=false;reeling=false;coast=Vector3.zero;Brain.KeepTarget=false;
+        flow.End();beat=null;strike=null;Act=null;line.Clear();index=-1;Burning=false;snapped=false;due=false;reeling=false;coast=Vector3.zero;Brain.KeepTarget=false;
         ClearHazards();Brain.Life.Invulnerable=false;
         Restore();
         Now=Phase.Fallen;FellAt=Time.time;

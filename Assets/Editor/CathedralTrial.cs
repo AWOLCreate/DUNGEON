@@ -13,7 +13,7 @@ using Object=UnityEngine.Object;
 //   Dungeon > Drowned Cathedral > Try the boss | Try the creatures and traps      (batch: -executeMethod CathedralTrial.Boss / .Beasts / .All)
 // Prints "CATHEDRAL PASS/FAIL ..." and "CATHEDRAL trial N checks, M failures". Pictures go where CombatLabCheck puts them.
 [InitializeOnLoad]
-public static class CathedralTrial
+public static partial class CathedralTrial
 {
     const string Key="Cathedral.Tried";
     static IEnumerator job;static int count,errors,frame=-1;static float started;
@@ -90,6 +90,7 @@ public static class CathedralTrial
         if(mode=="growth"){foreach(var _ in Growths())yield return null;yield break;}
         world=Raise();me=DungeonParty.Local<PlayerAttack>();life=me.GetComponent<Health>();life.Invulnerable=true;CathedralTide.Force=0;
         foreach(var _ in Wait(1))yield return null;
+        if(mode.StartsWith("flow")){foreach(var _ in Flows(mode))yield return null;life.Invulnerable=false;yield break;}
         if(mode!="beasts")foreach(var _ in Fight())yield return null;
         if(mode!="boss")foreach(var _ in Lives())yield return null;
         life.Invulnerable=false;

@@ -46,7 +46,7 @@ public sealed partial class SeaBishop
         if(manLight)manLight.intensity=Mathf.Lerp(manLight.intensity,HourRunning?4.6f:Stranded?.6f:2.2f,Time.deltaTime*3)*(.96f+.08f*Mathf.PerlinNoise(Time.time*6,3));
         if(Stranded){Gasp();return;}
         if(Brain.Strike!=current)BeginRite(Brain.Strike);
-        if(current!=null)PerformRite(current,Brain.AttackTime);else ChooseRite();
+        if(current!=null){Come(current,Brain.AttackTime);PerformRite(current,Brain.AttackTime);Onward(current);}else ChooseRite();
         Brain.data.speed=basePace*(Drained?.7f:1);
         if(volumes)volumes.GapsOpen=Spent || Drained;
         Seek();
@@ -123,7 +123,7 @@ public sealed partial class SeaBishop
     internal bool Blocks(Vector3 at)=>Solid(at) || !Dry(at);
     internal Vector3 Ground2(Vector3 at)=>Ground(at);
     internal void Took(Health h,Vector3 at){Hooked++;Deal(h,barb,transform.position,at);StatusBearer.Apply(h,StatusKind.Wet);if(h.TryGetComponent<CombatController>(out var c))c.Notice("The line has you");}
-    internal void Caught(){thrown=false;spear=null;}
+    internal void Caught(){if(thrown)caught=true;thrown=false;spear=null;}
 
     // ---- The Breach ----
     void Breach(MonsterStrike m,float t)
@@ -222,7 +222,7 @@ public sealed partial class SeaBishop
 // His trident in the air, on a line of water. It stops in stone, or in somebody, and comes back to his hand either way.
 public sealed class SeaHarpoon : MonoBehaviour
 {
-    SeaBishop boss;Vector3 from,way;float reach,gone,held,backAt=-1;Health prey;LineRenderer line;const float Pace=29,Home=20;
+    SeaBishop boss;Vector3 from,way;float reach,gone,held,backAt=-1;Health prey;LineRenderer line;const float Pace=29,Home=26;
     public static SeaHarpoon Throw(SeaBishop b,Vector3 from,Vector3 way,float reach)
     {
         var prop=Resources.Load<GameObject>(SeaBishop.Folder+"TridentProp");var o=prop?Instantiate(prop):new GameObject();o.name="Thrown trident";o.transform.SetPositionAndRotation(from,Quaternion.LookRotation(way));

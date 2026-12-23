@@ -53,7 +53,7 @@ public sealed partial class SeaBishop
         if(Life.HealthPercent<=moltAt){BeginMolt();return;}
         if(Felled){Lie();return;}
         if(Brain.Strike!=current)Begin(Brain.Strike);
-        if(current!=null)Perform(current,Brain.AttackTime);else Choose();
+        if(current!=null){Come(current,Brain.AttackTime);Perform(current,Brain.AttackTime);Onward(current);}else Choose();
         Seek();
         // Every stride in the basin throws water.
         if(Brain.Velocity.sqrMagnitude>.6f && Random.value<Time.deltaTime*9 && DepthAt(transform.position)>.05f){var p=LegPairs[Random.Range(0,4)][Random.Range(0,2)];if(Brain.Motion.Joint("Toe"+p) is Transform t)SeaFoam.Splash(Skin(t.position+t.up*.8f),.4f,.5f,5);}
@@ -72,7 +72,7 @@ public sealed partial class SeaBishop
     }
     void Begin(MonsterStrike m)
     {
-        current=m;stage=0;landed=false;stall=0;lastAt=transform.position;fired=0;
+        FlowBegin(m);current=m;stage=0;landed=false;stall=0;lastAt=transform.position;fired=0;
     }
     void Perform(MonsterStrike m,float t)
     {

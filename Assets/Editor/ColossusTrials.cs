@@ -13,7 +13,7 @@ public static partial class ColossusTrial
     static readonly Dictionary<string,Func<IEnumerator>> book=new()
     {
         ["moves"]=EveryMove,["dodges"]=Dodges,["locks"]=Locks,["leads"]=Leads,["order"]=Order,["feet"]=Feet,["rate"]=Rate,["walls"]=Walls,
-        ["restart"]=Restarts,["breaks"]=Breaks,["fair1"]=()=>Fair(1),["fair2"]=()=>Fair(2),["elbow"]=Elbow,["ends"]=Ends,["two"]=Two,["armour"]=Armour,["guard"]=Guards,["works"]=Works,["cost"]=Cost,["mix"]=Mix,["sound"]=Sounds
+        ["restart"]=Restarts,["breaks"]=Breaks,["fair1"]=()=>Fair(1),["fair2"]=()=>Fair(2),["elbow"]=Elbow,["ends"]=Ends,["two"]=Two,["armour"]=Armour,["guard"]=Guards,["works"]=Works,["cost"]=Cost,["flow1"]=()=>Flows(1),["flow2"]=()=>Flows(2),["mix"]=Mix,["sound"]=Sounds
     };
     static readonly string[] Cold={"Hammer","Sweep","Rake","Stomp","Fault","Haul"},Warm={"Rush","Hook","Piston","Crosscut","Vault","Backdraft"};
     static readonly (bool heavy,string[] half)[] Halves={(false,Cold),(true,Cold),(false,Warm),(true,Warm)};
@@ -446,16 +446,17 @@ public static partial class ColossusTrial
     static IEnumerator Fair(int phase)
     {
         yield return Awake(phase);life.Invulnerable=true;yield return Rest(6);boss.Puppet=false;boss.Restarted();
-        var seen=new Dictionary<string,int>();var burns=new Dictionary<string,int>();float opening=99,ventAt=-1;string string_="";int most=0,strings=0;float idle=Time.time,longest=0;
+        var seen=new Dictionary<string,int>();var burns=new Dictionary<string,int>();float opening=99,ventAt=-1;string string_="";int most=0,mostLow=0,links=0;int strings=0;float idle=Time.time,longest=0;
         var gaps=new List<(float at,bool guardable)>();float guardGap=99;float lastHit=-9;bool lastGuard=false;int jams=0,cuts=0;var short_="";int burned0=boss.Burns;int wasBurns=0;
         void Hear(string w)
         {
             if(w.StartsWith("action ")){string_=w[7..];seen[string_]=seen.TryGetValue(string_,out var n)?n+1:1;strings++;longest=Mathf.Max(longest,Time.time-idle);wasBurns=0;}
-            else if(w=="burn"){wasBurns++;if(string_!="LastShift")most=Mathf.Max(most,wasBurns);}
+            else if(w=="burn"){wasBurns++;if(string_!="LastShift"){if(boss.Brain.Life.HealthPercent<.3f)mostLow=Mathf.Max(mostLow,wasBurns);else most=Mathf.Max(most,wasBurns);}}
+            else if(w.StartsWith("link ")){links++;var to=w.Split(' ')[2];seen[to]=seen.TryGetValue(to,out var n)?n+1:1;}
             else if(w.StartsWith("cut"))cuts++;
             else if(w=="jam")jams++;
             else if(w=="beat Vent")ventAt=Time.time;
-            else if(w=="beat ColossusHook")seen["Hook"]=seen.TryGetValue("Hook",out var n)?n+1:1;
+            else if(w=="beat ColossusHook" && boss.Flow.Last?.to!="Hook")seen["Hook"]=seen.TryGetValue("Hook",out var n)?n+1:1;
             else if(w=="rest"){idle=Time.time;if(ventAt>0){float o=Time.time-ventAt;if(o<opening){opening=o;short_=string_;}ventAt=-1;}}
         }
         boss.Said+=Hear;
@@ -489,10 +490,11 @@ public static partial class ColossusTrial
         boss.Said-=Hear;
         Note($"{strings} strings in {seconds:0} s: "+string.Join(", ",seen.OrderByDescending(s=>s.Value).Select(s=>s.Key+" "+s.Value))+$"; {jams} jams, {cuts} cut short, {boss.Slumps} slumps");
         Ok(wanted.All(w=>seen.TryGetValue(w,out var n) && n>0),$"every move of half {phase} is seen{(wanted.All(seen.ContainsKey)?"":": missing "+string.Join(", ",wanted.Where(w=>!seen.ContainsKey(w))))}");
-        if(phase==2){Ok(most<=2,$"never more than {most} burns in a string outside the Last Shift");Ok(opening>=1.68f,$"no opening is shorter than {opening:0.00} s ({short_})");}
+        if(phase==2){Ok(most<=2 && mostLow<=3,$"never more than {most} burns in a string outside the Last Shift, {mostLow} when he is nearly done");Ok(opening>=1.68f,$"no opening is shorter than {opening:0.00} s ({short_})");}
         else Ok(boss.Burns==burned0,"nothing burns in the cold half");
         Ok(seen.Values.Max()<strings*.5f,$"no move is more than half of what he does ({seen.Values.Max()*100/strings}%)");
         Ok(guardGap>=.64f,$"no two blows to be guarded come within {(guardGap>90?-1:guardGap):0.00} s");
+        Ok(links>strings*.2f && boss.Flow.Longest<=(phase==1?3:3),$"{links} of his blows grew out of another in {strings} strings, {boss.Flow.Longest} in the longest ({string.Join(", ",boss.Flow.Answers.Select(a=>a.Key+" "+a.Value))})");
         Ok(outside<=boss.floorHalfWidth+.6f,$"he keeps to the open floor ({outside:0.0} m from the middle line at most)");
         Ok(faced<6,$"he never has them before him for longer than {faced:0.0} s without a blow (longest wait of any kind {longest:0.0} s, being circled)");
     }
