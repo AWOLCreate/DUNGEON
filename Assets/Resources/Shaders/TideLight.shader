@@ -62,7 +62,10 @@ Shader "Dungeon/TideLight"
                 float upright=1-saturate(abs(n.y)*1.6-.3);
                 // Its marks are the walls' alone: what stands about in the room, and whoever walks in it, has none.
                 float2 span=float2(length(unity_ObjectToWorld._m00_m10_m20),length(unity_ObjectToWorld._m02_m12_m22)),in_=(.5-abs(mine.xz))*span;float wall=1-smoothstep(.62,.95,min(in_.x,in_.y));
-                float2 along=float2(dot(at.xz,float2(-n.z,n.x)),at.y);
+                // How far along the wall. Measured from the room's own middle, by the nearest of sixteen directions: a normal read from depth is
+                // never quite steady, and at hundreds of metres from the origin its least tremor threw each pixel somewhere else in the pattern.
+                float2 from=at.xz-TransformObjectToWorld(float3(0,0,0)).xz;float turn=round(atan2(n.z,n.x)*2.5464791)*.39269908;
+                float2 along=float2(dot(from,float2(-sin(turn),cos(turn))),at.y);
                 float rag=Noise(at.xz*2.3+at.y*.7)*.6+Noise(at.xz*7.1)*.4;
                 // Wet.
                 float edge=_Wet+(rag-.5)*.10;float wet=1-smoothstep(edge-.03,edge+.045,h);
