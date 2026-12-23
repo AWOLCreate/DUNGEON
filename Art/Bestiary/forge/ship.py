@@ -91,6 +91,10 @@ def ship(b, rig, strikes, name=None, out=None):
     name = name or b.name; out = out or GAME; os.makedirs(out, exist_ok=True); M = {}; tri = []
     fb = far(b); near = [lod(b, 0), lod(b, 1), dict(v=fb.v, n=fb.n, uv=fb.t, f=fb.f, w=fb.w, mat=name + '_Far')]
     for i, m in enumerate(near): M[f'{name}_LOD{i}'] = m; tri.append(len(m['f']))
+    p = getattr(b, 'pelt', None)          # its hair, if it has any made of strands (pelt.py): a mesh and a sheet of their own at every distance
+    for i, (share, wider) in enumerate(((1, 1), (.5, 1.5), (.18, 2.6))) if p is not None else ():
+        m = dict(v=p.v, n=p.n, uv=p.t, f=p.f, w=p.w) if i == 0 else p.fewer(share, wider); M[f'{name}_Hair_LOD{i}'] = dict(m, mat=name + '_Hair'); tri[i] += len(m['f'])
+    if p is not None: p.files(name + '_Hair', out)
     clips = {k: (L, R, T) for k, (L, R, T, loop) in rig.clips.items()}; size = fbx.write(f'{out}/{name}.fbx', b.B, M, clips, material=name + '_Skin'); glow = sheets(b, name + '_Skin', out); sheets(fb, name + '_Far', out); J = dict(triangles=tri, bones=len(b.B), glow=round(glow, 3), loops=[k for k, c in rig.clips.items() if c[3]], strikes=told(strikes, rig), **ways(rig)); put(os.path.join(HOME, 'moves.json'), {name: J}); print(name, 'triangles', tri, f'{size / 1e6:.1f} MB,', len(clips), 'clips'); return J
 def readback(b, rig, name=None, clips=None):
     # The file read by somebody else's reader (three.js, in node): is every point where it was put, in every clip looked at?

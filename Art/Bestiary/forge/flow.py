@@ -116,7 +116,7 @@ RECOIL = .22      # seconds after a parry at which it comes back
 def book(kind, m=None, R=None):
     # Every link of a creature with its moment, its clip and what it is allowed to reach.
     import importlib
-    import whole; R, m = (R, m) if R else whole.body(kind.lower(), m); S = m.STRIKES; D = STRINGS[m.NAME]; out = []; seen = set()
+    import whole; R, m = (R, m) if R else whole.body(kind.lower(), m); S = m.STRIKES; D = STRINGS[getattr(m, 'BASE', m.NAME).capitalize()]; out = []; seen = set()
     for l in D['links']:
         l = dict(l); A, B = l['after'], l['next']; assert B in S and (A in S or A == 'Parried'), l; key = (A, l['on'], B); l['held'] = key in seen; seen.add(key); a, q, _r = S[A]['time'] if A in S else (0, 0, 0)
         # a guard stops it as it lands; otherwise it runs out first. Turned aside, it is thrown back and comes again from there.
