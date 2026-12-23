@@ -977,11 +977,11 @@ public static class GripSeat
         ["ZweihanderModel"]=new(-.001f,0,.001f, 0,0,0, .036f,.043f, .11f),
         ["RelicModel"]=new(-.0559f,.0277f,.0011f, -1.7f,17.9f,32, .024f,.024f, 0),
         // Every shield has an upright bar on its back (2026-12-22): its middle, and half its thickness.
-        ["GreatshieldModel"]=new(0,0,.016f, 0,0,0, 0,.011f, 0,upright:true),
+        ["GreatshieldModel"]=new(0,0,.016f, 0,0,0, 0,.0175f, 0,upright:true),
         ["GrimoireModel"]=new(-.0126f,.0151f,.0569f, 34.9f,35.1f,25.3f, 0,0, 0),
         ["WoodenShieldModel"]=new(.0015f,.010f,-.013f, 0,0,0, 0,.0155f, 0,upright:true),
-        ["TowerShieldModel"]=new(0,0,-.001f, 0,0,0, 0,.015f, 0,upright:true),
+        ["TowerShieldModel"]=new(0,0,-.001f, 0,0,0, 0,.0175f, 0,upright:true),
         ["MirroredBucklerModel"]=new(-.001f,0,.017f, 0,0,0, 0,.0175f, 0,upright:true),
-        ["WardModel"]=new(0,0,.016f, 0,0,0, 0,.011f, 0,upright:true),
+        ["WardModel"]=new(0,0,.016f, 0,0,0, 0,.0175f, 0,upright:true),
     };
 }

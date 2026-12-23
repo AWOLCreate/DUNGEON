@@ -71,11 +71,11 @@ The gauntlet's finger plates and the claws' palm and cuff were corrected after t
 | StormSpear | 24,962 / 2,975 | 2048 | 13 x 244 x 5 cm | 82 | changed since |
 | BoneScythe | 23,689 / 3,041 | 2048 | 69 x 177 x 9 cm | 86 | changed since |
 | ShepherdsTrident | 21,904 / 3,180 | 2048 | 50 x 234 x 8 cm | 86 |  |
-| WoodenShield | 20,122 / 3,549 | 2048 | 55 x 55 x 14 cm | 87 | changed since |
-| Ward | 23,234 / 3,772 | 2048 | 56 x 56 x 20 cm | 85 |  |
-| Greatshield | 24,375 / 3,883 | 2048 | 72 x 124 x 14 cm | 82 |  |
-| TowerShield | 16,612 / 4,163 | 2048 | 56 x 103 x 10 cm | 85 |  |
-| MirroredBuckler | 24,028 / 3,258 | 2048 | 32 x 32 x 8 cm | 84 | changed since |
+| WoodenShield | 20,076 / 3,529 | 2048 | 55 x 55 x 16 cm | 87 | changed since |
+| Ward | 24,392 / 4,068 | 2048 | 56 x 56 x 20 cm | 85 | changed since |
+| Greatshield | 25,553 / 4,014 | 2048 | 72 x 124 x 16 cm | 82 | changed since |
+| TowerShield | 16,789 / 4,165 | 2048 | 56 x 103 x 13 cm | 85 | changed since |
+| MirroredBuckler | 24,156 / 3,258 | 2048 | 32 x 32 x 10 cm | 84 | changed since |
 | ApprenticeStaff | 24,343 / 3,210 | 2048 | 12 x 194 x 7 cm | 85 |  |
 | Staff | 24,937 / 3,109 | 2048 | 13 x 195 x 6 cm | 84 |  |
 | OakheartStaff | 23,704 / 3,444 | 2048 | 11 x 194 x 10 cm | 86 |  |
@@ -373,34 +373,37 @@ Legendary. The three horns of the Walking Chapel, still growing: ridged horn tin
 ### WoodenShield
 What a new hand is given: seven split boards butted edge to edge, rawhide laced round the rim, a hammered boss over the fist, one long bar behind.
 - Made by: `forge/arms/shields.py`. In the project: `Assets/WeaponArt/WoodenShield/`, prefab `Assets/Resources/Starter/WoodenShieldModel.prefab`, inventory picture `Assets/Resources/Starter/WoodenShieldIcon.asset`.
-- Triangles 20,122 near and 3,549 far, 89 parts, one material (bar, hide, iron, leather, thong, wood painted in one 2048 texture), 19 texels a centimetre, 55 x 55 x 14 cm.
+- Triangles 20,076 near and 3,529 far, 89 parts, one material (bar, hide, iron, leather, thong, wood painted in one 2048 texture), 19 texels a centimetre, 55 x 55 x 16 cm.
 - Reviewer: silhouette 8.5, construction 9, detail 8.5, materials 8.5, close to the eye 8.5: **87 of 100**. Still one of the best.
-- Changed after that mark: grip bar longer and thicker. Looked at by its maker only.
+- Changed after that mark: grip bar longer and thicker, board further from it so the knuckles clear. Looked at by its maker only.
 
 ### Ward
 A sworn guard's round shield: domed oak under quartered paint, iron rim and four riveted arms, a peaked boss that has turned a great many blades.
 - Made by: `forge/arms/shields.py`. In the project: `Assets/WeaponArt/Ward/`, prefab `Assets/Resources/Loadout/WardModel.prefab`, inventory picture `Assets/Resources/Loadout/WardIcon.asset`.
-- Triangles 23,234 near and 3,772 far, 82 parts, one material (brass, iron, leather, pad, steel, strap, wood painted in one 2048 texture), 16 texels a centimetre, 56 x 56 x 20 cm.
+- Triangles 24,392 near and 4,068 far, 82 parts, one material (brass, iron, leather, pad, steel, strap, wood painted in one 2048 texture), 16 texels a centimetre, 56 x 56 x 20 cm.
 - Reviewer: silhouette 8.5, construction 8.5, detail 8.5, materials 8.5, close to the eye 8.5: **85 of 100**. Rings are true circles now; rich and used.
+- Changed after that mark: grip bar longer and thicker. Looked at by its maker only.
 
 ### Greatshield
 A gate that is carried. Five oak beams strapped in black iron, a keel down the middle to split a charge, shod with two spikes so it can be planted and stood behind.
 - Made by: `forge/arms/shields.py`. In the project: `Assets/WeaponArt/Greatshield/`, prefab `Assets/Resources/Loadout/Shields/GreatshieldModel.prefab`, inventory picture `Assets/Resources/Loadout/Shields/GreatshieldIcon.asset`.
-- Triangles 24,375 near and 3,883 far, 137 parts, one material (iron, leather, pad, strap, stud, wood painted in one 2048 texture), 10 texels a centimetre, 72 x 124 x 14 cm.
+- Triangles 25,553 near and 4,014 far, 137 parts, one material (iron, leather, pad, strap, stud, wood painted in one 2048 texture), 10 texels a centimetre, 72 x 124 x 16 cm.
 - Reviewer: silhouette 8, construction 8.5, detail 8.5, materials 8, close to the eye 8: **82 of 100**. Well built; centre rib still pale from the front.
+- Changed after that mark: grip bar longer and thicker, board further from it so the knuckles clear. Looked at by its maker only.
 
 ### TowerShield
 A curved wall of iron sheet over oak, panelled like a door, with a barred sight at the eyes and a red pale worn down its middle.
 - Made by: `forge/arms/shields.py`. In the project: `Assets/WeaponArt/TowerShield/`, prefab `Assets/Resources/Loadout/Shields/TowerShieldModel.prefab`, inventory picture `Assets/Resources/Loadout/Shields/TowerShieldIcon.asset`.
-- Triangles 16,612 near and 4,163 far, 121 parts, one material (dark, enamel, face, iron, leather, pad, strap, stud, wood painted in one 2048 texture), 10 texels a centimetre, 56 x 103 x 10 cm.
+- Triangles 16,789 near and 4,165 far, 121 parts, one material (dark, enamel, face, iron, leather, pad, strap, stud, wood painted in one 2048 texture), 10 texels a centimetre, 56 x 103 x 13 cm.
 - Reviewer: silhouette 8.5, construction 8.5, detail 8.5, materials 8.5, close to the eye 8.5: **85 of 100**. Boss has a rim and dirt, seam closed.
+- Changed after that mark: grip bar longer and thicker, board further from it so the knuckles clear. Looked at by its maker only.
 
 ### MirroredBuckler
 Rare. An iron dish faced with one great crystal, ground to twenty-four planes like a rose and silvered from behind. What looks into it is looked back at.
 - Made by: `forge/arms/shields.py`. In the project: `Assets/WeaponArt/MirroredBuckler/`, prefab `Assets/Resources/Loadout/Exotic/MirroredBucklerModel.prefab`, inventory picture `Assets/Resources/Loadout/Exotic/MirroredBucklerIcon.asset`.
-- Triangles 24,028 near and 3,258 far, 115 parts, one material (back, iron, leather, mirror, silver, stone painted in one 2048 texture, with light), 20 texels a centimetre, 32 x 32 x 8 cm.
+- Triangles 24,156 near and 3,258 far, 115 parts, one material (back, iron, leather, mirror, silver, stone painted in one 2048 texture, with light), 20 texels a centimetre, 32 x 32 x 10 cm.
 - Reviewer: silhouette 8.5, construction 8.5, detail 8.5, materials 8, close to the eye 8: **84 of 100**. Silver facets with fine blue joints; the pool-tile look is gone. Mirror is still a bit cloudy.
-- Changed after that mark: grip bar longer and thicker. Looked at by its maker only.
+- Changed after that mark: grip bar longer and thicker, board further from it so the knuckles clear. Looked at by its maker only.
 
 ### ApprenticeStaff
 A first staff, cut from the hedge: a forked ash limb with a rough blue stone wedged in the fork and lashed there by an unsure hand.
