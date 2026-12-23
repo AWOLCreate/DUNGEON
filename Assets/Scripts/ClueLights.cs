@@ -157,14 +157,6 @@ public sealed class ClueLights : MonoBehaviour
             // A clue in a wall gets it out from the wall face, on the side the eye is on, so its face is lit and not the stone.
             var at=s.at+Vector3.up*(.25f+s.size*.3f);
             if(s.face!=Vector3.zero){at=s.at+s.face*(Vector3.Dot(eye-s.at,s.face)>=0?.35f:-.35f);}
-            else
-            {
-                // And a little toward the eye, so the faces the eye sees are the lit ones: a clue on the front of a chest
-                // (its lock plate) had the light over the middle of the lid, behind its own face (seed 3 r5.chest: the
-                // clue read 0.072 with the light and without).
-                var toEye=eye-s.at;toEye.y=0;float far=toEye.magnitude;
-                if(far>.01f)at+=toEye/far*Mathf.Min(.45f,s.size*.7f);
-            }
             light.transform.position=at;
             light.range=Mathf.Clamp(t.clueRange*.8f+s.size*.5f,.7f,1.8f);
             // A large clue gets the same light spread over more of it, not more light: the dark around it stays.
