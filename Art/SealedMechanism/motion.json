@@ -1,0 +1,1426 @@
+{
+ "about": "Sealed mechanism motion. Distances in metres, angles in degrees, times in seconds.",
+ "convention": {
+  "blender": "x right, y back, z up; sockets face -y. A positive angle is right-handed (anticlockwise seen with the axis pointing at you).",
+  "unity": "pivotUnity, slides and axisUnity are ready to use in the imported FBX: sockets face +z. localRotation = restRotation * Quaternion.AngleAxis(angle, axisUnity) with the same signed angle. Unity = (-x, z, -y) for points; axisUnity already carries the handedness flip.",
+  "ratio": "angle = drive * ratio, where drive is the angle of GearA. Every part except Cog is modelled in its resting phase, so all angles are 0 at rest."
+ },
+ "ease": "smoothstep x*x*(3-2x) on every event",
+ "duration": 6.0,
+ "drive": {
+  "part": "GearA",
+  "degrees": 615.6
+ },
+ "beforeRepair": "Only Escapement and Pendulum move.",
+ "module": 0.019,
+ "pressureAngle": 25,
+ "parts": {
+  "Base": {
+   "kind": "static",
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "pivotUnity": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "Cog": {
+   "kind": "gear",
+   "pivot": [
+    -0.26327,
+    -0.642,
+    0.73
+   ],
+   "pivotUnity": [
+    0.26327,
+    0.73,
+    0.642
+   ],
+   "axis": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "axisUnity": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "teeth": 20,
+   "note": "One mesh, used three times and as the floor pickup. Its mesh sits at socket 1 with a tooth at angle 0; put a copy at each socket pivot and turn it restAngle about the axis before adding the drive.",
+   "material": "VaultBrass",
+   "sockets": [
+    {
+     "pivot": [
+      -0.26327,
+      -0.642,
+      0.73
+     ],
+     "pivotUnity": [
+      0.26327,
+      0.73,
+      0.642
+     ],
+     "restAngle": 9.0,
+     "ratio": -0.6,
+     "seatFrom": [
+      0.0,
+      -0.14,
+      0.0
+     ],
+     "seatFromUnity": [
+      0.0,
+      0.0,
+      0.14
+     ]
+    },
+    {
+     "pivot": [
+      0.0,
+      -0.642,
+      1.186
+     ],
+     "pivotUnity": [
+      0.0,
+      1.186,
+      0.642
+     ],
+     "restAngle": 3.0,
+     "ratio": -0.6,
+     "seatFrom": [
+      0.0,
+      -0.14,
+      0.0
+     ],
+     "seatFromUnity": [
+      0.0,
+      0.0,
+      0.14
+     ]
+    },
+    {
+     "pivot": [
+      0.26327,
+      -0.642,
+      0.73
+     ],
+     "pivotUnity": [
+      -0.26327,
+      0.73,
+      0.642
+     ],
+     "restAngle": 15.0,
+     "ratio": -0.6,
+     "seatFrom": [
+      0.0,
+      -0.14,
+      0.0
+     ],
+     "seatFromUnity": [
+      0.0,
+      0.0,
+      0.14
+     ]
+    }
+   ]
+  },
+  "GearA": {
+   "kind": "gear",
+   "pivot": [
+    -0.26327,
+    -0.642,
+    0.426
+   ],
+   "pivotUnity": [
+    0.26327,
+    0.426,
+    0.642
+   ],
+   "axis": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "axisUnity": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "teeth": [
+    12
+   ],
+   "ratio": 1.0
+  },
+  "GearB": {
+   "kind": "gear",
+   "pivot": [
+    -0.26327,
+    -0.642,
+    1.034
+   ],
+   "pivotUnity": [
+    0.26327,
+    1.034,
+    0.642
+   ],
+   "axis": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "axisUnity": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "teeth": [
+    12
+   ],
+   "ratio": 1.0
+  },
+  "GearC": {
+   "kind": "gear",
+   "pivot": [
+    0.26327,
+    -0.642,
+    1.034
+   ],
+   "pivotUnity": [
+    -0.26327,
+    1.034,
+    0.642
+   ],
+   "axis": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "axisUnity": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "teeth": [
+    12
+   ],
+   "ratio": 1.0
+  },
+  "GearD": {
+   "kind": "gear",
+   "pivot": [
+    0.26327,
+    -0.642,
+    0.426
+   ],
+   "pivotUnity": [
+    -0.26327,
+    0.426,
+    0.642
+   ],
+   "axis": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "axisUnity": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "teeth": [
+    12,
+    10
+   ],
+   "ratio": 1.0
+  },
+  "GearE": {
+   "kind": "gear",
+   "pivot": [
+    0.0,
+    -0.445,
+    0.464
+   ],
+   "pivotUnity": [
+    0.0,
+    0.464,
+    0.445
+   ],
+   "axis": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "axisUnity": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "teeth": [
+    18,
+    12
+   ],
+   "ratio": -0.555556
+  },
+  "GearF": {
+   "kind": "gear",
+   "pivot": [
+    0.0,
+    0.0,
+    0.578
+   ],
+   "pivotUnity": [
+    0.0,
+    0.578,
+    0.0
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "axisUnity": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "teeth": [
+    36,
+    36
+   ],
+   "ratio": 0.185185
+  },
+  "GearG": {
+   "kind": "gear",
+   "pivot": [
+    0.0,
+    0.456,
+    0.622
+   ],
+   "pivotUnity": [
+    0.0,
+    0.622,
+    -0.456
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "axisUnity": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "teeth": [
+    12,
+    20,
+    10
+   ],
+   "ratio": -0.555556
+  },
+  "GearH": {
+   "kind": "gear",
+   "pivot": [
+    0.44584,
+    0.0957,
+    0.622
+   ],
+   "pivotUnity": [
+    -0.44584,
+    0.622,
+    -0.0957
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "axisUnity": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "teeth": [
+    12,
+    20
+   ],
+   "ratio": -0.555556
+  },
+  "GearI": {
+   "kind": "gear",
+   "pivot": [
+    0.28661,
+    0.35467,
+    0.95
+   ],
+   "pivotUnity": [
+    -0.28661,
+    0.95,
+    -0.35467
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "axisUnity": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "teeth": [
+    12
+   ],
+   "ratio": 0.925926
+  },
+  "GearJ": {
+   "kind": "gear",
+   "pivot": [
+    0.40692,
+    -0.20579,
+    1.1
+   ],
+   "pivotUnity": [
+    -0.40692,
+    1.1,
+    0.20579
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "axisUnity": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "teeth": [
+    12
+   ],
+   "ratio": 0.925926
+  },
+  "GearK": {
+   "kind": "gear",
+   "pivot": [
+    -0.28661,
+    0.35467,
+    0.95
+   ],
+   "pivotUnity": [
+    0.28661,
+    0.95,
+    -0.35467
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "axisUnity": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "teeth": [
+    12,
+    20
+   ],
+   "ratio": 0.925926
+  },
+  "GearL": {
+   "kind": "gear",
+   "pivot": [
+    -0.44584,
+    0.0957,
+    0.78
+   ],
+   "pivotUnity": [
+    0.44584,
+    0.78,
+    -0.0957
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "axisUnity": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "teeth": [
+    12
+   ],
+   "ratio": -1.54321
+  },
+  "GearM": {
+   "kind": "gear",
+   "pivot": [
+    -0.40692,
+    -0.20579,
+    0.78
+   ],
+   "pivotUnity": [
+    0.40692,
+    0.78,
+    0.20579
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "axisUnity": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "teeth": [
+    20
+   ],
+   "ratio": 0.925926
+  },
+  "RingOuter": {
+   "kind": "gear",
+   "pivot": [
+    0.0,
+    0.0,
+    1.6
+   ],
+   "pivotUnity": [
+    0.0,
+    1.6,
+    0.0
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "axisUnity": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "teeth": [
+    58
+   ],
+   "ratio": -0.095785
+  },
+  "RingInner": {
+   "kind": "gear",
+   "pivot": [
+    0.0,
+    0.0,
+    1.6
+   ],
+   "pivotUnity": [
+    0.0,
+    1.6,
+    0.0
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "axisUnity": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "teeth": [
+    38
+   ],
+   "ratio": 0.146199
+  },
+  "Escapement": {
+   "kind": "tick",
+   "pivot": [
+    0.0,
+    -0.551,
+    0.882
+   ],
+   "pivotUnity": [
+    0.0,
+    0.882,
+    0.551
+   ],
+   "axis": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "axisUnity": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "teeth": 15,
+   "degreesPerTick": -12,
+   "secondsPerTick": 1.0,
+   "stepSeconds": 0.0766,
+   "formula": "n = floor(t/secondsPerTick + 0.5); x = clamp01((t - n*secondsPerTick)/stepSeconds + 0.5); angle = degreesPerTick*(n - 0.5 + x)"
+  },
+  "Pendulum": {
+   "kind": "swing",
+   "pivot": [
+    0.0,
+    -0.551,
+    0.99638
+   ],
+   "pivotUnity": [
+    0.0,
+    0.99638,
+    0.551
+   ],
+   "axis": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "axisUnity": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "amplitude": 5.0,
+   "period": 2.0,
+   "formula": "angle = amplitude*sin(2*pi*t/period), same t as the Escapement"
+  },
+  "Bolt1": {
+   "kind": "slide",
+   "pivot": [
+    0.0,
+    0.822,
+    1.5175
+   ],
+   "pivotUnity": [
+    0.0,
+    1.5175,
+    -0.822
+   ],
+   "axis": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "axisUnity": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": [
+    0,
+    0.095
+   ]
+  },
+  "Bolt2": {
+   "kind": "slide",
+   "pivot": [
+    -0.71187,
+    0.411,
+    1.5175
+   ],
+   "pivotUnity": [
+    0.71187,
+    1.5175,
+    -0.411
+   ],
+   "axis": [
+    -0.86603,
+    0.5,
+    0.0
+   ],
+   "axisUnity": [
+    0.86603,
+    0.0,
+    -0.5
+   ],
+   "range": [
+    0,
+    0.095
+   ]
+  },
+  "Bolt3": {
+   "kind": "slide",
+   "pivot": [
+    -0.71187,
+    -0.411,
+    1.5175
+   ],
+   "pivotUnity": [
+    0.71187,
+    1.5175,
+    0.411
+   ],
+   "axis": [
+    -0.86603,
+    -0.5,
+    0.0
+   ],
+   "axisUnity": [
+    0.86603,
+    0.0,
+    0.5
+   ],
+   "range": [
+    0,
+    0.095
+   ]
+  },
+  "Bolt4": {
+   "kind": "slide",
+   "pivot": [
+    0.0,
+    -0.822,
+    1.5175
+   ],
+   "pivotUnity": [
+    0.0,
+    1.5175,
+    0.822
+   ],
+   "axis": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "axisUnity": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "range": [
+    0,
+    0.095
+   ]
+  },
+  "Bolt5": {
+   "kind": "slide",
+   "pivot": [
+    0.71187,
+    -0.411,
+    1.5175
+   ],
+   "pivotUnity": [
+    -0.71187,
+    1.5175,
+    0.411
+   ],
+   "axis": [
+    0.86603,
+    -0.5,
+    0.0
+   ],
+   "axisUnity": [
+    -0.86603,
+    0.0,
+    0.5
+   ],
+   "range": [
+    0,
+    0.095
+   ]
+  },
+  "Bolt6": {
+   "kind": "slide",
+   "pivot": [
+    0.71187,
+    0.411,
+    1.5175
+   ],
+   "pivotUnity": [
+    -0.71187,
+    1.5175,
+    -0.411
+   ],
+   "axis": [
+    0.86603,
+    0.5,
+    0.0
+   ],
+   "axisUnity": [
+    -0.86603,
+    0.0,
+    -0.5
+   ],
+   "range": [
+    0,
+    0.095
+   ]
+  },
+  "Petal1": {
+   "kind": "hinge",
+   "pivot": [
+    0.0,
+    -0.415,
+    1.655
+   ],
+   "pivotUnity": [
+    0.0,
+    1.655,
+    0.415
+   ],
+   "axis": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "axisUnity": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "range": [
+    0,
+    104
+   ]
+  },
+  "Petal2": {
+   "kind": "hinge",
+   "pivot": [
+    0.29345,
+    -0.29345,
+    1.655
+   ],
+   "pivotUnity": [
+    -0.29345,
+    1.655,
+    0.29345
+   ],
+   "axis": [
+    0.70711,
+    0.70711,
+    0.0
+   ],
+   "axisUnity": [
+    0.70711,
+    0.0,
+    0.70711
+   ],
+   "range": [
+    0,
+    104
+   ]
+  },
+  "Petal3": {
+   "kind": "hinge",
+   "pivot": [
+    0.415,
+    0.0,
+    1.655
+   ],
+   "pivotUnity": [
+    -0.415,
+    1.655,
+    0.0
+   ],
+   "axis": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "axisUnity": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "range": [
+    0,
+    104
+   ]
+  },
+  "Petal4": {
+   "kind": "hinge",
+   "pivot": [
+    0.29345,
+    0.29345,
+    1.655
+   ],
+   "pivotUnity": [
+    -0.29345,
+    1.655,
+    -0.29345
+   ],
+   "axis": [
+    -0.70711,
+    0.70711,
+    0.0
+   ],
+   "axisUnity": [
+    -0.70711,
+    0.0,
+    0.70711
+   ],
+   "range": [
+    0,
+    104
+   ]
+  },
+  "Petal5": {
+   "kind": "hinge",
+   "pivot": [
+    0.0,
+    0.415,
+    1.655
+   ],
+   "pivotUnity": [
+    0.0,
+    1.655,
+    -0.415
+   ],
+   "axis": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "axisUnity": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "range": [
+    0,
+    104
+   ]
+  },
+  "Petal6": {
+   "kind": "hinge",
+   "pivot": [
+    -0.29345,
+    0.29345,
+    1.655
+   ],
+   "pivotUnity": [
+    0.29345,
+    1.655,
+    -0.29345
+   ],
+   "axis": [
+    -0.70711,
+    -0.70711,
+    0.0
+   ],
+   "axisUnity": [
+    -0.70711,
+    0.0,
+    -0.70711
+   ],
+   "range": [
+    0,
+    104
+   ]
+  },
+  "Petal7": {
+   "kind": "hinge",
+   "pivot": [
+    -0.415,
+    0.0,
+    1.655
+   ],
+   "pivotUnity": [
+    0.415,
+    1.655,
+    0.0
+   ],
+   "axis": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "axisUnity": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": [
+    0,
+    104
+   ]
+  },
+  "Petal8": {
+   "kind": "hinge",
+   "pivot": [
+    -0.29345,
+    -0.29345,
+    1.655
+   ],
+   "pivotUnity": [
+    0.29345,
+    1.655,
+    0.29345
+   ],
+   "axis": [
+    0.70711,
+    -0.70711,
+    0.0
+   ],
+   "axisUnity": [
+    0.70711,
+    0.0,
+    -0.70711
+   ],
+   "range": [
+    0,
+    104
+   ]
+  },
+  "Core": {
+   "kind": "slide",
+   "pivot": [
+    0.0,
+    0.0,
+    1.643
+   ],
+   "pivotUnity": [
+    0.0,
+    1.643,
+    0.0
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "axisUnity": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "range": [
+    0,
+    0.28
+   ],
+   "relicSeat": [
+    0.0,
+    0.0,
+    1.8
+   ],
+   "relicSeatUnity": [
+    0.0,
+    1.8,
+    0.0
+   ],
+   "relicDiameter": 0.25
+  }
+ },
+ "timeline": [
+  {
+   "start": 0.0,
+   "end": 0.55,
+   "part": "Cog",
+   "socket": 1,
+   "action": "seat"
+  },
+  {
+   "start": 0.25,
+   "end": 0.8,
+   "part": "Cog",
+   "socket": 2,
+   "action": "seat"
+  },
+  {
+   "start": 0.5,
+   "end": 1.05,
+   "part": "Cog",
+   "socket": 3,
+   "action": "seat"
+  },
+  {
+   "start": 1.05,
+   "end": 3.75,
+   "part": "drive",
+   "action": "turn",
+   "degrees": 615.6
+  },
+  {
+   "start": 3.45,
+   "end": 3.8,
+   "part": "Bolt1",
+   "action": "slide",
+   "to": 0.095
+  },
+  {
+   "start": 3.53,
+   "end": 3.88,
+   "part": "Bolt2",
+   "action": "slide",
+   "to": 0.095
+  },
+  {
+   "start": 3.61,
+   "end": 3.96,
+   "part": "Bolt3",
+   "action": "slide",
+   "to": 0.095
+  },
+  {
+   "start": 3.69,
+   "end": 4.04,
+   "part": "Bolt4",
+   "action": "slide",
+   "to": 0.095
+  },
+  {
+   "start": 3.77,
+   "end": 4.12,
+   "part": "Bolt5",
+   "action": "slide",
+   "to": 0.095
+  },
+  {
+   "start": 3.85,
+   "end": 4.2,
+   "part": "Bolt6",
+   "action": "slide",
+   "to": 0.095
+  },
+  {
+   "start": 4.0,
+   "end": 5.15,
+   "part": "Petal1-8",
+   "action": "hinge",
+   "to": 104
+  },
+  {
+   "start": 4.75,
+   "end": 6.0,
+   "part": "Core",
+   "action": "slide",
+   "to": 0.28
+  }
+ ],
+ "meshes": [
+  {
+   "driver": "A",
+   "driven": "Cog1",
+   "teeth": [
+    12,
+    20
+   ],
+   "internal": false,
+   "centres": [
+    [
+     -0.26327172275046934,
+     0.426
+    ],
+    [
+     -0.26327172275046934,
+     0.73
+    ]
+   ]
+  },
+  {
+   "driver": "Cog1",
+   "driven": "B",
+   "teeth": [
+    20,
+    12
+   ],
+   "internal": false,
+   "centres": [
+    [
+     -0.26327172275046934,
+     0.73
+    ],
+    [
+     -0.26327172275046934,
+     1.034
+    ]
+   ]
+  },
+  {
+   "driver": "B",
+   "driven": "Cog2",
+   "teeth": [
+    12,
+    20
+   ],
+   "internal": false,
+   "centres": [
+    [
+     -0.26327172275046934,
+     1.034
+    ],
+    [
+     1.8614631347039768e-17,
+     1.186
+    ]
+   ]
+  },
+  {
+   "driver": "Cog2",
+   "driven": "C",
+   "teeth": [
+    20,
+    12
+   ],
+   "internal": false,
+   "centres": [
+    [
+     1.8614631347039768e-17,
+     1.186
+    ],
+    [
+     0.26327172275046934,
+     1.034
+    ]
+   ]
+  },
+  {
+   "driver": "C",
+   "driven": "Cog3",
+   "teeth": [
+    12,
+    20
+   ],
+   "internal": false,
+   "centres": [
+    [
+     0.26327172275046934,
+     1.034
+    ],
+    [
+     0.2632717227504693,
+     0.7299999999999999
+    ]
+   ]
+  },
+  {
+   "driver": "Cog3",
+   "driven": "D",
+   "teeth": [
+    20,
+    12
+   ],
+   "internal": false,
+   "centres": [
+    [
+     0.2632717227504693,
+     0.7299999999999999
+    ],
+    [
+     0.2632717227504693,
+     0.4259999999999999
+    ]
+   ]
+  },
+  {
+   "driver": "D",
+   "driven": "E",
+   "teeth": [
+    10,
+    18
+   ],
+   "internal": false,
+   "centres": [
+    [
+     0.2632717227504693,
+     0.4259999999999999
+    ],
+    [
+     0.0,
+     0.4640000000000004
+    ]
+   ]
+  },
+  {
+   "driver": "E",
+   "driven": "F",
+   "teeth": [
+    12,
+    36
+   ],
+   "internal": false,
+   "centres": [
+    [
+     0,
+     0.4640000000000004
+    ],
+    [
+     0,
+     0
+    ]
+   ],
+   "bevel": true
+  },
+  {
+   "driver": "F",
+   "driven": "G",
+   "teeth": [
+    36,
+    12
+   ],
+   "internal": false,
+   "centres": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     2.792194702055965e-17,
+     0.45599999999999996
+    ]
+   ]
+  },
+  {
+   "driver": "F",
+   "driven": "H",
+   "teeth": [
+    36,
+    12
+   ],
+   "internal": false,
+   "centres": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.44584392010814017,
+     0.09570370370370358
+    ]
+   ]
+  },
+  {
+   "driver": "G",
+   "driven": "I",
+   "teeth": [
+    20,
+    12
+   ],
+   "internal": false,
+   "centres": [
+    [
+     2.792194702055965e-17,
+     0.45599999999999996
+    ],
+    [
+     0.28661394864094725,
+     0.3546666666666666
+    ]
+   ]
+  },
+  {
+   "driver": "G",
+   "driven": "K",
+   "teeth": [
+    20,
+    12
+   ],
+   "internal": false,
+   "centres": [
+    [
+     2.792194702055965e-17,
+     0.45599999999999996
+    ],
+    [
+     -0.28661394864094725,
+     0.3546666666666666
+    ]
+   ]
+  },
+  {
+   "driver": "H",
+   "driven": "J",
+   "teeth": [
+    20,
+    12
+   ],
+   "internal": false,
+   "centres": [
+    [
+     0.44584392010814017,
+     0.09570370370370358
+    ],
+    [
+     0.4069210381939374,
+     -0.20579423868312774
+    ]
+   ]
+  },
+  {
+   "driver": "K",
+   "driven": "L",
+   "teeth": [
+    20,
+    12
+   ],
+   "internal": false,
+   "centres": [
+    [
+     -0.28661394864094725,
+     0.3546666666666666
+    ],
+    [
+     -0.4458439201081401,
+     0.09570370370370374
+    ]
+   ]
+  },
+  {
+   "driver": "L",
+   "driven": "M",
+   "teeth": [
+    12,
+    20
+   ],
+   "internal": false,
+   "centres": [
+    [
+     -0.4458439201081401,
+     0.09570370370370374
+    ],
+    [
+     -0.4069210381939373,
+     -0.20579423868312777
+    ]
+   ]
+  },
+  {
+   "driver": "G",
+   "driven": "RingInner",
+   "teeth": [
+    10,
+    38
+   ],
+   "internal": false,
+   "centres": [
+    [
+     2.792194702055965e-17,
+     0.45599999999999996
+    ],
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "driver": "G",
+   "driven": "RingOuter",
+   "teeth": [
+    10,
+    58
+   ],
+   "internal": true,
+   "centres": [
+    [
+     2.792194702055965e-17,
+     0.45599999999999996
+    ],
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  }
+ ]
+}
