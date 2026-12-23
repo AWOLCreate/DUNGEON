@@ -117,6 +117,16 @@ public sealed class Mimic : MonoBehaviour
         nextShiver=Time.time+Random.Range(t.shiver.x,t.shiver.y)*.5f;nextCreak=Time.time+Random.Range(t.creak.x,t.creak.y)*.5f;
         Hide(true);
     }
+    // It wears whatever chest the dungeon has (DungeonFixtures.Chest), with a lock of its own. Put on while it lies shut, when its
+    // box and its lid are where a chest's are.
+    bool dressed;int lain;
+    void Dress()
+    {
+        if(dressed || !Disguised || waking>=0 || ++lain<3)return;dressed=true;
+        var body=brain.Motion.Joint("Body");var lid=brain.Motion.Joint("Lid");if(!body || !lid)return;
+        void Wear(string key,Transform to,Vector3 off){var o=DungeonFixtures.Made(key,transform,Vector3.zero);if(!o)return;o.transform.position=body.position+transform.rotation*off;o.transform.rotation=transform.rotation;o.transform.SetParent(to,true);}
+        Wear("ChestBody",body,Vector3.zero);Wear("ChestLid",lid,new Vector3(0,.6f,-.385f));Wear("MimicLock",lid,new Vector3(0,.6f,-.385f));
+    }
     void Hide(bool first=false)
     {
         Disguised=true;waking=settling=-1;noticed=false;near=0;
@@ -198,7 +208,7 @@ public sealed class Mimic : MonoBehaviour
             if(Time.time-settling>=t.settleSeconds)Hide();
             return;
         }
-        if(Disguised){Wait(t);return;}
+        if(Disguised){Dress();Wait(t);return;}
         volumes.GapsOpen=brain.State is HuntState.Prepare or HuntState.Active or HuntState.Recovery or HuntState.Stagger or HuntState.Alert;
         Reach();
         if(brain.Target || brain.Committed || brain.State is HuntState.Investigate or HuntState.Search or HuntState.Listen or HuntState.Alert or HuntState.Flinch or HuntState.Stagger){quietSince=Time.time;return;}

@@ -27,7 +27,10 @@ public enum EnchantKind
     Riposte,    // the first blow soon after a perfect dodge hits harder
     Catalyst,   // abilities that use mana cost less
     Attunement, // Arcana, Cryomancy and Gravity Magic are stronger
-    Resolve     // an enemy's posture break nearby fortifies the bearer
+    Resolve,    // an enemy's posture break nearby fortifies the bearer
+    Tideborn,   // water slows the bearer less
+    Knell,      // a perfect guard rings out: what is near is drenched and loses posture
+    Undertow    // more damage to anything wet
 }
 
 [System.Serializable]
@@ -199,6 +202,10 @@ public sealed class GearEffects : MonoBehaviour
     // Set bonuses (EquipmentSets).
     float poise,poiseSeconds,riposte,riposteSeconds,catalyst,attune,resolveWait;
     float poiseUntil,riposteUntil,resolveAt;
+    float wade,knell,knellWait,undertow,knellAt;
+    public int Knells {get;private set;}
+    public float Tideborn=>wade;
+    public float Undertow=>undertow;
     public int Resolved {get;private set;}
     public int Riposted {get;private set;}
     public bool Poised=>Time.time<poiseUntil;
@@ -253,7 +260,7 @@ public sealed class GearEffects : MonoBehaviour
         worn.Clear();slayer.Clear();marks.Clear();
         damage=posture=answer=answerSeconds=flow=flowSeconds=linger=carry=defence=mend=glow=0;quiet=effort=1;mendWait=wardWait=0;
         float loud=1;bool ward=false;
-        poise=poiseSeconds=riposte=riposteSeconds=catalyst=attune=resolveWait=0;
+        poise=poiseSeconds=riposte=riposteSeconds=catalyst=attune=resolveWait=0;wade=knell=knellWait=undertow=0;
         // Enchantments on what is worn, then the bonuses of any set worn: one list, one set of rules and caps.
         var all=new List<EnchantDefinition>();
         if(rules.enabled)foreach(var item in bag.items)if(item.equipped && !item.sheathed)all.AddRange(EnchantTuning.On(item));
@@ -283,11 +290,15 @@ public sealed class GearEffects : MonoBehaviour
                     case EnchantKind.Catalyst:catalyst+=e.amount;break;
                     case EnchantKind.Attunement:attune+=e.amount;break;
                     case EnchantKind.Resolve:resolveWait=resolveWait<=0?e.cooldown:Mathf.Min(resolveWait,e.cooldown);break;
+                    case EnchantKind.Tideborn:wade+=e.amount;break;
+                    case EnchantKind.Knell:knell+=e.amount;knellWait=knellWait<=0?e.cooldown:Mathf.Min(knellWait,e.cooldown);break;
+                    case EnchantKind.Undertow:undertow+=e.amount;break;
                 }
             }
         }
         var sets=SetTuning.Live;
         poise=Mathf.Min(poise,sets.poiseCap);riposte=Mathf.Min(riposte,sets.riposteCap);catalyst=Mathf.Min(catalyst,sets.catalystCap);attune=Mathf.Min(attune,sets.schoolCap);
+        wade=Mathf.Min(wade,sets.wadeCap);knell=Mathf.Min(knell,sets.knellCap);undertow=Mathf.Min(undertow,sets.undertowCap);
         // A defensive answer that could be kept up for ever is no answer: it waits longer than Fortified lasts.
         if(resolveWait>0)resolveWait=Mathf.Max(resolveWait,(StatusTuning.Live.For(StatusKind.Fortified)?.seconds??8)+1);
         damage=Mathf.Min(damage,rules.damageCap);posture=Mathf.Min(posture,rules.postureCap);answer=Mathf.Min(answer,rules.answerCap);
@@ -306,6 +317,7 @@ public sealed class GearEffects : MonoBehaviour
         // Keen, Reckless and a ready riposte share one pool, capped once (the slayer bane is its own, also capped).
         float pool=g.damage;
         if(g.riposte>0 && g.Ready){pool+=g.riposte;g.riposteUntil=0;g.Riposted++;}
+        if(g.undertow>0 && target && StatusBearer.Of(target,false) is {} soaked && soaked && soaked.Has(StatusKind.Wet))pool+=g.undertow;
         float scale=1+Mathf.Min(pool,EnchantTuning.Live.damageCap+SetTuning.Live.riposteCap);
         if(g.slayer.Count>0 && target && target.TryGetComponent<MonsterBrain>(out var foe) && foe.data && g.slayer.TryGetValue(foe.data.tribe,out var bane))scale+=bane;
         return Mathf.Max(1,Mathf.RoundToInt(amount*scale));
@@ -346,6 +358,8 @@ public sealed class GearEffects : MonoBehaviour
         if(!g || g.worn.Count==0 || Mathf.Approximately(g.quiet,1))return -1;
         return SenseTuning.Live.loudness[(int)kind]*g.quiet;
     }
+    // The pace water leaves this bearer, from the pace it leaves anybody (1: not slowed at all).
+    public static float Wade(Component who,float pace){var g=Of(who);return g && g.wade>0?Mathf.Lerp(pace,1,g.wade):pace;}
     public static float Linger(Component who){var g=Of(who);return g?1+g.linger:1;}
     public static float Guard(Inventory bag)
     {
@@ -380,8 +394,24 @@ public sealed class GearEffects : MonoBehaviour
         if(StatusBearer.Apply(this,StatusKind.Fortified))Resolved++;
         busy=false;
     }
+    // The harness gives the blow back as a bell would: everything hostile close by is drenched and loses some of its posture.
+    void Toll()
+    {
+        if(busy || knell<=0 || Time.time<knellAt || life.IsDead)return;
+        busy=true;knellAt=Time.time+knellWait;Knells++;float reach=SetTuning.Live.knellReach;var at=transform.position;
+        AudioCuePlayer.Play("ChoirBell",at+Vector3.up,Bus.Combat,.4f);SeaRing.Send(at+Vector3.up*.08f,reach/.5f,reach,.16f,new Color(.72f,.93f,.88f,.5f));SeaFoam.Splash(at+Vector3.up*.1f,1.1f,.7f,14);
+        for(int i=Health.Active.Count-1;i>=0;i--)
+        {
+            if(i>=Health.Active.Count)continue;var foe=Health.Active[i];
+            if(!foe || foe.IsDead || foe==life || (foe.transform.position-at).sqrMagnitude>reach*reach || !foe.TryGetComponent<MonsterBrain>(out var brain) || !brain.enabled)continue;
+            if(StatusTuning.Live.enabled)StatusBearer.Apply(foe,StatusKind.Wet);
+            brain.Ring(knell,foe.transform.position+Vector3.up);
+        }
+        busy=false;
+    }
     void Defended(bool guard)
     {
+        if(guard)Toll();
         if(guard && answer>0)answerUntil=Time.time+answerSeconds;
         if(!guard && flow>0)flowUntil=Time.time+flowSeconds;
         if(guard && poise>0)poiseUntil=Time.time+poiseSeconds;

@@ -18,7 +18,7 @@ passes in batch mode (see "What running it changed"). Nobody has played it by ha
 5. Then `PLAYTEST.md`, Part 4: what only somebody who plays it can judge.
 
 From the command line (`-batchmode -executeMethod`): `CathedralBestiary.Everything` for step 1, `CathedralCheck.Plan` for step 2,
-`CathedralCheck.Run` and `CathedralTrial.All` for step 3.
+`CathedralCheck.Run` and `CathedralTrial.All` for step 3, and `CathedralSeaTrial.Run` for the gates, floating reliquaries, bells, rare creatures and set.
 
 ## How it plays
 
@@ -30,7 +30,20 @@ down, loudly. The dry floor always joins the doors, except in the Causeway, wher
 Past the first rooms the passages have a skin of water over their floors: it slows nobody, but feet sound in it and it keeps
 no blood trail. Coloured light falls into the halls from every stained window (`VolumetricShafts`, kind 4).
 
-In a co-op party the sea stays at the ebb, there are no sluices and none of the five traps, and no events: the day clock and
+**What the tide opens and shuts** (`CathedralWays.cs`). Some passages have a sea gate: one kind stands open only at the ebb, the
+other only at the flood, and a float in the gauge beside each shows how near it is. Only passages that close a loop get one, so with
+every gate shut every room can still be walked to. Reliquaries built like boats lie chained on the bottom at the ebb and float up to
+the edge with the flood. As the sea climbs a low surge runs in over each basin near the player; walls it has left stay dark and dry
+slowly, and light off the water moves over the stone (`Shaders/TideLight`, needs the depth texture, so not on the mobile renderer).
+
+**The bells** (`ChoirBells.cs`). In the Fallen Belfry, a hand on the shrine makes the four bells sound a phrase. Ring it back in
+order and the shrine opens: it always holds a piece of the Tidewarden set. A wrong bell puts the lamps out and is heard far off.
+
+**The Tidewarden set** (`EquipmentSets.cs`): water slows you 60% less (2), a perfect guard rings, drenches and shakes whatever is
+near (3), 15% more damage to anything wet (4). From the cathedral's reliquaries, caches, belfry and bishop, or cast at the guild
+forge from bronze, rose glass and pearl, which also make two works for other gear.
+
+In a co-op party the sea stays at the ebb, there are no sluices, sea gates, floating reliquaries or bells and none of the five traps, and no events: the day clock and
 fixtures are not shared between machines yet (the same limit as DungeonFixtures). The boss's own water is shared.
 
 ## Rooms
@@ -55,6 +68,10 @@ All new: none is a Kista room form or a Hollowdeep module, and Kista's stair gal
 | | Spiral Vault | down round two squares to a chest | 1.4 m | Relicback / saint / saint and eel |
 | | Tomb Rows | long tomb walls, narrow walks | dry | Relicbacks / saint |
 | | Pillar Cistern | a forest of piers standing in water | 0.7 m | votives / eel / eels and votive |
+| | Flooded Crypt | stone tombs on plinths standing out of the water | 0.7 m | see `CathedralDens.cs` |
+| | Fallen Belfry | what came down with the tower: four hanging bells and a sealed shrine about a crater | 0.7 m | |
+| | Organ Hall | ranks of organs with channels between them | 0.7 m | |
+| | Rose Chapel | a round window over six petals of water | 0.7 m | |
 | | (also Chapter House and Causeway) | | | |
 | Boss only | Procession, High Altar | the way in, lined with statues; a sunken basin with eight piers | 0.7 m | the boss |
 
@@ -70,6 +87,10 @@ An expedition has about 30 creatures on its first day and 60 by the third, all f
 | Sluice Eel | Has the pools while the sea is in and is gone at the ebb. Under the surface there is only its wake. Never leaves the water. | Song keeps it down. Open the sluice on it and it lies on the bare floor. |
 | Vigil Saint | A statue for as long as anybody looks at it. Unseen it comes after you, without a sound, through any door and any water, and does not give up. | A candle lit at its feet holds it for two minutes. Never strike it. |
 | The Immured | What is inside the saint, once somebody has struck it. On all fours, faster than a walk, and it does not care who is looking. | Its opened breast, whenever it stands up to strike. |
+
+Two of them are rare (`CreatureVariants.cs`): **the Precentor** walks at the head of the penitents under a crown of candles; roused it
+calls the whole file in, and when it falls they break. **The Drowned Elder** is an eel half as long again, and its torn sail shows
+over the water before it does.
 
 They answer each other: see the head of `CathedralCreatures.cs`.
 
@@ -127,6 +148,8 @@ the sluice that fails, and the procession that goes from hall to hall (`DungeonE
 - `WorldMood.cs` holds its four moods (narthex, nave, crypt, altar); `KistaAcoustics.cs` its reverberation.
 - `BuildPerf` (`Dungeon.exe -perf <folder>`, a development build) tours it at the ebb and at the flood once it is on the table; `DestinationShot -destination cathedral` takes pictures of its halls; `CathedralPreview.png` is one of them.
 - `Assets/Editor/CathedralBuild.cs` kit import; `CathedralBestiary.cs` creatures, spoils and charting; `CathedralSaints.cs` the saint, the Immured and the statues; `CathedralCheck.cs` and `CathedralTrial.cs` the trials.
+- `CathedralWays.cs` gates, floating reliquaries and the surge; `ChoirBells.cs` the belfry's riddle; `CathedralSeaTrial.Run` tries and photographs all of it.
+- `more.py` makes the second kit (`Additions.fbx`): what the tide works, the belfry, the round window, what the two rare creatures wear, and the chest, Mimic's lock and rune stone that every destination uses.
 - Here: `palette.json`, `textures.py`, `kit.py` make the kit; `preview.py` its pictures; `rooms.json` the plans it draws.
 - `Creatures/`: `maker.py`, `anatomy.py`, `robed.py` and one folder to each creature (`build.py` the body, `acts.py` the clips); `toengine.py` writes the FBX and reads it back; `see.py` shows any clip; `spoils.py` the spoils; `views.py` the inspection every model has to pass (clay, wire, outline, plain light, torchlight). `DELIVERY.md` reports on the saint, the Immured and the statues. The bodies of the Sea Bishop, the Penitent, the saint and the Immured start from MakeHuman's base mesh, which is CC0.
 - `Sound/`: `cues.py` every effect, `music.py` the two pieces of music and the air of the place. All of it is worked out from arithmetic; There are no recordings. `soften.py` takes the edge off the sharpest of them (run it once after `cues.py`). Nobody has listened to it yet: it was checked by measurement and by its spectrograms.

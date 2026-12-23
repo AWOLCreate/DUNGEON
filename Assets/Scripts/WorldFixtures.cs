@@ -149,6 +149,8 @@ public sealed class DungeonGate : Interactable, IMechanism
     [Min(.1f)] public float seconds=1.3f;
     // Moved only by what drives it: no hand opens it.
     public bool mechanismOnly;
+    // What does move it, told to whoever tries it; a gate that says so is also left alone by the Forgotten Passage.
+    public string hint="";
     public Vector3 size=new(4,5,.4f);
     public bool IsOpen=>state==GateState.Open;
     public float Opening {get;private set;}
@@ -183,7 +185,7 @@ public sealed class DungeonGate : Interactable, IMechanism
         block.enabled=state==GateState.Locked || mechanismOnly && !IsOpen;
     }
     public override string Verb(PlayerAttack who)=>mechanismOnly?title+(IsOpen?" (open)":" (shut)"):state==GateState.Locked?"Unlock "+title:IsOpen?"Close "+title:"Open "+title;
-    public override string Clue=>mechanismOnly?"No handle on this side: something elsewhere moves it":state==GateState.Locked && needs==""?"Barred. A mechanism holds it":"";
+    public override string Clue=>hint!=""?(IsOpen?"":hint):mechanismOnly?"No handle on this side: something elsewhere moves it":state==GateState.Locked && needs==""?"Barred. A mechanism holds it":"";
     public override bool Usable(PlayerAttack who,out string why)
     {
         if(mechanismOnly || state==GateState.Locked && needs==""){why="Barred";return false;}
@@ -411,6 +413,8 @@ public sealed class TreasureChest : Interactable
     // Things with enchantments of their own, set out with the rest.
     public readonly List<LootItemData> forged=new();
     public Transform lid;
+    // Something else keeps the lid shut for now: the reason, or null when nothing does.
+    public System.Func<string> held;
     public bool Opened {get;private set;}
     public readonly List<LootItem> Spilled=new();
     public override string Verb(PlayerAttack who)=>needs!=""?"Unlock "+title:"Open "+title;
@@ -419,6 +423,7 @@ public sealed class TreasureChest : Interactable
     {
         if(Opened){why="Empty";return false;}
         if(CathedralTide.Holds(transform.position)){why="The water holds the lid down";return false;}
+        if(held?.Invoke() is string kept){why=kept;return false;}
         return base.Usable(who,out why);
     }
     protected override void Act(PlayerAttack who)

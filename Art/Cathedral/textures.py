@@ -1,7 +1,7 @@
 # Drowned Cathedral surface textures: a tileable albedo and normal map (512 px) per textured entry of palette.json, and the
 # water's two maps. Procedural and seeded: a rerun gives the same pixels. Run from the project root:
 #   blender -b --factory-startup -P Art/Cathedral/textures.py -- .        (or: python Art/Cathedral/textures.py -- .  with bpy)
-import os, json
+import os, sys, json
 here = os.path.dirname(os.path.abspath(__file__))
 exec(compile(open(os.path.join(here, '../ArtPass/kit.py')).read(), 'kit', 'exec'))
 N = 512
@@ -39,12 +39,13 @@ def timber(s):
     return grain * .4 + periodic(N, 110, (14, 1), seed=s + 1) * .5 - crack * .5, grain * .5 - crack, 4, crack * 0
 stain = {'ashlar': '43553f', 'verdigris': '2f4a44'}
 for i, (name, p) in enumerate(PALETTE.items()):
-    if not p['texture']: continue
+    if not p['texture'] or [a for a in sys.argv if a.startswith('only=')] and 'only=' + name not in sys.argv: continue
     v, h, strength, k = globals()[p['texture']](211 + i * 19)
     col = tint(v, p['hex'], .45)
     if p['texture'] in stain: col = mix(col, stain[p['texture']], np.clip(k, 0, 1) * .75)
     save_png(col, os.path.join(OUT, name + '.png')); save_png(normal_from(unit(h), strength), os.path.join(OUT, name + '_N.png'))
     print('CATHEDRAL TEX', name)
+if any(a.startswith('only=') for a in sys.argv): sys.exit()
 w = periodic(N, 7, seed=5) * .6 + periodic(N, 18, seed=6) * .4
 save_png(np.clip(rgb('2c5d63') * (.82 + .36 * unit(w))[..., None], 0, 1), os.path.join(OUT, 'Water.png'))
 save_png(normal_from(unit(w), 9), os.path.join(OUT, 'Water_N.png'))

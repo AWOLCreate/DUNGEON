@@ -107,6 +107,15 @@ public sealed class VariantTuning
             inflict=true,inflicts=StatusKind.Cursed,inflictChance=1,pitch=.6f,glow=new Color(.7f,.42f,1),glowRange=5,
             resists=new[]{new VariantResist(StatusKind.Cursed,0),new VariantResist(StatusKind.Burning,.4f),new VariantResist(StatusKind.Frostbite,.4f),new VariantResist(StatusKind.Shocked,.4f)},
             spoils=new[]{new VariantSpoil("CursedMarrow",1,1,2)},fromDepth=.78f,chance=.2f,perDay=.06f,fromDay=2},
+        // The Drowned Cathedral's two (CathedralDens gives them their rooms). At the end of the table: each kind has its own dice.
+        new(){id="precentor",title="The Precentor",tribe=Tribe.Penitent,role="A choir leader: walks at the head of the file under a crown of candles, with a yoke of bells. Roused, it calls every one of them in; when it falls they break.",
+            scale=1.14f,hp=2.1f,poise=1.7f,speed=1.05f,damage=1.2f,resist=.15f,tint=new Color(.62f,.60f,.52f),tintStrength=.25f,pieces=new[]{"PrecentorCrown__Head","PrecentorYoke__Chest"},
+            callRange=26,rally=24,pitch=.74f,leads=true,glow=new Color(1,.72f,.38f),glowRange=6,
+            spoils=new[]{new VariantSpoil("BellBronze",1,1,2),new VariantSpoil("GoldSeam",.6f)},fromDepth=.3f,chance=.24f,perDay=.06f},
+        new(){id="elder",title="The Drowned Elder",tribe=Tribe.SluiceEel,role="An eel older than the flood: half as long again as the others, a torn sail down its back and somebody's trident still in it. The sail shows over the water before it does.",
+            scale=1.4f,hp=2,poise=1.8f,speed=.95f,damage=1.3f,resist=.2f,tint=new Color(.34f,.40f,.34f),tintStrength=.45f,pieces=new[]{"EelSailA__Coil0","EelSailB__Coil1","EelSailC__Coil2","EelSailD__Coil3","EelSailE__Coil4","EelSpear__Coil1","EelCrown__Skull"},
+            recover=1.15f,armor=12,pitch=.66f,resists=new[]{new VariantResist(StatusKind.Bleeding,.5f)},
+            spoils=new[]{new VariantSpoil("EelSkin",1,1,2),new VariantSpoil("RoseGlass",1,1,2),new VariantSpoil("BlackPearl",.12f)},fromDepth=.35f,chance=.16f,perDay=.05f},
     };
     public VariantDefinition For(string id)=>table.FirstOrDefault(v=>v.id==id);
 }
@@ -119,6 +128,8 @@ public static class CreatureVariants
     static Transform hold;
     public static int Picked {get;private set;}
     public static VariantDefinition Of(MonsterDefinition d)=>d && rules.TryGetValue(d,out var v)?v:null;
+    // What is carved from one: the variants' own spoils, or for the cathedral's the cathedral's.
+    public static ItemDefinition Spoil(string key){var i=Resources.Load<ItemDefinition>("Variants/"+key);return i?i:Resources.Load<ItemDefinition>("World/Cathedral/Creatures/"+key);}
     // The base creature with the variant laid over it. One per variant for as long as the game runs.
     public static MonsterDefinition Make(MonsterDefinition origin,string id)
     {
@@ -148,7 +159,7 @@ public static class CreatureVariants
         var spoils=new List<Harvest>(origin.harvest??new Harvest[0]);
         foreach(var s in v.spoils)
         {
-            var item=Resources.Load<ItemDefinition>("Variants/"+s.item);
+            var item=Spoil(s.item);
             if(item)spoils.Add(new Harvest{item=item,min=s.min,max=s.max,chance=s.chance,guaranteed=s.chance>=1});
         }
         d.harvest=spoils.ToArray();
@@ -165,7 +176,8 @@ public static class CreatureVariants
             return new System.Random((int)h);
         }
     }
-    public static MonsterDefinition Make(Tribe tribe,string id)=>Make(Resources.Load<MonsterDefinition>("Hunt/"+tribe),id);
+    public static MonsterDefinition Base(Tribe tribe){var d=Resources.Load<MonsterDefinition>("Hunt/"+tribe);return d?d:Resources.Load<MonsterDefinition>("World/Cathedral/Creatures/"+tribe);}
+    public static MonsterDefinition Make(Tribe tribe,string id)=>Make(Base(tribe),id);
     // Which variants a den at this depth on this day could hold, and the odds of each.
     public static float Odds(VariantDefinition v,float depth,int day,bool dark,bool arrival)
     {
@@ -271,6 +283,8 @@ public sealed partial class MonsterBrain
         return true;
     }
     public void Sturdy(float factor){if(posture!=null)posture.maximum*=factor;}
+    // Shaken by a sound (GearEffects.Toll): posture only.
+    public bool Ring(float amount,Vector3 at)=>posture!=null && !Life.IsDead && posture.Press(amount,at);
 }
 
 public sealed class CreatureVariant : MonoBehaviour

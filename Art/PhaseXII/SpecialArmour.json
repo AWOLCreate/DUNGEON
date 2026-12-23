@@ -135,5 +135,43 @@
    "SetBone",
    "SetHound"
   ]
+ },
+ "TidewardenHead": {
+  "tris": 21456,
+  "materials": [
+   "SetVerdigris",
+   "SetSeaSilver",
+   "SetRose"
+  ]
+ },
+ "TidewardenChest": {
+  "tris": 41898,
+  "materials": [
+   "SetIron",
+   "SetLeather",
+   "SetVerdigris",
+   "SetSeaSilver",
+   "SetRose",
+   "SetPearl",
+   "SetKelp"
+  ]
+ },
+ "TidewardenHands": {
+  "tris": 14566,
+  "materials": [
+   "SetIron",
+   "SetLeather",
+   "SetVerdigris",
+   "SetSeaSilver",
+   "SetRose"
+  ]
+ },
+ "TidewardenFeet": {
+  "tris": 26996,
+  "materials": [
+   "SetLeather",
+   "SetVerdigris",
+   "SetSeaSilver"
+  ]
  }
 }

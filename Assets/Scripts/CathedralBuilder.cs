@@ -69,7 +69,8 @@ public sealed partial class KistaWorld
         foreach(var at in s.fires)Fire(at,hue);
         // Arches spring from the walls and leave the floor clear.
         for(int k=-1;k<=1;k++)Piece("Span",new(0,0,k*s.hz*.5f),0,s.hx/2,r.height/6);
-        if(s.glass)Windows(r,s,dice);
+        int bay=s.rose?Rose(r,s):-1;
+        if(s.glass)Windows(r,s,dice,bay);
         // Behind the high altar the whole wall is a window, and what light there is comes through it.
         if(s.module=="High Altar")for(int k=-2;k<=2;k++)
         {
@@ -77,6 +78,8 @@ public sealed partial class KistaWorld
             // It reaches the water where the Walking Chapel sleeps, and is seen from the doors.
             Stained(new(k*4.6f,6.2f+tall*2,s.hz-3),new Vector3(-k*.05f,-1,-1.45f),Stain[(k+2)%Stain.Length],16,3.6f,70);
         }
+        // Three floors and a roof are gone over the crater: a pale shaft stands in it.
+        if(s.module=="Fallen Belfry"){Stained(new Vector3(-.6f,r.height-.2f,-.4f),new Vector3(.10f,-1,.06f),new Color(.62f,.80f,.86f),Mathf.Min(16,r.height+1),4.4f,60);Glimmer(new Vector3(0,Mathf.Min(r.height-1.2f,5),0),new Color(.55f,.74f,.80f),Mathf.Max(s.hx,s.hz)*1.3f,6,true);}
         var tone=System.Array.Find(biome.regions,g=>g.id==r.region);
         if(tone!=null)for(int k=-1;k<=1;k+=2)
             Glimmer(new Vector3(k*s.hx*.45f,Mathf.Clamp(r.height-1.2f,2.4f,5),-k*s.hz*.3f),tone.light,Mathf.Max(s.hx,s.hz)*1.4f,r.region=="crypt"?7:8.5f,true);
@@ -134,12 +137,25 @@ public sealed partial class KistaWorld
     }
     static readonly Color[] Stain={new(.35f,.75f,1),new(.95f,.45f,.35f),new(.45f,.95f,.7f),new(.95f,.8f,.4f)};
     // Stained glass high in the side walls that have no door.
-    void Windows(KistaPlan.Room r,CathedralShape s,System.Random dice)
+    // A rose of glass five metres across in the first wall that has no door: which wall, or -1 where every one has.
+    int Rose(KistaPlan.Room r,CathedralShape s)
+    {
+        foreach(int i in new[]{0,2,1,3})
+        {
+            if(!string.IsNullOrEmpty(r.ports[i].link))continue;
+            float deep=i%2==0?s.hz:s.hx,size=Mathf.Clamp((r.height-1.6f)/5.24f,.8f,1.35f),lift=Mathf.Min(1.5f,r.height-5.24f*size-.1f);var rot=Quaternion.Euler(0,90*i,0);
+            Piece("Rose",rot*new Vector3(0,lift,deep-.36f),90*i+180,size,size,size);
+            for(int k=0;k<3;k++)Stained(rot*new Vector3((k-1)*1.7f*size,lift+(k==1?3.9f:2.2f)*size,deep-2.2f),rot*new Vector3((1-k)*.25f,-1,-1.5f),Stain[k==1?0:k==0?1:3],15,k==1?4.2f:3,45);
+            return i;
+        }
+        return -1;
+    }
+    void Windows(KistaPlan.Room r,CathedralShape s,System.Random dice,int bay=-1)
     {
         float lift=Mathf.Clamp(r.height-5.1f,1.8f,4);
         foreach(int i in new[]{1,3})
         {
-            if(!string.IsNullOrEmpty(r.ports[i].link))continue;
+            if(!string.IsNullOrEmpty(r.ports[i].link) || i==bay)continue;
             var rot=Quaternion.Euler(0,90*i,0);
             for(float u=0;u<s.hz-4;u+=5)foreach(int side in new[]{-1,1})
             {

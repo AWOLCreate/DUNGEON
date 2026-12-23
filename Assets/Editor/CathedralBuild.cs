@@ -12,7 +12,10 @@ public static class CathedralBuild
     public const string Dir="Assets/Resources/World/Cathedral/";
     // What the builder and the sluice ask the kit for, beyond the pieces a CathedralShape names.
     public static readonly string[] Shell={"Court","Vault","Moss","Flags","Crypt","Rib","Crown","Seal","Vines","Sedge","Talus","FireCup","Kerb","Span","Glass","Pier","SluiceBase","SluiceWheel",
-        "Floodgate","FloodgateLeaf","TollPost","TollBell","Undertow","Censer","CenserStand","Screen","ScreenBroken"};
+        "Floodgate","FloodgateLeaf","TollPost","TollBell","Undertow","Censer","CenserStand","Screen","ScreenBroken",
+        // Art/Cathedral/more.py: what the tide works, the belfry's, the round window, and the chest and rune stone every destination uses.
+        "TideGate","TideGauge","GaugeFloat","GaugeRing","Bier","BierLid","ChoirBell","Clapper","BellFrame","Ark","ArkDoor","ArkLamp","Timbers","Rose",
+        "ChestBody","ChestLid","ChestLock","MimicLock","RuneStone","RuneCuts"};
     [System.Serializable] class Entry{public string hex="ff00ff",texture="";public float metres=1,metallic,smoothness=.2f,glow;}
     static Dictionary<string,Entry> Palette()
     {
@@ -69,20 +72,25 @@ public static class CathedralBuild
     {
         int errors=0;
         void Ok(bool pass,string what){if(!pass)errors++;Debug.Log((pass?"CATHEDRAL PASS ":"CATHEDRAL FAIL ")+what);}
-        const string source="Art/Cathedral/Cathedral.fbx";
-        if(!File.Exists(source)){Debug.LogError("CATHEDRAL FAIL no "+source+": run Art/Cathedral/kit.py");return 1;}
-        Directory.CreateDirectory(Dir);AssetDatabase.Refresh();
-        File.Copy(source,Dir+"Kit.fbx",true);AssetDatabase.ImportAsset(Dir+"Kit.fbx",ImportAssetOptions.ForceUpdate);
-        var importer=(ModelImporter)AssetImporter.GetAtPath(Dir+"Kit.fbx");
-        if(!importer.isReadable){importer.isReadable=true;importer.SaveAndReimport();}
+        var sources=new[]{("Art/Cathedral/Cathedral.fbx","Kit.fbx","kit.py"),("Art/Cathedral/Additions.fbx","Kit2.fbx","more.py")};
+        foreach(var (source,to,script) in sources)
+        {
+            if(!File.Exists(source)){Debug.LogError("CATHEDRAL FAIL no "+source+": run Art/Cathedral/"+script);return 1;}
+            Directory.CreateDirectory(Dir);AssetDatabase.Refresh();
+            File.Copy(source,Dir+to,true);AssetDatabase.ImportAsset(Dir+to,ImportAssetOptions.ForceUpdate);
+            var importer=(ModelImporter)AssetImporter.GetAtPath(Dir+to);
+            if(!importer.isReadable){importer.isReadable=true;importer.SaveAndReimport();}
+        }
         var palette=Palette();var paints=palette.ToDictionary(p=>p.Key,p=>Paint(p.Key,p.Value));Water();
         Material[] Dressed(MeshFilter f)=>f.GetComponent<MeshRenderer>().sharedMaterials.Select(m=>paints.TryGetValue(m.name.Split('.')[0],out var p)?p:null).ToArray();
-        var parts=AssetDatabase.LoadAssetAtPath<GameObject>(Dir+"Kit.fbx").GetComponentsInChildren<MeshFilter>();
+        var parts=sources.SelectMany(s=>AssetDatabase.LoadAssetAtPath<GameObject>(Dir+s.Item2).GetComponentsInChildren<MeshFilter>()).ToArray();
         var kit=new List<GameObject>();
         foreach(var near in parts.Where(f=>!f.name.EndsWith("_LOD1")))
         {
             var o=new GameObject(near.name);
             o.AddComponent<MeshFilter>().sharedMesh=near.sharedMesh;o.AddComponent<MeshRenderer>().sharedMaterials=Dressed(near);
+            // What a rare creature wears stands in the creature's own space and goes with the other variants' (CreatureVariants).
+            if(near.name.Contains("__")){o.GetComponent<MeshRenderer>().sharedMaterials=Dressed(near);PrefabUtility.SaveAsPrefabAsset(o,"Assets/Resources/Variants/"+o.name+".prefab");Object.DestroyImmediate(o);continue;}
             var far=parts.FirstOrDefault(f=>f.name==near.name+"_LOD1");
             if(far)HollowdeepArt.AddLod(o,far.sharedMesh,Dressed(far));
             kit.Add(PrefabUtility.SaveAsPrefabAsset(o,Dir+o.name+".prefab"));Object.DestroyImmediate(o);

@@ -358,6 +358,12 @@ public class KistaPlan
             bool deepest=region==biome.regions[^1] && n>2;
             r.module=i==0?region.themes[0]:r.theme=="Throne"?region.themes[n-1]:r.theme=="Vigil"?region.themes[Mathf.Max(0,n-2)]:
                 region.themes[pick.Next(deepest?n-2:n)];
+            // In the cathedral no two rooms side by side are the same, as far as it can be helped: a few more draws where they would be.
+            if(destination==CathedralPlan.Id && i>0 && !court)for(int again=0;again<6;again++)
+            {
+                bool twin=false;foreach(var w in ways)if((w.a==i || w.b==i) && rooms[w.a==i?w.b:w.a].module==r.module)twin=true;
+                if(!twin)break;r.module=region.themes[pick.Next(deepest?n-2:n)];
+            }
         }
     }
     // Rooms differ inside as well as in size. Its own stream, run after layout, so shaping never moves a room.

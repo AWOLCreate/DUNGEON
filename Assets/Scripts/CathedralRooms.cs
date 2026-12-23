@@ -20,6 +20,7 @@ public sealed class CathedralShape
     public readonly List<Vector3> fires=new();
     public Vector3? wheel,chest;
     public bool glass;                  // windows in the walls without doors
+    public bool rose;                   // a great round one, in the first wall that has none
     public float At(float x,float z)
     {
         int i=Mathf.Clamp(Mathf.FloorToInt((x+hx)/Cell),0,nx-1),j=Mathf.Clamp(Mathf.FloorToInt((z+hz)/Cell),0,nz-1);
@@ -42,7 +43,7 @@ public static class CathedralRooms
     public static readonly string[][] Themes={
         new[]{"Tide Porch","Font Court","Tidal Crossing","Island Shrine","Bellfall","Drowned Library"},
         new[]{"Sunken Nave","Choir Stalls","Chapter House","Causeway","Glass Maze","Runnels"},
-        new[]{"Moat Hall","Spiral Vault","Tomb Rows","Pillar Cistern","Chapter House","Causeway","Procession","High Altar"}};
+        new[]{"Moat Hall","Spiral Vault","Tomb Rows","Pillar Cistern","Chapter House","Causeway","Flooded Crypt","Fallen Belfry","Organ Hall","Rose Chapel","Procession","High Altar"}};
     // The floor beside each door is always level with it. North and south landings are wide: the fires, and the sluice wheel, stand there.
     public const float Landing=2,Side=2.5f,Wide=4.5f;
 
@@ -56,6 +57,7 @@ public static class CathedralRooms
         ("Ruin",1.5f,1.5f,2.3f),("Glass",2.4f,.5f,3.9f),("MapTable",2,1.2f,1.1f),("Seat",2.2f,2,6.6f),("Bunks",2.3f,1.1f,2.3f),("Talus",2.4f,1.7f,1),
         // The saints a man's size and a little over, off their plinths (MarbleStatue): whole, without a head, broken open, and a heap of one.
         ("SaintBlessing",1.3f,1.25f,2.5f),("SaintPraying",1.3f,1.25f,2.5f),("SaintPointing",1.3f,1.35f,2.5f),("SaintReaching",1.35f,1.35f,2.4f),("SaintHushing",1.3f,1.25f,2.4f),("SaintClutching",1.3f,1.25f,2.35f),
+        ("BellFrame",2.4f,1.05f,2.9f),("Ark",2.1f,1.25f,1.8f),("Timbers",3.7f,2,.9f),
         ("SaintHeadless",1.3f,1.25f,2),("SaintOpened",1.4f,1.3f,1.3f),("SaintRubble",2.1f,2.1f,.8f)};
 
     static CathedralShape.Block Of(string key,float x,float y,float z,float yaw,float scale=1)
@@ -238,7 +240,7 @@ public static class CathedralRooms
                     return Down(hz>=hx?v-Side:u-Wide,1.4f);});
                 foreach(int a in new[]{-1,1})Try("Candles",a*(hx-3.8f),-a*(hz-3.9f));
                 foreach(int a in new[]{-1,1})Saint("Clutching Reaching Blessing",new[]{(a*(hx-3.9f),a*(hz-3.9f)),(a*(hx-4.3f),a*(hz-4.3f))});
-                s.chest=new Vector3(hand*(hx-1.5f),0,hz-1.5f);break;
+                s.chest=new Vector3(hand*(hx-1.5f),0,hz-1.5f);s.glass=true;break;
             // Down round two sides of a square, then round two more: each turn of the way hides the next.
             case "Spiral Vault":
                 Floor((x,z)=>{float X=x*hand,u=Mathf.Abs(x),v=Mathf.Abs(z);
@@ -264,6 +266,48 @@ public static class CathedralRooms
                 // Standing in the water between the piers.
                 Saint("Reaching",new[]{(hand*5.9f,1.9f),(hand*5.9f,-1.9f),(hand*2,5.9f)});Saint("Headless Hushing",new[]{(-hand*2,-5.9f),(-hand*5.9f,-1.9f)});
                 break;
+            // The burial floor itself has gone under. The dead lie on their own plinths, by turns, and the way winds between them.
+            case "Flooded Crypt":
+            {
+                float px=1.75f,pz=1;var plinths=new List<Vector2>();
+                for(float v=4.5f,k=0;v+pz<hz-Landing-1.9f;v+=3.5f,k++)foreach(int b in new[]{-1,1})
+                    for(float u=(k%2==0?3.5f:6.5f)-((b>0)==(hand>0)?0:1);u+px<hx-1.4f;u+=6)foreach(int a in new[]{-1,1})plinths.Add(new Vector2(a*u,b*v));
+                Floor((x,z)=>{float u=Mathf.Abs(x),v=Mathf.Abs(z);
+                    foreach(var p in plinths)if(Mathf.Abs(x-p.x)<px && Mathf.Abs(z-p.y)<pz)return 0;
+                    return Down(Mathf.Min(Mathf.Max(u-Wide,hz-Landing-v),Mathf.Max(v-Side,hx-Landing-u)),.7f);});
+                int open=0;foreach(var p in plinths){if(open++%5==4 && Fits("SaintOpened",p.x,p.y))Put("SaintOpened",p.x,p.y,p.x<0?90:-90);else Try("Tomb",p.x,p.y,0);}
+                s.glass=true;break;
+            }
+            // The bell chamber came down through three floors and four of its bells still hang. They keep something shut (ChoirBells).
+            case "Fallen Belfry":
+                Floor((x,z)=>{float d=Mathf.Max(Mathf.Max(Mathf.Abs(x),Mathf.Abs(z)),(Mathf.Abs(x)+Mathf.Abs(z))*.75f);return Down(3.99f-d,.7f);});
+                foreach(int b in new[]{-1,1})foreach(int a in new[]{-1,1})Put("BellFrame",a*(hx-1.9f),b*4.2f,-a*90);
+                // The shrine they keep stands in a corner by the way in or the way out, looking across at them all.
+                Put("Ark",hand*(hx-1.45f),hz-1.05f,180);
+                Try("Timbers",-hand*(hx-2.6f),hz-2.6f,-hand*35);Try("Timbers",-hand*(hx-2.8f),-hz+2.8f,hand*40);
+                Saint("Rubble Opened",new[]{(hand*(hx-1.5f),-hz+1.6f),(hand*(hx-1.5f),-hz+2.4f)});
+                // Somebody still keeps candles by the shrine, and where the tower was the day comes down (CathedralBuilder).
+                Try("Candles",hand*(hx-3.4f),hz-1.4f,180);Try("Candles",-hand*(hx-1.4f),hz-5.6f,0);Try("Candles",-hand*(hx-1.4f),-hz+5.6f,0);
+                s.glass=true;break;
+            // Three organs on each side with the sea in the channels between them, like the pipes: each shorter than the last.
+            case "Organ Hall":
+            {
+                Floor((x,z)=>{float u=Mathf.Abs(x),v=Mathf.Abs(z)-3;if(v<0 || Mathf.Abs(z)>hz-Landing-1)return 0;
+                    int k=(int)(v/3.5f);return v-k*3.5f<2 && u<hx-3-k?Down(u-2.5f,.7f):0;});
+                for(float v=5.4f;v+1.9f<hz-1;v+=5)foreach(int b in new[]{-1,1})foreach(int a in new[]{-1,1})Try("Organ",a*(hx-1.3f),b*v,-a*90);
+                Try("Candles",hand*2,-hz+3);Saint("Hushing Praying",new[]{(-hand*1.7f,-hz+3),(-hand*2.2f,-hz+3)},0,-hz);
+                foreach(int a in new[]{-1,1})foreach(int b in new[]{-1,1})Try("Candles",a*(hx-1.1f),b*2.4f,-a*90);
+                s.glass=true;break;
+            }
+            // The wall is a rose of glass and the floor is another: six petals of sea about a dry eye.
+            case "Rose Chapel":
+            {
+                float far=Mathf.Min(Mathf.Min(hx,hz)-2.4f,8);
+                Floor((x,z)=>{float d=Mathf.Sqrt(x*x+z*z);if(d>far || d<2.4f)return 0;
+                    float a=Mathf.Repeat(Mathf.Atan2(x,z)*Mathf.Rad2Deg+30,60)-30,edge=d*Mathf.Sin((30-Mathf.Abs(a))*Mathf.Deg2Rad)-.6f;return Down(Mathf.Min(edge,far-d),.7f);});
+                foreach(int a in new[]{-1,1})foreach(int b in new[]{-1,1})Saint("Praying Blessing Reaching",new[]{(a*(hx-1.35f),b*(hz-1.35f)),(a*(hx-1.35f),b*(hz-2.4f)),(a*(hx-2.4f),b*(hz-1.35f))});
+                s.rose=true;s.glass=true;break;
+            }
             // ---- Kept for the boss: generation places neither until the cathedral has one ------------------------------
             case "Procession":
                 Floor((x,z)=>0);

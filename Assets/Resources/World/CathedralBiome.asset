@@ -14,12 +14,23 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BiomeDefinition
   kit:
   - {fileID: 7402686330066897, guid: 43ac1ddaa79273540a897bf6764f0070, type: 3}
+  - {fileID: 7077304210339017558, guid: f243443ee2130fa40820e9643b178af8, type: 3}
+  - {fileID: 3534111644186548141, guid: b6ea643362b53ef4e8f2bd8a9dbe9c07, type: 3}
+  - {fileID: 4936463220838535709, guid: 936a191db90e3384892e921a017429d9, type: 3}
   - {fileID: 7339333102020726209, guid: 30fbbd66f96ad0d4986e3fe821890a75, type: 3}
   - {fileID: 3182701735358583219, guid: 8adc168b67da409489c3f699415c8e46, type: 3}
+  - {fileID: 8518017249466129495, guid: 5ca2ff1d03665f84ab6a5bfc9988dd6d, type: 3}
+  - {fileID: 8562380992287931742, guid: 635cc0c5257234d46bfaae7f358f030c, type: 3}
+  - {fileID: 2462739796278666660, guid: d25df87d6f6e9cf4d837c1693327f163, type: 3}
   - {fileID: 7679875804975957813, guid: 4eb6ea5119318a54293e67242b098b0a, type: 3}
   - {fileID: 4560804191890855968, guid: 514ee08577c011e4bb2fa19fed4bbd0b, type: 3}
   - {fileID: 5984104764964291229, guid: 839e1fdfef36df54fbc3da5d7818192b, type: 3}
   - {fileID: 3773317613137174312, guid: 1c6a65a4e8fd982468f2601cffbffd9c, type: 3}
+  - {fileID: 1349524069123335907, guid: 85e0a4e61cb2f414ea6898ac03ac3834, type: 3}
+  - {fileID: 1759717287488515432, guid: ceeeb5149c742ad4bbd273758a17e599, type: 3}
+  - {fileID: 5724969621552061377, guid: 3b3be707685fd16469a769921981c7ff, type: 3}
+  - {fileID: 6375328930266047281, guid: 107a1101f89700e4a975e870e3dc0363, type: 3}
+  - {fileID: 7244209283357413283, guid: 60d52a5b25baed24b99d61538623f117, type: 3}
   - {fileID: 161284388837077238, guid: 559fba807fc66aa468e0964f3847045b, type: 3}
   - {fileID: 5500287461353584700, guid: 705a601c262d09f49b188f1194c665da, type: 3}
   - {fileID: 3098325422540713898, guid: 1b3713a57249dcd4ca0fb98f714e0f1a, type: 3}
@@ -30,15 +41,21 @@ MonoBehaviour:
   - {fileID: 3552177460897267378, guid: c3d73f53d5d26494696035e334677d0c, type: 3}
   - {fileID: 4888726473195612789, guid: 577650e41ef86a54a96f0040f766649e, type: 3}
   - {fileID: 139385950398839190, guid: 69c0ff16bd347c645b0834d10038cd7b, type: 3}
+  - {fileID: 6005562864956537520, guid: 27f2819be5413314782e1b4873be6813, type: 3}
+  - {fileID: 488521939260299984, guid: 6d47577ac391b764886db5ea604d1cb9, type: 3}
   - {fileID: 5139217462436663876, guid: 36bdd0721eb90ea4cbc5d5bf6fd495a9, type: 3}
   - {fileID: 1644035776614845639, guid: 29b7c13f25616eb4e852f6e821c4b014, type: 3}
   - {fileID: 7298296757117675663, guid: 5203c4050b8678546afb309bfea62c18, type: 3}
+  - {fileID: 7250146421109362823, guid: e112f6267f8ed74448d7693b3f51d221, type: 3}
   - {fileID: 990601251960084633, guid: 23dade3ba1b902249a9b19e5bee47136, type: 3}
   - {fileID: 8766690527875632238, guid: 61e5be7771f1f3c4486d0354ce063e48, type: 3}
   - {fileID: 3298134544700608207, guid: 8ab3ebfa49374204894f2af6ad482106, type: 3}
   - {fileID: 4277825785726567655, guid: 64d9876181a77a844a630c6691db1bc0, type: 3}
   - {fileID: 4388120734619165708, guid: eafc1e75fb34d8248af935323af80d4d, type: 3}
+  - {fileID: 6127688894866065896, guid: ae435d4efe37f5a4aa3ce59ab7be0e71, type: 3}
   - {fileID: 3461277346031862084, guid: e856d310302ff5f40bdd4be36a629a5c, type: 3}
+  - {fileID: 5016110123062065075, guid: 6d15d44d5d3c18e4892bcc9020040bfb, type: 3}
+  - {fileID: 5367816633803395991, guid: 2d60762873a4ffa4f9e86e92745d4d38, type: 3}
   - {fileID: 2077076660194195713, guid: b0eb6e0ea6dee104db616c18c790c890, type: 3}
   - {fileID: 5342015914419875852, guid: 9c3c62d3c92440649b56dce573956a93, type: 3}
   - {fileID: 5626082864520864310, guid: a21f134369476a04cad02800f283e057, type: 3}
@@ -50,6 +67,9 @@ MonoBehaviour:
   - {fileID: 7256341004565589622, guid: 96598a175cf16f84ca446766a9387147, type: 3}
   - {fileID: 1698394077210801244, guid: 7cde15d2e0fac4445accfbdbe8347fa9, type: 3}
   - {fileID: 7109995841810415299, guid: 56ffe555c2da48b4b8de035ef63301a7, type: 3}
+  - {fileID: 1179659711968918866, guid: 5820a6b83b61de94ab51ae0669828eb2, type: 3}
+  - {fileID: 3821133049483337843, guid: 1a35eec552401d249a55db8b23ef6e6c, type: 3}
+  - {fileID: 2807540402544456905, guid: 487d6ed864d62ac45b112a07bde2e9dd, type: 3}
   - {fileID: 287054841406808895, guid: bb8024dc2efa80c46861e36d5dd4378f, type: 3}
   - {fileID: 5462359841576617977, guid: b526b58e331789f4f8a85c89a96d0f87, type: 3}
   - {fileID: 1081698596677934340, guid: 2226b488f3c60ff44a9965866c6bb381, type: 3}
@@ -163,6 +183,10 @@ MonoBehaviour:
     - Pillar Cistern
     - Chapter House
     - Causeway
+    - Flooded Crypt
+    - Fallen Belfry
+    - Organ Hall
+    - Rose Chapel
     - Procession
     - High Altar
     light: {r: 0.49803922, g: 0.8784314, b: 1, a: 1}

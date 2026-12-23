@@ -69,19 +69,19 @@ public static class EquipmentSetCheck
         var bag=me.GetComponent<Inventory>();var combat=me.GetComponent<CombatController>();var caster=me.GetComponent<AbilityCaster>();
         var kept=bag.items.Select(i=>i).ToList();
 
-        // 100. The framework: three sets, each with an id, four pieces in four slots, bonuses at 2, 3 and 4, a description,
+        // 100. The framework: four sets, each with an id, four pieces in four slots, bonuses at 2, 3 and 4, a description,
         // sources and a look. Every piece is real armour with a worn model, a pickup and an icon.
         var all=EquipmentSets.All;
-        bool framework=all.Length==3 && all.All(s=>!string.IsNullOrEmpty(s.id) && !string.IsNullOrEmpty(s.description) && !string.IsNullOrEmpty(s.sources) && !string.IsNullOrEmpty(s.look)
+        bool framework=all.Length==4 && all.All(s=>!string.IsNullOrEmpty(s.id) && !string.IsNullOrEmpty(s.description) && !string.IsNullOrEmpty(s.sources) && !string.IsNullOrEmpty(s.look)
             && s.bonuses.Select(b=>b.pieces).SequenceEqual(new[]{2,3,4}) && s.bonuses.All(b=>b.effect!=null && !string.IsNullOrEmpty(b.text)));
-        Ok(framework,"three sets (Sovereign, Hollowdeep, Hollow Hunter), each with an id, description, sources, look and bonuses at 2, 3 and 4 pieces");
+        Ok(framework,"four sets (Sovereign, Hollowdeep, Hollow Hunter, Tidewarden), each with an id, description, sources, look and bonuses at 2, 3 and 4 pieces");
         var pieces=all.SelectMany(EquipmentSets.Pieces).ToList();
-        bool built=pieces.Count==12 && all.All(s=>EquipmentSets.Pieces(s).Select(d=>d.slot).OrderBy(x=>x).SequenceEqual(new[]{GearSlot.Head,GearSlot.Chest,GearSlot.Hands,GearSlot.Feet}))
+        bool built=pieces.Count==16 && all.All(s=>EquipmentSets.Pieces(s).Select(d=>d.slot).OrderBy(x=>x).SequenceEqual(new[]{GearSlot.Head,GearSlot.Chest,GearSlot.Hands,GearSlot.Feet}))
             && pieces.All(d=>d.category==ItemKind.Armor && d.equippedModel && d.worldPrefab && d.icon && d.weight>0 && d.value>0 && d.defense>0 && d.durability>0 && d.worldPrefab.GetComponent<LootItem>());
-        Ok(built,$"twelve pieces, helm, chest, gloves and boots for each set, each armour with a worn model, pickup and icon ({string.Join(", ",pieces.Select(d=>d.displayName))})");
+        Ok(built,$"sixteen pieces, helm, chest, gloves and boots for each set, each armour with a worn model, pickup and icon ({string.Join(", ",pieces.Select(d=>d.displayName))})");
         // Each set has its own materials: the Sovereign's azure, the Hollowdeep's crystal, the hunter's bone and hide.
         string Mats(string set)=>string.Join(",",EquipmentSets.Pieces(EquipmentSets.For(set)).SelectMany(d=>d.equippedModel.GetComponentsInChildren<Renderer>()).SelectMany(r=>r.sharedMaterials).Select(m=>m.name).Distinct().OrderBy(n=>n));
-        Ok(Mats("sovereign").Contains("SetAzure") && Mats("hollowdeep").Contains("SetCrystal") && Mats("hollowhunter").Contains("SetBone") && !Mats("hollowhunter").Contains("Steel"),
+        Ok(Mats("sovereign").Contains("SetAzure") && Mats("hollowdeep").Contains("SetCrystal") && Mats("hollowhunter").Contains("SetBone") && !Mats("hollowhunter").Contains("Steel") && Mats("tidewarden").Contains("SetVerdigris"),
             $"each set reads by its own materials: {Mats("sovereign")} / {Mats("hollowdeep")} / {Mats("hollowhunter")}");
         // Wearing a set is never required: its pieces protect no more than the ordinary armour of their weight.
         var hauberk=Resources.Load<ItemDefinition>("Loadout/Hauberk");
@@ -145,6 +145,16 @@ public static class EquipmentSetCheck
         Defend(g,false);
         Ok(Mathf.Approximately(GearEffects.Effort(combat),.7f),$"Hollow Hunter 4: after a perfect dodge stamina costs {GearEffects.Effort(combat):0.00} of usual");
 
+        // Tidewarden: water slows less (2), a perfect guard rings and drenches (3, tried on a creature in CathedralSeaTrial), more damage to the wet (4).
+        var tide=EquipmentSets.For("tidewarden");
+        Dress(bag);float bare=GearEffects.Wade(me,.5f);
+        Dress(bag,EquipmentSets.Pieces(tide).Take(2).ToArray());
+        Ok(Mathf.Approximately(bare,.5f) && Mathf.Abs(GearEffects.Wade(me,.5f)-.8f)<.001f,$"Tidewarden 2: water that would leave half a pace leaves {GearEffects.Wade(me,.5f):0.00}");
+        Dress(bag,EquipmentSets.Pieces(tide).Take(3).ToArray());g=GearEffects.Of(bag);Defend(g,true);Defend(g,true);int rang=g.Knells;Defend(g,false);
+        Ok(rang==1 && g.Knells==1,$"Tidewarden 3: a perfect guard rings once and must wait; a dodge does not ring ({g.Knells})");
+        Dress(bag,EquipmentSets.Pieces(tide).ToArray());
+        var soaked=new GameObject("Soaked").AddComponent<Health>();int dryBlow=GearEffects.Strike(combat,soaked,100);StatusBearer.Apply(soaked,StatusKind.Wet);int wetBlow=GearEffects.Strike(combat,soaked,100);
+        Ok(dryBlow==100 && wetBlow==115,$"Tidewarden 4: {dryBlow} of 100 to a dry foe, {wetBlow} to a wet one");Object.DestroyImmediate(soaked.gameObject);
         // 100. Mixed builds: two of one set and two of another give both first bonuses, and nothing more.
         Dress(bag,Piece("sovereign",GearSlot.Head),Piece("sovereign",GearSlot.Chest),Piece("hollowhunter",GearSlot.Hands),Piece("hollowhunter",GearSlot.Feet));
         var mixed=EquipmentSets.Active(bag).Select(e=>e.id).ToList();
@@ -202,6 +212,8 @@ public static class EquipmentSetCheck
         }
         Ok(rightSets && cachesMines>40 && cachesMines<140 && cachesKista>40 && cachesKista<140 && boss>140 && boss<260 && bossElse==0,
             $"drops over 400 rolls: Hollowdeep caches {cachesMines}, Kista caches {cachesKista}, Kista boss {boss}, other bosses {bossElse}; every piece from the right set");
+        int cachesTide=0,bossTide=0;for(int i=0;i<400;i++){var a=EquipmentSets.Cache(new System.Random(i),CathedralPlan.Id);var b=EquipmentSets.Boss(new System.Random(i),CathedralPlan.Id);if(a && a.set=="tidewarden")cachesTide++;if(b && b.set=="tidewarden")bossTide++;}
+        Ok(cachesTide>40 && cachesTide<140 && bossTide>140 && bossTide<260,$"the cathedral's caches and its bishop give the Tidewarden's ({cachesTide} and {bossTide} of 400)");
         bool same=Enumerable.Range(0,20).All(i=>EquipmentSets.Cache(new System.Random(i),"kista")==EquipmentSets.Cache(new System.Random(i),"kista"));
         Ok(same,"the same dice give the same piece");
 

@@ -4,11 +4,12 @@ using UnityEditor;
 using UnityEngine;
 using Object=UnityEngine.Object;
 
-// Phase X milestone 22: builds the three equipment sets (EquipmentSets) as items in Resources/Loadout/Sets: a helm,
+// Phase X milestone 22: builds the equipment sets (EquipmentSets) as items in Resources/Loadout/Sets: a helm,
 // a chest piece, gauntlets and boots each, with a worn model, a pickup and an icon. The geometry is original and
 // built here from simple solids, so each set reads by its silhouette and materials:
 //   Sovereign     blackened steel plate, brass trim, a thin azure seam, a crested helm and broad pauldrons.
 //   Hollowdeep    riveted iron over dark leather, blue crystal catalysts set in the chest, brow and cuffs.
+//   Tidewarden    fluted sea-green bronze, silver edges, rose glass and a black pearl (Drowned Cathedral).
 //   Hollow Hunter close-fitting hide, bone toggles, a hood-like cowl, no plate at all.
 // Run: EquipmentSetBuild.Build
 public static class EquipmentSetBuild
@@ -22,6 +23,7 @@ public static class EquipmentSetBuild
         {"SetBlackSteel",("2b2d33",.8f,.55f,0)},{"SetBrass",("b98a3a",.8f,.5f,0)},{"SetAzure",("3f8fe6",0,.8f,1.1f)},
         {"SetIron",("5d5f63",.7f,.35f,0)},{"SetLeather",("3b2a1e",0,.2f,0)},{"SetCrystal",("62b6ff",.1f,.9f,1.6f)},
         {"SetHide",("4a3a2a",0,.15f,0)},{"SetBone",("d8ccb0",0,.3f,0)},{"SetHound",("26211c",0,.25f,0)},{"SetVoid",("0b0b0d",0,.1f,0)},
+        {"SetVerdigris",("3d7566",.65f,.45f,0)},{"SetSeaSilver",("a7b0ab",.85f,.55f,0)},{"SetRose",("d4486a",0,.92f,.7f)},{"SetPearl",("14151f",.35f,.95f,0)},{"SetKelp",("1f302b",0,.3f,0)},
     };
     static Material Paint(string key)
     {
@@ -118,7 +120,7 @@ public static class EquipmentSetBuild
     }
     static IEnumerable<Part> Hands(string set)
     {
-        string shell=set=="sovereign"?"SetBlackSteel":set=="hollowdeep"?"SetIron":"SetHide";
+        string shell=set=="sovereign"?"SetBlackSteel":set=="hollowdeep"?"SetIron":set=="tidewarden"?"SetVerdigris":"SetHide";
         string trim=set=="sovereign"?"SetBrass":set=="hollowdeep"?"SetCrystal":"SetBone";
         for(int s=-1;s<=1;s+=2)
         {
@@ -129,7 +131,7 @@ public static class EquipmentSetBuild
     }
     static IEnumerable<Part> Feet(string set)
     {
-        string shell=set=="sovereign"?"SetBlackSteel":set=="hollowdeep"?"SetLeather":"SetHide";
+        string shell=set=="sovereign"?"SetBlackSteel":set=="hollowdeep"?"SetLeather":set=="tidewarden"?"SetVerdigris":"SetHide";
         string trim=set=="sovereign"?"SetBrass":set=="hollowdeep"?"SetIron":"SetHound";
         for(int s=-1;s<=1;s+=2)
         {
@@ -150,6 +152,10 @@ public static class EquipmentSetBuild
         {("hollowdeep",GearSlot.Chest),("Deepforged Harness","Riveted iron bands over dark leather; blue crystals hum at the breast.",.08f,5,170,160,.05f)},
         {("hollowdeep",GearSlot.Hands),("Deepforged Gloves","Iron-backed gloves with crystal cuffs.",.02f,1.5f,80,120,0)},
         {("hollowdeep",GearSlot.Feet),("Deepforged Boots","Heavy leather boots with iron toes.",.02f,2.5f,80,120,0)},
+        {("tidewarden",GearSlot.Head),("Tidewarden Helm","A helm cast as one scallop, a fin at each ear and rose glass at the brow.",.04f,2.5f,120,150,.02f)},
+        {("tidewarden",GearSlot.Chest),("Tidewarden Cuirass","Fluted sea-green bronze over mail; a black pearl where the flutes meet.",.1f,6.5f,210,190,.04f)},
+        {("tidewarden",GearSlot.Hands),("Tidewarden Gauntlets","Bronze gauntlets with rose glass in the cuffs.",.03f,1.8f,95,140,0)},
+        {("tidewarden",GearSlot.Feet),("Tidewarden Sabatons","Fluted greaves and sabatons, drained at the heel.",.03f,2.8f,95,140,0)},
         {("hollowhunter",GearSlot.Head),("Hunter's Cowl","A hide cowl that hides the face and keeps the hearing.",.02f,.8f,70,90,0)},
         {("hollowhunter",GearSlot.Chest),("Hunter's Harness","Close hide armour, hound-leather straps, bone toggles.",.05f,3,130,110,0)},
         {("hollowhunter",GearSlot.Hands),("Hunter's Grips","Soft hide gloves with bone studs.",.01f,.5f,60,80,0)},
@@ -186,7 +192,10 @@ public static class EquipmentSetBuild
     {
         if(!AssetDatabase.IsValidFolder("Assets/Resources/Loadout/Sets"))AssetDatabase.CreateFolder("Assets/Resources/Loadout","Sets");
         int made=0;
-        foreach(var set in EquipmentSets.All)
+        // -set <id>: that one alone; the others are left as they are.
+        var args=System.Environment.GetCommandLineArgs();int only=System.Array.IndexOf(args,"-set");var sets=EquipmentSets.All.Where(s=>only<0 || s.id==args[only+1]).ToArray();
+        foreach(var key in Paints.Keys)if(!AssetDatabase.LoadAssetAtPath<Material>(Dir+key+".mat"))Paint(key);
+        foreach(var set in sets)
         foreach(var slot in new[]{GearSlot.Head,GearSlot.Chest,GearSlot.Hands,GearSlot.Feet})
         {
             var (name,text,defence,weight,value,durability,arcane)=Stats[(set.id,slot)];
@@ -218,6 +227,7 @@ public static class EquipmentSetBuild
         AssetDatabase.SaveAssets();
         SpecialArmourBuild.Fit();      // the pieces modelled on the body go over these blocks
         Debug.Log("SET built "+made+" pieces");
-        if(made!=12)throw new System.Exception("set pieces missing");
+        if(made!=sets.Length*4)throw new System.Exception("set pieces missing");
+        if(Application.isBatchMode)EditorApplication.Exit(0);
     }
 }

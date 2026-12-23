@@ -1,0 +1,126 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7621d51cd9954e06bfef308d72ec1223, type: 3}
+  m_Name: TidewardenFeet
+  m_EditorClassIdentifier: Assembly-CSharp::ItemDefinition
+  id: dungeon.set.tidewarden.feet
+  displayName: Tidewarden Sabatons
+  description: Fluted greaves and sabatons, drained at the heel.
+  rarity: Rare
+  icon: {fileID: 2800000, guid: 427b0307799c61147b2246349152a803, type: 3}
+  category: 3
+  slot: 7
+  worldPrefab: {fileID: 1594387044584827732, guid: d935a63426b2e1840a940dc3447caec9, type: 3}
+  equippedModel: {fileID: 3424408096609849053, guid: 5b33fcff8a18cae48936475aebc6b654, type: 3}
+  weight: 2.8
+  value: 95
+  stackLimit: 1
+  weapon: 0
+  twoHanded: 0
+  paired: 0
+  ammo: 
+  inflicts: 0
+  inflictChance: 0
+  moveset: {fileID: 0}
+  damage: 0
+  bonusDamage: 0
+  scaled: 0
+  strScale: 0
+  dexScale: 0
+  intScale: 0
+  faithScale: 0
+  speed: 1
+  reach: 1.5
+  defense: 0.03
+  blockBonus: 0
+  durability: 140
+  clash: 1
+  gripOffset: {x: 0, y: 0, z: 0}
+  gripEuler: {x: 0, y: 0, z: 0}
+  gripRoll: 0
+  sweepStart: 0.095
+  sweepEnd: 0.87
+  light: 0
+  thrown: 0
+  teaches: 
+  set: tidewarden
+  arcane: 0
+  divine: 0
+  sound: {fileID: 0}
+  impact: {fileID: 0}
+  stamina: 1
+  posture: 1
+  recovery: 1
+  armorClass: 0
+  effort: 0
+  needStrength: 0
+  needDexterity: 0
+  starterCost: -1
+  outfit: 
+  handRule: 0
+  profilesAuthored: 0
+  oneHand:
+    supported: 1
+    damage: 1
+    strScale: 0
+    dexScale: 0
+    attackSpeed: 1
+    stamina: 1
+    posture: 1
+    guard: 1
+    knockback: 1
+    critical: 1
+    execution: 1
+    charge: 1
+    recovery: 1
+    reach: 1
+    hyperarmor: 0
+    parry: 1
+    movement: 1
+    moveset: {fileID: 0}
+    animation: 
+    conductivity: 0
+    manaCost: 1
+    castSpeed: 1
+    channel: 1
+    healing: 1
+    duration: 1
+    manifestations: []
+  twoHand:
+    supported: 1
+    damage: 1
+    strScale: 0
+    dexScale: 0
+    attackSpeed: 1
+    stamina: 1
+    posture: 1
+    guard: 1
+    knockback: 1
+    critical: 1
+    execution: 1
+    charge: 1
+    recovery: 1
+    reach: 1
+    hyperarmor: 0
+    parry: 1
+    movement: 1
+    moveset: {fileID: 0}
+    animation: 
+    conductivity: 0
+    manaCost: 1
+    castSpeed: 1
+    channel: 1
+    healing: 1
+    duration: 1
+    manifestations: []
+  conduit: 0
+  stow: 0

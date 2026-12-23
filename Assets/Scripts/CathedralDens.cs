@@ -18,7 +18,8 @@ public static class CathedralDens
         {"Island Shrine",new[]{"V2","E1 R1","E1 R2"}},{"Bellfall",new[]{"R2","R2","E1 S1"}},{"Drowned Library",new[]{"R1","R2","S1 R1"}},
         {"Sunken Nave",new[]{"V2","E1 V1","E2 V1"}},{"Choir Stalls",new[]{"P2","P3","P4"}},{"Chapter House",new[]{"R1","P3","E1 S1"}},
         {"Causeway",new[]{"V1","E1","E2"}},{"Glass Maze",new[]{"V1","S1","S1 V1"}},{"Runnels",new[]{"R1","E1 R1","P3 E1"}},
-        {"Moat Hall",new[]{"R2","E1 R1","E1 S1"}},{"Spiral Vault",new[]{"R1","S1","S1 E1"}},{"Tomb Rows",new[]{"R2","S1","S1 R1"}},{"Pillar Cistern",new[]{"V2","E1 V1","E2 V1"}}};
+        {"Moat Hall",new[]{"R2","E1 R1","E1 S1"}},{"Spiral Vault",new[]{"R1","S1","S1 E1"}},{"Tomb Rows",new[]{"R2","S1","S1 R1"}},{"Pillar Cistern",new[]{"V2","E1 V1","E2 V1"}},
+        {"Flooded Crypt",new[]{"R1","P3","E1 P3"}},{"Fallen Belfry",new[]{"V1","P3","S1 P3"}},{"Organ Hall",new[]{"P2","P4","P5"}},{"Rose Chapel",new[]{"V2","S1 V1","S1 E1"}}};
     static Tribe Named(char c)=>c switch{'V'=>Tribe.Votive,'R'=>Tribe.Relicback,'P'=>Tribe.Penitent,'E'=>Tribe.SluiceEel,_=>Tribe.VigilSaint};
     static bool Lone(Tribe t)=>t is Tribe.SluiceEel or Tribe.VigilSaint;
     // The room's keepers, room-local. more: how many beyond the usual the den sends.
@@ -97,7 +98,9 @@ public static class CathedralDens
             var kind=Kind(k.kind);if(!kind)continue;
             var d=taken?HuntSpawner.Place(k.kind,Vector3.zero,world.transform):den;
             d.transform.SetPositionAndRotation(room.TransformPoint(k.at),room.rotation*Quaternion.Euler(0,k.yaw,0));
-            d.monster=kind;d.leader=null;d.count=k.count;d.maximum=Mathf.Max(d.maximum,k.count);d.triggerDistance=den.triggerDistance;
+            // Now and then an old one: the Precentor at the head of a file, the Drowned Elder in a deep basin (CreatureVariants).
+            var r=plan.rooms[i];var pick=CreatureVariants.Pick(kind,r.depth,Mathf.Max(1,r.day),CreatureVariants.Stream(plan.seed,Mathf.Max(1,r.day),i*31+(int)k.kind),false,false,out var leader);
+            d.monster=pick;d.leader=leader;d.count=k.count;d.maximum=Mathf.Max(d.maximum,k.count);d.triggerDistance=den.triggerDistance;
             if(taken)d.name=$"{plan.rooms[i].id} Watch ({kind.title} {Mathf.RoundToInt(k.at.x*2)} {Mathf.RoundToInt(k.at.z*2)})";
             taken=true;
         }

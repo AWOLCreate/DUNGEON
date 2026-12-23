@@ -26,7 +26,7 @@ public static class CathedralCheck
         var own=CathedralRooms.Themes.SelectMany(t=>t).Distinct().ToArray();
         var mines=AssetDatabase.LoadAssetAtPath<DestinationDefinition>("Assets/Resources/World/Hollowdeep.asset").biome.regions.SelectMany(r=>r.themes);
         Ok(own.All(m=>KistaRooms.Of(m)==null) && !own.Intersect(mines).Any(),$"none of the {own.Length} room types is Kista's or Hollowdeep's");
-        bool sound=true,mine=true,entrance=true,boss=true,slabs=true,kept=true,wet=true,once=true;int least=int.MaxValue,most=0,altars=0,snares=0;var used=new System.Collections.Generic.HashSet<string>();
+        bool sound=true,mine=true,entrance=true,boss=true,slabs=true,kept=true,wet=true,once=true;bool open=true,phrases=true;int least=int.MaxValue,most=0,altars=0,snares=0,gates=0,gated=0,high=0,twins=0,pairs=0,berths=0;var used=new System.Collections.Generic.HashSet<string>();
         var beasts=new System.Collections.Generic.Dictionary<Tribe,int>();var traps=new System.Collections.Generic.Dictionary<string,int>();bool alive=biome.generation.opportunity.Any(o=>o>0);
         for(int seed=0;seed<60;seed++)
         {
@@ -35,8 +35,14 @@ public static class CathedralCheck
             least=Mathf.Min(least,plan.rooms.Count);most=Mathf.Max(most,plan.rooms.Count);
             entrance&=plan.rooms[0].module=="Tide Porch";boss&=plan.boss<0?!plan.rooms.Any(r=>r.module=="High Altar"):alive && plan.rooms[plan.boss].module=="High Altar" && plan.rooms.Count(r=>r.module=="High Altar")==1;if(plan.boss>=0)altars++;
             mine&=plan.rooms.All(r=>own.Contains(r.module) && r.theme!="Gallery" && string.IsNullOrEmpty(r.form));
+            var shut=CathedralWays.Of(plan).ToArray();gates+=shut.Length;high+=shut.Count(g=>g.high);if(shut.Length>0)gated++;
+            var left=plan.ways.Where((c,k)=>!shut.Any(g=>g.way==k)).ToArray();var walked=new HashSet<int>{0};for(bool more=true;more;){more=false;foreach(var c in left)if(walked.Contains(c.a)!=walked.Contains(c.b)){walked.Add(c.a);walked.Add(c.b);more=true;}}
+            open&=walked.Count==plan.rooms.Count;
+            foreach(var c in plan.ways){pairs++;if(plan.rooms[c.a].module==plan.rooms[c.b].module)twins++;}
             for(int i=0;i<plan.rooms.Count;i++)
             {
+                if(CathedralWays.Berth(plan,i,out _,out _))berths++;
+                if(plan.rooms[i].module==ChoirBells.Room){var p=ChoirBells.Of(plan,i);phrases&=p.Length==4 && p.Distinct().Count()>=3 && Enumerable.Range(1,3).All(k=>p[k]!=p[k-1]) && p.SequenceEqual(ChoirBells.Of(plan,i));}
                 used.Add(plan.rooms[i].module);var s=CathedralPlan.Shape(plan,i);
                 slabs&=Mathf.Abs(CathedralFloors.Slabs(s).Sum(q=>q.width*q.length)-plan.rooms[i].width*plan.rooms[i].length)<.1f;
                 // Who keeps it, and what waits in it.
@@ -49,7 +55,9 @@ public static class CathedralCheck
         }
         Ok(sound,$"60 expeditions lay out and validate over three days ({least} to {most} rooms)");
         Ok(entrance,"every expedition starts at the Tide Porch");Ok(mine,"every room is one of the cathedral's own types");
-        Ok(used.Count>=16,$"generation uses all sixteen ordinary types ({used.Count})");Ok(slabs,"every floor is laid whole");Ok(once,"the same seed raises the same cathedral");
+        Ok(used.Count>=20,$"generation uses all twenty ordinary types ({used.Count})");Ok(open,$"with every tide gate shut every room can still be walked to ({gates/60f:0.0} gates to an expedition, {gated} of 60 have one, {high} open at the flood and {gates-high} at the ebb)");
+        Ok(gated>=30 && high>0 && gates>high,"most expeditions have a gate, and there are both kinds");Ok(twins<=pairs*.06f,$"rooms of one kind seldom stand side by side ({twins} of {pairs} neighbours)");
+        Ok(berths>=60,$"reliquaries float in {berths/60f:0.0} rooms to an expedition");Ok(phrases,"every belfry's phrase is four strokes on at least three bells, none twice running, and the same each time");Ok(slabs,"every floor is laid whole");Ok(once,"the same seed raises the same cathedral");
         Ok(boss && (alive?altars>=20:altars==0),alive?$"the boss waits in the High Altar and nowhere else ({altars} of 60 expeditions find it)":"no boss site before the cathedral has a boss");
         Ok(kept && wet && CathedralEcology.Kinds.Where(t=>t!=Tribe.Immured).All(beasts.ContainsKey),"every room has somebody in it, and eels only where there is water ("+string.Join(", ",beasts.Select(b=>$"{b.Key} {b.Value/60f:0.0}"))+" to an expedition)");
         Ok(CathedralSnares.Kinds.All(traps.ContainsKey),$"all five traps are laid ({snares/60f:0.0} to an expedition: {string.Join(", ",traps.Select(t=>$"{t.Key} {t.Value}"))})");

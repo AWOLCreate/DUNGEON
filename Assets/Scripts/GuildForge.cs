@@ -47,6 +47,13 @@ public static class GuildForge
         M("deep.chest","Forge a Deepforged Harness","Loadout/Sets/HollowdeepChest",80,"Hollowdeep set: chest, with its catalyst.",("hollowsteel",3),("azure",2),("resonant",1)),
         M("deep.hands","Forge Deepforged Gloves","Loadout/Sets/HollowdeepHands",30,"Hollowdeep set: gloves.",("hollowsteel",1),("azure",1),("copper",1)),
         M("deep.feet","Forge Deepforged Boots","Loadout/Sets/HollowdeepFeet",30,"Hollowdeep set: boots.",("hollowsteel",2),("deepstone",1)),
+        // The Tidewarden's harness, from what the Drowned Cathedral gives up.
+        M("tide.head","Cast a Tidewarden Helm","Loadout/Sets/TidewardenHead",50,"Tidewarden set: helm.",("bronze",1),("roseglass",2)),
+        M("tide.chest","Cast a Tidewarden Cuirass","Loadout/Sets/TidewardenChest",100,"Tidewarden set: chest, with its pearl.",("bronze",3),("roseglass",1),("pearl",1)),
+        M("tide.hands","Cast Tidewarden Gauntlets","Loadout/Sets/TidewardenHands",40,"Tidewarden set: gauntlets.",("bronze",1),("roseglass",1)),
+        M("tide.feet","Cast Tidewarden Sabatons","Loadout/Sets/TidewardenFeet",40,"Tidewarden set: boots.",("bronze",2)),
+        W("knell","Bell-bronze guard","answering",true,40,"Drowned bronze at the hilt: strikes press posture harder after a perfect guard.",("bronze",1),("roseglass",1)),
+        W("tideglass","Rose glass inlay","beacon",false,30,"A drowned window's glass over the heart: it lights when you are badly hurt.",("roseglass",2)),
         // Consumables.
         M("glowstone","Cut a glowstone","Loadout/Glowstone",5,"A crystal lamp that needs no oil.",("azure",1),("copper",1)),
         M("passage","Wake a Passage Stone","Loadout/PassageStone",60,"Ancient alloy tuned with a resonant crystal: a way home.",("resonant",1),("alloy",1),("gold",1)),
@@ -56,7 +63,13 @@ public static class GuildForge
     static Dictionary<string,ItemDefinition> minerals;
     public static ItemDefinition Mineral(string id)
     {
-        minerals??=MineralDefinition.Library.Where(m=>m.item).ToDictionary(m=>m.id,m=>m.item);
+        if(minerals==null)
+        {
+            minerals=MineralDefinition.Library.Where(m=>m.item).ToDictionary(m=>m.id,m=>m.item);
+            // And what the cathedral gives up in their place.
+            foreach(var (key,item) in new[]{("bronze","BellBronze"),("roseglass","RoseGlass"),("pearl","BlackPearl")})
+                if(!minerals.ContainsKey(key) && Resources.Load<ItemDefinition>("World/Cathedral/Creatures/"+item) is ItemDefinition d0)minerals[key]=d0;
+        }
         return minerals.TryGetValue(id,out var d)?d:null;
     }
     public static int Have(Inventory bag,ItemDefinition d)=>!bag || !d?0:bag.items.Where(i=>i.definition==d && !i.equipped).Sum(i=>i.quantity);
@@ -248,7 +261,7 @@ public sealed class ForgePanel : MonoBehaviour
         using var sheet=new GuildSheet.Scale(r.width,r.height,GameSettings.Scale);
         GuildSheet.Header(r,ForgeAnvil.Title,$"{bag.gold} gold");
         GUILayout.BeginArea(new Rect(r.x+18,r.y+50,r.width-36,r.height-62));
-        GUILayout.Label("Hollowdeep minerals are worth more here than at the counter. Work adds to a carried weapon or piece of armour.");
+        GUILayout.Label("Hollowdeep minerals and the cathedral's bronze, glass and pearl are worth more here than at the counter. Work adds to a carried weapon or piece of armour.");
         // The item work is done on.
         var gear=bag.items.Where(i=>GearForge.Takes(i.definition)).ToList();
         GUILayout.BeginHorizontal();
