@@ -29,9 +29,9 @@ def lintel():
     R = T('Chest', c, (.545, .165, .118), seed=402, axes=A, rank=1e6, hard=True, tris=2600, flakes=9, corners=1, name='lintel', rough=.45, warp=.006, bed=None); R.plane(A[0] * .8 - A[2] * .5 - A[1] * .2, c + A[0] * .53, 1.6); R.carve = several(*[carved(p, A[0], A[2], n, w, d, .35, i) for i, (p, n) in enumerate(((f0, -A[1]), (b0, A[1]))) for w, d in ((cut, .024), (let, .012))]); return R
 def arch():
     # What stands of it: the springer and four voussoirs with the key among them, and on the other side one stump.
-    o = V(.03, .21, 2.372); R = []; r0, r1 = .25, .44; r = np.random.default_rng(5)
+    o = V(.03, .21, 2.360); R = []; r0, r1 = .25, .44; r = np.random.default_rng(5)
     for i, (a, w, h, s) in enumerate(((16, 17, 0, 0), (47, 14, .004, .8), (74, 12.5, -.006, -1.2), (99, 12.0, .050, 1.5), (124, 12.5, -.012, -.8), (149, 12, .006, 1.), (171, 9.5, -.004, 0))):
-        t = radians(a + s); d = V(cos(t), 0, sin(t)); x = V(sin(t), 0, -cos(t)); A = np.stack([x, V(0, 1, 0), d]); k = i == 3; m = o + d * ((r0 + r1) / 2 + h / 2) + V(0, r.uniform(-.012, .012), 0); w_ = radians(w); rm = (r0 + r1) / 2; hh = (r1 - r0) / 2 + h / 2
+        t = radians(a + s + 2.2); d = V(cos(t), 0, sin(t)); x = V(sin(t), 0, -cos(t)); A = np.stack([x, V(0, 1, 0), d]); k = i == 3; m = o + d * ((r0 + r1) / 2 + h / 2) + V(0, r.uniform(-.012, .012), 0); w_ = radians(w); rm = (r0 + r1) / 2; hh = (r1 - r0) / 2 + h / 2
         p = [((cos(w_ * .97), 0, -sin(w_ * .97)), rm * sin(w_) * cos(w_) * 1.0 if False else rm * sin(w_) - .003), ((-cos(w_ * .97), 0, -sin(w_ * .97)), rm * sin(w_) - .003), ((0, 1, 0), .135 + .012 * k), ((0, -1, 0), .135 + .02 * k), ((0, 0, 1), hh), ((0, 0, -1), hh)]
         if i in (4, 6): p.append((unit((-.8, .2, .9)), .120))
         q = Rock('Chest', m, (rm * sin(w_) * 1.3, .15, hh), A, 410 + i, 1., planes=p, mat='ashlar', name='arch', tag='arch', rank=7., worn=.010, rough=.5, warp=.005, flakes=6, tris=720 if k else 420, dense=1.1)

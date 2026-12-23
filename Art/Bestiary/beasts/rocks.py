@@ -272,6 +272,55 @@ def crust(at, out, wide, n, seed, l=(.02, .06), w=(.007, .016), up=(0, 0, 0), on
     return ms
 
 
+def tops(ms, feet):
+    # For each of these crystals how far up it every corner is (0 its foot, 1 its end), and a number of its own. feet: (place, direction, length)
+    g, k = [], []
+    for i, (q, (at, d, l)) in enumerate(zip(ms, feet)): g.append((((q[0] - np.asarray(at, np.float32)) @ unit(d).astype(np.float32)) / l).astype(np.float32)); k.append(np.full(len(q[0]), (i * .6180339 + .13) % 1, np.float32))
+    return dict(grown=g, own=k)
+def clump(name, S, mat, bone, dense=1., chamfer=None):
+    # S: rows of (foot, direction, length, width, seed, end) -> one piece, every face flat.
+    ms = [shard(at, d, l, w, sd, e, chamfer) for at, d, l, w, sd, e in S]; return flat_piece(name, ms, mat, bone, dense, tops(ms, [(s[0], s[1], s[2]) for s in S]))
+def lump(at, half, A, n, seed):
+    # The dark body of a growth, that the crystals stand on: many faces, no two alike.
+    r = np.random.default_rng(seed); N = unit(r.normal(size=(n, 3))) if False else np.stack([unit(x) for x in r.normal(size=(n, 3))]); N = np.vstack([N, np.eye(3), -np.eye(3)]); D = 1 / np.sqrt(((N / 1.) ** 2 / 1.).sum(1)) * r.uniform(.82, 1.08, len(N)); h = np.asarray(half, float); M = N / h; L = np.linalg.norm(M, axis=1); v, f, nn = solid((M / L[:, None]) @ np.asarray(A), D / L, at, h.min() * .03); return v, f, nn
+def burst(R, n, push, seed, tip=9., spread=.55, away=(0, 0, 0), seeds=None):
+    # A stone driven apart from within: cut into n by planes between places in it, each part gone outward and tipped. Fit it to its neighbours first.
+    g = np.random.default_rng(seed); P = None
+    for _ in range(60):          # places well apart
+        q = g.uniform(-1, 1, (n, 3)); q /= np.maximum(1, np.linalg.norm(q, axis=1))[:, None] * 1.; m = min((np.linalg.norm(q[i] - q[j]) for i in range(n) for j in range(i)), default=1)
+        if P is None or m > P[0]: P = (m, q)
+    P = R.c + (P[1] * R.half * spread) @ R.A if seeds is None else R.c + (np.asarray(seeds, float) * R.half) @ R.A; out = []; R.parts = P
+    for i in range(n):
+        r = object.__new__(Rock); r.__dict__.update(R.__dict__); N, D, F = [R.N], [R.D], [R.F]
+        for j in range(n):
+            if j != i: m = unit(P[j] - P[i]); N.append(m[None]); D.append([m @ (P[i] + P[j]) / 2 - .002]); F.append([.9])
+        N, D = np.concatenate(N), np.concatenate(D); o = unit(P[i] - R.c + np.asarray(away, float)); s = o * push * g.uniform(.75, 1.25); Q = axis_(np.cross(o, g.normal(size=3)), radians(g.uniform(.4, 1.) * tip)); M = N @ Q.T; r.D = D - N @ P[i] + M @ (P[i] + s); r.N = M; r.F = np.concatenate(F); r.c = P[i] + s; r.A = R.A @ Q.T; r.seed = R.seed + 31 * (i + 1); r.cracks = 0; r.flakes = max(3, R.flakes // 2); r.tris = int(R.tris * 1.7 / n); r.split = None; r.bed = None if R.bed is None else Q @ R.bed; r.V_ = None; r.free = len(r.N); out.append(r)
+    return out
+def seams(R, n, seed):
+    # Places along the breaks of a burst stone, where they come to its surface, and the way out there.
+    g = np.random.default_rng(seed); P = R.parts; out = []
+    for _ in range(n * 30):
+        if len(out) >= n: break
+        i, j = g.choice(len(P), 2, False); m = unit(P[j] - P[i]); c = (P[i] + P[j]) / 2; t = g.normal(size=3); t = unit(t - m * (t @ m)); a = R.N @ t; b = R.D - R.N @ c; k = np.where(a > 1e-6, b / np.maximum(a, 1e-6), 9e9); w = int(k.argmin()); q = c + t * k[w]
+        if (b < 0).any() or np.linalg.norm(q - P, axis=1).min() < np.linalg.norm(q - P[i]) - 1e-4 or w >= R.free: continue
+        out.append((q, unit(R.N[w] + .6 * t), t))
+    return out
+def axis_(d, a):
+    d = unit(d); K = np.array([[0, -d[2], d[1]], [d[2], 0, -d[0]], [-d[1], d[0], 0]]); return np.eye(3) + sin(a) * K + (1 - cos(a)) * K @ K
+def glass(deep, body, tip, light, power=.35, reach=.30, frost=.5, clear=.5, rough=.16, scum=None, band=0.):
+    # Mineral, not a lamp: dark where it is thick, pale where it thins, clouded planes and flaws within, its edges bruised; what light it has is at its foot.
+    deep, body, tip, light = (srgb(x) for x in (deep, body, tip, light)); scum = None if scum is None else srgb(scum)
+    def f(m):
+        P, N = m['P'], m['N']; u = m['grown']; o = m['own']; n, fine = fbm(P * 11, 4, 3), fbm(P * 90, 3, 5); k = np.modf(np.abs(np.sin(np.round(N * 4.1) @ np.array([12.9, 78.2, 37.7], np.float32) + o * 9)) * 437.5)[0]
+        c = mix(deep, body, np.clip(smooth(u + .35 * n, .0, .85) * .8 + (k - .5) * .45 * clear + (o - .5) * .35, 0, 1)); c = mix(c, tip, np.clip(smooth(u + .3 * n + .25 * (o - .5), .55, 1.05) * .75, 0, 1))
+        w = P + .03 * np.stack([fbm(P * 8, 2, i) for i in (21, 22, 23)], 1); fl = np.minimum(np.abs(np.modf(np.abs(w @ np.array([31., 17., 53.], np.float32)) * (1 + .0 * o))[0] - .5), np.abs(np.modf(np.abs(w @ np.array([-23., 47., 11.], np.float32)))[0] - .5)); veil = smooth(fl, .06, .0) * smooth(n, -.05, .25); c = mix(c, tip, veil * .38 * clear); milk = smooth(fbm(P * 5 + o[:, None] * 7, 3, 9), .05, .4) * (.35 + .4 * o); c = mix(c, mix(body, tip, .5), milk * .5)
+        if band: c = c * (1 + band * np.sin(u * 40 + 3 * n))[:, None]
+        e = mats.edge(m, .06, .6) * smooth(n + .4 * fine, -.3, .2); c = mix(c, tip, e * frost); g = smooth(u, .16, -.02) * np.clip(.7 + n, 0, 1); 
+        if scum is not None: c = mix(c, scum, g * .8)
+        li = np.clip(smooth(u, reach, .0) * (.55 + .9 * n), 0, 1) ** 1.5 * (.6 + .8 * k) * power; return dict(col=np.clip(c, .004, .55), rough=np.clip(rough + .25 * veil + .3 * e + .45 * milk * .6 + .5 * g * (scum is not None) + .06 * fine, .07, .9), H=.0007 * n + .0004 * fine + .0009 * np.sin(u * 60 + 5 * n) * smooth(np.abs(np.sin(u * 7 + o * 9)), .5, 1) * .6, glow=light[None] * li[:, None])
+    return f
+
+
 # ---- Iron ----------------------------------------------------------------------------------------------------------------------------------
 def link(c, d, o, L=.05, W=.032, r=.011, n=14, sides=7, worn=.16):
     # A forged link: a flattened oval of round bar, thinner where the next one has worn it; d along the chain, o across it.

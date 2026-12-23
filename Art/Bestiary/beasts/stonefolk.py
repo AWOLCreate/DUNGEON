@@ -22,7 +22,8 @@ def skeleton(places=None, left=None, fists=None):
     for k in ('ClothF', 'ClothB'): B[k] = (V(*q[k]), 'Hip')
     for s in 'RL': B['Board' + s] = (V(*q['Board']) * (1 if s == 'L' else M), 'Hip')
     return B, F
-def flip(R): return [r.mirrored() for r in R]
+def flip(R):
+    R = [r.mirrored() for r in R]; [r.plane((0, 0, -1), (0, 0, .004), .1) for r in R if r.bone[:-1] in ('Foot', 'Toe')]; return R
 def hand(F, q, mat='stone', seed=0, tris=420, bed=None, tall=1., fingers=4):
     # A maul: one block for the back of it, four fingers of two stones each folded under, a thumb laid across. Made for the left and mirrored by the caller.
     f = F[q]; k = f.k; A = f.A; o = []; wide = .100 * 4 / fingers
@@ -81,38 +82,8 @@ def shackle(at, d, bd, r=.028, w=.052, seed=0, bone='ElbowL', open_=(0, -1, 0)):
 
 
 # ---- How they move ---------------------------------------------------------------------------------------------------------------------------
-def steady(R, most=16.):
-    # The way an elbow or a knee points may not leap from one moment to the next: where a limb goes straight or folds right up its plane is not told, and it is led across.
-    # And a body that has turned right round is posed as if it had not, and then turned: a share of half a turn may go either way, and that made the joints flip.
-    was = R.pose
-    def pose(c):
-        e = np.asarray(c.get(R.root, (0, 0, 0)), float); f = float(e[1])
-        if abs(f) < 60: return was(c)
-        c = dict(c); c[R.root] = (e[0], 0, e[2]); C = R.B[R.root][0] + np.asarray(c.get('Body', (0, 0, 0)), float)[:3]; Y = rz(radians(f))
-        for n, l in R.limbs.items():
-            if l.space or l.lock: continue
-            g = R.B[l.c[-1]][0] if l.grip is None else np.asarray(l.grip, float); o = np.asarray(c.get(n, (0, 0, 0)), float)[:3]; t = np.asarray(c.get(n + '.turn', (0, 0, 0)), float)[:3]; c[n] = Y.T @ (g + o - C) + C - g; c[n + '.turn'] = (t[0], t[1] - f, t[2])
-        Rs, Ts = was(c); return {k: (Y @ v if k in R.B and k != 'Rig' else v) for k, v in Rs.items()}, {k: (C + Y @ (v - C) if k != 'Rig' else v) for k, v in Ts.items()}
-    R.pose = pose; old = R.clip; pairs = [l.c[:3] for l in R.limbs.values() if len(l.c) == 3]
-    def clip(name, length, *a, **k):
-        old(name, length, *a, **k); L, Rs, Ts, loop = R.clips[name]; n = len(Rs)
-        if n < 4: return R
-        for A, B, C in pairs:
-            i, j, h = (R.names.index(x) for x in (A, B, C)); p = R.names.index(R.B[A][1]); S, K, E = Ts[:, i], Ts[:, j], Ts[:, h]; ax_ = E - S; ax_ = ax_ / np.maximum(np.linalg.norm(ax_, axis=1, keepdims=True), 1e-9); r = np.zeros((n, 3)); r[0] = unit(np.cross(ax_[0], (0.3, .2, 1)))
-            for f in range(1, n): r[f] = between(ax_[f - 1], ax_[f]) @ r[f - 1]; r[f] = unit(r[f] - ax_[f] * (r[f] @ ax_[f]))
-            o = np.cross(ax_, r); b = K - S; b = b - ax_ * (b * ax_).sum(1, keepdims=True); w = np.linalg.norm(b, axis=1); t = np.unwrap(np.arctan2((b * o).sum(1), (b * r).sum(1))); jump = np.degrees(np.abs(np.diff(t)))
-            if jump.max() < most: continue
-            u = t.copy()
-            for _ in range(60):
-                d = np.diff(u); m = radians(most) * .9; ex = np.clip(np.abs(d) - m, 0, None) * np.sign(d) * .5
-                if np.abs(ex).max() < 1e-3: break
-                u[:-1] += ex; u[1:] -= ex
-            e = gaussian_filter1d(u - t, 1.2, mode='wrap' if loop and abs(u[-1] - u[0] - t[-1] + t[0]) < 1e-6 else 'nearest')
-            for f in range(n):
-                if abs(e[f]) < 1e-4: continue
-                Q = axis(ax_[f], e[f]); Rs[f, i] = Q @ Rs[f, i]; Rs[f, j] = Q @ Rs[f, j]; Ts[f, j] = S[f] + Q @ (K[f] - S[f])
-        return R
-    R.clip = clip; return R
+# How wide and deep the trunk is at each height, the thickness of an arm of stone added: no fist goes through the breast.
+BREAST = [(.95, .44, -.30, .40), (1.20, .45, -.38, .42), (1.45, .46, -.40, .44), (1.70, .52, -.48, .44), (1.95, .55, -.48, .44), (2.15, .50, -.36, .42), (2.32, .36, -.16, .36)]
 STRIKES = dict(
     Crush=dict(socket='KnuckleR1', damage=25, reach=2.05, time=(.746, .16, .65), cooldown=1.2, advance=.2, radius=.32, weight=1.2, stagger=1.2, push=1.6, clash=2.6),
     Backhand=dict(socket='KnuckleL1', damage=25, reach=2.05, time=(.65, .26, .573), cooldown=1.2, advance=.15, radius=.34, weight=1.1, stagger=1.2, push=2.2, clash=2.4),
@@ -122,11 +93,11 @@ STRIKES = dict(
     Gore=dict(socket='HornTip', damage=28, minimum=1.8, reach=3.8, time=(.82, .34, .80), cooldown=6., advance=2.2, radius=.5, weight=.8, stagger=1.6, push=3.6, armor=30, note='lowers the horns and runs, then tosses'),
     Stomp=dict(socket='ToeL', damage=18, reach=1.7, time=(.72, .12, .62), cooldown=4., radius=1.1, weight=.7, stagger=1.4, push=1.2, blockable=False, armor=26, note='answers whoever stays under its arms'),
     Sweep=dict(socket='KnuckleR1', damage=24, reach=1.85, time=(.60, .44, .70), cooldown=3., radius=.36, weight=1.1, stagger=1.2, push=2.4, flank=True, armor=20))
-def rig(B, STRIKES, gd_=None, idle_=None, dead_=None, stoop=2, crouch=.055, floor=.20):
+def rig(B, STRIKES, gd_=None, idle_=None, dead_=None, stoop=2, crouch=.055, floor=.265, trunk=BREAST):
     k = 2.0; m = lambda *a: tuple(V(*a)); add_ = lambda a, b: tuple(np.asarray(a, float) + np.asarray(b, float)); sp = [('ClothF', (0, -.38, .5), 90, 7, 0, .7), ('ClothB', (0, .46, .5), 80, 7, 0, .7), ('BoardL', (.55, 0, .6), 120, 7, 0, .7), ('BoardR', (-.55, 0, .6), 120, 7, 0, .7)]
     gd = {'HandR': m(.06, -.26, .26), 'HandR.turn': (-34, 14, 0), 'HandL': m(-.02, -.36, .32), 'HandL.turn': (-44, -14, 0), 'Hip': (6, -10, 0), 'Chest': (8, -6, 0), 'Neck': (-2, 6, 0), 'Head': (-8, 10, 0)}; idle = {'HandR': m(.0, .02, -.02), 'HandR.turn': (0, 0, 0), 'Chest': (5, 0, 0), 'Head': (-3, 0, 0)}
     gd.update(gd_ or {}); idle.update(idle_ or {}); 
-    b = Biped(B, STRIKES, 2.2, k, crouch, stoop, .9, springs=sp, guard=gd, idle=idle, arms=k, legs=k, heavy=1.7, step=.10, wide=.03, floor=floor, dead={**{'Body': m(.10, -.40, -.46), 'Hip': (76, 4, 6), 'Chest': (6, 6, 4), 'Head': (-24, 34, 8), 'HandR': m(.02, -.36, 1.10), 'HandR.turn': (-80, 0, 0), 'HandL': m(.12, -.10, .95), 'FootL': m(.04, .70, .25), 'FootR': m(-.06, .86, .26), 'HandL.turn': (-80, 0, 0)}, **(dead_ or {})}); steady(b.R); b.C = b.R.clip; b.common()
+    b = Biped(B, STRIKES, 2.2, k, crouch, stoop, .9, springs=sp, guard=gd, idle=idle, arms=k, legs=k, heavy=1.7, step=.10, wide=.03, floor=floor, dead={**{'Body': m(.10, -.40, -.46), 'Hip': (76, 4, 6), 'Chest': (6, 6, 4), 'Head': (-24, 34, 8), 'HandR': m(.02, -.36, 1.10), 'HandR.turn': (-80, 0, 0), 'HandL': m(.12, -.10, .95), 'FootL': m(.04, .70, .25), 'FootR': m(-.06, .86, .26), 'HandL.turn': (-80, 0, 0)}, **(dead_ or {})}, trunk=trunk); b.C = b.R.clip; b.common()
     st = b.st; B0 = V(*st['Body']); at = lambda *a: tuple(B0 + V(*a)); C = b.C
     def go(n, K, **q): C(n, b.T(n)[3], K, **q)
     a, q, e, L = b.T('Crush'); w = a * .66

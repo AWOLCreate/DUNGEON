@@ -97,7 +97,7 @@ def drop(bd, pts, e, d):
 def spark(m):
     # What looks out: hardly a light.
     k = np.clip(-m['N'][:, 1], 0, 1)[:, None] ** 5; return dict(col=np.tile(srgb('0e0906'), (len(m['P']), 1)), rough=.18, glow=srgb('e8702a')[None] * (.012 + .20 * k))
-def quartz(m): P = m['P']; n = fbm(P * 60, 4, 2); return dict(col=mix(srgb('8b8168'), srgb('453a2a'), np.clip(.35 + n * .9 + mats.grime(m, .6), 0, 1)), rough=np.clip(.42 + .2 * n, .25, .8), H=.0004 * n)
+def quartz(m): P = m['P']; n = fbm(P * 60, 4, 2); return dict(col=mix(srgb('8b8168'), srgb('453a2a'), np.clip(.35 + n * .9 + mats.grime(m, .6), 0, 1)), rough=np.clip(.66 + .2 * n, .5, .9), H=.0004 * n)
 def linen(m):
     P = m['P']; w = fbm(P * (420, 420, 60), 2, 8) + fbm(P * (60, 60, 420), 2, 9); n, b = fbm(P * 30, 4, 2), fbm(P * 6, 3, 1); wet = smooth(P[:, 2] + .08 * b, .75, .45); c = mix(srgb('594f3f'), srgb('2c241b'), np.clip(.4 + .8 * b + .3 * n, 0, 1)); c = mix(c, srgb('1d1711'), np.clip(wet * .75 + mats.grime(m, .5), 0, .9)); return dict(col=c * (1 + .10 * w)[:, None], rough=.92 - .15 * wet, H=.0003 * w + .0008 * n)
 MAT = dict(face=stone('66655f', '35352f', 'a5a398', '6f7470', '6c6455', bed=.05, lichen=.2, runs=.3, damp=0.), stone=stone('4b4f52', '25282b', '8d8f8c', '5d666c', '56504a', bed=.10, lichen=.55, runs=.45), grave=stone('6f6a5e', '413d36', '9a9384', '938b78', '6d6a62', lichen=.8, runs=.3, damp=.4, tone=.05, pocks=.6), core=packed(), horn=hornskin(), tusk=hornskin('2c241a', '6b5c44', '94845f'), quartz=quartz, leather=mats.leather('32261c', '110c08', '6d5640', 2.4), iron=iron(much=.7), wood=mats.wood('40342a', '16110c', (0, 0, 1), '77684f', 2.2), shroud=linen, ember=spark)

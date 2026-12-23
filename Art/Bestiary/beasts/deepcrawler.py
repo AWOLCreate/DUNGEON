@@ -1,117 +1,208 @@
-# The Deepcrawler: a cave centipede three metres long that has hung from one ceiling for so many years that the ceiling has grown onto it. Seven
-# plates crusted in dripstone, so that overhead it is only more roof; ten spiked legs, four teal eyes, and a pair of hooks under the head to carry things off with.
-import sys, os
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'forge'))
-from parts import *
-import mats
-from walker import *
+# The Deepcrawler: a centipede of the cracks, nearly three metres of it. Twelve segments, each a hard plate above, a soft one below and one pair of legs;
+# every plate lies over the next with pale skin between, so that it can fold round a corner no wider than its head. The head is a flat shield, and
+# under it, from hinges at its sides, swing the two poison claws that its first legs became. It has lived so long pressed against the roof that
+# slate has grown into its back: the shell has closed over the edges of the slabs. It is all but blind. Pits on its brow feel for warmth.
+from arachnid import *
 NAME = 'Deepcrawler'; B = {}
 def bone(k, at, up=None): B[k] = (V(*at), up)
 J = lambda k: B[k][0]
-M = lambda sg: V(sg, 1, 1)
-HIP = [V(.17, -.93, .40), V(.19, -.53, .40), V(.20, -.09, .40), V(.19, .36, .40), V(.16, .80, .40)]
-KNEE = [V(.55, -1.13, .72), V(.60, -.62, .74), V(.61, -.07, .74), V(.58, .50, .73), V(.52, 1.02, .71)]
-TIP = [V(.84, -1.47, 0), V(.96, -.76, 0), V(1.00, -.04, 0), V(.95, .68, 0), V(.82, 1.36, 0)]
-def tars(i): a, b = KNEE[i], TIP[i]; o = unit((b - a) * (1, 1, 0)); return lerp(a, b, .52) + o * .06 + V(0, 0, .05)
-bone('Rig', (0, 0, 0)); bone('Croup', (0, .12, .42), 'Rig'); bone('Spine', (0, -.32, .42), 'Croup'); bone('Withers', (0, -.78, .42), 'Spine'); bone('Skull', (0, -1.12, .42), 'Withers'); bone('MawTip', (0, -1.59, .34), 'Skull'); bone('Tail', (0, .20, .42), 'Croup'); bone('Tail2', (0, .58, .42), 'Tail'); bone('Tail3', (0, 1.00, .42), 'Tail2'); bone('TailTip', (0, 1.40, .40), 'Tail3')
-OWN = ('Withers', 'Spine', 'Croup', 'Tail', 'Tail2')
-FEEL = [V(.042, -1.385, .495), V(.27, -1.68, .68), V(.46, -1.86, .80), V(.66, -1.95, .80), V(.86, -1.97, .70)]; HOOK = [V(.075, 1.32, .40), V(.24, 1.56, .47), V(.31, 1.86, .33), V(.26, 2.08, .10)]
-for q, sg in (('L', 1), ('R', -1)):
-    bone('Jaw' + q, V(.120, -1.20, .355) * M(sg), 'Skull'); [bone(f'Feel{i}{q}', FEEL[i] * M(sg), 'Skull' if i == 0 else f'Feel{i - 1}{q}') for i in range(4)]; [bone(f'Hook{i}{q}', HOOK[i] * M(sg), 'Tail3' if i == 0 else f'Hook{i - 1}{q}') for i in range(3)]
-    for i in range(5): bone(f'Leg{i}{q}', HIP[i] * M(sg), OWN[i]); bone(f'Shin{i}{q}', KNEE[i] * M(sg), f'Leg{i}{q}'); bone(f'Tars{i}{q}', tars(i) * M(sg), f'Shin{i}{q}'); bone(f'Foot{i}{q}', TIP[i] * M(sg), f'Tars{i}{q}')
-SEG = [('Withers', -1.105, -.735, .250, .135), ('Spine', -.790, -.315, .290, .152), ('Croup', -.365, .155, .312, .165), ('Tail', .100, .590, .300, .158), ('Tail2', .535, 1.010, .258, .138), ('Tail3', .950, 1.345, .195, .106)]   # bone, from, to, half width, half height
-def half(y): return np.interp(y, [-1.3, -.9, -.5, -.1, .35, .8, 1.15, 1.42], [.14, .185, .21, .22, .215, .185, .145, .085])
-def flesh():
-    # Under the plates: soft, pale, ringed, a bulge to every pair of legs.
-    s = Sculpt(.02)
-    for b, y0, y1, w, h in SEG:
-        c = (y0 + y1) / 2; L = (y1 - y0) / 2; s.limb(b, [(0, y0 + .01, .415, half(y0) * .86, .092), (0, c - L * .3, .410, half(c) * 1.02, .118), (0, c + L * .3, .410, half(c) * 1.02, .118), (0, y1 - .01, .415, half(y1) * .86, .092)], .02, n=9)
-        for x in (.45, .0): s.ball(b, (half(c) * x, c, .315), (.085, L * .74, .030), .02, sym=x > 0)
-        for t in (-.55, .0, .55): s.line([(half(c) * 1.05, c + L * t, .47), (half(c) * 1.1, c + L * t + .015, .40), (half(c) * .6, c + L * t, .29)], .010, .006)
-        s.line([(half(y1), y1, .5), (half(y1) * 1.1, y1, .40), (half(y1) * .5, y1, .30), (0, y1, .29)], .013, .014)
-    for i in range(5):
-        h, o = HIP[i], unit((KNEE[i] - HIP[i]) * (1, 1, 0)); s.limb(OWN[i], [(*(h - o * .06), .075, .070), (*(h + o * .015), .070, .062)], .03, sym=True); s.limb(f'Leg{i}L', [(*(h + o * .005), .056), (*(h + o * .045 + V(0, 0, .01)), .054), (*(h + o * .085 + V(0, 0, .03)), .044)], .012, sym=True)
-    return s
-def limbs_():
-    s = Sculpt(.01)
-    for i in range(5):
-        h, k, t, f = HIP[i], KNEE[i], tars(i), TIP[i]; o = unit((k - h) * (1, 1, 0)); u = V(0, 0, 1); a = h + o * .10 + u * .045; w = (1.12, 1., 1., 1., 1.04)[i]; b = f'Leg{i}L'; side = np.cross(o, u)
-        s.limb(b, [(*(h + o * .055 + u * .02), .036 * w), (*a, .048 * w, .052 * w), (*(lerp(a, k, .40) + u * .018), .056 * w, .066 * w), (*(lerp(a, k, .80) + u * .012), .043 * w, .050 * w), (*(k - unit(k - a) * .035), .030 * w)], .010, sym=True, n=15, wide=side); s.muscle(b, lerp(a, k, .10) - u * .035, lerp(a, k, .92) - u * .02, .030 * w, .034 * w, k=.014, wide=side)
-        d = unit(t - k); c_ = unit(k - a); q_ = unit(c_ - d); s.limb(b, [(*(k - c_ * .075), .034 * w, .040 * w), (*(k - c_ * .035 + q_ * .008), .0345 * w, .0405 * w), (*(k + q_ * .013), .0325 * w, .038 * w), (*(k + d * .045 + q_ * .008), .0315 * w, .037 * w), (*(k + d * .080), .029 * w, .033 * w)], .012, sym=True, n=15, wide=side); [s.line([k - c_ * .06 + side * g * .05 * w + q_ * .012, k + side * g * .05 * w - q_ * .012, k + d * .055 + side * g * .05 * w + q_ * .010], .007, .006) for g in (1, -1)]; s.line([k - c_ * .058 + side * x * .05 * w + q_ * (.05 - .03 * abs(x)) for x in (-1, -.5, 0, .5, 1)], .006, .005); s.limb(f'Shin{i}L', [(*(k + d * .040), .028 * w), (*(k + d * .10), .043 * w, .047 * w), (*lerp(k, t, .55), .037 * w, .041 * w), (*(t - d * .022), .026 * w)], .006, sym=True, n=13, wide=side)
-        e = unit(f - t); s.ball(f'Tars{i}L', t, .0265 * w, .010, sym=True); s.limb(f'Tars{i}L', [(*(t + e * .010), .025 * w), (*(t + e * .055), .031 * w), (*lerp(t, f, .48), .0225 * w), (*lerp(t, f, .54), .0188 * w), (*lerp(t, f, .60), .0198 * w), (*lerp(t, f, .78), .0150 * w), (*(f + (0, 0, .055)), .0095 * w)], .005, sym=True, n=20)
-        for z_ in (-.6, .6): s.line([lerp(a, k, x) + u * (.062 - .02 * abs(x - .4)) + side * .040 * z_ for x in (.05, .35, .65, .92)], .011, .007); s.line([lerp(k, t, x) + o * .045 + side * .026 * z_ for x in (.12, .4, .7, .95)], .008, .005)
-        s.line([lerp(a, k, x) + side * .06 for x in (.05, .5, .95)], .012, .006); s.line([lerp(a, k, x) - side * .06 for x in (.05, .5, .95)], .012, .006)
-        for x in (.24, .52, .78): p = lerp(a, k, x); s.line([p + side * .06 - u * .03, p + side * .045 + u * .05, p + u * .075, p - side * .045 + u * .05, p - side * .06 - u * .03], .007, .0055)
-        for j in (.22, .5, .78): p = lerp(k, t, j); s.line([p + side * .05 + u * .02, p + o * .06 + u * .05, p - side * .05 + u * .02], .006, .004)
-    # The hindmost pair never touch the ground: thick, spined, meeting like tongs.
-    for i in range(3): a, b = HOOK[i], HOOK[i + 1]; d = unit(b - a); r = (.052, .043, .030)[i]; s.limb(f'Hook{i}L', [(*(a + d * .012), r * .80), (*lerp(a, b, .18), r * 1.05), (*lerp(a, b, .55), r), (*(b - d * .020), r * (.66 if i < 2 else .22))], .006, sym=True, n=11); s.ball(f'Hook{i}L', a, r * .74, .008, sym=True)
-    return s
-def head():
-    s = Sculpt(.02); s.ball('Skull', (0, -1.215, .432), (.200, .205, .088), .03); s.limb('Skull', [(0, -1.09, .43, .150, .085), (0, -1.24, .44, .185, .082), (0, -1.375, .430, .120, .060)], .03, wide=(1, 0, 0), n=7); s.ball('Skull', (.110, -1.22, .485), (.090, .130, .045), .03, sym=True)
-    s.line([(0, -1.10, .54), (0, -1.24, .54), (0, -1.38, .50)], .013, .012, sym=False); s.line([(.03, -1.14, .53), (.10, -1.17, .54), (.18, -1.20, .49)], .010, .007); s.line([(.015, -1.30, .52), (.055, -1.345, .51), (.07, -1.40, .47)], .010, .008)
-    for x, y, z, r in EYES: s.limb('Skull', [(*(V(x, y, z) + V(-r * .9, -r * .5, r * .9)), r * .34), (*(V(x, y, z) + V(r * .1, -r * .1, r * 1.25)), r * .44), (*(V(x, y, z) + V(r * .9, r * .4, r * .8)), r * .36)], .008, sym=True); s.ball(None, (x, y, z), r * 1.04, .005, op=1, sym=True)
-    s.ball('Skull', (.040, -1.385, .488), (.030, .026, .026), .012, sym=True); s.limb('Skull', [(.15, -1.13, .375, .070, .050), (.10, -1.24, .350, .075, .040), (0, -1.33, .345, .070, .034)], .025, sym=True)
-    # Under it: two small jaws that work sideways, feelers to steady the meat, and the hooks' great shoulders.
-    s.limb('Skull', [(.085, -1.325, .355, .036, .030), (.058, -1.400, .345, .030, .025), (.012, -1.440, .340, .014, .012)], .008, sym=True, n=9); s.limb('Skull', [(.055, -1.34, .322, .020), (.075, -1.43, .300, .019), (.040, -1.505, .285, .015), (.022, -1.53, .272, .009)], .006, sym=True, n=11); s.ball(None, (0, -1.43, .33), (.016, .05, .05), .01, op=1)
-    a, b, c = V(.130, -1.17, .345), V(.225, -1.315, .335), V(.215, -1.43, .335); s.limb('JawL', [(*a, .072, .060), (*lerp(a, b, .55), .088, .066), (*b, .072, .054), (*c, .046, .038)], .012, sym=True, n=13); s.line([lerp(a, b, .3) + V(.02, .0, .07), lerp(a, b, .8) + V(.05, -.02, .055)], .012, .006); s.line([b + V(-.07, .02, .02), b + V(0, -.02, .062), b + V(.07, .0, .02)], .010, .009); s.ball('JawL', (.080, -1.300, .325), (.040, .045, .030), .015, sym=True); return s
-EYES = ((.100, -1.366, .476, .0365), (.176, -1.278, .478, .0285))
-def back(i, bd, fine):
-    # One plate: horn below, dripstone on top. Its rear lip lies over the next; its sides run out in spurs; stubs of stone hang off it where the water ran.
-    b, y0, y1, w, h = SEG[i]; c = (y0 + y1) / 2; L = (y1 - y0) / 2; s = Sculpt(.02).limb(b, [(0, y0 + .02, .430, w * .84, h * .86), (0, c, .435, w * 1.0, h), (0, y1 - .01, .440, w * .97, h * 1.02)], .02, n=9); s.limb(b, [(w * .86, y0 + .05, .470, .060, .020), (w * 1.02, c - .02, .478, .092, .020), (w * 1.06, y1 - .02, .496, .090, .017)], .05, sym=True, n=7); [s.limb(b, [(w * .92, c + L * t - .02, .474, .060, .026), (w * (1.24 if t < .6 else 1.12), c + L * t + .02, .472, .030, .018)], .022, sym=True, n=2, wide=(0, 1, 0)) for t in (-.42, .17, .70)]; s.limb(b, [(0, y0 + .05, .44 + h * .80, .05, .05), (0, c, .44 + h * .96, .06, .055), (0, y1, .44 + h * 1.12, .05, .045)], .05, n=7)
-    rg = Sculpt(.02).box(b, (0, c, .62), (w * 1.38, L, .185), .035); rg.under((0, y1 - .10, .5), (0, .92, -.38), .02, 2); rg.under((w * 1.2, y0 + .06, .5), (.62, -.78, 0), .03, 2, sym=True)
-    for t, z in ((-.45, .0), (.05, -.012), (.62, -.02)): y = c + L * t; rg.ball(None, (w * 1.36, y + .080, .48), (.075, .045, .10), .02, op=1, sym=True)
-    r = np.random.default_rng(i + 3)
-    def crust(P, d, e):
-        # Worn smooth where it slides under the next and over most of its breadth; stone heaped along the middle; a raised, chipped rim all the way round.
-        y = (P[:, 1] - y0) / (y1 - y0); x = np.abs(P[:, 0]) / w; q = cells(P * 13 + fbm(P * 9, 2, i)[:, None] * .5, i + 4)[0]; lump = smooth(q, .62, .10); mid = smooth(x, .46, .12) * smooth(y, .12, .35); rim_ = smooth(np.abs(e + .021), .015, .005); out_ = smooth(x, .75, 1.05); return .012 * smooth(y, .62, 1.0) + .022 * mid * lump * smooth(fbm(P * 5.5, 3, i + 9), -.35, .10) + .012 * smooth(x, .17, .05) + .0075 * rim_ * (.75 + .6 * fbm(P * 14, 2, i + 2)) + (.0016 + .0045 * mid + .0035 * out_) * fbm(P * 26, 4, i) + .012 * smooth(abs(x - .55 - .06 * np.sin(y * 5)), .11, .02) * smooth(y, .05, .4) - .0045 * smooth(abs(np.modf(y * 5 + 2)[0] - .5), .12, .0) * smooth(x, .5, .7)
-    g = plate(s, rg, -.004, .016, fine, .006, .016, crust); out = [Piece.of(f'plate{i}', g, MAT['crust'], 2500, b, dense=1.1)]; top = Sculpt(.02); top.P, top.G, top.B = list(s.P), list(s.G), list(s.B); n = (4, 6, 7, 7, 5, 3)[i]; st = []
-    for j in range(n):
-        x = (0 if j == 0 else r.uniform(-.62, .62) * w); y = c + L * (.30 if j == 0 else r.uniform(-.55, .70)); p, m = top.on([(x, y, .75)], 9); l = (.205 if j == 0 else r.uniform(.06, .150)) * (.70, 1., 1.20, 1.1, .85, .6)[i]; R = .026 + l * .155; d = unit(m[0] + V(0, .42, 0) + V(*r.normal(0, .12, 3))); u = np.linspace(0, 1, 9); st.append(swept([(*(p[0] - m[0] * .012 + d * l * a + V(0, .10 * l * a * a, 0)), R * (1 - a) ** .85 * (1 + .10 * sin(a * 23 + j)) + .0035) for a in u], 8, (1, 0, 0)))
-    out.append(Piece('stub', *joined(*st), MAT['drip'], b))
-    for sg in (1, -1):
-        for t, l in ((-.42, .075), (.17, .10), (.70, .125)):
-            y = c + L * t; p = V(sg * w * (1.04 if t < .6 else .98), y - .02, .478); d = unit(V(sg * 1, .55 + .5 * (t > .6), -.10)); p = p - d * (.022 if t < .6 else .050); L_ = l + w * .20 + .02; out.append(Piece('spur', *swept([(*(p + d * L_ * a + V(0, .22 * L_ * a * a, -.05 * L_ * a * a)), .034 * (1 - a) ** .8 * (1 + .06 * sin(a * 30)) + .0006, .019 * (1 - a) ** .8 + .0005) for a in np.linspace(0, 1, 9)], 8, unit(np.cross(d, (0, 0, 1)))), MAT['horn'], b))
-    return out
-def fittings():
+# ---- segments: long and short by turns, like the living animal's; one bone each --------------------------------------------------------------
+N = 12; _l = np.array([1.10 if k % 2 == 0 else .90 for k in range(N)]); _l = _l / _l.sum() * 2.44; EDGE = -1.10 + np.concatenate([[0], np.cumsum(_l)]); MIDDLE = (EDGE[1:] + EDGE[:-1]) / 2
+W = [.190, .226, .250, .264, .272, .276, .274, .266, .254, .236, .212, .180]; Hh = [.092, .104, .112, .118, .122, .124, .122, .117, .110, .101, .090, .077]
+OWN = ['WithersC', 'WithersB', 'Withers', 'SpineB', 'Spine', 'Croup', 'Tail', 'TailB', 'Tail2', 'Tail2B', 'Tail3', 'Tail3B']
+SHARED = dict(Withers=('Withers', 'WithersB', 'WithersC'), Spine=('Spine', 'SpineB'), Tail=('Tail', 'TailB'), Tail2=('Tail2', 'Tail2B'), Tail3=('Tail3', 'Tail3B'))      # one control of old, bent over several joints
+wide = lambda y: np.interp(y, MIDDLE, W); tall = lambda y: np.interp(y, MIDDLE, Hh); ZC = .425
+bone('Rig', (0, 0, 0)); bone('Croup', (0, EDGE[6] - .005, ZC), 'Rig')
+for k, up in ((4, 'Croup'), (3, 'Spine'), (2, 'SpineB'), (1, 'Withers'), (0, 'WithersB')): bone(OWN[k], (0, EDGE[k + 1], ZC), up)
+bone('Skull', (0, -1.085, .430), 'WithersC'); bone('MawTip', (0, -1.60, .345), 'Skull')
+for k in range(6, 12): bone(OWN[k], (0, EDGE[k], ZC), OWN[k - 1])
+bone('TailTip', (0, 1.42, .40), 'Tail3B')
+# ---- legs: number of old (0..4), then those between and behind; k is which segment -----------------------------------------------------------
+SEGOF = [0, 2, 4, 6, 8, 1, 3, 5, 7, 9, 10]; NL = len(SEGOF)
+def _legs():
     out = []
-    for q, sg in (('L', 1), ('R', -1)):
-        m = M(sg); P = lambda pts: [(*(V(*p[:3]) * m), *p[3:]) for p in pts]
-        out.append(Piece('hook', *swept(P([(.216, -1.405, .335, .040, .036), (.222, -1.470, .334, .040, .036), (.205, -1.545, .332, .033, .030), (.160, -1.610, .330, .024, .022), (.098, -1.645, .328, .014, .013), (.040, -1.648, .326, .0015, .0015)]), 12, (0, 0, 1), 20), MAT['fang'], 'Jaw' + q, dense=1.4))
-        for a, l in (((.190, -1.465, .334), .040), ((.176, -1.525, .333), .032)): out.append(Piece('barb', *fang(V(*a) * m, V(-1, -.35, 0) * m, l, .011, sides=6), MAT['fang'], 'Jaw' + q))
-        for a, d, l in (((.022, -1.432, .342), (-.5, -1, -.1), .040), ((.040, -1.425, .338), (-.4, -1, -.3), .030)): out.append(Piece('tooth', *fang(V(*a) * m, V(*d) * m, l, .0095, sides=6), MAT['fang'], 'Skull'))
-        for x, y, z, r in EYES: out.append(Piece('eye', *orb(V(x, y, z) * m, unit(V(x * 3.2, -.42, .22) * m), r, 16, 10), MAT['eye'], 'Skull', dense=1.6))
-        # Feelers: beads on a string, each a little thinner than the last.
-        c = curve([V(*p) for p in FEEL], 39); c = np.asarray(c); o = [[] for _ in range(4)]; n = len(c) - 1; js = [0] + [int(np.argmin(np.linalg.norm(c - FEEL[j], axis=1))) for j in (1, 2, 3)]
-        for i in range(n): a, b = c[i], c[i + 1]; r = .0185 * (1 - i / n) ** .8 + .0032; k = int(np.searchsorted(js, i, 'right')) - 1; o[min(3, k)].append(swept([(*(lerp(a, b, -.12) * m), r * .80), (*(lerp(a, b, .12) * m), r * .88), (*(lerp(a, b, .80) * m), r * 1.02), (*(lerp(a, b, 1.0) * m), r * .82)], 7))
-        for k in range(4): out.append(Piece('feeler', *joined(*o[k]), MAT['leg'], f'Feel{k}{q}'))
-        for i in range(5):
-            h, k, t, f = HIP[i], KNEE[i], tars(i), TIP[i]; e = unit(f - t); u = V(0, 0, 1); O = unit((k - h) * (1, 1, 0)); out.append(Piece('claw', *swept([(*((f + (0, 0, .070) - e * .01) * m), .0125), (*((f + V(0, 0, .040) + e * .004) * m), .0118), (*((f + V(0, 0, .0) + O * .004) * m), .0012)], 8, n=7), MAT['fang'], f'Foot{i}{q}'))
-            for a, l, b in ((lerp(h, k, .55) + u * .078, .050, 'Leg'), (lerp(h, k, .80) + u * .066, .062, 'Leg'), (k + u * .036 + O * .012, .075, 'Leg'), (lerp(k, t, .42) + O * .040, .042, 'Shin'), (lerp(k, t, .78) + O * .032, .038, 'Shin')): out.append(Piece('spine', *fang(a * m, unit(O * .9 + u * .9 + V(0, .15, 0)) * m, l, .0105, (0, 0, .1), 6), MAT['horn'], f'{b}{i}{q}'))
-        for i in range(3):
-            a, b = HOOK[i], HOOK[i + 1]; r = (.052, .043, .030)[i]; d = unit(b - a); inn = unit(np.cross(d, (0, 0, 1))) * -1; inn = inn if inn[0] < 0 else -inn
-            for j, x in enumerate((.35, .62, .88) if i < 2 else (.3, .55)): out.append(Piece('spine', *fang((lerp(a, b, x) + inn * r * .8) * m, unit(inn + d * .5) * m, .046 - .008 * i, .0100, sides=6), MAT['horn'], f'Hook{i}{q}')); out.append(Piece('spine', *fang((lerp(a, b, x) + V(0, 0, r * .8)) * m, unit(V(0, 0, 1) + d * .7) * m, .040 - .007 * i, .0095, sides=6), MAT['horn'], f'Hook{i}{q}'))
-        d = unit(HOOK[3] - HOOK[2]); out.append(Piece('claw', *swept([(*((HOOK[3] - d * .05) * m), .016), (*((HOOK[3] + d * .02) * m), .015), (*((HOOK[3] + d * .075 + V(-.03, 0, .0)) * m), .0012)], 8, n=8), MAT['fang'], f'Hook2{q}'))
+    for i, k in enumerate(SEGOF):
+        u = k / 10; th = radians(np.interp(k, [0, 1, 4, 7, 10], [44, 30, 6, -20, -52])); R = np.interp(k, [0, 2, 5, 8, 10], [.70, .73, .77, .81, .89]); o = V(cos(th), -sin(th), 0); y = MIDDLE[k] + .012; h = V(W[k] * .985, y, .368); hi = np.interp(k, [0, 3, 6, 10], [.625, .655, .665, .610]) + .012 * (k % 2)
+        K_ = h + o * R * .42; K_[2] = hi; f = h + o * R; f[2] = 0; f[1] += .02 * (k % 2); t = h + o * R * .80; t[2] = .285; out.append((h, K_, t, f, o))
     return out
-def headplate(fine):
-    h = head(); rg = Sculpt(.02).ball('Skull', (0, -1.205, .53), (.205, .185, .12), .02); [rg.ball(None, (x, y - .02, z - .005), r * 1.75, .010, op=1, sym=True) for x, y, z, r in EYES]; rg.ball(None, (.045, -1.42, .50), .045, .01, op=1, sym=True); g = plate(h, rg, .0, .012, fine, .005, .014, lambda P, d, e: .012 * smooth(cells(P * 17, 3)[0], .6, .1) * smooth(P[:, 1], -1.33, -1.18) + .006 * fbm(P * 28, 4, 2)); return [Piece.of('brow', g, MAT['crust'], 1700, 'Skull', dense=1.3)]
-def build(size=2048, fine=.0062, layout=True):
-    bd, lg, hd = flesh(), limbs_(), head(); ps = [Piece.of('flesh', bd.field(fine * 1.15), MAT['flesh'], 5200, bd), Piece.of('legs', lg.field(fine * .72), MAT['leg'], 12500, lg, least=.0005), Piece.of('head', hd.field(fine * .72), MAT['leg'], 5200, hd, dense=1.3)]
-    for i in range(6): ps += back(i, bd, fine)
-    for i in range(5):       # stone has begun on the thighs too
-        h, k = HIP[i], KNEE[i]; o = unit((k - h) * (1, 1, 0)); u = V(0, 0, 1); d = unit(k - h); a = lerp(h, k, .55); rg = Sculpt(.02).box(f'Leg{i}L', a + u * .085, (.055, .115 + .01 * (i % 3), .055), .03, axes=(unit(np.cross(d, u)), d, unit(np.cross(np.cross(d, u), d)))); p = Piece.of('thigh', plate(lg, rg, -.003, .008, fine * .85, .003, .012, lambda P, dd, e, i=i: .016 * smooth(cells(P * 21, i + 7)[0], .6, .12) + .007 * fbm(P * 30, 3, i)), MAT['crust'], 420, f'Leg{i}L', dense=1.1); ps += [p, p.mirrored()]
-    ps += headplate(fine * .8) + fittings(); return Beast(NAME, B, hollow(ps), size, bd, .016, 5) if layout else ps
-_pts = np.array([p for i in range(5) for p in (KNEE[i], tars(i), lerp(tars(i), TIP[i], .54), HIP[i] + V(.05, 0, .01))] + [HOOK[1], HOOK[2]])
-def legm(m):
-    # Horn the colour of dried blood, gone pale and raw where it bends.
-    P = m['P']; q = np.abs(P * (1, 0, 0)) + P * (0, 1, 1); D = cKDTree(_pts).query(q)[0]; n, big, g = fbm(P * 38, 4, 2), fbm(P * 7, 3, 1), fbm(P * 150, 3, 4); c = mix(srgb('3f1f18'), srgb('1b0f10'), np.clip(.45 + big * .8 + n * .4, 0, 1)); band = smooth(D + n * .012, .062, .022); low = smooth(P[:, 2], .34, .05) * (np.abs(P[:, 0]) > .5); c = mix(c, srgb('9c5a34'), np.clip(low * .55 + band * .35 + n * .2 * low, 0, .8)); c = mix(c, srgb('c9a077'), np.clip(band * smooth(-m['cv'], .0, .4) * .8 + mats.edge(m, .1, .7) * .30, 0, .75)); c = mix(c, srgb('0d0808'), np.clip(mats.pit(m) * .6 + mats.grime(m, .5), 0, .9)); sp = smooth(cells(P * 85, 6)[0], .24, .10); return dict(col=c, rough=np.clip(.52 + .20 * n + .12 * band + .10 * g, .3, .92), H=.0006 * n + .0003 * g - .0005 * sp)
-def crustm(m):
-    # Dripstone: buff and grey, terraced by the water, a teal vein of whatever it eats out of the rock showing in the cracks.
-    P = m['P']; big, n, g = fbm(P * 4.5, 4, 1), fbm(P * 20, 5, 2), fbm(P * 95, 4, 3); a, b = cells(P * 11 + n[:, None] * .35, 5); v = smooth(b - a, .060, .0) * smooth(big, -.30, .15); ter = np.sin((P[:, 2] * 1.0 + .012 * n) * 210); c = mix(srgb('6a6254'), srgb('34322e'), np.clip(.42 + big * .9 + n * .5, 0, 1)); c = mix(c, srgb('a89c80'), np.clip(mats.edge(m, .08, .65) * .60 + smooth(g, .22, .5) * .2, 0, .85)); c = mix(c, srgb('543c29'), np.clip(smooth(fbm(P * (9, 9, 4), 3, 8), .10, .40) * .55, 0, .6)); c = c * (1 + .07 * ter)[:, None]; c = mix(c, srgb('1d1c19'), np.clip(mats.pit(m) * .7 + v * .7 + mats.grime(m, .55), 0, .93)); wet = smooth(fbm(P * 6, 3, 12), .05, .35); vein = v * smooth(fbm(P * 8, 3, 14), .02, .28); return dict(col=mix(c, srgb('1c6a63'), vein * .7), rough=np.clip(.86 - .42 * wet + .07 * g, .22, .97), H=.0011 * n + .0006 * g + .0003 * ter - .0034 * v, glow=srgb('28c8b0') * (vein * .22)[:, None])
-def dripm(m): o = crustm(m); P = m['P']; up = smooth(m['cv'], .0, .5); o['col'] = mix(o['col'], srgb('b5aa90'), .28 + .3 * smooth(P[:, 2], .56, .80)); o['rough'] = np.clip(o['rough'] - .22, .16, .9); o['glow'] = o['glow'] * .5; return o
-def eyem(m):
-    # A dark bead with a light a long way down in it.
-    P = m['P']; q = np.abs(P * (1, 0, 0)) + P * (0, 1, 1); d = np.min([np.linalg.norm(q - (V(x, y, z) + unit(V(x * 3.2, -.55, .16)) * r), axis=1) / r for x, y, z, r in EYES], 0); g = np.clip(smooth(d, 1.05, .15), 0, 1); f = .75 + .5 * fbm(P * 160, 3, 2); return dict(col=mix(srgb('03100f'), srgb('0d5a52'), g), rough=.06, H=0 * g, glow=mix(srgb('0b7d74'), srgb('6dfff0'), g ** 2) * (g ** 1.3 * 1.5 * f)[:, None])
-MAT = dict(flesh=mats.flesh('b9a48c', '6b4b46', 'a87466', 'd6c8ad', veins=.6, spots=.35, wet=.35, floor=-1, scale=1.3, wrinkle=1.5), leg=legm, crust=crustm, drip=dripm, horn=mats.bone('7a5a3c', '1f120d', .9, 1.4), fang=lambda m: dict(col=mix(srgb('120a0b'), srgb('5a2418'), np.clip(.35 + fbm(m['P'] * 22, 3, 2) + mats.edge(m) * .3, 0, 1)), rough=.17 + .10 * fbm(m['P'] * 70, 3, 1), H=.0003 * fbm(m['P'] * (40, 200, 200), 3, 2)), eye=eyem)
+LEG = _legs(); HIP, KNEE, ANK, TIP, OUT = zip(*LEG); GIRTH = [np.interp(k, [0, 2, 6, 10], [1.0, 1.06, 1.10, 1.24]) for k in SEGOF]
+FEEL = [V(.062, -1.452, .462), V(.27, -1.70, .62), V(.46, -1.87, .72), V(.66, -1.96, .72), V(.86, -1.98, .62)]; HOOK = [V(.100, 1.315, .395), V(.225, 1.580, .475), V(.300, 1.860, .335), V(.265, 2.070, .110)]
+JAW = [V(.175, -1.150, .345), V(.318, -1.345, .335), V(.284, -1.500, .333)]
+for q, sg in (('L', 1), ('R', -1)):
+    bone('Jaw' + q, JAW[0] * M(sg), 'Skull'); bone('JawTip' + q, JAW[2] * M(sg), 'Jaw' + q); [bone(f'Feel{i}{q}', FEEL[i] * M(sg), 'Skull' if i == 0 else f'Feel{i - 1}{q}') for i in range(4)]; [bone(f'Hook{i}{q}', HOOK[i] * M(sg), 'Tail3B' if i == 0 else f'Hook{i - 1}{q}') for i in range(3)]
+    for i in range(NL): bone(f'Leg{i}{q}', HIP[i] * M(sg), OWN[SEGOF[i]]); bone(f'Shin{i}{q}', KNEE[i] * M(sg), f'Leg{i}{q}'); bone(f'Tars{i}{q}', ANK[i] * M(sg), f'Shin{i}{q}'); bone(f'Foot{i}{q}', TIP[i] * M(sg), f'Tars{i}{q}')
+def along(v, r=.035):
+    # Skin goes over gradually from one segment's bone to the next.
+    y = np.asarray(v, float)[:, 1]; s = [S01((y - e) / (2 * r) + .5) for e in EDGE[1:-1]]; out = {}
+    for k in range(N): a = s[k - 1] if k else 1.; b = s[k] if k < N - 1 else 0.; out[OWN[k]] = np.clip(a - b, 0, 1) * np.ones(len(y))
+    return out
+_bag = {}
+def once(f):
+    def g(*a):
+        q = (f.__name__, a)
+        if q not in _bag: _bag[q] = f(*a)
+        return _bag[q]
+    return g
+@once
+def flesh():
+    # What is under the shell: soft, pale, a swelling to every segment and a waist between, folds down the flanks, a breathing hole on each second one.
+    s = Sculpt(.02)
+    for k in range(N):
+        y0, y1, c = EDGE[k], EDGE[k + 1], MIDDLE[k]; w, h = W[k] * .93, Hh[k]; s.limb(OWN[k], [(0, y0 - .012, .415, w * .84, h * .78), (0, lerp(y0, c, .5), .412, w * .97, h * .94), (0, c, .410, w, h * .98), (0, lerp(y1, c, .5), .412, w * .97, h * .94), (0, y1 + .012, .415, w * .84, h * .78)], .018, n=9)
+    s.limb('Tail3B', [(0, 1.30, .41, .125, .066), (0, 1.385, .405, .085, .050), (0, 1.43, .40, .045, .030)], .02); s.limb('WithersC', [(0, -1.10, .415, .150, .066), (0, -1.16, .41, .13, .055)], .02)
+    for i in range(NL):         # the hips stand out of the flank on a collar of skin
+        h, o = HIP[i], OUT[i]; g = GIRTH[i]; s.limb(OWN[SEGOF[i]], [(*(h - o * .10 + UP * .012), .058 * g, .054), (*(h - o * .034 + UP * .003), .043 * g, .039 * g)], .026, sym=True)
+    h, d = HOOK[0], unit(HOOK[1] - HOOK[0]); s.limb('Tail3B', [(*(h - d * .05), .060), (*(h + d * .002), .053)], .03, sym=True)
+    for k in range(N):
+        w, c, L = W[k] * .93, MIDDLE[k], _l[k] / 2
+        for t in (-.62, .60): s.line([(w * .90, c + L * t, .475), (w * 1.02, c + L * (t + .12), .43), (w * .96, c + L * t, .375), (w * .78, c + L * (t - .1), .335)], .012, .0075)
+        s.line([(w * .92, c - L * .5, .462), (w * .97, c, .452), (w * .92, c + L * .5, .462)], .010, .006)
+        if k % 2 == 0 and 0 < k < 11 or k == 7: p = V(w * .985, c + L * .42, .438); s.ring(OWN[k], p, .017, .0055, axis=(1, 0, .25), k=.006, sym=True); s.ball(None, p + V(.004, 0, 0), (.02, .0125, .0095), .004, op=1, sym=True)
+    return s
+def slabs(k):
+    # Slate, in flakes that split along their beds, leaning back the way it crawls. -> [(sculpt, middle)]
+    return {1: [((-.05, .02), .10, 6, (.062, .052), 2)], 2: [((.06, .02), -.25, 12, (.095, .070), 3)], 3: [((-.09, .0), .35, 10, (.075, .055), 2), ((.12, .03), -.5, 8, (.048, .040), 2)], 4: [((.0, .01), .12, 16, (.120, .080), 4), ((-.17, .03), .7, 6, (.045, .036), 2)], 5: [((.13, .0), -.3, 12, (.075, .055), 3)], 6: [((-.06, .015), -.18, 17, (.110, .078), 4), ((.13, .045), .4, 7, (.042, .034), 2)], 7: [((.05, .0), .28, 12, (.070, .052), 2)], 8: [((-.08, .02), .15, 11, (.074, .058), 3)], 9: [((.05, .01), -.2, 8, (.052, .044), 2)], 10: [((-.03, .01), .3, 7, (.040, .034), 2)]}.get(k, [])
+@once
+def slate(k):
+    out = []; r = np.random.default_rng(40 + k); T = shape(k)
+    for (x, dy), yaw, lean, (a, b), n in slabs(k):
+        p, m = (q[0] for q in T.on([(x, MIDDLE[k] + dy, .8)], 10)); A = (axis(m, yaw) @ axis(unit(np.cross(m, (0, 1, 0))), radians(lean * 1.25)) @ np.stack([unit(np.cross((0, 1, 0), m)), unit(np.cross(m, np.cross((0, 1, 0), m))), m], 1)).T; s = Sculpt(.002); a, b = a * 1.36, b * 1.36; z = -.007; t = r.uniform(.022, .030)
+        for j in range(n):          # bed upon bed, each broken off a little farther back
+            f = 1 - .17 * j * r.uniform(.7, 1.3); c = p + A[2] * (z + t / 2) + A[1] * b * .16 * j + A[0] * r.uniform(-.10, .10) * a; s.box('x', c, (a * f, b * f, t / 2), .0022, axes=axis(m, r.uniform(-.12, .12)).dot(A.T).T); z += t * .94; t = r.uniform(.011, .019)
+        for j in range(7): th = j * 2 * pi / 7 + r.uniform(-.3, .3); d = unit(A[0] * cos(th) + A[1] * sin(th) + A[2] * r.uniform(-.1, .35)); far = r.uniform(.72, .95) * np.hypot(a * cos(th), b * sin(th)); s.under(p + d * far, d, .0015)
+        out.append((s, p, max(a, b)))
+    return out
+@once
+def shape(k):
+    # The form a back plate is drawn over: flat in the middle, turned down at the sides, its hind edge riding over the next.
+    c, L, w, h = MIDDLE[k], _l[k] / 2, W[k], Hh[k]; b = OWN[k]; s = Sculpt(.02)
+    s.limb(b, [(0, c - L - .018, ZC - .010, w * .86, h * .90), (0, c - L * .4, ZC - .002, w * .98, h * 1.02), (0, c + L * .3, ZC + .006, w * 1.03, h * 1.07), (0, c + L + .055, ZC + .018, w * 1.03, h * 1.12)], .02, n=11)
+    s.limb(b, [(w * .88, c - L * .7, ZC + .024, .055, .019), (w * .97, c, ZC + .040, .070, .018), (w * 1.02, c + L * .8, ZC + .050, .076, .017), (w * 1.10, c + L + .060, ZC + .052, .050, .014)], .040, sym=True, n=9); s.limb(b, [(0, c - L * .4, ZC + h * .98, .05, .012), (0, c + L + .05, ZC + h * 1.14, .06, .016)], .05, n=4); return s
+def tergite(k, fine):
+    c, L, w = MIDDLE[k], _l[k] / 2, W[k]; b = OWN[k]; S = shape(k); lap = .046 if k < N - 1 else .070; r = np.random.default_rng(k)
+    R = Sculpt(.02).box(b, (0, c + lap / 2, .60), (w * 1.24, L + lap / 2, .165), .024); R.ball(None, (0, c + L + lap + .080, .55), (w * .92, .095, .2), .03, op=1); R.under((w * 1.02, c - L * .8, .5), (.86, -.50, 0), .03, 2, sym=True)
+    for sg, y in ((1, r.uniform(-.5, .5)), (-1, r.uniform(-.5, .5))):
+        if r.random() < .55: R.ball(None, (sg * w * 1.20, c + L * y, .47), (.050, .022, .08), .012, op=1)                                   # bitten, broken, worn through
+    if k in (3, 8): R.ball(None, (w * (.35 if k == 3 else -.5), c + L + lap + .008, .55), (.036, .022, .08), .012, op=1)
+    sl = slate(k)
+    def relief(P, d, e):
+        y = (P[:, 1] - (c - L)) / (2 * L); x = np.abs(P[:, 0]) / w; rim = smooth(e, -.022, -.004); h = .0062 * rim * smooth(x, .75, .95) + .0060 * smooth(y, .90, 1.15) * smooth(e, -.030, -.008); h -= .0060 * smooth(np.abs(x - .36 - .03 * np.sin(y * 3)), .040, .006) * smooth(e, -.004, -.02); h += .0040 * smooth(x, .28, .0) * smooth(y, .0, .3); h -= .0040 * smooth(np.abs(x - .76), .05, .01) * smooth(y, .1, .35) * smooth(y, 1.0, .8); h += .0028 * np.sin(y * 34 + 5 * x * x) * smooth(y, .34, .05); n = fbm(P * 11, 3, k); h += .0040 * n + .0015 * fbm(P * 36, 3, k + 5)
+        for s, p, a in sl: q = np.linalg.norm(P - p, axis=1) < a * 1.9; o = np.full(len(P), 9.); o[q] = s.at(P[q]) if q.any() else 0; h = h + (.0140 + .005 * n) * smooth(o, .028, .003) - .003 * smooth(np.abs(o - .030), .010, .0)
+        return h
+    g = plate(S, R, -.006, .0185, fine, .0015, .012, relief, pad=.03); from scipy.ndimage import gaussian_filter
+    g.g = gaussian_filter(g.g, .8); p = Piece.of(f'plate{k}', g, MAT['plate'], 1000 if k < 11 else 800, b, dense=1.15, web=False); P = p.hv; p.carry = {'u': ((P[:, 1] - (c - L)) / (2 * L)).astype(np.float32), 'x': (np.abs(P[:, 0]) / w).astype(np.float32), 'o': np.min([np.full(len(P), 9.)] + [s.at(P) for s, _, _ in sl], 0).astype(np.float32)}; return p
+def beds(k, fine):
+    out = []
+    for s, p, a in slate(k):
+        g = s.field(.0044 * fine, .012, (p - a * 1.2, p + a * 1.2)); Q = g.points().reshape(-1, 3); g.g = g.g + (.0022 * fbm(Q * 45, 3, k) + .0016 * fbm(Q * (18, 18, 160), 2, k)).reshape(g.g.shape).astype(np.float32); out.append(Piece.of('slate', g, MAT['slate'], int(90 + 2200 * a), OWN[k], web=False, least=.01))
+    return out
+def sternite(k, fine):
+    c, L, w = MIDDLE[k], _l[k] / 2, W[k]; R = Sculpt(.02).box(OWN[k], (0, c + .004, .30), (w * .60, L * .90, .075), .028); f = flesh()
+    def relief(P, d, e): x = np.abs(P[:, 0]) / w; return -.0035 * smooth(np.abs(x - .24), .035, .005) * smooth(e, -.004, -.02) + .003 * smooth(e, -.02, -.006) + .0012 * fbm(P * 30, 3, k)
+    g = plate(f, R, -.007, .0135, fine, .0, .012, relief); return Piece.of('belly', g, MAT['belly'], 200, OWN[k], web=False)
+# ---- a leg ----------------------------------------------------------------------------------------------------------------------------------
+def tube(b, pts, side, k=.002, n=12): return Sculpt(.003).limb(b, pts, k, wide=side, n=n)
+def leg(i, fine, much=1.):
+    h, K_, t, f, o = LEG[i]; w = GIRTH[i]; L, Sh, T = f'Leg{i}L', f'Shin{i}L', f'Tars{i}L'; sd = unit(np.cross(o, UP)); c, d, e = unit(K_ - h), unit(t - K_), unit(f - t); own = OWN[SEGOF[i]]; k = MAT; out = []; F = lambda n: int(n * much)
+    def bell(b, a, z, r0, r1, u, r2=None, spur=0, name='leg', faces=160, flat=1.06):
+        # One joint of a leg: thin where it comes out of the last one, a bell where it takes the next, longer above than below.
+        q = [(*lerp(a, z, .0), r0 * .82), (*lerp(a, z, .06), r0 * .98, r0), (*(lerp(a, z, .30) + u * r0 * .10), r0 * 1.12, r0 * 1.12 * flat), (*(lerp(a, z, .72) + u * r0 * .05), lerp(r0, r1, .75), lerp(r0, r1, .75) * flat), (*lerp(a, z, .93), r1 * 1.10, r1 * 1.14), (*lerp(a, z, 1.), r1 * .96)]; g = tube(b, [(*p[:3], *(x * w for x in p[3:])) for p in q], sd, n=20); dd = unit(z - a)
+        g.line([lerp(a, z, x) + sd * r0 * 1.4 * w for x in (.15, .5, .85)], .006, .003, sym=False); g.line([lerp(a, z, x) - sd * r0 * 1.4 * w for x in (.15, .5, .85)], .006, .003, sym=False); out.append(shell(name, g, .0034 * fine, k['leg'], F(faces), b, (a, z)))
+        if spur: m = [swept([(*(z - dd * .012 + (sd * s_ * .7 - u * .5) * r1 * w), .0075 * w), (*(z + dd * spur * .25 + (sd * s_ * 1.0 - u * .7) * r1 * w), .0060 * w), (*(z + dd * spur + (sd * s_ * 1.2 - u * 1.0) * r1 * w), .0006)], 4, sd, cap=False) for s_ in (1, -1)]; out.append(Piece('spur', *joined(*m), k['claw'], b))
+    u1 = unit(np.cross(sd, c)); u1 = u1 if u1[2] > 0 else -u1; u2 = unit(np.cross(sd, d)); u2 = u2 if u2 @ (o + UP) > 0 else -u2; u3 = unit(np.cross(sd, e)); u3 = u3 if u3 @ o > 0 else -u3
+    g = tube(own, [(*(h - o * .040 + UP * .004), .049 * w, .045 * w), (*(h - o * .014), .053 * w, .048 * w), (*(h + o * .006), .043 * w, .040 * w)], sd, n=8); out.append(shell('coxa', g, .0038 * fine, k['leg'], F(80), own, (h - o * .03, h)))
+    m1 = lerp(h, K_, .53); bell(L, h + c * .016, m1, .0380, .0350, u1, spur=.030, faces=140, flat=1.14); bell(L, m1 + c * .014, K_ - c * .010, .0305, .0285, u1, spur=.024, faces=115, flat=1.12); bell(Sh, K_ + d * .012, t - d * .008, .0245, .0215, u2, spur=.022, faces=130); m2 = lerp(t, f, .54); bell(T, t + e * .010, m2, .0170, .0142, u3, name='foot', faces=85); bell(T, m2 + e * .008, f + UP * .038 - e * .0, .0118, .0085, u3, name='foot', faces=62)
+    out += [sleeve(k['skin'], own, L, h + o * .002, o, c, .0292 * w, .020, 5, 7, wide=sd), sleeve(k['skin'], L, L, m1 + c * .006, c, c, .0222 * w, .014, 3, 6, wide=sd, folds=1), sleeve(k['skin'], L, Sh, K_ + (d - c) * .001, c, d, .0174 * w, .020, 5, 7, wide=sd, folds=2), sleeve(k['skin'], Sh, T, t, d, e, .0117 * w, .014, 4, 6, wide=sd), sleeve(k['skin'], T, T, m2 + e * .003, e, e, .0084 * w, .010, 3, 5, wide=sd, folds=1)]
+    z = f + UP * .040; out.append(Piece('claw', *swept([(*(z - e * .012), .0088 * w), (*(z + e * .010 + o * .003), .0082 * w), (*(z * (1, 1, 0) + UP * .014 + o * .006), .0046 * w), (*(f + o * .001), .0006)], 6, sd, 7), k['claw'], f'Foot{i}L')); return out
+def hindmost(fine):
+    # The last pair never touches the ground. It is a second pair of jaws for whoever comes up behind: thick, toothed inside, ending in hooks.
+    out = []; k = MAT
+    for i in range(3):
+        a, z = HOOK[i], HOOK[i + 1]; d = unit(z - a); r0, r1 = ((.049, .043), (.040, .032), (.027, .015))[i]; b = f'Hook{i}L'; sd = unit(np.cross(d, UP)); L = np.linalg.norm(z - a); s = Sculpt(.004).limb(b, [(*(a + d * .010), r0 * .80), (*lerp(a, z, .12), r0 * 1.0), (*lerp(a, z, .42), r0 * 1.10, r0 * 1.14), (*lerp(a, z, .86), r1 * 1.0), (*(z - d * .014), r1 * 1.12), (*(z - d * .004), r1 * .95)], .003, wide=sd, n=20)
+        inn = sd if sd[0] < 0 else -sd; s.line([lerp(a, z, x) - inn * r0 * 1.3 for x in (.15, .5, .85)], .010, .005, sym=False); s.line([lerp(a, z, x) + UP * r0 * 1.3 for x in (.15, .5, .85)], .010, .004, sym=False); out.append(shell('hind', s, .0044 * fine, k['leg'], (330, 280, 200)[i], b, (a, z))); m = []
+        for j, x in enumerate(((.22, .45, .68, .90), (.25, .55, .85), (.35, .65))[i]):
+            for g in (1, -.4): p = lerp(a, z, x) + unit(inn + UP * g * .8) * lerp(r0, r1, x) * .92; q = unit(inn + UP * g * .7 + d * .55); l = (.034, .030, .022)[i] * (1 if g > 0 else .75); m.append(swept([(*(p - q * .010), .0085), (*(p + q * l * .3), .0068), (*(p + q * l), .0006)], 5, UP, cap=False))
+        out.append(Piece('spur', *joined(*m), k['claw'], b)); up = 'Tail3B' if i == 0 else f'Hook{i - 1}L'; d0 = d if i == 0 else unit(a - HOOK[i - 1]); out.append(sleeve(k['skin'], up, b, a, d0, d, r0 * .84, .026, 6, 9, wide=UP))
+    d = unit(HOOK[3] - HOOK[2]); z = HOOK[3]; out.append(Piece('claw', *swept([(*(z - d * .022), .0155), (*(z + d * .012), .0150), (*(z + d * .050 + V(-.012, 0, .004)), .0090), (*(z + d * .078 + V(-.036, 0, .012)), .0006)], 8, UP, 9), k['claw'], 'Hook2L')); return out
+# ---- the head -------------------------------------------------------------------------------------------------------------------------------
+EYE = [((.196, -1.318, .455), .0150), ((.206, -1.286, .462), .0120), ((.190, -1.290, .436), .0110), ((.200, -1.256, .446), .0095)]
+@once
+def skull():
+    s = Sculpt(.02); s.limb('Skull', [(0, -1.075, .432, .150, .056), (0, -1.150, .436, .208, .066), (0, -1.250, .436, .222, .066), (0, -1.345, .432, .192, .058), (0, -1.425, .426, .128, .046), (0, -1.465, .422, .080, .034)], .02, n=15); s.under((0, -1.25, .497), (0, -.10, 1), .03)
+    s.limb('Skull', [(.070, -1.10, .494, .030, .014), (.105, -1.20, .494, .040, .016), (.095, -1.31, .485, .034, .014)], .028, sym=True)                        # where the muscles of the claws hold on, under the shell
+    s.limb('Skull', [(*p, .013, .009) for p in ((.140, -1.075, .436), (.206, -1.140, .436), (.226, -1.235, .438), (.206, -1.325, .438), (.160, -1.395, .432), (.100, -1.450, .428))], .010, wide=(1, 0, 0), sym=True, n=20)        # its edge, rolled
+    s.limb('Skull', [(.150, -1.375, .474, .016, .010), (.192, -1.318, .482, .020, .012), (.205, -1.265, .482, .020, .012), (.200, -1.20, .474, .018, .010)], .010, sym=True, n=13); s.ball(None, (0, -1.492, .43), (.030, .034, .06), .014, op=1)
+    s.line([(.026, -1.08, .52), (.046, -1.20, .52), (.040, -1.34, .50), (.020, -1.40, .49)], .010, .008); s.line([(0, -1.35, .51), (0, -1.42, .48), (0, -1.47, .45)], .012, .009, sym=False); s.line([(.21, -1.20, .47), (.15, -1.215, .51), (.07, -1.20, .52)], .012, .006)
+    for (x, y, z), r in EYE: s.ball('Skull', (x - .006, y, z), (r * 1.4, r * 1.5, r * 1.25), .010, sym=True)
+    s.limb('Skull', [(.085, -1.420, .452, .027, .023), (.062, -1.452, .462, .024, .021)], .012, sym=True)                                                         # sockets of the feelers
+    s.ball(None, (.0615, -1.470, .467), (.016, .016, .015), .004, op=1, sym=True)
+    for (x, y, z), r in PIT: p, n = (q[0] for q in s.on([(x, y, z)], 10)); s.ring('Skull', p, r * 1.15, r * .30, axis=n, k=.006, sym=True); s.ball(None, p + n * r * .2, r * .92, .003, op=1, sym=True)
+    s.limb('Skull', [(.10, -1.10, .372, .10, .030), (.09, -1.25, .368, .10, .028), (.05, -1.39, .378, .06, .022)], .02, sym=True); return s
+PIT = [((.142, -1.402, .470), .0135), ((.166, -1.372, .474), .0105), ((.118, -1.424, .470), .0085)]
+def seats():
+    s = skull(); out = []
+    for (p, r), d in zip(EYE, (V(.8, -.6, .35), V(1, -.1, .5), V(1, -.35, -.05), V(1, .25, .2))): a, n = s.on([p], 12); out.append((a[0] - n[0] * r * .40, unit(unit(d) * .5 + n[0]), r))
+    return out
+def maw(fine):
+    # Below the shield: the plate its poison claws hang from, with two rows of teeth at its lip; the claws, each of three joints and a hook; the
+    # small true jaws and the pair of feelers that turn the meat.
+    out = []; k = MAT; s = Sculpt(.010); s.limb('Skull', [(0, -1.070, .335, .118, .030), (0, -1.150, .325, .150, .036), (0, -1.250, .322, .140, .036), (0, -1.330, .326, .098, .030), (0, -1.375, .330, .062, .022)], .012, n=13); s.line([(0, -1.08, .28), (0, -1.22, .28), (0, -1.37, .30)], .012, .009, sym=False); s.line([(.13, -1.12, .29), (.09, -1.20, .285), (.085, -1.31, .29)], .010, .005)
+    s.limb('Skull', [(.036, -1.365, .332, .030, .017), (.034, -1.392, .334, .026, .013)], .006, sym=True)
+    for j, x in enumerate((.014, .030, .046, .060)): s.ball('Skull', (x, -1.402 + .012 * (j == 3) + .004 * j, .336), (.0078, .013, .0085), .003, sym=True)
+    for g in (1,): s.ball(None, (.190, -1.160, .345), (.062, .062, .050), .010, op=1, sym=True)
+    out.append(shell('gorget', s, .0046 * fine, k['leg'], 900, 'Skull', (V(0, -1.05, .33), V(0, -1.41, .33))))
+    a, b, c = JAW; s = Sculpt(.010); s.limb('JawL', [(*(a + V(-.012, .028, 0)), .042, .040), (*(a + V(.012, -.006, 0)), .066, .055), (*(lerp(a, b, .45) + V(.022, .004, 0)), .082, .064), (*(b + V(.0, .018, 0)), .070, .055), (*(b + V(-.004, -.026, 0)), .056, .046)], .008, n=17)
+    s.limb('JawL', [(*(b + V(-.006, -.046, 0)), .050, .041), (*(lerp(b, c, .52)), .056, .045), (*(lerp(b, c, .66)), .049, .040)], .004, n=9); s.limb('JawL', [(*lerp(b, c, .78), .042, .036), (*(lerp(b, c, .93)), .047, .039), (*(c + V(.002, .002, 0)), .040, .034)], .003, n=9)
+    s.limb('JawL', [(.150, -1.262, .334, .022, .016), (.118, -1.318, .334, .015, .012), (.100, -1.345, .334, .008, .007)], .012, n=9)                                      # the tooth at its root
+    s.limb('JawL', [(*(lerp(b, c, .55) + V(-.034, .004, 0)), .014, .012), (*(lerp(b, c, .62) + V(-.060, -.010, 0)), .007, .007)], .008)
+    s.line([a + V(.05, .02, .045), lerp(a, b, .5) + V(.055, 0, .050), b + V(.035, .01, .045)], .012, .006, sym=False); s.line([a + V(.02, -.01, -.05), lerp(a, b, .5) + V(.02, 0, -.055), b + V(.0, .01, -.045)], .014, .006, sym=False); out += both([shell('jaw', s, .0042 * fine, k['jaw'], 1000, 'JawL', (a, c))])
+    q = [(*(c + V(.004, .010, 0)), .036, .031), (*(c + V(.004, -.020, 0)), .0375, .032), (*(c + V(-.004, -.072, -.002)), .0305, .0265), (*(c + V(-.042, -.128, -.004)), .0220, .0195), (*(c + V(-.112, -.162, -.006)), .0125, .0115), (*(c + V(-.190, -.168, -.007)), .0010, .0010)]; out += both([Piece('fang', *swept(q, 14, UP, 24, shape=lambda x: 1 + .10 * max(0, -cos(x)) ** 3), k['fang'], 'JawTipL', dense=1.5), sleeve(k['skin'], 'JawL', 'JawTipL', c + V(.001, -.002, 0), c - lerp(b, c, .6), V(-.02, -1, 0), .0308, .016, 5, 11, wide=UP), sleeve(k['skin'], 'Skull', 'JawL', a + V(-.010, .016, 0), b - a, b - a, .052, .034, 6, 12, wide=UP, flat=1.05)])
+    s = Sculpt(.006); s.limb('Skull', [(.058, -1.345, .372, .030, .022), (.050, -1.410, .376, .026, .019), (.022, -1.452, .380, .013, .011)], .006, n=11, sym=True); s.limb('Skull', [(.075, -1.31, .358, .017), (.088, -1.390, .352, .0165), (.082, -1.415, .352, .0135), (.066, -1.468, .350, .0140), (.042, -1.505, .348, .0060)], .004, n=17, sym=True); out.append(shell('mouth', s, .0040 * fine, k['leg'], 620, 'Skull', (V(0, -1.3, .36), V(0, -1.5, .36)))); t = []
+    for g in (1, -1): t += [fang(V(.020 * g, -1.452 + .006 * j, .388 - .010 * j), V(-.45 * g, -1, -.15), .020, .0052, sides=5) for j in range(3)]
+    out.append(Piece('tooth', *joined(*t), k['claw'], 'Skull')); return out
+def feelers():
+    # Nineteen joints, each a small cup that the next one turns in; long at the root, short and downy at the end.
+    out = []; c = np.asarray(curve([V(*p) for p in FEEL], 160)); d = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(c, axis=0), axis=1))]); n = 19; e = np.cumsum(np.concatenate([[0], np.linspace(1.35, .75, n)])); e = e / e[-1] * d[-1]; at = lambda x: np.array([np.interp(x, d, c[:, j]) for j in range(3)]); kn = [d[np.argmin(np.linalg.norm(c - p, axis=1))] for p in FEEL[1:4]]; o = [[] for _ in range(4)]
+    for i in range(n): a, b = at(e[i]), at(e[i + 1]); r = .0185 * (1 - i / n) ** .7 + .0042; x = unit(b - a); o[int(np.searchsorted(kn, (e[i] + e[i + 1]) / 2))].append(swept([(*(a - x * .003), r * .62), (*lerp(a, b, .16), r * .80), (*lerp(a, b, .62), r * .98), (*lerp(a, b, .90), r * 1.06), (*(b - x * .001), r * .74)], 8, UP))
+    return both([Piece('feeler', *joined(*o[j]), MAT['feel'], f'Feel{j}L') for j in range(4)])
+def build(size=2048, fine=1., layout=True):
+    k = MAT; ps = [Piece.of('flesh', grid_of(flesh(), .0072 * fine), k['flesh'], 4700, along, web=True), Piece.of('skull', grid_of(skull(), .0040 * fine, .8), k['skull'], 2600, 'Skull', web=True, dense=1.3)]
+    for i in range(N): ps += [tergite(i, .0050 * fine), sternite(i, .0060 * fine)] + beds(i, fine)
+    for i in range(NL): ps += both(leg(i, fine))
+    ps += both(hindmost(fine)) + maw(fine) + feelers()
+    for c, d, r in SEAT: ps += both([Piece('eye', *orb(c, d, r, 10 if r > .011 else 8, 6 if r > .011 else 5), k['eye'], 'Skull', dense=1.6)])
+    return Beast(NAME, B, ps, size, None, .014, 5) if layout else ps
+SOFT = [(('hair',), 'R', {})]
+def pelt():
+    # Few and stiff: feeling-hairs on the joints of the legs, in pairs along the edges of the plates, down at the ends of the feelers.
+    r = np.random.default_rng(3); out = []
+    for i in range(NL):
+        h, K_, t, f, o = LEG[i]
+        for a, z, rad, n, l in ((h, K_, .030, 9, .050), (K_, t, .022, 9, .044), (t, f, .014, 6, .030)):
+            for sg in (1, -1): d = unit(z - a); x = unit(np.cross(d, UP)); y = np.cross(x, d); u = r.uniform(.12, .96, n); th = r.uniform(0, 2 * pi, n); N_ = x * np.cos(th)[:, None] + y * np.sin(th)[:, None]; P = a + (z - a) * u[:, None] + N_ * rad * GIRTH[i] * .92; out.append(self_grow(None, P, N_, d, l, .011, .9, 'long', r, M(sg), segs=2, turn=1.4))
+    for k in range(N):
+        c, L, w = MIDDLE[k], _l[k] / 2, W[k]
+        for sg in (1, -1): n = 7; y = c + L * r.uniform(-.8, 1.1, n); P = np.stack([np.full(n, w * 1.05), y, np.full(n, ZC + .038)], 1); P, N_ = shape(k).on(P, 8); out.append(self_grow(None, P + N_ * .006, N_, V(.8, .5, .1), .052, .013, .5, 'long', r, M(sg), segs=2, turn=1.2))
+    H = pelts.fur_sheet(dict(long=dict(n_=3, share=1., n=5, thick=(3.4, .9), tips=3, gather=.1, spread=.8, ragged=.5, wave=.015, root='0d0908', mid='2a1d13', tip='8a6a48')), (256, 256)); return out, feather(H, ('long',))
+# ---- What it is made of --------------------------------------------------------------------------------------------------------------------
+def platem(m):
+    # Umber shell: darkest where it slides under the one before, honey at its hind edge where it is thin, scoured along the crown by the roof, and
+    # grey round the slabs, where stone dust has been grown in.
+    P, N_ = m['P'], m['N']; u, x, o = m['u'], m['x'], m['o']; big, n = fbm(P * 5, 3, 1), fbm(P * 24, 3, 2); fine = fbm(P * (60, 170, 60), 2, 4); c = mix(mats.H3('17100b'), mats.H3('3d2a1b'), np.clip(.40 + big * .9 + n * .25, 0, 1)); c = mix(c, mats.H3('654a30'), np.clip(smooth(u + .07 * n, .92, 1.16) * .55 + smooth(x + .05 * n, .94, 1.08) * .30, 0, .7)); c = mix(c, mats.H3('0c0806'), smooth(u, .20, .0) * .6); top = smooth(N_[:, 2], .75, .97); scour = smooth(fbm(P * (9, 3, 9), 4, 7), .02, .26) * top * smooth(x, .8, .3); c = mix(c, mats.H3('6f5d49'), scour * .45); e = mats.edge(m, .12, .8); c = mix(c, mats.H3('86694a'), e * .28); near = smooth(o + .008 * n, .040, .006); c = mix(c, mats.H3('55534d'), near * (.45 + .4 * n)); seep = smooth(fbm(P * (6, 2.4, 6), 3, 12), .10, .30) * smooth(x, 1.1, .5); c = mix(c, mats.H3('2b241c'), seep * .4); c = mix(c, mats.H3('080605'), np.clip(mats.pit(m, .1, .8) * .6 + mats.grime(m, .35), 0, .9)); pr = cells(P * 190, 6)[0]; pr = smooth(pr, .24, .08) * smooth(n, -.1, .25)
+    return dict(col=c, rough=np.clip(.36 + .10 * n + .26 * scour + .25 * near - .10 * seep + .10 * mats.pit(m) + .05 * fine, .2, .95), H=.0007 * n - .0007 * pr + .00025 * fine - .0006 * scour * np.abs(fine))
+def slatem(m):
+    P, N_ = m['P'], m['N']; big, n = fbm(P * 7, 3, 1 + m['seed'] % 7), fbm(P * 40, 4, 2); lay = fbm(P * (14, 14, 210), 2, 5); up = np.abs(N_[:, 2]); side = smooth(up, .75, .45); c = mix(mats.H3('24282a'), mats.H3('454a4b'), np.clip(.45 + big * .8 + n * .35, 0, 1)); c = mix(c, mats.H3('6e716c'), side * smooth(lay, .0, .25) * .6); c = mix(c, mats.H3('85877f'), mats.edge(m, .15, .8) * .5); c = mix(c, mats.H3('4d3b28'), smooth(fbm(P * 11, 3, 8), .08, .32) * .45); c = mix(c, mats.H3('0f1010'), np.clip(mats.pit(m) * .6 + mats.grime(m, .5), 0, .9)); return dict(col=c, rough=np.clip(.62 + .14 * n + .12 * side, .35, .95), H=.0007 * n * (1 - side) + .0010 * lay * side)
+def skullm(m):
+    o = horn('140d09', '38261a', '7b5636', .0, .36, wear=.6, dustful=.25, k=1.3)(m); P = m['P']; q = np.abs(P * (1, 0, 0)) + P * (0, 1, 1); n = fbm(P * 30, 3, 4); fr = smooth(P[:, 1], -1.30, -1.47); c = mix(o['col'], mats.H3('6d3f22'), fr * .40); d = np.min([np.linalg.norm(q - p, axis=1) / r for p, r in PITS], 0); ring = smooth(d, 2.1, 1.2); c = mix(c, mats.H3('9a7d5c'), ring * .12); inn = smooth(d, 1.0, .5); c = mix(c, mats.H3('10201e'), inn); o['col'] = c; o['glow'] = mats.H3('3fd0ba') * (inn ** 2 * .07)[:, None]; o['rough'] = np.clip(o['rough'] + .15 * ring - .1 * inn, .15, .9); return o
+def jawm(m):
+    o = horn('1a0f0a', '42261a', '7a5236', .45, .34, wear=.6, dustful=.15, k=1.3)(m); return o
+def fleshm(m):
+    # Soft skin, the colour of something that never saw the sun: folds dark, blood showing where it is thin.
+    P, N_ = m['P'], m['N']; n, big = fbm(P * 26, 3, 2), fbm(P * 6, 3, 1); w = np.abs(fbm(P * (50, 150, 50), 2, 4)); c = mix(mats.H3('a58d74'), mats.H3('77594a'), np.clip(.35 + big * .8 + n * .3, 0, 1)); v = smooth(np.abs(fbm(P * (9, 5, 9), 3, 5)), .035, .006); c = mix(c, mats.H3('6a3d3a'), v * .4); c = mix(c, mats.H3('b9a58a'), smooth(N_[:, 2], -.5, -.95) * .4); c = mix(c, mats.H3('2b1b15'), np.clip(mats.pit(m, .05, .7) * .85 + mats.grime(m, .7, 12), 0, .93)); return dict(col=c, rough=np.clip(.52 + .12 * n + .2 * mats.pit(m), .3, .9), H=.0008 * w + .0004 * n)
+def bellym(m): P = m['P']; n, big = fbm(P * 26, 3, 2), fbm(P * 6, 3, 1); c = mix(mats.H3('6d5037'), mats.H3('9a7a56'), np.clip(.45 + big * .8 + n * .3, 0, 1)); c = mix(c, mats.H3('b59a75'), mats.edge(m, .1, .8) * .3); c = mix(c, mats.H3('2a1a12'), np.clip(mats.pit(m, .05, .7) * .7 + mats.grime(m, .6), 0, .9)); return dict(col=c, rough=np.clip(.42 + .12 * n, .25, .9), H=.0005 * n)
+SEAT = seats(); PITS = [(skull().on([p], 10)[0][0], r) for p, r in PIT]
+_all = [(c * M(sg), d * M(sg), r) for c, d, r in SEAT for sg in (1, -1)]
+MAT = dict(plate=platem, slate=slatem, skull=skullm, jaw=jawm, flesh=fleshm, belly=bellym, leg=horn('19110c', '412c1e', '7d6040', .42, .47, wear=.6, dustful=.3, k=1.2), feel=horn('241710', '5c3d24', '8f6c46', .6, .45, wear=.3, dustful=.1), skin=membrane('b09a7c', '5f4636'), fang=fangs(-1, -.5, '0d0808'), claw=fangs(-1, -.5, '140d0a'), eye=eyeshine(*zip(*_all), shine='4a4436', back=.4))
 STRIKES = dict(
     Lash=dict(socket='MawTip', damage=15, minimum=1.6, reach=3.6, time=(.50, .20, .55), cooldown=2.5, advance=2.4, radius=.36, weight=1.3, stagger=.7, push=.9, note='drawn up like a spring, then the whole length of it thrown'),
     Snip=dict(socket='MawTip', damage=11, reach=1.9, time=(.38, .14, .42), cooldown=.8, advance=.3, radius=.34, weight=1.4, stagger=.4, push=.5, note='the hooks open wide and shut'),
@@ -124,23 +215,75 @@ STRIKES = dict(
     Descend=dict(socket='MawTip', damage=24, reach=2.8, time=(.15, .25, .75), cooldown=0., radius=.90, weight=0., stagger=1.5, push=1.6, armor=30, blockable=False, note='the drop from the ceiling'))
 SPEED = 5.
 def rig():
-    limbs = {f'Foot{i}{q}': Limb(f'Leg{i}{q}', f'Shin{i}{q}', f'Tars{i}{q}', f'Foot{i}{q}', grip=TIP[i] * M(sg), follow=.55, fold=36, pole=unit(V(0, 0, 1) + unit((KNEE[i] - HIP[i]) * (1, 1, 0)) * M(sg) * .25)) for i in range(5) for q, sg in (('L', 1), ('R', -1))}
+    KI = [k / 2 for k in SEGOF]; every = [(i, s, f'Foot{i}' + 'LR'[s < 0]) for i in range(NL) for s in (1, -1)]                  # how far back each leg stands, in the count of the old five
+    limbs = {f'Foot{i}{q}': Limb(f'Leg{i}{q}', f'Shin{i}{q}', f'Tars{i}{q}', f'Foot{i}{q}', grip=TIP[i] * M(sg), follow=.55, fold=36, pole=unit(UP + OUT[i] * M(sg) * .25)) for i in range(NL) for q, sg in (('L', 1), ('R', -1))}
     st = {'Body': (0, 0, -.05), 'Croup': (0, 0, 0), 'Spine': (-4, 0, 0), 'Withers': (-8, 0, 0), 'Skull': (10, 0, 0), 'JawL': (0, 10, 0), 'Tail': (4, 0, 0), 'Tail2': (6, 0, 0), 'Tail3': (6, 0, 0), 'Feel0L': (-12, 0, 0)}
     sp = [(f'Feel{i}{q}', FEEL[i + 1] * M(sg), 110 - 18 * i, 6, .0, .75) for q, sg in (('L', 1), ('R', -1)) for i in range(4)]; sp += [(f'Hook{i}{q}', HOOK[i + 1] * M(sg), 150, 9, .0, .55) for q, sg in (('L', 1), ('R', -1)) for i in range(3)]
-    R = Rig(B, limbs, sp, 'Croup', st); inner = R.pose
+    R = Rig(B, limbs, sp, 'Croup', st); inner = R.pose; axes = {(i, q): np.cross(OUT[i] * M(sg), UP) for i in range(NL) for q, sg in (('L', 1), ('R', -1))}
     def pose(c):
+        c = dict(c)
         # What the left of the head does the right does too, unless it is told otherwise.
         for a in ('Jaw', 'Feel0', 'Feel1', 'Feel2', 'Hook0', 'Hook1', 'Hook2'):
             if a + 'L' in c and a + 'R' not in c: x = np.asarray(c[a + 'L'], float); c[a + 'R'] = V(x[0], -x[1], -x[2])
-        return inner(c)
-    R.pose = pose; Z3 = (0, 0, 0); k = .55; ph = {f'Foot{i}{q}': ((4 - i) * .20 + (q == 'R') * .5) % 1 for i in range(5) for q in 'LR'}
-    dead = {'Body': (.05, .02, -.045), 'Croup': (4, 6, 168), 'Spine': (10, 14, 6), 'Withers': (8, 18, 6), 'Skull': (6, 14, 0), 'Tail': (-6, 14, 0), 'Tail2': (-6, 16, 0), 'Tail3': (-6, 18, 0), 'JawL': (0, 22, 0), 'Feel0L': (4, -40, 0)}
-    for i in range(5):
-        for q, sg in (('L', 1), ('R', -1)): t = V(-sg * (.10 + .05 * (i % 2)), HIP[i][1] + .10 * (i - 2) * .4 + .05 * sg, .60 + .05 * ((i + (sg > 0)) % 2)); dead[f'Foot{i}{q}'] = tuple(t - TIP[i] * M(sg))
-    rest = {q: Z3 for q in st}; rest['Body'] = (0, 0, -.12); rest['Hook0L'] = (12, 0, 0); rest['Feel0L'] = (-6, 0, 0); w = Walker(R, STRIKES, SPEED, k, 'Croup', 'Skull', (ph, .62, .13, 18, .44), (ph, .50, .15, 22, .34), ('Foot0L', 'Foot0R'), chest='Spine', neck='Withers', jaw=None, tail=('Tail', 'Tail2', 'Tail3'), rest=rest, dead=dead, fall={'Feel0L': {.24: (-10, -30, 0), .45: (-20, -58, 0), .8: (0, -50, 0)}, 'Body': {.36: (0, 0, .12), .56: (0, 0, .26), .74: (0, 0, .10)}}, heavy=1., bob=.5, roll=1.5, look=.8, droop=.12); w.common(); C, go, v = R.clip, w.go, w.v; o = lambda *a: v('Body', a); F = lambda i, s, *a: v(f'Foot{i}' + 'LR'[s < 0], V(*a) * M(s)); step = w.step; opn, shut = (0, 34, 0), (0, -12, 0); legs = [(i, s, f'Foot{i}' + 'LR'[s < 0]) for i in range(5) for s in (1, -1)]
+        for q, sg in (('L', 1), ('R', -1)): x = np.asarray(c.get('Jaw' + q, (0, 0, 0)), float); c['JawTip' + q] = V(0, x[1] * .62 + 6 * sg, 0)                 # the hook folds in and out with the claw that carries it
+        # Dead and rolling over, it bends in the plane of the floor, not in its own.
+        if any(k.startswith('curl') for k in c):
+            Y = ry(-radians(float(np.asarray(c.get('Croup', (0, 0, 0)), float)[2])))
+            flat = 1 - .85 * smooth(abs(float(np.asarray(c.get('Croup', (0, 0, 0)), float)[2])), 4, 40)
+            for a in ('Spine', 'Withers', 'Skull', 'Tail', 'Tail2', 'Tail3'):
+                if a in c: x = np.asarray(c[a], float) * (flat, 1, 1); z = Y @ V(x[0], 0, x[1]); c[a] = V(z[0], z[2], x[2])
+        for a, js in SHARED.items():        # one bend of the body is shared out over the joints it goes through
+            if a in c:
+                x = np.asarray(c[a], float) / len(js)
+                for b in js: c[b] = c.get(b + '+', 0) + x if b != a else x
+        # A leg nobody has given a task goes up with its neighbours when they do.
+        for q in 'LR':
+            for i, (a, b) in {5: (0, 1), 6: (1, 2)}.items():
+                n = f'Foot{i}{q}'
+                if n not in c:
+                    x, y = (np.asarray(c.get(f'Foot{z}{q}', (0, 0, 0)), float)[:3] for z in (a, b)); z = (x + y) / 2
+                    x = smooth(float(z[2]), .03, .16)
+                    if x > 0: c[n] = z * x
+        # Turned right round, its legs are solved as if it had not turned.
+        y = float(np.asarray(c.get('Croup', (0, 0, 0)), float)[1])
+        if abs(y) > 90:
+            Z = rz(radians(-y)); b0 = B['Croup'][0]; c['Croup'] = np.asarray(c['Croup'], float) * (1, 0, 1); c['Body'] = Z @ (b0 + np.asarray(c.get('Body', (0, 0, 0)), float)[:3]) - b0
+            for n, l in limbs.items(): g = np.asarray(l.grip, float); c[n] = Z @ (g + np.asarray(c.get(n, (0, 0, 0)), float)[:3]) - g
+            Rs, Ts = inner(c); Rs = {n: Z.T @ x if n != 'Rig' else x for n, x in Rs.items()}; Ts = {n: Z.T @ x if n != 'Rig' else x for n, x in Ts.items()}
+        else: Rs, Ts = inner(c)
+        # Dead, nothing holds the legs open: each folds in over the belly about its own hinge.
+        tilt = float(np.asarray(c.get('Croup', (0, 0, 0)), float)[2]); down = sin(radians(tilt))
+        for (i, q), ax in axes.items():
+            w = float(np.asarray(c.get(f'curl{i}{q}', c.get('curl', (0, 0, 0))), float)[0])
+            if w <= 1e-4: continue
+            n = [b + str(i) + q for b in ('Leg', 'Shin', 'Tars', 'Foot')]; Rp = Rs[OWN[SEGOF[i]]]; at = [B[b][0] for b in n]; o = OUT[i] * M(1 if q == 'L' else -1); e = ((i * 37 + (q == 'R') * 53) % 100) / 50 - 1; T = Ts[n[0]]
+            under = smooth(down * (1 if q == 'L' else -1), .1, .8)          # the side it lies on has its legs pressed flat against the belly
+            over = smooth(abs(tilt), 70, 160)          # and on its back they fall open again
+            for j, a in enumerate((lerp(lerp(2, -22 + 16 * e, over), -96, under), lerp(lerp(-146, -118 - 12 * e, over), -168, under), lerp(lerp(-184, -176 - 10 * e, over), -190, under))):
+                d = unit(at[j + 1] - at[j]); a0 = atan2(d[2], d @ o); a = radians(a) - a0; X = Rp.T @ Rs[n[j]]; now = hinge(X, ax); u = w ** 2.4 if j == 0 else w; Q = Rp @ part(X @ axis(ax, -now), 1 - w) @ axis(ax, now * (1 - u) + a * u); Rs[n[j]] = Q; Ts[n[j]] = T; T = T + Q @ (at[j + 1] - at[j])
+            Rs[n[3]] = part(Rs[n[2]] @ Rs[n[3]].T, w) @ Rs[n[3]]; Ts[n[3]] = T
+        # It rolls over on its own edge and on its folded legs, and is carried up by them: nothing of it is pressed through the floor.
+        if any(k.startswith('curl') for k in c):
+            low = min(min(float(Ts[b][2] - abs(Rs[b][2, 0]) * W[k] - (.10 * max(0, Rs[b][2, 2]) + .165 * max(0, -Rs[b][2, 2]))) for k, b in enumerate(OWN)), min(float(min(Ts[f'Shin{i}{q}'][2] - .02, Ts[f'Tars{i}{q}'][2] - .015, (Ts[f'Foot{i}{q}'] + Rs[f'Foot{i}{q}'] @ (TIP[i] * M(sg) - B[f'Foot{i}{q}'][0]))[2])) for i in range(NL) for q, sg in (('L', 1), ('R', -1))))
+            if low < 0: Ts = {n: x - V(0, 0, low) if n != 'Rig' else x for n, x in Ts.items()}
+        return Rs, Ts
+    R.pose = pose; Z3 = (0, 0, 0); k = .55; ph = {f'Foot{i}{q}': ((10 - SEGOF[i]) * .10 + (q == 'R') * .5) % 1 for i in range(NL) for q in 'LR'}          # the wave of its steps runs from the tail to the head
+    dead = {'Body': (.05, .02, -.25), 'Croup': (0, 6, 172), 'Spine': (0, 20, 0), 'Withers': (0, 34, 4), 'Skull': (-4, 14, 6), 'Tail': (0, 22, 0), 'Tail2': (0, 34, 0), 'Tail3': (0, 40, 0), 'JawL': (0, 22, 0), 'Feel0L': (30, -34, 0), 'Feel1L': (12, -14, 0), 'Feel2L': (-8, -20, 0), **{f'curl{i}{q}': (1, 0, 0) for i in range(NL) for q in 'LR'}}
+    rest = {q: Z3 for q in st}; rest['Body'] = (0, 0, -.12); rest['Hook0L'] = (12, 0, 0); rest['Feel0L'] = (-6, 0, 0); roll_ = {f'curl{i}{q}': {.08 + .02 * KI[i] + .03 * (q == 'R'): (0, 0, 0), .32 + .02 * KI[i] + .03 * (q == 'R'): (.96, 0, 0), .42 + .03 * KI[i]: (1, 0, 0)} for i in range(NL) for q in 'LR'}
+    real = R.clip
+    def softer(name, length, keys=None, *a, **q):
+        # So long a body whips its head through half a metre in a frame at the bends a short one takes.
+        if name == 'HeavyHit': keys = {b: {(t + .05 if t < .2 else t): np.asarray(x, float) * (.5 if t < .2 and b in ('Croup', 'Spine', 'Withers') else 1) for t, x in z.items()} if b in SHARED or b in ('Body', 'Skull', 'Croup') else z for b, z in keys.items()}
+        if name == 'Death':
+            keys = {b: dict(z) for b, z in keys.items()}
+            for b, ts in (('Croup', (.42,)), ('Body', (.40, .62)), ('Skull', (.42,))):
+                for t in ts: keys[b].pop(t, None)
+        return real(name, length, keys, *a, **q)
+    R.clip = softer
+    w = Walker(R, STRIKES, SPEED, k, 'Croup', 'Skull', (ph, .62, .13, 18, .36), (ph, .50, .15, 22, .27), ('Foot0L', 'Foot0R'), chest='Spine', neck='Withers', jaw=None, tail=('Tail', 'Tail2', 'Tail3'), rest=rest, dead=dead, fall={'Feel0L': {.24: (-10, -30, 0), .45: (4, -50, 0), .8: (28, -44, 0)}, 'Body': {.36: (0, 0, -.10), .56: (.04, 0, -.18), .76: (.05, .02, -.24)}, 'Croup': {.34: (0, 1, 6), .58: (0, 3, 84), .80: (0, 6, 164)}, 'Spine': {.3: (0, -8, 0), .56: (0, 0, 0)}, 'Withers': {.3: (0, -10, 0), .56: (0, 6, 0)}, 'Tail2': {.3: (0, 10, 0), .56: (0, 8, 0)}, 'Tail3': {.3: (0, 14, 0), .56: (0, 6, 0)}, **roll_}, heavy=1., bob=.5, roll=1.5, look=.8, droop=.12); w.common(); R.clip = real; C, go, v = R.clip, w.go, w.v; o = lambda *a: v('Body', a); F = lambda i, s, *a: v(f'Foot{i}' + 'LR'[s < 0], V(*a) * M(s)); step = w.step; opn, shut = (0, 34, 0), (0, -12, 0); legs = every
     a, q, e, L = w.T('Lash')
     go('Lash', {'Body': {a * .7: o(0, .34, -.08), a - .04: o(0, .36, -.10), a + q * .5: o(0, -.34, .02), e + .04: o(0, -.38, -.04), e + .22: o(0, -.20, -.05)}, 'Spine': {a * .35: (-4, 16, 0), a * .7: (-6, 26, 0), a + q * .5: (0, 0, 0), e: (3, 0, 0)}, 'Withers': {a * .7: (-14, -34, 0), a + q * .5: (0, 0, 0), e: (2, 0, 0)}, 'Skull': {a * .7: (8, 10, 0), a + q * .5: (0, 0, 0), e: (6, 0, 0)}, 'Tail': {a * .7: (4, -22, 0), a + q * .5: (0, 4, 0)}, 'Tail2': {a * .7: (4, 28, 0), a + q * .5: (0, -4, 0)}, 'Tail3': {a * .7: (6, 14, 0), a + q * .5: (10, 0, 0)}, 'JawL': {a * .7: opn, a + q * .55: (0, 40, 0), e: shut, e + .22: shut}, 'Hook0L': {a * .7: (10, -10, 0), a + q: (4, 14, 0)},
-        **{n: {a - .06: v(n), a + q * .4: F(i, s, -.06, -.22 if i < 2 else .10, .16 if i < 2 else .04), e: F(i, s, -.04, -.34 if i < 2 else -.05, 0), e + .16: F(i, s, -.04, -.34 if i < 2 else -.05, 0), e + .26 + .03 * i: F(i, s, 0, -.16, .08), e + .36 + .03 * i: v(n)} for i, s, n in legs}})
+        **{n: {a - .06: v(n), a + q * .4: F(i, s, -.06, np.interp(KI[i], (1, 2), (-.22, .10)), np.interp(KI[i], (1, 2), (.16, .04))), e: F(i, s, -.04, np.interp(KI[i], (1, 2), (-.34, -.05)), 0), e + .16: F(i, s, -.04, np.interp(KI[i], (1, 2), (-.34, -.05)), 0), e + .26 + .024 * KI[i]: F(i, s, 0, -.16, .08), e + .36 + .024 * KI[i]: v(n)} for i, s, n in legs}})
     a, q, e, L = w.T('Snip')
     go('Snip', {'Body': {a * .65: o(0, .12, .0), a + q * .5: o(0, -.20, .0), e + .06: o(0, -.20, -.02)}, 'Spine': {a * .65: (-8, 0, 0), a + q * .5: (2, 0, 0)}, 'Withers': {a * .65: (-20, 0, 0), a + q * .5: (4, 0, 0), e + .08: (4, 0, 0)}, 'Skull': {a * .65: (16, 0, 0), a + q * .5: (4, 0, 0), e + .08: (6, 0, 12), e + .18: (6, 0, -8)}, 'JawL': {a * .65: opn, a + q * .3: (0, 40, 0), a + q * .8: shut, e + .16: shut}, 'Foot0L': step('Foot0L', a * .3, a + q * .4, (-.02, -.18, 0), e + .14, .16, L - .02), 'Foot0R': step('Foot0R', a * .45, a + q * .6, (.02, -.20, 0), e + .20, .16, L)})
     a, q, e, L = w.T('Flurry'); hit = [a + q * x for x in (.06, .44, .82)]; Wi, Sk, Jw, Bo, Sp = ({a * .7: x} for x in ((-22, 0, 0), (14, 0, 0), opn, o(0, .10, .02), (-8, 0, 0)))
@@ -149,38 +292,39 @@ def rig():
     # Up on its hind six, the front of it swaying over whoever is there.
     a, q, e, L = w.T('Impale'); rear = {}
     for i, s, n in legs:
-        if i == 0: rear[n] = {a * .2: v(n), a * .7: F(i, s, -.30, .22, 1.34), a - .05: F(i, s, -.34, .10, 1.42), a + q * .6: F(i, s, -.44, -.42, .02), e + .20: F(i, s, -.44, -.42, .0), L - .16 + .05 * (s < 0): F(i, s, -.2, -.16, .12), L - .06 + .05 * (s < 0): v(n)}
-        if i == 1: rear[n] = {a * .3: v(n), a * .7: F(i, s, -.30, -.06, .82), a - .05: F(i, s, -.30, -.12, .86), a + q * .75: F(i, s, -.26, -.36, .0), e + .22: F(i, s, -.26, -.36, 0), L - .14 + .05 * (s < 0): F(i, s, -.1, -.14, .10), L - .05 + .04 * (s < 0): v(n)}
+        u = KI[i]
+        if u < .8: h, x_, d_ = lerp(1.34, 1.06, u / .5), lerp(-.30, -.28, u / .5), lerp(-.42, -.40, u / .5); rear[n] = {a * .2: v(n), a * .7: F(i, s, x_, .22 - .2 * u, h), a - .05: F(i, s, x_ - .04, .10 - .2 * u, h + .08), a + q * (.6 + .1 * u): F(i, s, x_ - .10, d_, .02), e + .20: F(i, s, x_ - .10, d_, .0), L - .16 + .05 * (s < 0): F(i, s, -.2, -.16, .12), L - .06 + .05 * (s < 0): v(n)}
+        elif u < 1.8: h, d_ = lerp(.78, .36, (u - 1) / .5), lerp(-.36, -.22, (u - 1) / .5); rear[n] = {a * .3: v(n), a * .7: F(i, s, -.24, -.06, h), a - .05: F(i, s, -.24, -.12, h + .04), a + q * .75: F(i, s, -.18, d_, .0), e + .22: F(i, s, -.18, d_, 0), L - .14 + .05 * (s < 0): F(i, s, -.1, -.14, .10), L - .05 + .04 * (s < 0): v(n)}
     go('Impale', {'Body': {a * .3: o(0, .06, -.08), a * .7: o(0, .16, .05), a - .05: o(0, .14, .06), a + q * .7: o(0, -.16, -.02), e + .16: o(0, -.16, -.06)}, 'Croup': {a * .7: (-10, 0, 0), a + q * .7: (2, 0, 0)}, 'Spine': {a * .3: (6, 0, 0), a * .7: (-40, 0, 0), a - .05: (-42, 0, 0), a + q * .7: (0, 0, 0), e + .16: (0, 0, 0)}, 'Withers': {a * .3: (4, 0, 0), a * .55: (-22, 8, 0), a * .7: (-26, 0, 0), a - .05: (-24, -6, 0), a + q * .7: (1, 0, 0)}, 'Skull': {a * .7: (46, 0, 0), a - .05: (50, 0, 0), a + q * .7: (6, 0, 0)}, 'JawL': {a * .6: opn, a: (0, 42, 0), a + q * .8: shut, e + .2: shut}, 'Tail': {a * .7: (8, 0, 0), e: (0, 0, 0)}, 'Tail2': {a * .7: (10, 0, 0)}, 'Hook0L': {a * .7: (14, 16, 0), e: (0, -6, 0)}, **rear})
     a, q, e, L = w.T('Scythe'); y_ = lambda p, s_, h: {'Spine': (-6, 20 * p, 0), 'Withers': (-10 + h, 44 * p, 6 * p), 'Skull': (10, 22 * p, 10 * p)}; key = {a * .7: y_(1, 1, 0), a - .03: y_(1.04, 1, 0), a + q * .5: y_(0, 1, 4), e: y_(-1, 1, 4), e + .09: y_(-1.08, 1, 4)}
     go('Scythe', {**{b: {t: x[b] for t, x in key.items()} for b in ('Spine', 'Withers', 'Skull')}, 'Body': {a * .7: o(-.08, .16, .0), a + q * .5: o(0, -.14, .01), e: o(.08, -.02, .0)}, 'Croup': {a * .7: (0, 8, 0), e: (0, -8, 0)}, 'JawL': {a * .7: opn, a + q * .9: (0, 40, 0), e + .10: shut}, 'Tail': {a * .7: (4, 12, 0), e: (4, -12, 0)}, 'Tail2': {a * .7: (6, 14, 0), e: (6, -14, 0)}, 'Foot0L': step('Foot0L', a * .15, a * .6, (.10, .10, 0), e + .16, .16, L - .02), 'Foot0R': step('Foot0R', a - .02, e - .04, (-.14, .16, 0), e + .20, .16, L)})
     # The run: low, legs a blur, the body one long ripple.
-    a, q, e, L = w.T('Scuttle'); g = R.gait(ph, 8., .20, .46, .13, 26)
+    a, q, e, L = w.T('Scuttle'); g = R.gait(ph, 8., .17, .46, .13, 26)
     def run(t):
         x = min(1., max(0., min((t - (a - .05)) / .07, (e + .12 - t) / .12))); x = x * x * (3 - 2 * x)
         if x <= 0: return {}
-        u = ((t - a) / .20) % 1.; z = (t - a) / .34; c = {n: p * x * (V(.6, .60, 1) if not n.endswith('.turn') else 1) for n, p in g(u).items()}; return {**c, **{b: V(0, a_ * sin(2 * pi * (z - d)), 0) * x for b, a_, d in (('Withers', 9, .0), ('Spine', 7, .12), ('Croup', 4, .25), ('Tail', 9, .40), ('Tail2', 12, .52), ('Tail3', 14, .66))}, 'Skull': V(0, -7 * sin(2 * pi * z), 0) * x}
+        u = ((t - a) / .17) % 1.; z = (t - a) / .34; c = {n: p * x * (V(.6, .60, 1) if not n.endswith('.turn') else 1) for n, p in g(u).items()}; return {**c, **{b: V(0, a_ * sin(2 * pi * (z - d)), 0) * x for b, a_, d in (('Withers', 9, .0), ('Spine', 7, .12), ('Croup', 4, .25), ('Tail', 9, .40), ('Tail2', 12, .52), ('Tail3', 14, .66))}, 'Skull': V(0, -7 * sin(2 * pi * z), 0) * x}
     C('Scuttle', L, {'Body': {a * .6: o(0, .24, -.10), a - .04: o(0, .28, -.12), a + .10: o(0, -.12, -.09), e: o(0, -.14, -.07), e + .14: o(0, .10, .0), e + .34: o(0, .02, -.02)}, 'Spine': {a * .6: (0, 14, 0), a + .1: (2, 0, 0), e + .10: (-6, 0, 0)}, 'Withers': {a * .6: (-4, -24, 0), a + .1: (0, 0, 0), e - .05: (0, 0, 0), e + .08: (-26, 0, 0)}, 'Skull': {a * .6: (4, 8, 0), a + .1: (2, 0, 0), e + .08: (-4, 0, 0)}, 'JawL': {a * .5: opn, e - .12: (0, 40, 0), e: shut, e + .24: shut}, 'Hook0L': {a * .6: (18, 14, 0), e: (6, 0, 0)}}, run)
     a, q, e, L = w.T('BodySweep'); tl = lambda p, z: {'Tail': (4 + z, 24 * p, 0), 'Tail2': (6, 34 * p, 0), 'Tail3': (4, 34 * p, 0)}; K_ = {b: {} for b in ('Tail', 'Tail2', 'Tail3')}
     for b, d in (('Tail', 0.), ('Tail2', .03), ('Tail3', .06)): K_[b] = {a * .7 + d: tl(1.05, 4)[b], a + q * .5 + d: tl(.0, 4)[b], e + d: tl(-1.15, 2)[b], e + .10 + d: tl(-1.25, 0)[b]}
     go('BodySweep', {**K_, 'Croup': {a * .7: (0, 16, 0), a + q * .5: (0, -6, 0), e: (0, -26, 0), e + .1: (0, -28, 0)}, 'Body': {a * .7: o(.05, -.04, .0), e: o(-.06, .04, .0)}, 'Spine': {a * .7: (-4, -14, 0), e: (-4, 22, 0)}, 'Withers': {a * .7: (-8, -18, 0), a + q * .4: (-8, 16, 0), e: (-8, 30, 0)}, 'Skull': {a * .7: (10, -10, 0), e: (10, 18, 0)}, 'Hook0L': {a * .7: (0, -4, 0), a + q * .5: (0, 26, 0), e + .05: (0, -14, 0)}, 'Hook1L': {a * .7: (0, -8, 0), a + q * .5: (0, 16, 0), e + .05: (0, -20, 0)}, 'JawL': {a: opn, e: (0, 8, 0)},
-        **{n: {a * .15 + .02 * i: v(n), a * .45: F(i, s, 0, 0, .10), a * .7: v(n, rz(radians(12)) @ (TIP[i] * M(s)) - TIP[i] * M(s)), a + q * .3: v(n, V(0, 0, .10)), e: v(n, rz(radians(-20)) @ (TIP[i] * M(s)) - TIP[i] * M(s)), e + .22 + .03 * i: v(n, rz(radians(-20)) @ (TIP[i] * M(s)) - TIP[i] * M(s)), e + .32 + .03 * i: v(n, V(0, 0, .08)), e + .42 + .03 * i: v(n)} for i, s, n in legs if i > 1}})
+        **{n: {a * .15 + .02 * KI[i]: v(n), a * .45: F(i, s, 0, 0, .10), a * .7: v(n, rz(radians(12)) @ (TIP[i] * M(s)) - TIP[i] * M(s)), a + q * .3: v(n, V(0, 0, .10)), e: v(n, rz(radians(-20)) @ (TIP[i] * M(s)) - TIP[i] * M(s)), e + .22 + .03 * KI[i]: v(n, rz(radians(-20)) @ (TIP[i] * M(s)) - TIP[i] * M(s)), e + .32 + .03 * KI[i]: v(n, V(0, 0, .08)), e + .42 + .03 * KI[i]: v(n)} for i, s, n in legs if KI[i] > 1.2}})
     a, q, e, L = w.T('Curl'); ring = {'Body': o(-.26, .06, -.05), 'Croup': (0, 0, 0), 'Spine': (0, 58, 0), 'Withers': (0, 66, 0), 'Skull': (-2, 34, 0), 'Tail': (0, -52, 0), 'Tail2': (1, -58, 0), 'Tail3': (2, -46, 0), 'JawL': (0, -6, 0), 'Hook0L': (26, -10, 0), 'Hook0R': (26, 10, 0), 'Feel0L': (-34, -10, 0)}
     def tuck(p):
         # Feet stay beside the segment that carries them, drawn in close.
-        c = inner({**{b: np.asarray(st.get(b, Z3), float) for b in B}, **{b: np.asarray(x, float) for b, x in p.items()}}); f = {}
-        for i, s, n in legs: r, t = c[0][OWN[i]], c[1][OWN[i]]; z = t + r @ (V((TIP[i][0] * .56) * s, lerp(HIP[i][1], TIP[i][1], .25), .42) - J(OWN[i])); f[n] = tuple(V(z[0], z[1], 0) - TIP[i] * M(s))
+        c = pose({**{b: np.asarray(st.get(b, Z3), float) for b in B if not b.startswith(('Foot', 'Leg', 'Shin', 'Tars'))}, **{b: np.asarray(x, float) for b, x in p.items()}}); f = {}
+        for i, s, n in legs: b = OWN[SEGOF[i]]; r, t = c[0][b], c[1][b]; z = t + r @ (V((TIP[i][0] * .56) * s, lerp(HIP[i][1], TIP[i][1], .25), .42) - J(b)); f[n] = tuple(V(z[0], z[1], 0) - TIP[i] * M(s))
         return f
-    tk = tuck(ring); go('Curl', {**{b: {a * .95: x, a + q * .35: tuple(V(*x) * (1 if b == 'Body' else 1.03)), a + q * .7: x, e: x} for b, x in ring.items()}, **{n: {a * .1 + .012 * i: v(n), a * .6: tuple((V(*v(n)) + V(*tk[n])) / 2 + V(0, 0, .12)), a * .98: tk[n], e: tk[n], e + .06 + .02 * i: tk[n], e + .22 + .02 * i: tuple((V(*v(n)) + V(*tk[n])) / 2 + V(0, 0, .12)), e + .34 + .02 * i: v(n)} for i, s, n in legs}})
+    tk = tuck(ring); go('Curl', {**{b: {a * .95: x, a + q * .35: tuple(V(*x) * (1 if b == 'Body' else 1.03)), a + q * .7: x, e: x} for b, x in ring.items()}, **{n: {a * .1 + .012 * KI[i]: v(n), a * .6: tuple((V(*v(n)) + V(*tk[n])) / 2 + V(0, 0, .12)), a * .98: tk[n], e: tk[n], e + .06 + .02 * KI[i]: tk[n], e + .22 + .02 * KI[i]: tuple((V(*v(n)) + V(*tk[n])) / 2 + V(0, 0, .12)), e + .34 + .02 * KI[i]: v(n)} for i, s, n in legs}})
     # ---- Overhead. It is turned over by the game: here the ceiling is the floor and what sags, rises.
-    wide = {n: tuple(V(*v(n)) + V(.05 * s, .02 * (i - 2), 0)) for i, s, n in legs}; hang = {**{b: Z3 for b in st}, 'Body': (0, 0, -.13), 'Spine': (0, 5, 0), 'Withers': (2, 7, 0), 'Skull': (0, 5, 0), 'Tail': (0, 5, 0), 'Tail2': (0, 7, 0), 'Tail3': (0, 8, 0), 'JawL': (0, -8, 0), 'Hook0L': (0, -6, 0), **wide}
+    spread = {n: tuple(V(*v(n)) + V(.05 * s, .02 * (KI[i] - 2), 0)) for i, s, n in legs}; hang = {**{b: Z3 for b in st}, 'Body': (0, 0, -.13), 'Spine': (0, 5, 0), 'Withers': (2, 7, 0), 'Skull': (0, 5, 0), 'Tail': (0, 5, 0), 'Tail2': (0, 7, 0), 'Tail3': (0, 8, 0), 'JawL': (0, -8, 0), 'Hook0L': (0, -6, 0), **spread}
     C('Hang', 4., {'Skull': {1.1: (0, 14, 4), 1.9: (-3, 12, 0), 2.7: (0, -6, -4)}, 'Foot1L': {1.6: hang['Foot1L'], 1.72: tuple(V(*hang['Foot1L']) + V(0, -.04, .07)), 1.84: tuple(V(*hang['Foot1L']) + V(.02, -.05, 0)), 3.4: tuple(V(*hang['Foot1L']) + V(.02, -.05, 0)), 3.52: tuple(V(*hang['Foot1L']) + V(.01, -.03, .06)), 3.64: hang['Foot1L']}}, lambda u: {'Body': V(0, 0, .010 * (1 - cos(2 * pi * u * 2))), 'Feel0L': V(6 * wave(u, 1), 8 * wave(u, 2, .1), 0), 'Feel0R': V(6 * wave(u, 1, .3), -8 * wave(u, 2, .35), 0), 'JawL': V(0, 4 * wave(u, 3), 0), 'Tail3': V(0, 3 * wave(u, 1, .4), 0)}, loop=True, base=hang)
     # A second's warning (to .3): the front lets go and cranes out into the air, hooks wide. Then everything lets go, spread for the floor.
-    air = {n: tuple(V(*v(n)) + V(.02 * s, .06 * (i - 2), .34)) for i, s, n in legs}
-    C('Drop', 1., {'Body': {.10: (0, .02, -.10), .28: (0, .05, .04), .42: (0, 0, .10), .8: (0, 0, .06)}, 'Spine': {.12: (-10, 4, 0), .28: (-24, 0, 0), .45: (-6, 0, 0), .8: (4, 0, 0)}, 'Withers': {.12: (-16, 6, 0), .28: (-34, -4, 0), .45: (-8, 0, 0), .8: (6, 0, 0)}, 'Skull': {.12: (6, -10, 0), .20: (10, 10, 0), .28: (20, 0, 0), .45: (6, 0, 0)}, 'JawL': {.1: (0, 14, 0), .28: (0, 42, 0), .9: (0, 40, 0)}, 'Tail': {.3: (0, 3, 0), .5: (12, 0, 0)}, 'Tail2': {.3: (0, 3, 0), .5: (12, 0, 0)}, 'Tail3': {.3: (0, 3, 0), .5: (14, 0, 0)}, 'Hook0L': {.3: (0, -6, 0), .5: (10, 22, 0)}, **{n: ({.05 + .03 * (s < 0): hang[n], .16 + .03 * (s < 0): tuple(V(*v(n)) + V(-.16 * s, -.02, .42)), .28: tuple(V(*v(n)) + V(-.18 * s, -.10, .55)), .5: air[n], .85: air[n]} if i == 0 else {.27 + .015 * i: hang[n], .5: air[n], .85: air[n]}) for i, s, n in legs}}, lambda t: {} if t > .3 else {'Skull': V(0, 2.2 * sin(t * 170), 2 * sin(t * 130)) * min(1, t * 12), 'Withers': V(0, 1.2 * sin(t * 150), 0) * min(1, t * 12)}, start=hang, end={**st, 'Body': o(0, 0, .02), 'JawL': (0, 40, 0), **{n: tuple(V(*v(n)) + V(.03 * s, 0, .10)) for i, s, n in legs}})
+    air = {n: tuple(V(*v(n)) + V(.02 * s, .06 * (KI[i] - 2), .34)) for i, s, n in legs}
+    C('Drop', 1., {'Body': {.10: (0, .02, -.10), .28: (0, .05, .04), .42: (0, 0, .10), .8: (0, 0, .06)}, 'Spine': {.12: (-10, 4, 0), .28: (-24, 0, 0), .45: (-6, 0, 0), .8: (4, 0, 0)}, 'Withers': {.12: (-16, 6, 0), .28: (-34, -4, 0), .45: (-8, 0, 0), .8: (6, 0, 0)}, 'Skull': {.12: (6, -10, 0), .20: (10, 10, 0), .28: (20, 0, 0), .45: (6, 0, 0)}, 'JawL': {.1: (0, 14, 0), .28: (0, 42, 0), .9: (0, 40, 0)}, 'Tail': {.3: (0, 3, 0), .5: (12, 0, 0)}, 'Tail2': {.3: (0, 3, 0), .5: (12, 0, 0)}, 'Tail3': {.3: (0, 3, 0), .5: (14, 0, 0)}, 'Hook0L': {.3: (0, -6, 0), .5: (10, 22, 0)}, **{n: ({.05 + .03 * (s < 0): hang[n], .16 + .03 * (s < 0): tuple(V(*v(n)) + V(-.16 * s, -.02, .42)), .28: tuple(V(*v(n)) + V(-.18 * s, -.10, .55)), .5: air[n], .85: air[n]} if KI[i] < .8 else {.27 + .015 * KI[i]: hang[n], .5: air[n], .85: air[n]}) for i, s, n in legs}}, lambda t: {} if t > .3 else {'Skull': V(0, 2.2 * sin(t * 170), 2 * sin(t * 130)) * min(1, t * 12), 'Withers': V(0, 1.2 * sin(t * 150), 0) * min(1, t * 12)}, start=hang, end={**st, 'Body': o(0, 0, .02), 'JawL': (0, 40, 0), **{n: tuple(V(*v(n)) + V(.03 * s, 0, .10)) for i, s, n in legs}})
     a, q, e, L = w.T('Descend')
-    C('Descend', L, {'Body': {.06: o(0, -.02, -.13), a: o(0, -.06, -.14), a + q * .5: o(0, -.24, -.02), e: o(0, -.26, -.07), e + .25: o(0, -.12, -.04)}, 'Spine': {.06: (0, 0, 0), a + q * .3: (-8, 0, 0), a + q * .7: (4, 0, 0)}, 'Withers': {.06: (-5, 0, 0), a + q * .25: (-18, 0, 0), a + q * .7: (6, 0, 0), e + .1: (6, 0, 0)}, 'Skull': {a + q * .25: (18, 0, 0), a + q * .7: (4, 0, 0), e + .10: (6, 10, 14), e + .22: (6, -10, -14), e + .34: (6, 6, 8)}, 'JawL': {a + q * .5: (0, 42, 0), a + q * .8: shut, e + .36: shut}, 'Tail': {.06: (8, 0, 0), .2: (-2, 0, 0)}, 'Tail3': {.08: (16, 0, 0), .24: (0, 0, 0)}, **{n: {.05: F(i, s, .05, 0, 0), a + q: F(i, s, .05, -.16 if i == 0 else 0, 0), e + .26 + .04 * i: F(i, s, .05, -.16 if i == 0 else 0, 0), e + .34 + .04 * i: F(i, s, .02, 0, .08), e + .42 + .04 * i: v(n)} for i, s, n in legs}}, start={**st, 'Body': o(0, 0, .02), 'JawL': (0, 40, 0), **{n: tuple(V(*v(n)) + V(.03 * s, 0, .10)) for i, s, n in legs}})
-    gt = R.gait(ph, 2.6, .36, .64, .11, 16); C('Climb', .36, None, layers(gt, lambda u: {'Withers': V(0, 5 * wave(u, 1), 0), 'Spine': V(0, 4 * wave(u, 1, .12), 0), 'Tail': V(0, 5 * wave(u, 1, .35), 0), 'Tail2': V(0, 6 * wave(u, 1, .5), 0), 'Tail3': V(0, 7 * wave(u, 1, .62), 0), 'Skull': V(0, -4 * wave(u, 1), 0), 'JawL': V(0, 6 + 3 * wave(u, 1), 0)}), loop=True, base={**{b: Z3 for b in st}, 'Body': (0, 0, -.12), 'Hook0L': (16, 0, 0)}); return R
-STAGE = dict(eye=V(-3.0, -3.6, 2.6), at=V(0, 0, .35), wide=4.0)
-SHOTS = [((-2.6, -3.6, 2.3), (0, .02, .32), 3.3), ((-5, -.01, .9), (0, .10, .40), 4.0), ((0, -5, 1.3), (0, 0, .42), 2.4), ((-1.0, -3.2, 1.25), (0, -1.36, .44), 1.05), ((2.6, 3.8, 2.3), (0, .3, .32), 3.3), ((.3, .3, 5), (0, .03, .4), 4.4)]
+    C('Descend', L, {'Body': {.06: o(0, -.02, -.13), a: o(0, -.06, -.14), a + q * .5: o(0, -.24, -.02), e: o(0, -.26, -.07), e + .25: o(0, -.12, -.04)}, 'Spine': {.06: (0, 0, 0), a + q * .3: (-8, 0, 0), a + q * .7: (4, 0, 0)}, 'Withers': {.06: (-5, 0, 0), a + q * .25: (-18, 0, 0), a + q * .7: (6, 0, 0), e + .1: (6, 0, 0)}, 'Skull': {a + q * .25: (18, 0, 0), a + q * .7: (4, 0, 0), e + .10: (6, 10, 14), e + .22: (6, -10, -14), e + .34: (6, 6, 8)}, 'JawL': {a + q * .5: (0, 42, 0), a + q * .8: shut, e + .36: shut}, 'Tail': {.06: (8, 0, 0), .2: (-2, 0, 0)}, 'Tail3': {.08: (16, 0, 0), .24: (0, 0, 0)}, **{n: {.05: F(i, s, .05, 0, 0), a + q: F(i, s, .05, -.16 * (KI[i] < .8), 0), e + .22 + .035 * KI[i]: F(i, s, .05, -.16 * (KI[i] < .8), 0), e + .30 + .035 * KI[i]: F(i, s, .02, 0, .08), e + .38 + .035 * KI[i]: v(n)} for i, s, n in legs}}, start={**st, 'Body': o(0, 0, .02), 'JawL': (0, 40, 0), **{n: tuple(V(*v(n)) + V(.03 * s, 0, .10)) for i, s, n in legs}})
+    gt = R.gait(ph, 2.6, .30, .64, .11, 16); C('Climb', .30, None, layers(gt, lambda u: {'Withers': V(0, 5 * wave(u, 1), 0), 'Spine': V(0, 4 * wave(u, 1, .12), 0), 'Tail': V(0, 5 * wave(u, 1, .35), 0), 'Tail2': V(0, 6 * wave(u, 1, .5), 0), 'Tail3': V(0, 7 * wave(u, 1, .62), 0), 'Skull': V(0, -4 * wave(u, 1), 0), 'JawL': V(0, 6 + 3 * wave(u, 1), 0)}), loop=True, base={**{b: Z3 for b in st}, 'Body': (0, 0, -.12), 'Hook0L': (16, 0, 0)}); return R
+STAGE = dict(eye=V(-3.0, -3.6, 2.6), at=V(0, 0, .32), wide=3.9)
+SHOTS = [((-2.6, -3.6, 2.3), (0, .02, .32), 3.3), ((-5, -.01, .9), (0, .10, .38), 4.0), ((0, -5, 1.3), (0, 0, .36), 2.2), ((-1.1, -3.2, 1.35), (0, -1.36, .42), 1.05), ((2.6, 3.8, 2.3), (0, .3, .32), 3.3), ((-1.2, .5, 3), (-.02, .05, .45), 1.05)]
 FRONT = .8
