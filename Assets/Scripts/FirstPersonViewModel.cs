@@ -144,7 +144,7 @@ public sealed partial class FirstPersonViewModel : MonoBehaviour
     Vector3 InView(Vector3 world)=>view.transform.InverseTransformPoint(world)+BodyShift;
 
     // ---- Which strike is shown, and what it grew out of -------------------------------------------------------------------------------
-    AttackDefinition strike;FirstPersonMove move;FirstPersonPose from,calm;bool calmSet;float entered;Quaternion turned;
+    AttackDefinition strike;FirstPersonMove move;FirstPersonPose from,calm;bool calmSet;float entered;Quaternion turned,homed;
     // From one turn toward another that is itself moving, always round the side it set out on: past half a turn apart the shorter way
     // changes sides, and the weapon would flip over in one frame.
     static Quaternion Round(Quaternion a,Quaternion b,float t,ref Quaternion last)
@@ -160,7 +160,7 @@ public sealed partial class FirstPersonViewModel : MonoBehaviour
         strike=a;if(a==null)return;
         move=FirstPersonMove.Of(a);from=last;
         // A blow is first seen a frame into itself: it is wound up from its very start all the same, so every frame rate shows the same swing.
-        entered=combat.Progress<.15f?0:combat.Progress;turned=Quaternion.identity;
+        entered=combat.Progress<.15f?0:combat.Progress;turned=homed=Quaternion.identity;
     }
     static FirstPersonPose Mirror(FirstPersonPose p)
     {
@@ -170,9 +170,9 @@ public sealed partial class FirstPersonViewModel : MonoBehaviour
     }
     FirstPersonPose Strike(AttackDefinition a,FirstPersonPose rest)
     {
-        float t=combat.PoseProgress,charge=combat.ChargeShown;
+        float t=at_,charge=combat.ChargeShown;
         FirstPersonPose p;
-        if(move.kind==FirstPersonMove.Kind.Body)p=FirstPersonPose.Mix(calm,FromBody(rest),1-Mathf.Exp(-20*Time.deltaTime));
+        if(move.kind==FirstPersonMove.Kind.Body)p=FirstPersonPose.Mix(calm,FromBody(rest),1-Mathf.Exp(-20*step));
         else if(!Held.fists && (Held.pair || !move.left) && move.kind==FirstPersonMove.Kind.Punch)
         {
             // A blade in the fist: what an empty hand punches, it thrusts, and what would be a hook is a cut.
@@ -197,7 +197,7 @@ public sealed partial class FirstPersonViewModel : MonoBehaviour
         // ...and back toward the ready hold once the next blow can no longer follow on.
         // A heavy thing is brought back slower than it was swung.
         float home=Mathf.InverseLerp(Mathf.Lerp(a.active.y,Mathf.Max(a.chain.y,a.active.y),Mathf.Lerp(.35f,.12f,Held.weight)),1.02f,t);
-        if(home>0 && move.kind!=FirstPersonMove.Kind.Body)p=FirstPersonPose.Mix(p,rest,home*home*(3-2*home));
+        if(home>0 && move.kind!=FirstPersonMove.Kind.Body){float k=home*home*(3-2*home);var turn=Round(p.turn,rest.turn,k,ref homed);p=FirstPersonPose.Mix(p,rest,k);p.turn=turn;}
         return p;
     }
     // What the body itself is doing, seen from the eye.
@@ -228,13 +228,28 @@ public sealed partial class FirstPersonViewModel : MonoBehaviour
         Equip(show);
         if(!show){HideGear();calmSet=false;strike=null;return;}
         Lens();Dress();
-        float dt=Time.deltaTime;
         if(borrowed>0){borrowed--;return;}
-        var pose=Compose(dt);
-        slid=strike!=null && move.kind==FirstPersonMove.Kind.Thrust && Held.gap<0?Mathf.Max(0,pose.grip.z-Held.ready.grip.z)*.9f:Mathf.MoveTowards(slid,0,dt*.6f);
-        Shown=pose;current=this;
-        Lay(pose,dt);
+        current=this;
+        // A frame is gone through in short steps, the blow's own time with it: hands that follow and ease are then where they are whatever the
+        // frame rate, and nothing that turns fast is stepped over.
+        float whole=Time.deltaTime,end=combat.PoseProgress;var now=combat.Attack;
+        float start=now==null?end:now==stepped && steppedAt<=end?steppedAt:end<.15f?0:end;stepped=now;steppedAt=end;
+        int n=Mathf.Clamp(Mathf.CeilToInt(whole/.0072f),1,6);
+        for(int i=1;i<=n;i++)
+        {
+            Bias=combat.Attack!=null && at_<combat.Attack.active.x-.12f?0:35;
+            Unwinds=combat.Attack!=null && at_<combat.Attack.active.y+.08f?320:225;
+            float dt=whole/n;first=i==1;last_=i==n;at_=Mathf.Lerp(start,end,(float)i/n);step=dt;
+            var pose=Compose(dt);
+            slid=strike!=null && move.kind==FirstPersonMove.Kind.Thrust && Held.gap<0?Mathf.Max(0,pose.grip.z-Held.ready.grip.z)*.9f:Mathf.MoveTowards(slid,0,dt*.6f);
+            Shown=pose;
+            Lay(pose,dt);
+        }
+        Cord();Gathered();
     }
+    // The step of the frame being gone through: how far through the blow it is, how long it lasts, whether it is the first or the last.
+    float at_,step;bool first,last_;AttackDefinition stepped;float steppedAt;
+    static float Bias=35,Unwinds=225;
     float viewed=-1;
     void Lens()
     {
@@ -269,6 +284,8 @@ public sealed partial class FirstPersonViewModel : MonoBehaviour
         Actions(ref rest,dt);
         // The hold drifts to where it is wanted as a weight does; a strike is played as it is written.
         if(!calmSet){calm=rest;calmSet=true;}
+        // What the other hand has only now taken up comes into the picture as it will be held, not turned as an empty hand was.
+        if(fresh){fresh=false;rolled=false;leftFor=-1;calm.off=rest.off;calm.offTurn=rest.offTurn;}
         last=calm;float k=1-Mathf.Exp(-quick*(combat.Guarding?1.7f:1)*dt);calm=FirstPersonPose.Mix(calm,rest,k);
         if(a!=strike || a!=null && combat.Progress<entered-.02f)Follow(a);
         var pose=calm;
@@ -277,6 +294,7 @@ public sealed partial class FirstPersonViewModel : MonoBehaviour
         Clear(ref pose,a!=null,dt);
         return pose;
     }
+    bool fresh,rolled;
     // One hand makes room for the other: what crosses the view passes over it, not through it.
     // It is laid over the hold and not part of it: it moves aside as the blow comes and back after it, never at once.
     float cleared,clearedArm;FirstPersonPose last;
@@ -304,10 +322,10 @@ public sealed partial class FirstPersonViewModel : MonoBehaviour
     FirstPersonPose Offhanded(FirstPersonPose pose,in FirstPersonPose rest)
     {
         if(!off.shown || strike==null)return pose;
-        if(move.kind==FirstPersonMove.Kind.Bash){float t=combat.PoseProgress;float push=Mathf.Clamp01(Mathf.InverseLerp(.05f,strike.active.x,t))*Mathf.Clamp01(Mathf.InverseLerp(1,strike.active.y,t));
+        if(move.kind==FirstPersonMove.Kind.Bash){float t=at_;float push=Mathf.Clamp01(Mathf.InverseLerp(.05f,strike.active.x,t))*Mathf.Clamp01(Mathf.InverseLerp(1,strike.active.y,t));
             var bash=ViewHandlings.ShieldBash;pose.off=Vector3.Lerp(rest.off,bash.off,Mathf.SmoothStep(0,1,push));pose.offTurn=Quaternion.Slerp(rest.offTurn,bash.offTurn,push);return pose;}
         if(move.kind==FirstPersonMove.Kind.Body)return pose;
-        float lean=Mathf.Sin(Mathf.Clamp01(combat.PoseProgress)*Mathf.PI);
+        float lean=Mathf.Sin(Mathf.Clamp01(at_)*Mathf.PI);
         pose.off=rest.off+new Vector3(-.035f,-.035f,-.03f)*lean;pose.offTurn=rest.offTurn;
         return pose;
     }
@@ -339,13 +357,13 @@ public sealed partial class FirstPersonViewModel : MonoBehaviour
         // The small movements: all of it moves together, about a point between the elbows.
         var v=view.transform.InverseTransformDirection(body?body.velocity:Vector3.zero);
         float steady=combat.Attack!=null?.75f:Mathf.Max(guard,Mathf.Max(shield,aimed));
-        motion.Step(view.transform.rotation,Quaternion.Euler(view.transform.eulerAngles.x,0,0)*v,motor.Grounded,motor.Posture,motor.SlideBlend,main.shown?h.weight:0,steady,GameSettings.ViewSway,GameSettings.ViewBob,dt);
+        if(first)motion.Step(view.transform.rotation,Quaternion.Euler(view.transform.eulerAngles.x,0,0)*v,motor.Grounded,motor.Posture,motor.SlideBlend,main.shown?h.weight:0,steady,GameSettings.ViewSway,GameSettings.ViewBob,Time.deltaTime);
         var turn=Quaternion.Euler(motion.Turn);var about=new Vector3(0,-.25f,.12f);
         Wall(ref p,dt);
         Vector3 M(Vector3 x)=>about+turn*(x-about)+motion.Move;
         p.grip=M(p.grip);p.off=M(p.off);p.turn=turn*p.turn;p.offTurn=turn*p.offTurn;
         var half=new Vector2(worldLens*view.aspect,worldLens);
-        FirstPersonArms.Side R=arms.Right,L=arms.Left;
+        FirstPersonArms.Side R=arms.Right,L=arms.Left;L.calm=Mathf.MoveTowards(L.calm,strike==null?1:0,dt*(strike==null?3:12));
         // The weapon hand.
         Quaternion hand;Vector3 wrist;
         float r=main.grip!=null?main.grip.radius:.012f,y=0;
@@ -353,11 +371,12 @@ public sealed partial class FirstPersonViewModel : MonoBehaviour
         {
             y=Place(main.grip,h,out float yOff);
             Vector3 up=p.turn*Vector3.up,front=p.turn*Vector3.forward;
-            float slant=h.slant,roll=h.roll+p.roll;hand=Fit(R,r,ref slant,p.grip,up,front,roll,ref mainRollShown,strike!=null && combat.PoseProgress>strike.active.y?30:16,dt,out wrist);
+            if(h.joined)p.grip+=pulled;else pulled=default;
+            float slant=h.slant,roll=h.roll+p.roll;hand=Fit(R,r,ref slant,p.grip,up,front,roll,ref mainRollShown,strike==null?16:h.gap<0?80:at_>strike.active.y?30:16,dt,out wrist);
             // What no wrist can do the weapon gives way to: past its limit the whole of it turns back with the hand.
             if(R.settled)
             {
-                var fore=wrist-R.elbowAt;var line=hand*R.fingers;float bent=Vector3.Angle(fore,line),limit=combat.Victim!=null?66:71;
+                var fore=wrist-R.elbowAt;var line=hand*R.fingers;float bent=Vector3.Angle(fore,line),limit=combat.Victim!=null?66:strike==null?69:71;
                 if(bent>limit){var give=Quaternion.AngleAxis(bent-limit,Vector3.Cross(line,fore).normalized);hand=give*hand;wrist=p.grip+give*(wrist-p.grip);up=give*up;front=give*front;}
             }
             // Fingers laid along a handle need more of it below the guard.
@@ -368,11 +387,14 @@ public sealed partial class FirstPersonViewModel : MonoBehaviour
                 // A shaft slides through the leading hand rather than drag the shoulder after it.
                 if(h.gap<0)
                 {
-                    float reach=(L.upperLength+L.foreLength)*.965f+.07f,held=yOff;var root=new Vector3(-ShoulderR.x+.05f,ShoulderR.y+.03f,ShoulderR.z+.06f);
-                    for(int i=0;i<10 && yOff>y+.12f && (p.grip+up*(yOff-y)-root).magnitude>reach;i++)yOff-=.03f;
-                    drawnIn=L.settled?Mathf.Lerp(drawnIn,held-yOff,1-Mathf.Exp(-16*dt)):held-yOff;yOff=held-drawnIn;
+                    float held=yOff,least=y+.112f;
+                    for(int i=0;i<24 && yOff>least && Short(L,p.grip-pulled+up*(yOff-y)+leadWrist)>.105f;i++)yOff=Mathf.Max(least,yOff-.0125f);
+                    drawnIn=L.settled?Mathf.Lerp(drawnIn,held-yOff,1-Mathf.Exp(-(held-yOff>drawnIn?34:12)*dt)):held-yOff;yOff=held-drawnIn;
                 }
-                L.slantMost=Mathf.MoveTowards(L.slantMost,strike!=null && combat.PoseProgress<strike.active.y+.02f?30:20,(strike!=null?110:60)*dt);
+                // What is still out of its reach brings the weapon nearer.
+                var lead=p.grip-pulled+up*(yOff-y)+leadWrist;float far=L.settled && !OffFree?Short(L,lead)-.103f:0;
+                pulled=Vector3.Lerp(pulled,far>0?(Shoulder(L,lead)-lead).normalized*far:Vector3.zero,1-Mathf.Exp(-40*dt));
+                L.slantMost=Mathf.MoveTowards(L.slantMost,strike!=null && at_<strike.active.y+.02f?30:20,(strike!=null?110:60)*dt);
                 Yield(R,L,h,p.grip,p.roll,r,yOff-y,ref up,ref front,ref hand,ref wrist,dt);
             }
             Pin(main,p.grip,up,front,y);
@@ -384,6 +406,13 @@ public sealed partial class FirstPersonViewModel : MonoBehaviour
                 joinShown=Mathf.MoveTowards(joinShown,OffFree?0:1,dt*7);
                 float offSlant=h.offSlant,offRoll=p.roll-h.offRoll;
                 var lh=Fit(L,r,ref offSlant,at,up,front,offRoll,ref offRollShown,h.bow?34:120,dt,out var lw);
+                leadWrist=lw-at;
+                // The last few degrees, for a moment, are taken up in the hand: it tips on the handle sooner than the wrist breaks.
+                if(L.settled && !OffFree)
+                {
+                    var fore=lw-L.elbowAt;var line=lh*L.fingers;float over=Vector3.Angle(fore,line)-(strike!=null?73:69);
+                    if(over>0){var q=Quaternion.AngleAxis(Mathf.Min(over,15),Vector3.Cross(line,fore).normalized);lh=q*lh;lw=at+q*(lw-at);}
+                }
                 float j=Mathf.SmoothStep(0,1,joinShown);
                 var shape=main.grip.Fingers(arms,L,seat,offSlant,offRoll+Mathf.Round(offRollShown/45)*45);
                 if(j<1)
@@ -429,7 +458,7 @@ public sealed partial class FirstPersonViewModel : MonoBehaviour
                 // A torch is held low, well clear of its head.
                 float cy=board?0:brand?Mathf.Clamp(c.grip.bottom+.20f,c.grip.lo+FirstPersonArms.FistHalf,Mathf.Max(c.grip.lo+FirstPersonArms.FistHalf,c.grip.hi-FirstPersonArms.FistHalf)):Place(c.grip,h,out _);
                 float slant=board?4:h.offSlant;
-                lh=Fit(L,board?.0125f:c.grip.radius,ref slant,p.off,up,front,0,ref offRollShown,board?10:c==twin?60:20,dt,out lw);
+                lh=Fit(L,board?.0125f:c.grip.radius,ref slant,p.off,up,front,0,ref offRollShown,board?10:c==twin?60:20,rolled?dt:0,out lw);rolled=true;
                 if(board)PinShield(c,p.off,up,front);else Pin(c,p.off,up,front,cy);
                 FirstPersonArms.Shape(L,board?BarGrip():c.grip.Fingers(arms,L,cy,slant,0));
             }
@@ -446,8 +475,7 @@ public sealed partial class FirstPersonViewModel : MonoBehaviour
             if(has && leftLag>0){var q=lh*Quaternion.Inverse(sh);c.shown.localPosition=lw+q*(c.shown.localPosition-sw);c.shown.localRotation=q*c.shown.localRotation;}
             Arm(L,lw,lh,half,dt);
         }
-        FirstPersonArms.Ease(R,18,dt);FirstPersonArms.Ease(L,18,dt);
-        Cord();Gathered();
+        FirstPersonArms.Ease(R,18,dt);FirstPersonArms.Ease(L,18,dt);if(h.joined && main.shown)arms.Over(L);
     }
     // Two hands on one handle: where the second wrist would have to bend double, the whole weapon gives way, by no more than the first can bear.
     Quaternion yielded=Quaternion.identity;float drawnIn;
@@ -463,7 +491,7 @@ public sealed partial class FirstPersonViewModel : MonoBehaviour
             if(over>0)
             {
                 var axis=Vector3.Cross(lh*L.fingers,lw-L.elbowAt).normalized;float best=float.MaxValue;
-                float t=combat.PoseProgress;float most=62;
+                float t=at_;float most=62;
                 // Given back before the blow lands and taken again after it, never during it: the edge would run backwards.
                 if(strike!=null)most=Mathf.Lerp(62,22,Mathf.Min(Mathf.SmoothStep(0,1,Mathf.InverseLerp(strike.active.x-.24f,strike.active.x-.06f,t)),1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(strike.active.y+.02f,strike.active.y+.2f,t))));
                 for(int i=0;i<=8;i++)
@@ -475,7 +503,7 @@ public sealed partial class FirstPersonViewModel : MonoBehaviour
             }
         }
         // While the blow can land it stays as it is: giving way then would run the edge backwards.
-        bool lands=strike!=null && combat.PoseProgress>strike.active.x-.03f && combat.PoseProgress<strike.active.y+.02f;
+        bool lands=strike!=null && at_>strike.active.x-.03f && at_<strike.active.y+.02f;
         if(!lands)yielded=Quaternion.Slerp(yielded,want,1-Mathf.Exp(-27*dt));
         up=yielded*up;front=yielded*front;hand=yielded*hand;wrist=grip+yielded*(wrist-grip);
     }
@@ -516,24 +544,7 @@ public sealed partial class FirstPersonViewModel : MonoBehaviour
     float bodyAt,slid,stow;
     // The second hand on a handle both hold is not kept to the edge: it slips round as the forearm asks, no further than keeps the wrist sound,
     // and always on from where it is. (Held to the edge it folds double as a cut runs out; let round the wrong way it folds as it passes.)
-    // Taken in short steps along the weapon's way, so that it goes the same way round at thirty frames a second as at a hundred.
     static Quaternion Slip(FirstPersonArms.Side a,float r,float slant,Vector3 grip,Vector3 up,Vector3 front,float roll,Vector3 elbow,float easy,ref float eased,float dt,out Vector3 wrist)
-    {
-        var now=Quaternion.LookRotation(up,front);
-        if(a.settled && dt>0 && a.slipFrame==Time.frameCount-1)
-        {
-            int n=Mathf.Clamp(Mathf.CeilToInt(dt/.007f),1,6);
-            for(int i=1;i<n;i++)
-            {
-                float k=(float)i/n;var q=Quaternion.Slerp(a.slipTurn,now,k);
-                SlipStep(a,r,slant,Vector3.Lerp(a.slipGrip,grip,k),q*Vector3.forward,q*Vector3.up,roll,Vector3.Lerp(a.slipElbow,elbow,k),easy,ref eased,dt/n,out _);
-            }
-            dt/=n;
-        }
-        a.slipFrame=Time.frameCount;a.slipTurn=now;a.slipGrip=grip;a.slipElbow=elbow;
-        return SlipStep(a,r,slant,grip,up,front,roll,elbow,easy,ref eased,dt,out wrist);
-    }
-    static Quaternion SlipStep(FirstPersonArms.Side a,float r,float slant,Vector3 grip,Vector3 up,Vector3 front,float roll,Vector3 elbow,float easy,ref float eased,float dt,out Vector3 wrist)
     {
         float was=eased,middle=eased,most=180;
         for(int i=0;i<2;i++)
@@ -541,13 +552,16 @@ public sealed partial class FirstPersonViewModel : MonoBehaviour
             FirstPersonArms.Seat(a,r,slant,grip,up,front,roll+eased,out var at);
             var fore=(at-elbow).normalized;var zero=Quaternion.AngleAxis(roll,up)*Vector3.ProjectOnPlane(front,up);
             // The wrist is straightest with the fingers on the forearm's side of the handle: how far round that is from the edge.
-            float best=eased+Mathf.DeltaAngle(eased,Vector3.SignedAngle(zero,Vector3.ProjectOnPlane(fore,up),up));
+            // Where that is the far side of the handle either way round would do: it is always the same one, or the least thing would settle it.
+            float best=eased+Mathf.Repeat(Vector3.SignedAngle(zero,Vector3.ProjectOnPlane(fore,up),up)-eased+180+Bias,360)-180-Bias;
             // Come round far enough, it is the same place from the other side: from there it unwinds through the straight wrist, and rests as it
             // always does whatever the last blow was.
-            float turn=best>190?-360:best<-190?360:0;best+=turn;eased+=turn;was+=turn;
+            float turn=best>Unwinds?-360:best<-Unwinds?360:0;best+=turn;eased+=turn;was+=turn;
             float lies=Vector3.Angle(up,fore)*Mathf.Deg2Rad,s=slant*Mathf.Deg2Rad,least=Mathf.Acos(Mathf.Clamp(Mathf.Sin(s)*Mathf.Cos(lies)+Mathf.Cos(s)*Mathf.Sin(lies),-1,1))*Mathf.Rad2Deg;
             float Room(float bent)=>Mathf.Acos(Mathf.Clamp((Mathf.Cos(Mathf.Max(bent,least+10)*Mathf.Deg2Rad)-Mathf.Sin(s)*Mathf.Cos(lies))/Mathf.Max(.02f,Mathf.Cos(s)*Mathf.Sin(lies)),-1,1))*Mathf.Rad2Deg;
             float room=Room(easy);middle=best;most=Room(70);
+            // Along the forearm a handle may be held any way round, and which way is best means nothing: the hand stays as it is.
+            if(a.settled && dt>0 && i==0)dt*=Mathf.Max(1e-3f,Mathf.InverseLerp(.06f,.36f,Mathf.Sin(lies)));
             // As near the edge as that allows.
             float want=Mathf.Clamp(0,best-room,best+room);
             eased=a.settled && dt>0?Mathf.Lerp(eased,want,1-Mathf.Exp(-(Mathf.Abs(want-eased)>12?27:11)*dt)):want;
@@ -556,7 +570,7 @@ public sealed partial class FirstPersonViewModel : MonoBehaviour
         if(a.settled && dt>0){
             eased=Mathf.MoveTowards(was,eased,2100*dt);
             // The last few degrees are not waited for.
-            eased=Mathf.MoveTowards(eased,Mathf.Clamp(eased,middle-most,middle+most),900*dt);
+            eased=Mathf.MoveTowards(eased,Mathf.Clamp(eased,middle-most,middle+most),1800*dt);
         }
         return FirstPersonArms.Seat(a,r,slant,grip,up,front,roll+eased,out wrist);
     }
@@ -569,7 +583,7 @@ public sealed partial class FirstPersonViewModel : MonoBehaviour
         float best=float.MaxValue,pick=0;var elbow=a.settled?a.elbowAt:new Vector3(a.s*.26f,-.42f,.12f);
         // The more a handle lies along the forearm, the more it runs from the forefinger to the heel of the hand: a blade is reached out with
         // in the fingers, not with a wrist bent double. (A shield's bar stays square in the fist: free is 10 for it.)
-        if(free>10)slant=Laid(slant,up,grip-elbow,free>100?a.slantMost:46);
+        if(free>10)slant=Laid(slant,up,grip-elbow,free>100?a.slantMost:Held.lay+(strike!=null && move.kind==FirstPersonMove.Kind.Thrust?4:0));
         if(free>50)return Slip(a,r,slant,grip,up,front,roll,elbow,free>100?52:60,ref eased,dt,out wrist);
         for(int i=-4;i<=4;i++)
         {
@@ -580,14 +594,21 @@ public sealed partial class FirstPersonViewModel : MonoBehaviour
         eased=a.settled?Mathf.Lerp(eased,pick,1-Mathf.Exp(-12*dt)):pick;
         return FirstPersonArms.Seat(a,r,slant,grip,up,front,roll+eased,out wrist);
     }
+    // How far out of an arm's reach a wrist is: what the body would have to lean.
+    Vector3 leadWrist,pulled;
+    static float Short(FirstPersonArms.Side a,Vector3 wrist)=>(wrist-Shoulder(a,wrist)).magnitude-(a.upperLength+a.foreLength)*.965f;
     void Arm(FirstPersonArms.Side a,Vector3 wrist,Quaternion hand,Vector2 half,float dt)
+    {
+        var pole=new Vector3(a.s*.55f,-1,-.25f);
+        arms.Lay(a,Shoulder(a,wrist),wrist,hand,pole,half,dt);
+    }
+    static Vector3 Shoulder(FirstPersonArms.Side a,Vector3 wrist)
     {
         var shoulder=new Vector3(ShoulderR.x*a.s,ShoulderR.y,ShoulderR.z);
         // The trunk turns into what its arms do.
         shoulder.z+=Mathf.Clamp((wrist.z-.42f)*.35f,-.03f,.10f);shoulder.x+=Mathf.Clamp(wrist.x*a.s<0?wrist.x*.25f:0,-.07f,.07f);
         shoulder.y+=Mathf.Clamp((wrist.y+.12f)*.22f,-.02f,.08f);
-        var pole=new Vector3(a.s*.55f,-1,-.25f);
-        arms.Lay(a,shoulder,wrist,hand,pole,half,dt);
+        return shoulder;
     }
     // Puts a weapon's copy so the place y along it is at grip.
     static void Pin(Copy c,Vector3 grip,Vector3 up,Vector3 front,float y)
@@ -640,13 +661,14 @@ public sealed partial class FirstPersonViewModel : MonoBehaviour
         var blade=combat && combat.Weapon && contact!=null?contact.Model:null;
         // What was in the hand goes down out of the picture before the next thing comes up. A blow does not wait for it.
         bool other_=main.source!=blade || !blade && main.shown;
-        bool lowering=other_ && main.shown && show && combat.Attack==null && stow<1;
+        // Nor does it come up before it has been measured, which is done beside the game.
+        bool waits=other_ && blade && combat.Attack==null && !Known(combat.Weapon,blade,1);
+        bool lowering=other_ && main.shown && show && combat.Attack==null && (stow<1 || waits);
         if(lowering)
         {
-            // The next weapon is measured while the last one goes down, so that the frame that takes it up has less to do.
-            if(stow==0 && blade && FistPiece(combat.Weapon)=="")FirstPersonGrip.Of(combat.Weapon,blade,blade.InverseTransformDirection(bodyHands.Fingers(1)),ViewHandlings.Of(combat).most);
             stow=Mathf.MoveTowards(stow,1,Time.deltaTime/.12f);
         }
+        else if(waits)put=1;
         else if(other_)
         {
             stow=0;joinShown=0;Drop(main);main.source=blade;
@@ -659,15 +681,17 @@ public sealed partial class FirstPersonViewModel : MonoBehaviour
         var second=combat && combat.Weapon && combat.Weapon.paired && arts?arts.Twin:null;
         if(second && !second.gameObject.activeInHierarchy)second=null;
         // The other hand takes nothing new while it still helps the old weapon down.
-        if(!lowering && (twin.source!=second || !second && twin.shown)){Drop(twin);twin.source=second;if(second){Take(twin,combat.Weapon,0);putOff=1;}}
+        lowering|=waits;
+        if(!lowering && (twin.source!=second || !second && twin.shown)){Drop(twin);twin.source=second;if(second){Take(twin,combat.Weapon,0);putOff=1;fresh=true;}}
         var other=contact!=null?contact.OffModel:null;
-        if(!lowering && (off.source!=other || !other && off.shown)){Drop(off);off.source=other;if(other){Take(off,contact.OffItem,0);putOff=1;}}
+        if(!lowering && (off.source!=other || !other && off.shown) && (!other || Known(contact.OffItem,other,0))){Drop(off);off.source=other;if(other){Take(off,contact.OffItem,0);putOff=1;fresh=true;}}
         if(main.shown)main.shown.gameObject.SetActive(show);
         if(twin.shown)twin.shown.gameObject.SetActive(show && !OffAway);
         if(off.shown)off.shown.gameObject.SetActive(show && !OffAway);
         if(main.shown && main.grip!=null && main.source && !other_)
             bodyAt=main.source.InverseTransformPoint(bodyHands.Fist(1)).y;
     }
+    bool Known(ItemDefinition item,Transform source,int hand)=>hand==1 && FistPiece(item)!="" || FirstPersonGrip.Ready(item,source,source.InverseTransformDirection(bodyHands.Fingers(hand)),ViewHandlings.Of(combat).most);
     void Take(Copy c,ItemDefinition item,int hand)
     {
         c.item=item;c.seat=GripSeat.Of(item);

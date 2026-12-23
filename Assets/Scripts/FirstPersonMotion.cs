@@ -49,7 +49,8 @@ public sealed class FirstPersonMotion
         if(grounded && !stood)
         {
             float hard=Mathf.Clamp01((-fall-2)/9);
-            Jar(new Vector3(0,-(.18f+.62f*hard)*(.8f+.4f*weight),0),new Vector3(26+70*hard,0,0));
+            // Hands in the middle of a blow are braced: coming down does not turn the edge back.
+            float give=1-.75f*steady;Jar(new Vector3(0,-(.18f+.62f*hard)*(.8f+.4f*weight),0)*give,new Vector3(26+70*hard,0,0)*give);
         }
         else if(!grounded && stood && velocity.y>1)Jar(new Vector3(0,-.22f,0),new Vector3(16,0,0));
         stood=grounded;if(!grounded)fall=velocity.y;

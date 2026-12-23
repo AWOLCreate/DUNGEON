@@ -270,8 +270,11 @@ public static class FirstPersonCheck
     static int lookedAt=-9;static readonly Vector3[] lastWrist=new Vector3[2];static AttackDefinition lastBlow;static bool lastActive;
     static readonly Transform[] lastCopy=new Transform[2];static readonly Quaternion[] lastTurn=new Quaternion[2];static readonly Vector3[] lastTip=new Vector3[2];
     static readonly List<float> edges=new(),points=new();static int joinedSeen,joinedFree;
+    // A blade that strikes the floor is thrown back by it: for that moment its edge does not lead, and is not meant to.
+    static MeleeContact floorOf;static float floored=-9;static void Floor(Collider what,Vector3 at)=>floored=Time.time;
     static void Look(string where)
     {
+        if(floorOf!=c.Contact){if(floorOf!=null)floorOf.Ground-=Floor;floorOf=c.Contact;if(floorOf!=null)floorOf.Ground+=Floor;}
         var arms=view.Arms;
         if(arms==null || !arms.Skin.enabled || !view.isActiveAndEnabled){lookedAt=-9;return;}
         bool runs=lookedAt==Time.frameCount-1;lookedAt=Time.frameCount;
@@ -317,7 +320,7 @@ public static class FirstPersonCheck
             {
                 float turn=Quaternion.Angle(lastTurn[s],q);W("turn",turn,$"{side} {at}");
                 if(turn>TurnMost)Over($"{side} weapon turns {turn:0} degrees in a frame at {at}");
-                bool strikes=active && lastActive && a==lastBlow && (a.source==StrikeSource.LeftHand)==(s==0) && a.source is StrikeSource.Equipped or StrikeSource.LeftHand;
+                bool strikes=Time.time-floored>.12f && active && lastActive && a==lastBlow && (a.source==StrikeSource.LeftHand)==(s==0) && a.source is StrikeSource.Equipped or StrikeSource.LeftHand;
                 if(strikes)
                 {
                     var kind=FirstPersonMove.Of(a).kind;var was=lastTurn[s]*Vector3.up;var swept=line-was;float dt=Mathf.Max(1e-4f,Time.deltaTime);
@@ -567,6 +570,8 @@ public static class FirstPersonCheck
         {
             foreach(var _ in Kit(k))yield return null;
             if(!c.Weapon){c.Request(false);foreach(var _ in Free())yield return null;}
+            // When a blade knocks on the floor is for the strike to say, not the view: that knock is left out.
+            if(c.Contact!=null)c.Contact.Ground-=(Action<Collider,Vector3>)Delegate.CreateDelegate(typeof(Action<Collider,Vector3>),view,typeof(FirstPersonViewModel).GetMethod("Struck",Any));
             var style=c.Style;var bad=new List<string>();float here=0,exact=0;string hereAt="";
             var tries=new List<(string name,AttackDefinition a)>{(style.combo[0].clip,style.combo[0])};
             if(style.combo.Length>1)tries.Add((style.combo[1].clip,style.combo[1]));
@@ -633,16 +638,42 @@ public static class FirstPersonCheck
             var model=c.Contact?.Model;var copy=model?Copy(view,model):null;string n=Named(k);
             if(!copy){Note(n+": nothing in the hand");continue;}
             var g=Grip(c.Weapon,model);if(!g.handle){Note(n+": no handle");continue;}
-            var h=view.Held;var most=new float[2,5];var at=new string[2,5];var sunk=new float[]{1,1};var sunkAt=new string[2];for(int i=0;i<10;i++)most[i/5,i%5]=-1;
+            var h=view.Held;var most=new float[2,5];var at=new string[2,5];var sunk=new float[]{1,1};int under=0,seen=0;float lowest=1;string lowestAt="";var sunkAt=new string[2];for(int i=0;i<10;i++)most[i/5,i%5]=-1;
             void Look(string when)
             {
+                if(h.joined && !h.bow)
+                {
+                    // The second hand's thumb: how high the middle of its last part is over the skin of the handle there.
+                    var a=view.Arms.Left;var i=Quaternion.Inverse(copy.localRotation);seen++;float least=1;
+                    for(int k=0;k<3;k++)
+                    {
+                        var x=i*(Vector3.Lerp(view.Arms.Bones[a.joint[0,2]].localPosition,view.Arms.Point(a.joint[0,2],a.tip[0]),k*.5f)-copy.localPosition);
+                        var way=new Vector2(x.x-g.core.x,x.z-g.core.z);float thick=0;int n_=0;
+                        foreach(var s in g.Surface)if(Mathf.Abs(s.y-x.y)<.006f){var w=new Vector2(s.x-g.core.x,s.z-g.core.z);if(Vector2.Angle(w,way)<18){thick+=w.magnitude;n_++;}}
+                        if(n_>0)least=Mathf.Min(least,way.magnitude-thick/n_);
+                    }
+                    if(least<0)under++;if(least<lowest){lowest=least;lowestAt=when;}
+                }
                 for(int side=h.joined && !h.bow?0:1;side<2;side++)for(int d=0;d<5;d++)
                 {
                     float o=Off(view.Arms.Of(side),d,copy,g);if(o>most[side,d]){most[side,d]=o;at[side,d]=when;}
-                    if(d==0 && o<sunk[side]){sunk[side]=o;sunkAt[side]=when;}
+                    if(d==0 && o<sunk[side]){var z=view.Arms.Of(side);sunk[side]=o;sunkAt[side]=when+$" bend {z.bend[0,0]:0} {z.bend[0,1]:0} {z.bend[0,2]:0} {z.spread[0]:0} want {z.want[0,0]:0} {z.want[0,1]:0} {z.want[0,2]:0} {z.wantSpread:0}";}
                 }
             }
             Look("ready");var b=view.Arms;
+            if(Flag("-dump"))
+            {
+                // Round the handle at the fist: how far the surface stands out in each of sixteen directions, millimetres; and at five places along it.
+                foreach(float dy in new[]{-.05f,-.03f,0,.03f,.05f})
+                {
+                    var a=b.Right;var at_=Quaternion.Inverse(copy.localRotation)*(a.wristAt+a.handTurn*(a.knuckles-a.wrist)-copy.localPosition);float y=at_.y+dy;
+                    var far=new float[16];foreach(var x in g.Surface)if(Mathf.Abs(x.y-y)<.008f){float w=Mathf.Atan2(x.x-g.core.x,x.z-g.core.z)*Mathf.Rad2Deg;int i=Mathf.RoundToInt((w+360)/22.5f)%16;far[i]=Mathf.Max(far[i],new Vector2(x.x-g.core.x,x.z-g.core.z).magnitude);}
+                    Note($"dump {n} at {dy*1000:0}: {string.Join(" ",far.Select(x=>(x*1000).ToString("0")))}");
+                }
+                Note($"dump {n} core {g.core} lo {g.lo:0.000} hi {g.hi:0.000} top {g.top:0.00} edge {Mathf.Atan2(g.edge.x,g.edge.z)*Mathf.Rad2Deg:0} factor {g.Factor:0.00}");
+                for(int side=h.joined && !h.bow?0:1;side<2;side++){var a=b.Of(side);var i=Quaternion.Inverse(copy.localRotation);
+                    foreach(int d in new[]{0,3,4}){string s="";for(int j=0;j<4;j++){var x=i*((j<3?b.Bones[a.joint[d,j]].localPosition:b.Point(a.joint[d,2],a.tip[d]))-copy.localPosition)-g.core;x.y+=g.core.y;s+=$" ({x.x*1000:0} {x.y*1000:0} {x.z*1000:0})";}Note($"dump {n} side {side} finger {d}:{s}");}}
+            }
             for(int side=h.joined && !h.bow?0:1;side<2;side++)
             {
                 var a=b.Of(side);string s="";for(int d=0;d<5;d++)s+=$" {names[d]} {Off(a,d,copy,g)*1000:0} ({a.bend[d,0]:0} {a.bend[d,1]:0} {a.bend[d,2]:0})";s+=$" cup {a.cup:0.0}";
@@ -651,9 +682,10 @@ public static class FirstPersonCheck
             if(!h.bow)foreach(var (name,atk) in Of(c.Style).Take(3))
             {
                 if(!Real(atk))continue;foreach(var _ in Free())yield return null;foreach(var _ in Wait(.2f))yield return null;
-                if(Force(atk))for(int i=0;c.Attack==atk;i++){if(i%3==0)Look($"{atk.clip} {c.PoseProgress:0.00}");yield return null;}
+                if(Force(atk))for(int i=0;c.Attack==atk;i++){if(i%3==0 || h.joined)Look($"{atk.clip} {c.PoseProgress:0.00}");yield return null;}
                 Home();
             }
+            if(seen>0)Ok(lowest>-.002f,$"{n}: the second hand's thumb lies on the handle and not in it (its middle at least {lowest*1000:0} mm above the surface, at {lowestAt}; under it in {under} of {seen} looks)");
             for(int side=h.joined && !h.bow?0:1;side<2;side++)
             {
                 Note($"{n} {(side==0?"left":"right")} thumb at its deepest {sunk[side]*1000:0} mm at {sunkAt[side]}, furthest {most[side,0]*1000:0} at {at[side,0]}");
@@ -676,7 +708,8 @@ public static class FirstPersonCheck
         bool counts=none==0 && known>=64;Ok(counts,$"garbage can be counted here (64 pieces are read as {known}, none as {none})");
         view.enabled=false;
         Action timed=()=>{watch.Restart();call();watch.Stop();};
-        void Measure(){if(!view)return;bytes.Add(Pieces(timed));ms.Add(watch.Elapsed.TotalMilliseconds);}
+        var when=new Dictionary<string,int>();
+        void Measure(){if(!view)return;int made=Pieces(timed);bytes.Add(made);ms.Add(watch.Elapsed.TotalMilliseconds);if(made>0){string k=c.Attack==null?$"{c.Phase}":$"{c.Phase} {c.Attack.clip} {c.PoseProgress:0.00}";when[k]=when.GetValueOrDefault(k)+made;}}
         everyFrame=Measure;
         double Mid(List<double> l){var s=l.OrderBy(x=>x).ToList();return s.Count==0?0:s[s.Count/2];}
         // The parts of a first use, each on its own: the weapon measured, its model copied, the fingers closed on it; the rest is what is left.
@@ -688,7 +721,7 @@ public static class FirstPersonCheck
             if(sample!=null && sample.GetParameters().Length==4){var into=new List<Vector3>();var with=new object[]{model,into,.012f,GripSeat.Of(item).core.y};watch.Restart();sample.Invoke(null,with);watch.Stop();gathered=watch.Elapsed.TotalMilliseconds;points=into.Count;}
             FirstPersonGrip.Forget();watch.Restart();var g=Grip(item,model);watch.Stop();double measured=watch.Elapsed.TotalMilliseconds;
             watch.Restart();var copy=Object.Instantiate(model.gameObject);watch.Stop();double copied=watch.Elapsed.TotalMilliseconds;copy.SetActive(false);Object.Destroy(copy);
-            double closed=0;if(g.handle){watch.Restart();g.Fingers(view.Arms,view.Arms.Right,(g.lo+g.hi)*.5f,view.Held.slant,view.Held.roll);watch.Stop();closed=watch.Elapsed.TotalMilliseconds;}
+            double closed=0;if(g.handle){watch.Restart();g.Fingers(view.Arms,view.Arms.Right,(g.lo+g.hi)*.5f,view.Held.slant,view.Held.roll,true);watch.Stop();closed=watch.Elapsed.TotalMilliseconds;}
             return $" (measuring it {measured:0.0}, of which gathering {points} points of its surface {gathered:0.0}; closing one hand on it {closed:0.0}, copying its model {copied:0.0})";
         }
         var swaps=new List<(double ms,string n)>();var typical=new List<double>();var litter=new List<double>();double first=0;string firstAt="";double worstLater=0;string worstLaterAt="";
@@ -704,7 +737,7 @@ public static class FirstPersonCheck
                 var twice=new double[2,3];
                 for(int round=0;round<2;round++)
                 {
-                    ms.Clear();bytes.Clear();
+                    ms.Clear();bytes.Clear();when.Clear();
                     if(!(WeaponArts.Of(c) is WeaponArts w && w.HoldsBow))foreach(var (_,a) in Of(c.Style))
                     {
                         if(!Real(a))continue;foreach(var _ in Free())yield return null;foreach(var _ in Wait(.25f))yield return null;
@@ -722,6 +755,7 @@ public static class FirstPersonCheck
                     Step("Compose",typeof(Func<float,FirstPersonPose>),d=>{var f=(Func<float,FirstPersonPose>)d;return ()=>pose=f(dt);});Step("Lay",typeof(Action<FirstPersonPose,float>),d=>{var f=(Action<FirstPersonPose,float>)d;return ()=>f(pose,dt);});
                     Note($"{n}: garbage by step of the frame: {(steps.Count>0?string.Join(", ",steps):"none of Equip, Lens, Dress, Compose, Lay")}");
                 }
+                if(twice[1,2]>0)Note($"{n}: garbage in blows known already: {string.Join(", ",when.OrderByDescending(x=>x.Value).Take(12).Select(x=>$"{x.Key}: {x.Value}"))}");
                 typical.Add(calm);typical.Add(twice[1,0]);litter.Add(calmB);litter.Add(twice[1,2]);
                 double early=Math.Max(take,twice[0,1]);if(early>first){first=early;firstAt=n;}double later=Math.Max(calmMost,twice[1,1]);if(later>worstLater){worstLater=later;worstLaterAt=n;}
                 Note($"{n}: taken up for the first time {take:0.00} ms ({takeB} pieces of garbage) in its longest frame{split}; held {calm:0.000} ms (longest {calmMost:0.00}), {calmB:0.0} pieces of garbage a frame; all its blows the first time {twice[0,0]:0.000} (longest {twice[0,1]:0.00}), {twice[0,2]:0.0} pieces; again {twice[1,0]:0.000} (longest {twice[1,1]:0.00}), {twice[1,2]:0.0} pieces");
