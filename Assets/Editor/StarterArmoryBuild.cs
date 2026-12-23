@@ -30,11 +30,11 @@ public static class StarterArmoryBuild
         new("IronBroadsword","Iron Broadsword","Wayfarer",25, A,E,N,N, 5f,  .92f, .92f, 1.5f, 1.12f,1.2f, 1.2f, 180, 25, .03f,"A broad blade: heavier, slower to recover, and it hits harder and shakes a guard."),
         new("IronLongsword","Iron Longsword","Wayfarer",  24, B,B,N,N, 4.5f,.97f, 1f,   1.7f, 1.05f,1.05f,1.1f, 170, 30, .02f,"Long reach for a sword; rewards Strength and Dexterity alike."),
         new("IronGreatsword","Iron Greatsword","Greatsword",34,S,N,N,N, 9f,  .78f, .85f, 2.1f, 1f,   1.15f,1.6f, 240, 40, .05f,"Two hands, wide sweeping cuts and heavy posture pressure. Pure Strength."),
-        new("IronShortsword","Iron Shortsword","Wayfarer",18, C,A,N,N, 3f,  1.15f,1.15f,1.3f, .8f,  .8f,  .85f, 140, 20, 0,   "Short and quick: cheap strikes and a fast recovery, at the cost of reach."),
+        new("IronShortsword","Iron Shortsword","Wayfarer",18, C,A,N,N, 3f,  1.15f,1.15f,1.42f,.8f,  .8f,  .85f, 140, 20, 0,   "Short and quick: cheap strikes and a fast recovery, at the cost of reach."),
         new("IronKatana","Iron Katana","Wayfarer",        21, D,A,N,N, 3.5f,1.08f,1.3f, 1.6f, .9f,  .9f,  .95f, 130, 30, 0,   "A precise curved blade that recovers fastest of all swords. Favours Dexterity."),
         new("IronScimitar","Iron Scimitar","Wayfarer",    19, E,A,N,N, 3f,  1.15f,1.2f, 1.45f,.82f, .85f, .85f, 140, 25, 0,   "Light curved slashes that commit little and cost little stamina."),
         new("IronRapier","Iron Rapier","Wayfarer",        17, N,S,N,N, 2.5f,1.12f,1.25f,1.75f,.8f,  .6f,  .7f,  110, 25, 0,   "A thrusting blade of pure Dexterity: long reach and quick, but light on posture."),
-        new("IronDagger","Iron Daggers","Dagger",         11, E,A,N,N, 1.6f,1.35f,1.3f, 1.15f,.7f,  .6f,  .55f, 110, 10, 0,   "A pair of short blades: the fastest strikes, the shortest reach, little posture damage."),
+        new("IronDagger","Iron Daggers","Dagger",         11, E,A,N,N, 1.6f,1.35f,1.3f, 1.32f,.7f,  .6f,  .55f, 110, 10, 0,   "A pair of short blades: the fastest strikes, the shortest reach, little posture damage."),
         new("IronSabre","Iron Sabre","Wayfarer",          20, D,A,N,N, 3.5f,1.1f, 1.15f,1.5f, .88f, .95f, .95f, 150, 25, 0,   "A cavalry blade between sword and scimitar: quick, with a fair edge."),
         new("IronBattleaxe","Iron Battleaxe","Battleaxe", 27, A,D,N,N, 7f,  .86f, .9f,  1.85f,1.1f, 1.2f, 1.4f, 210, 30, 0,   "A forceful two-handed axe: big blows, more commitment."),
         new("IronGreataxe","Iron Greataxe","Battleaxe",   33, S,N,N,N, 10f, .74f, .8f,  1.95f,1.3f, 1.35f,1.7f, 230, 40, 0,   "The heaviest axe: the strongest single blows and a long recovery. Pure Strength."),
@@ -171,9 +171,9 @@ public static class StarterArmoryBuild
     }
     // Grip numbers for the starter models (Art/PhaseXII/Grips.md): roll, and where along the blade the hit sweep runs.
     static readonly Dictionary<string,(float roll,float start,float end)> Grips=new(){
-        ["IronSword"]=(90,.08f,.79f),["IronBroadsword"]=(90,.08f,.83f),["IronLongsword"]=(90,.13f,1.02f),["IronShortsword"]=(90,.07f,.57f),
+        ["IronSword"]=(90,.08f,.79f),["IronBroadsword"]=(90,.08f,.83f),["IronLongsword"]=(90,.13f,1.02f),["IronShortsword"]=(90,.07f,.69f),
         ["IronGreatsword"]=(90,.19f,1.39f),["IronKatana"]=(90,.15f,.85f),["IronScimitar"]=(90,.08f,.77f),["IronSabre"]=(90,.08f,.83f),
-        ["IronRapier"]=(90,.07f,1.04f),["IronDagger"]=(90,.06f,.29f),["IronBattleaxe"]=(270,.76f,1f),["IronGreataxe"]=(270,.88f,1.17f),
+        ["IronRapier"]=(90,.07f,1.04f),["IronDagger"]=(90,.06f,.46f),["IronBattleaxe"]=(270,.76f,1f),["IronGreataxe"]=(270,.88f,1.17f),
         ["IronWarhammer"]=(270,.9f,1.05f),["IronMace"]=(90,.38f,.57f),["IronSpear"]=(90,1.3f,1.58f),["IronHalberd"]=(90,1.3f,1.7f),
         ["IronGlaive"]=(90,1.24f,1.78f),["WoodenBow"]=(270,.1f,.8f),["ApprenticeStaff"]=(90,.45f,1.08f),["PilgrimsScepter"]=(90,.3f,.49f)};
     // The starter model, icon and pickup (Agent 3's Assets/Resources/Starter); the borrowed ones stay until it exists.

@@ -63,7 +63,7 @@ MonoBehaviour:
     morphBlend: 0
     charge: 0
     chargeAt: 0
-    range: 1.15
+    range: 1.35
     radius: 0.06
     knockback: 0.27
     stagger: 0.2
@@ -105,7 +105,7 @@ MonoBehaviour:
     morphBlend: 0
     charge: 0
     chargeAt: 0
-    range: 1.1
+    range: 1.35
     radius: 0.118
     knockback: 0.27
     stagger: 0.2
@@ -150,7 +150,7 @@ MonoBehaviour:
     morphBlend: 0
     charge: 0
     chargeAt: 0
-    range: 1.15
+    range: 1.35
     radius: 0.06
     knockback: 0.27
     stagger: 0.2
@@ -192,7 +192,7 @@ MonoBehaviour:
     morphBlend: 0
     charge: 0
     chargeAt: 0
-    range: 1.1
+    range: 1.35
     radius: 0.118
     knockback: 0.27
     stagger: 0.2
@@ -238,7 +238,7 @@ MonoBehaviour:
     morphBlend: 0
     charge: 0
     chargeAt: 0
-    range: 1.15
+    range: 1.35
     radius: 0.06
     knockback: 0.27
     stagger: 0.2
@@ -283,7 +283,7 @@ MonoBehaviour:
     morphBlend: 0
     charge: 0
     chargeAt: 0
-    range: 1.15
+    range: 1.35
     radius: 0.06
     knockback: 1.38
     stagger: 1.1
@@ -326,7 +326,7 @@ MonoBehaviour:
     morphBlend: 0
     charge: 0
     chargeAt: 0
-    range: 1.15
+    range: 1.35
     radius: 0.06
     knockback: 0.66
     stagger: 0.54
@@ -369,7 +369,7 @@ MonoBehaviour:
     morphBlend: 0
     charge: 0
     chargeAt: 0
-    range: 1.15
+    range: 1.35
     radius: 0.06
     knockback: 1.26
     stagger: 1.1
@@ -416,7 +416,7 @@ MonoBehaviour:
     morphBlend: 0
     charge: 0
     chargeAt: 0
-    range: 1.15
+    range: 1.35
     radius: 0.06
     knockback: 0.27
     stagger: 0.2
@@ -462,7 +462,7 @@ MonoBehaviour:
     morphBlend: 0
     charge: 0
     chargeAt: 0
-    range: 1.15
+    range: 1.35
     radius: 0.06
     knockback: 0.27
     stagger: 0.2
@@ -508,7 +508,7 @@ MonoBehaviour:
     morphBlend: 0
     charge: 0
     chargeAt: 0
-    range: 1.15
+    range: 1.35
     radius: 0.06
     knockback: 0.27
     stagger: 0.2
@@ -554,7 +554,7 @@ MonoBehaviour:
     morphBlend: 0
     charge: 0
     chargeAt: 0
-    range: 1.15
+    range: 1.35
     radius: 0.06
     knockback: 0.27
     stagger: 0.2
@@ -600,7 +600,7 @@ MonoBehaviour:
     morphBlend: 0
     charge: 0
     chargeAt: 0
-    range: 1.15
+    range: 1.35
     radius: 0.06
     knockback: 0.27
     stagger: 0.2
@@ -642,7 +642,7 @@ MonoBehaviour:
     morphBlend: 0
     charge: 0
     chargeAt: 0
-    range: 1.15
+    range: 1.35
     radius: 0.06
     knockback: 0.27
     stagger: 0.2
@@ -684,7 +684,7 @@ MonoBehaviour:
     morphBlend: 0
     charge: 0
     chargeAt: 0
-    range: 1.15
+    range: 1.35
     radius: 0.06
     knockback: 1.08
     stagger: 0.9
@@ -726,7 +726,7 @@ MonoBehaviour:
     morphBlend: 0
     charge: 0
     chargeAt: 0
-    range: 1.15
+    range: 1.35
     radius: 0.06
     knockback: 0.6
     stagger: 0.5
@@ -768,7 +768,7 @@ MonoBehaviour:
     morphBlend: 0
     charge: 0
     chargeAt: 0
-    range: 1.15
+    range: 1.35
     radius: 0.06
     knockback: 0.6
     stagger: 0.5
@@ -810,7 +810,7 @@ MonoBehaviour:
     morphBlend: 0
     charge: 0
     chargeAt: 0
-    range: 1.15
+    range: 1.35
     radius: 0.06
     knockback: 1.32
     stagger: 1.1
@@ -852,7 +852,7 @@ MonoBehaviour:
     morphBlend: 0
     charge: 0
     chargeAt: 0
-    range: 1.15
+    range: 1.35
     radius: 0.06
     knockback: 0.27
     stagger: 0.2
@@ -894,7 +894,7 @@ MonoBehaviour:
     morphBlend: 0
     charge: 0
     chargeAt: 0
-    range: 1.15
+    range: 1.35
     radius: 0.06
     knockback: 0.27
     stagger: 0.2
@@ -936,7 +936,7 @@ MonoBehaviour:
     morphBlend: 0
     charge: 0
     chargeAt: 0
-    range: 1.15
+    range: 1.35
     radius: 0.06
     knockback: 0.27
     stagger: 0.2
@@ -978,7 +978,7 @@ MonoBehaviour:
     morphBlend: 0
     charge: 0
     chargeAt: 0
-    range: 1.15
+    range: 1.35
     radius: 0.06
     knockback: 0.27
     stagger: 0.2
@@ -1020,7 +1020,7 @@ MonoBehaviour:
     morphBlend: 0
     charge: 0
     chargeAt: 0
-    range: 1.15
+    range: 1.35
     radius: 0.06
     knockback: 0.27
     stagger: 0.2
@@ -1062,7 +1062,7 @@ MonoBehaviour:
     morphBlend: 0
     charge: 0
     chargeAt: 0
-    range: 1.15
+    range: 1.35
     radius: 0.06
     knockback: 0.27
     stagger: 0.2
@@ -1104,7 +1104,7 @@ MonoBehaviour:
     morphBlend: 0
     charge: 0
     chargeAt: 0
-    range: 1.15
+    range: 1.35
     radius: 0.06
     knockback: 0.27
     stagger: 0.2
@@ -1146,7 +1146,7 @@ MonoBehaviour:
     morphBlend: 0
     charge: 0
     chargeAt: 0
-    range: 1.15
+    range: 1.35
     radius: 0.06
     knockback: 0.72
     stagger: 0.8
@@ -1188,7 +1188,7 @@ MonoBehaviour:
     morphBlend: 0
     charge: 0
     chargeAt: 0
-    range: 1.15
+    range: 1.35
     radius: 0.06
     knockback: 0.6
     stagger: 0.7
@@ -1230,7 +1230,7 @@ MonoBehaviour:
     morphBlend: 0
     charge: 0
     chargeAt: 0
-    range: 1.15
+    range: 1.35
     radius: 0.06
     knockback: 0.36
     stagger: 1

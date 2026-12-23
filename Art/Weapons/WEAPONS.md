@@ -46,9 +46,9 @@ The gauntlet's finger plates and the claws' palm and cuff were corrected after t
 | IronArrow | 2,955 / 261 | 1024 | 3 x 79 x 3 cm | 78 | changed since |
 | Arrow | 4,398 / 377 | 1024 | 4 x 83 x 4 cm | 82 |  |
 | Bolt | 4,049 / 441 | 1024 | 6 x 52 x 6 cm | 78 | changed since |
-| IronDagger | 8,493 / 480 | 1024 | 11 x 43 x 3 cm | 81 | changed since |
-| IronDirk | 17,089 / 809 | 1024 | 5 x 41 x 5 cm | 78 | changed since |
-| Dagger | 13,971 / 1,302 | 1024 | 12 x 48 x 4 cm | 84 | changed since |
+| IronDagger | 8,735 / 512 | 1024 | 13 x 59 x 3 cm | 81 | changed since |
+| IronDirk | 17,233 / 837 | 1024 | 5 x 56 x 5 cm | 78 | changed since |
+| Dagger | 14,221 / 1,384 | 1024 | 12 x 64 x 4 cm | 84 | changed since |
 | Gauntlet | 23,894 / 4,128 | 2048 | 23 x 26 x 24 cm | 78 | changed since |
 | Cestus | 25,296 / 3,262 | 2048 | 17 x 31 x 22 cm | 80 |  |
 | Claws | 25,531 / 3,196 | 2048 | 19 x 42 x 20 cm | 84 |  |
@@ -82,7 +82,7 @@ The gauntlet's finger plates and the claws' palm and cuff were corrected after t
 | ArchmageStaff | 23,101 / 3,938 | 2048 | 41 x 224 x 25 cm | 85 |  |
 | Greatstaff | 24,260 / 4,087 | 2048 | 17 x 256 x 17 cm | 84 |  |
 | Wand | 22,619 / 909 | 1024 | 4 x 42 x 4 cm | 82 | changed since |
-| IronShortsword | 7,972 / 660 | 2048 | 11 x 66 x 4 cm | 82 |  |
+| IronShortsword | 9,060 / 722 | 2048 | 11 x 81 x 4 cm | 82 | changed since |
 | IronBroadsword | 16,182 / 1,221 | 2048 | 12 x 93 x 4 cm | 83 |  |
 | IronLongsword | 22,214 / 1,250 | 2048 | 25 x 120 x 5 cm | 82 | changed since |
 | BastardSword | 22,519 / 3,614 | 2048 | 25 x 130 x 9 cm | 84 |  |
@@ -206,26 +206,26 @@ A quarrel for the arbalest: stubby oak, thick as a finger, stiff hide vanes and 
 - Changed after that mark: head redrawn in one swell and seated in a beaded socket. Looked at by its maker only.
 
 ### IronDagger
-The guild's pair of parrying daggers: narrow leaf blades, short up-swept cross with ball tips, slim wrapped grip. Light, and quick to turn over.
+The guild's pair of parrying daggers: long leaf blades as wide as two fingers, up-swept cross with ball tips, wrapped grip. Light, and quick to turn over.
 - Made by: `forge/arms/daggers.py`. In the project: `Assets/WeaponArt/IronDagger/`, prefab `Assets/Resources/Starter/IronDaggerModel.prefab`, inventory picture `Assets/Resources/Starter/IronDaggerIcon.asset`.
-- Triangles 8,493 near and 480 far, 7 parts, one material (brass, iron, leather, steel painted in one 1024 texture), 41 texels a centimetre, 11 x 43 x 3 cm.
+- Triangles 8,735 near and 512 far, 7 parts, one material (brass, iron, leather, steel painted in one 1024 texture), 35 texels a centimetre, 13 x 59 x 3 cm.
 - Reviewer: silhouette 8, construction 8.5, detail 8, materials 7.5, close to the eye 8: **81 of 100**. Clean and slightly generic; leaf blade goes glassy.
-- Changed after that mark: handle longer and thicker, to fill the whole hand. Looked at by its maker only.
+- Changed after that mark: handle longer and thicker, to fill the whole hand; blade 16 cm longer and a quarter wider. Looked at by its maker only.
 
 ### IronDirk
 One dagger, made to go through mail: a stiff single-edged spike with a thick back, held between two iron discs on a carved bog-oak grip.
 - Made by: `forge/arms/daggers.py`. In the project: `Assets/WeaponArt/IronDirk/`, prefab `Assets/Resources/Starter/IronDirkModel.prefab`, inventory picture `Assets/Resources/Loadout/DirkIcon.asset`.
-- Triangles 17,089 near and 809 far, 7 parts, one material (brass, iron, steel, wood painted in one 1024 texture), 37 texels a centimetre, 5 x 41 x 5 cm.
+- Triangles 17,233 near and 837 far, 7 parts, one material (brass, iron, steel, wood painted in one 1024 texture), 35 texels a centimetre, 5 x 56 x 5 cm.
 - Reviewer: silhouette 8, construction 8, detail 8, materials 7.5, close to the eye 7.5: **78 of 100**. Handle and discs read better; half of the blade still fades into the gray.
-- Changed after that mark: handle longer and thicker, to fill the whole hand. Looked at by its maker only.
+- Changed after that mark: handle longer and thicker, to fill the whole hand; blade 15 cm longer and a quarter wider. Looked at by its maker only.
 - Note: Had no model of its own before; WeaponHold.cs has a line for it.
 
 ### Dagger
 Twin Fangs: a matched pair shaped as a serpent's teeth. Deep-rooted blades sweep to a needle, scale-etched near the gum, held in jaws of dark iron over carved bone.
 - Made by: `forge/arms/daggers.py`. In the project: `Assets/WeaponArt/Dagger/`, prefab `Assets/Resources/Loadout/DaggerModel.prefab`, inventory picture `Assets/Resources/Loadout/DaggerIcon.asset`.
-- Triangles 13,971 near and 1,302 far, 14 parts, one material (bone, cord, eye, iron, steel painted in one 1024 texture, with light), 32 texels a centimetre, 12 x 48 x 4 cm.
+- Triangles 14,221 near and 1,384 far, 14 parts, one material (bone, cord, eye, iron, steel painted in one 1024 texture, with light), 28 texels a centimetre, 12 x 64 x 4 cm.
 - Reviewer: silhouette 9, construction 8.5, detail 8.5, materials 8, close to the eye 8: **84 of 100**. Distinct; upper blade glassy.
-- Changed after that mark: handle longer and thicker, to fill the whole hand. Looked at by its maker only.
+- Changed after that mark: handle longer and thicker, to fill the whole hand; blade 16 cm longer and a fifth wider. Looked at by its maker only.
 
 ### Gauntlet
 A conduit worn, not held: a war gauntlet of dark iron, plate lapping plate from cuff to knuckle. Six runes are cut across the back of the hand, and they are lit.
@@ -445,8 +445,9 @@ A twist of ash carved to a spiral above a corded grip, silver-capped, ending in 
 ### IronShortsword
 A close-quarters sword: waisted blade with a stiff middle ridge, and an H-shaped hilt whose two crescents lock the hand in.
 - Made by: `forge/arms/swords.py`. In the project: `Assets/WeaponArt/IronShortsword/`, prefab `Assets/Resources/Starter/IronShortswordModel.prefab`, inventory picture `Assets/Resources/Starter/IronShortswordIcon.asset`.
-- Triangles 7,972 near and 660 far, 9 parts, one material (iron, steel, wood painted in one 2048 texture), 61 texels a centimetre, 11 x 66 x 4 cm.
+- Triangles 9,060 near and 722 far, 9 parts, one material (iron, steel, wood painted in one 2048 texture), 55 texels a centimetre, 11 x 81 x 4 cm.
 - Reviewer: silhouette 8, construction 8.5, detail 8, materials 8, close to the eye 8: **82 of 100**. Grip wood fixed; small corners at the widest part of the leaf.
+- Changed after that mark: blade 12 cm longer and wider, handle longer for the little finger. Looked at by its maker only.
 
 ### IronBroadsword
 Built to hit hard: a wide blade with one broad fuller running nearly to a round point, short heavy guard, and a three-lobed pommel to carry the weight.
