@@ -60,7 +60,9 @@ def bend(chain, J, Rs, Ts, at, foot):
 def join(rig, S, A, ta, B, beat, carry=1.):
     # carry: how much of its speed it keeps. A guard throws a blow back a little.
     # -> (length, R, T, loop): the way from A at ta into B at the moment it strikes.
-    pa, pb = Pose(rig, A), Pose(rig, B); a = S[B]['time'][0]; coil = drawn(rig, S, B); tb, d = warp(a, coil, beat); n = max(3, round(beat * FPS) + 1); ts = np.linspace(0, beat, n); N = rig.names; ix = {k: i for i, k in enumerate(N)}; up = [ix[rig.B[k][1]] if rig.B[k][1] else -1 for k in N]; rest = np.stack([rig.B[k][0] for k in N]); h = 1 / 60
+    pa, pb = Pose(rig, A), Pose(rig, B); a = S[B]['time'][0]; coil = drawn(rig, S, B); tb, d = warp(a, coil, beat)
+    if S[B].get('like') and beat <= a: tb, d = (lambda t: a - beat + t), beat * .74          # it is on its way already: its feet are where the way has them
+    n = max(3, round(beat * FPS) + 1); ts = np.linspace(0, beat, n); N = rig.names; ix = {k: i for i, k in enumerate(N)}; up = [ix[rig.B[k][1]] if rig.B[k][1] else -1 for k in N]; rest = np.stack([rig.B[k][0] for k in N]); h = 1 / 60
     def local(P): R, T = P; r = np.stack([R[i] if u < 0 else R[u].T @ R[i] for i, u in enumerate(up)]); t = np.stack([T[i] if u < 0 else R[u].T @ (T[i] - T[u]) for i, u in enumerate(up)]); return r, t
     r0 = (tb(h) - tb(0)) / h; now, was = pa(ta), pa(ta - h); goal, before = pb(tb(0)), pb(max(0., tb(0) - r0 * h)); la, lw, lb, lp = local(now), local(was), local(goal), local(before); X = [vec(p @ q.T) for p, q in zip(la[0], lb[0])]; XV = [(x - vec(p @ q.T)) / h for x, p, q in zip(X, lw[0], lp[0])]; XV = [v * carry if np.linalg.norm(v) < 40 else v * 0 for v in XV]; Y = la[1] - lb[1]; YV = (Y - (lw[1] - lp[1])) / h * carry
     tall = float(np.ptp(rest[:, 2])); L = {}
@@ -114,7 +116,7 @@ RECOIL = .22      # seconds after a parry at which it comes back
 def book(kind, m=None, R=None):
     # Every link of a creature with its moment, its clip and what it is allowed to reach.
     import importlib
-    m = m or importlib.import_module(kind.lower()); R = R or m.rig(); S = m.STRIKES; D = STRINGS[m.NAME]; out = []; seen = set()
+    import whole; R, m = (R, m) if R else whole.body(kind.lower(), m); S = m.STRIKES; D = STRINGS[m.NAME]; out = []; seen = set()
     for l in D['links']:
         l = dict(l); A, B = l['after'], l['next']; assert B in S and (A in S or A == 'Parried'), l; key = (A, l['on'], B); l['held'] = key in seen; seen.add(key); a, q, _r = S[A]['time'] if A in S else (0, 0, 0)
         # a guard stops it as it lands; otherwise it runs out first. Turned aside, it is thrown back and comes again from there.

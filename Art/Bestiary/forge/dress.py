@@ -1,7 +1,7 @@
 # A variant: the creature it is laid over, tinted, with what it wears on it.  python3 forge/dress.py armored clay | paint [half] | move Clip,Clip [n] | ship
 import run
 from run import *
-import worn, fbx
+import worn, fbx, whole
 class Dressed:
     # Looks and moves as one creature, though only the worn things are its own.
     def __init__(s, base, own, tint=None, much=0):
@@ -21,16 +21,15 @@ def main(kind, what, *rest):
         for k in keys: ps += [setattr(p, 'name', p.name) or p for p in P[k]]
         o = Beast(kind, m.B, ps, size, None); o.keys = keys; o.part = np.array([keys.index(k) for k in keys for _ in P[k]]); o.sky = seen([(b.v, b.f), (o.v, o.f)], o.v, o.n); o.paint(.5 if 'half' in rest else 1); save(o, f'/tmp/v_{kind}.pkl'); d, _ = load(kind); say('painted'); cv2.imwrite(out, sheet_of([view(d, *s, res=(800, 700)) for s in S], 3)); return say(out)
     d, m = load(kind); st = dict(m.STAGE)
-    if what == 'move': anim.strip(d, m.rig(), rest[0].split(','), out, n=int(rest[1]) if len(rest) > 1 else 8, clay=False, **st); return say(out)
+    if what == 'move': anim.strip(d, whole.body(base, m)[0], rest[0].split(','), out, n=int(rest[1]) if len(rest) > 1 else 8, clay=False, **st); return say(out)
     if what == 'ship':
         o = d.own; dest = os.path.join(ship.GAME, 'Variants'); os.makedirs(dest, exist_ok=True); name = kind.capitalize(); M = {}; tri = {}
         for i, sh in enumerate((1, .5, .22)):
-            if i == 2:          # rivets, stitches and beads are not seen from there
-                big = np.array([np.ptp(p.v, axis=0).max() > .038 * (2 if m.NAME == 'Brute' else 1) for p in o.pieces]); far = object.__new__(Beast); far.__dict__.update(o.__dict__); far.f, far.own = o.f[big[o.own]], o.own[big[o.own]]; far.pieces = o.pieces
-            q = ship.lighter(o if i < 2 else far, sh * (1 if i < 2 else len(o.f) / len(far.f)), (0, 3, -3)[i]) if i else dict(v=o.v, n=o.n, uv=o.t, f=o.f, w=o.w)
+            if i == 2: fb = ship.far(o, 3000, 256); q = dict(v=fb.v, n=fb.n, uv=fb.t, f=fb.f, w=fb.w)          # a skin of its own, as the creature has
+            else: q = ship.lighter(o, sh, 3) if i else dict(v=o.v, n=o.n, uv=o.t, f=o.f, w=o.w)
             for j, k in enumerate(o.keys):          # which piece a face is of: by the bone that carries it
-                c = o.ix[k.split('__')[1]]; f = q['f'][q['w'][q['f'][:, 0], c] > .5]; u = np.unique(f); r = np.full(len(q['v']), -1); r[u] = np.arange(len(u)); M[f'{k}_LOD{i}'] = dict(v=q['v'][u], n=q['n'][u], uv=q['uv'][u], f=r[f].astype(np.int32)); tri.setdefault(k, []).append(len(f))
-        n = fbx.write(f'{dest}/{name}.fbx', {}, M, None, material=name + '_Worn'); glow = ship.sheets(o, name + '_Worn', dest); book = os.path.join(ship.HOME, 'variants.json'); J = json.load(open(book)) if os.path.exists(book) else {}; J[kind] = dict(base=m.NAME, model=name, triangles=tri, glow=round(float(glow), 3)); json.dump(J, open(book, 'w'), indent=1); print(kind, tri)
-        w = os.path.join(ship.SHOWN, kind); os.makedirs(w, exist_ok=True); put = lambda n, i: cv2.imwrite(f'{w}/{n}.jpg', i, [1, 90]); put('1_painted', sheet_of([view(d, *s, res=(800, 700)) for s in S], 3)); put('2_clay', sheet_of([view(d, *s, res=(800, 700), clay='form') for s in S], 3)); D = Dressed(d.base, o); D.look = d.look; put('3_wire_torch', sheet_of([wire(D, S[3]), lit(D, S[0], TORCH, (.004, .004, .005), (1000, 800))], 2)); put('5_silhouette', sheet_of([outline(D, s) for s in S[:3]], 3)); R = m.rig(); anim.strip(D, R, [k for k in ('Idle', 'Run', 'Death') if k in R.clips] + list(m.STRIKES)[:4], f'{w}/6_poses.jpg', n=8, clay=False, res=(260, 220), **st); return say('shipped')
+                c = o.ix[k.split('__')[1]]; f = q['f'][q['w'][q['f'][:, 0], c] > .5]; u = np.unique(f); r = np.full(len(q['v']), -1); r[u] = np.arange(len(u)); M[f'{k}_LOD{i}'] = dict(v=q['v'][u], n=q['n'][u], uv=q['uv'][u], f=r[f].astype(np.int32), mat=name + ('_WornFar' if i == 2 else '_Worn')); tri.setdefault(k, []).append(len(f))
+        n = fbx.write(f'{dest}/{name}.fbx', {}, M, None, material=name + '_Worn'); glow = ship.sheets(o, name + '_Worn', dest); ship.sheets(fb, name + '_WornFar', dest); book = os.path.join(ship.HOME, 'variants.json'); J = json.load(open(book)) if os.path.exists(book) else {}; J[kind] = dict(base=m.NAME, model=name, triangles=tri, glow=round(float(glow), 3)); json.dump(J, open(book, 'w'), indent=1); print(kind, tri)
+        w = os.path.join(ship.SHOWN, kind); os.makedirs(w, exist_ok=True); put = lambda n, i: cv2.imwrite(f'{w}/{n}.jpg', i, [1, 90]); put('1_painted', sheet_of([view(d, *s, res=(800, 700)) for s in S], 3)); put('2_clay', sheet_of([view(d, *s, res=(800, 700), clay='form') for s in S], 3)); D = Dressed(d.base, o); D.look = d.look; put('3_wire_torch', sheet_of([wire(D, S[3]), lit(D, S[0], TORCH, (.004, .004, .005), (1000, 800))], 2)); put('5_silhouette', sheet_of([outline(D, s) for s in S[:3]], 3)); R, m = whole.body(base, m); anim.strip(D, R, [k for k in ('Idle', 'Run', 'Death') if k in R.clips] + list(m.STRIKES)[:4], f'{w}/6_poses.jpg', n=8, clay=False, res=(260, 220), **st); return say('shipped')
 import json
 if __name__ == '__main__': main(*sys.argv[1:])

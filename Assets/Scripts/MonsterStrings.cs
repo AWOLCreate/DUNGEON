@@ -70,7 +70,7 @@ public sealed partial class MonsterBrain
         Joined=l;Outcome=BlowOutcome.Missed;known=0;parried=false;
         // It is already on its way: the wind-up has only the link's beat left to run.
         began=Time.time-(next.startup-l.beat);weighed=AttackTime;
-        resolved.Clear();reuse[next]=began+next.Duration+next.cooldown*RageCooldownFactor;
+        resolved.Clear();SetOut(next,next.Travels?WayTime(next,AttackTime):0);reuse[next]=began+next.Duration+next.cooldown*RageCooldownFactor;
         warning=AudioCuePlayer.Play(next.id,Eye,Bus.Attacks,.64f,false,25,next.cue);
         if(next.defense==Defense.None)AudioCuePlayer.Play("Warning",Eye,Bus.Attacks,.41f,false,27);
     }

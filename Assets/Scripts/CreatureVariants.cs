@@ -153,9 +153,13 @@ public static class CreatureVariants
             var s=(MonsterStrike)copy.Invoke(a,null);
             s.damage=Mathf.Max(1,Mathf.RoundToInt(a.damage*v.damage));
             s.reach=a.reach*v.scale;s.radius=a.radius*v.scale;s.minimum=a.minimum*v.scale;s.advance=a.advance*v.scale;
+            if(v.scale!=1 && a.Travels)s.way=a.way.Select(p=>new Vector3(p.x*v.scale,p.y*v.scale,p.z)).ToArray();
             s.armor=Mathf.Max(a.armor,v.armor);s.turn=a.turn*v.commit;s.recovery=a.recovery*v.recover;
             return s;
         }).ToArray();
+        d.sidePace=origin.sidePace*v.scale;d.backPace=origin.backPace*v.scale;
+        if(v.scale!=1 && origin.antics!=null)d.antics=origin.antics.Select(a=>new MonsterAntic{id=a.id,seconds=a.seconds,minimum=a.minimum*v.scale,maximum=a.maximum*v.scale,cooldown=a.cooldown,weight=a.weight,near=a.near,dodge=a.dodge,into=a.into,
+            way=a.way.Select(p=>new Vector3(p.x*v.scale,p.y*v.scale,p.z)).ToArray()}).ToArray();
         var spoils=new List<Harvest>(origin.harvest??new Harvest[0]);
         foreach(var s in v.spoils)
         {

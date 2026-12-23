@@ -25,6 +25,10 @@ public class MonsterStrike
     public bool flank;
     // Which flank it can reach: 1 only its left, -1 only its right, 0 either.
     [Range(-1,1)] public int side;
+    // The way it goes while it strikes, from the wind-up to the end: metres to its left and ahead, degrees turned to its left, every fifteenth of
+    // a second (MonsterLively). None: straight on, by its advance.
+    public Vector3[] way={};
+    public bool Travels=>way!=null && way.Length>1;
     public AudioClip cue;
     public GameObject effect;
     public float Duration=>startup+active+recovery;
@@ -156,6 +160,10 @@ public sealed class MonsterDefinition : ScriptableObject
     public MonsterLink[] links={};
     [Min(1)] public int longest=1;
     [Min(0)] public float restraint=1,breath=.4f;
+    // What it does between blows, how far it strays from the straight line as it comes on (metres), and how fast its sideways and backward
+    // steps carry it when they are played at their own speed (nought: it has none, and turns to walk).
+    public MonsterAntic[] antics={};
+    [Min(0)] public float weave,sidePace,backPace;
     public Harvest[] harvest;
 }
 

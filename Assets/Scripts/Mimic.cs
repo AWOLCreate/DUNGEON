@@ -310,7 +310,7 @@ public sealed partial class MonsterBrain
         var dir=Vector3.ProjectOnPlane(prey.transform.position-transform.position,Vector3.up);
         if(dir.sqrMagnitude>.01f)transform.rotation=Quaternion.LookRotation(dir);
         Enter(HuntState.Prepare);Fresh();Strike=priorMove=attack;attempts++;
-        began=Time.time;resolved.Clear();reuse[attack]=began+attack.Duration+attack.cooldown;
+        began=Time.time;resolved.Clear();SetOut(attack,0);reuse[attack]=began+attack.Duration+attack.cooldown;
         warning=AudioCuePlayer.Play(attack.id,Eye,Bus.Attacks,.64f,false,25,attack.cue);
         return true;
     }

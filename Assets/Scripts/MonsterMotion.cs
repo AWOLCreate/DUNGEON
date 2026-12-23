@@ -51,11 +51,11 @@ public sealed class MonsterMotion
     internal static float Blend(string id)=>id switch
     {
         "Flinch" or "HeavyHit" or "Parried" or "Death"=>.05f,
-        "Walk" or "Run" or "Start" or "Stop" or "TurnLeft" or "TurnRight"=>.14f,
+        "Walk" or "Run" or "StrafeL" or "StrafeR" or "Back" or "Start" or "Stop" or "TurnLeft" or "TurnRight"=>.14f,
         "Idle" or "Guard" or "Alert" or "Stunned" or "Recover"=>.24f,
         _=>.1f
     };
-    static bool Gait(string id)=>id=="Walk" || id=="Run";
+    static bool Gait(string id)=>id is "Walk" or "Run" or "StrafeL" or "StrafeR" or "Back";
     // A caller that knows better than the table says how long the change blends (settle, in seconds).
     public void Play(string id,float progress=-1,float speed=1,float settle=-1)
     {

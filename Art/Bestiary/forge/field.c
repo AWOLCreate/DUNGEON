@@ -59,7 +59,7 @@ static double qv(const double*Q,const float*p){double x=p[0],y=p[1],z=p[2];retur
 static void tn(const float*a,const float*b,const float*c,double*n){double u[3],v[3];for(int i=0;i<3;i++){u[i]=b[i]-a[i];v[i]=c[i]-a[i];}n[0]=u[1]*v[2]-u[2]*v[1];n[1]=u[2]*v[0]-u[0]*v[2];n[2]=u[0]*v[1]-u[1]*v[0];}
 static int cmp(const void*a,const void*b){double x=((Edge*)a)->c,y=((Edge*)b)->c;return x<y?-1:x>y;}
 // f: places; w: which copy of the place each corner uses (a seam has two). A seam may shorten along itself, never tear. lock: 1 a point that must stay. Returns how many triangles are left; f is rewritten.
-long thin(const float*v,long nv,int*f,int*w,long nf,const unsigned char*lock,const float*guard,long want){
+long thin(const float*v,long nv,int*f,int*w,long nf,const unsigned char*lock,const float*guard,long want,float turn){
     double*Q=calloc(nv*10,sizeof(double));long left=nf;char*dead=calloc(nf,1);
     for(long i=0;i<nf;i++){int*t=f+3*i;double n[3];tn(v+3*t[0],v+3*t[1],v+3*t[2],n);double l=sqrt(n[0]*n[0]+n[1]*n[1]+n[2]*n[2])+1e-20;for(int k=0;k<3;k++)n[k]/=l;double d=-(n[0]*v[3*t[0]]+n[1]*v[3*t[0]+1]+n[2]*v[3*t[0]+2]);for(int k=0;k<3;k++)quad(Q+10*t[k],n,d,l*.5);}
     int*head=malloc(sizeof(int)*nv),*next=malloc(sizeof(int)*nf*3);char*moved=malloc(nv);Edge*es=malloc(sizeof(Edge)*nf*6);
@@ -71,7 +71,7 @@ long thin(const float*v,long nv,int*f,int*w,long nf,const unsigned char*lock,con
         for(long e=0;e<limit && left>want;e++){int p=es[e].a,q=es[e].b;if(moved[p]||moved[q])continue;
             // Nothing may turn over, and the two may share only the faces between them.
             int bad=0,shared=0;for(int h=head[p];h>=0 && !bad;h=next[h]){long t=h/3;int*T=f+3*t;int has=T[0]==q||T[1]==q||T[2]==q;if(moved[T[0]]||moved[T[1]]||moved[T[2]]){bad=1;break;}if(has){shared++;continue;}
-                double n0[3],n1[3];tn(v+3*T[0],v+3*T[1],v+3*T[2],n0);const float*P[3];for(int k=0;k<3;k++)P[k]=v+3*(T[k]==p?q:T[k]);tn(P[0],P[1],P[2],n1);double dt=n0[0]*n1[0]+n0[1]*n1[1]+n0[2]*n1[2],l0=sqrt(n0[0]*n0[0]+n0[1]*n0[1]+n0[2]*n0[2]),l1=sqrt(n1[0]*n1[0]+n1[1]*n1[1]+n1[2]*n1[2]);if(dt<.35*l0*l1||l1<1e-12)bad=1;}
+                double n0[3],n1[3];tn(v+3*T[0],v+3*T[1],v+3*T[2],n0);const float*P[3];for(int k=0;k<3;k++)P[k]=v+3*(T[k]==p?q:T[k]);tn(P[0],P[1],P[2],n1);double dt=n0[0]*n1[0]+n0[1]*n1[1]+n0[2]*n1[2],l0=sqrt(n0[0]*n0[0]+n0[1]*n0[1]+n0[2]*n0[2]),l1=sqrt(n1[0]*n1[0]+n1[1]*n1[1]+n1[2]*n1[2]);if(dt<turn*l0*l1||l1<1e-12)bad=1;}
             if(bad||!shared)continue;
             int from[8],to[8],pairs=0;for(int h=head[p];h>=0;h=next[h]){long t=h/3;for(int k=1;k<3;k++){int c=(h%3+k)%3;if(f[3*t+c]==q){int a=w[h],z=0;for(;z<pairs;z++)if(from[z]==a)break;if(z==pairs){if(pairs==8){bad=1;break;}from[pairs]=a;to[pairs++]=w[3*t+c];}else if(to[z]!=w[3*t+c])bad=1;}}}
             for(int h=head[p];h>=0 && !bad;h=next[h]){int z=0;for(;z<pairs;z++)if(from[z]==w[h])break;if(z==pairs)bad=1;}

@@ -18,6 +18,8 @@ def mix(a, b, t): t = np.asarray(t, np.float32); return a + (b - a) * (t[:, None
 _so = '/tmp/bestiary_field.so'; _c = os.path.join(HERE, 'field.c')
 if not os.path.exists(_so) or os.path.getmtime(_so) < os.path.getmtime(_c):
     subprocess.run(['gcc', '-O3', '-march=native', '-ffast-math', '-fopenmp', '-shared', '-fPIC', _c, '-o', _so, '-lm'], check=True)
+import quad
+WEB = dict(bones=None, rings=(), more=1.2)          # what the squares follow while a creature is being built (run.py sets it)
 C = ctypes.CDLL(_so); C.thin.restype = ctypes.c_long
 PRIM = np.dtype([('kind', 'i4'), ('group', 'i4'), ('a', 'f4', 3), ('b', 'f4', 3), ('wa', 'f4'), ('ta', 'f4'), ('wb', 'f4'), ('tb', 'f4'), ('u', 'f4', 3), ('v', 'f4', 3), ('n', 'f4', 3), ('r', 'f4', 4)])
 GROUP = np.dtype([('op', 'i4'), ('first', 'i4'), ('count', 'i4'), ('k', 'f4'), ('deep', 'f4'), ('lo', 'f4', 3), ('hi', 'f4', 3)])
@@ -162,16 +164,21 @@ class Piece:
     # One made thing: low mesh, the fine one it came from, what it is made of, and which bones carry it (a name, or shares).
     def __init__(s, name, v, f, mat, bone=None, fine=None, dense=1., carry=None, thin=False, share=True):
         if fine is None: v, f = outward(v, f)
-        s.name, s.v, s.f, s.mat, s.bone, s.dense, s.carry, s.sheer, s.share = name, np.asarray(v, np.float32), np.asarray(f, np.int32), mat, bone, dense, carry or {}, thin, share; hv, hf = fine if fine is not None else (s.v, s.f); hn = normals(hv, hf); s.w = None
+        s.hid = None; s.name, s.v, s.f, s.mat, s.bone, s.dense, s.carry, s.sheer, s.share = name, np.asarray(v, np.float32), np.asarray(f, np.int32), mat, bone, dense, carry or {}, thin, share; hv, hf = fine if fine is not None else (s.v, s.f); hn = normals(hv, hf); s.w = None
         flat = even(hv, hf, hv, 2); wide = even(hv, hf, hv, 12); e = np.linalg.norm(hv[hf[:, 0]] - hv[hf[:, 1]], axis=1).mean(); s.hv, s.hn = hv.astype(np.float32), hn; s.cv = ((hv - wide) * hn).sum(1) / e; s.fine_faces = len(hf)
         s.n = hn[cKDTree(hv).query(s.v, workers=-1)[1]] if fine is not None else hn
     @staticmethod
     def of(name, grid, mat, faces, bone=None, least=.02, **k):
+        # What bends is laid out in squares that follow the bones (quad.py); what is rigid is thinned where it is flat.
+        web = k.pop('web', WEB['bones'] is not None and (not isinstance(bone, str) or name in ('jaw', 'head', 'skull', 'maw', 'palate', 'abdomen', 'shell')))
+        v, f = biggest(*grid.mesh(), least)
+        if web:
+            say = {}; J = quad.folds(WEB['bones']); lv, lf, hid = quad.remesh(v, f, faces * WEB['more'], WEB['bones'], WEB['rings'], J, say=say); print(f"  {name}: {say['got']} triangles, {say['squares']:.0%} in squares, edges {say['edge'][0] * 1000:.0f} to {say['edge'][1] * 1000:.0f} mm" + (f", {say['left']} shares unsettled" if say['left'] else ''), flush=True); p = Piece(name, lv, lf, mat, bone, (v, f), **k); p.hid = hid; return p
         import fast_simplification
-        v, f = biggest(*grid.mesh(), least); t = min(.98, max(.0, 1 - faces / len(f))); lv, lf = fast_simplification.simplify(v, f, t, agg=4) if t > .02 else (v, f); lv, lf = biggest(np.asarray(lv, np.float32), np.asarray(lf, np.int32), least); return Piece(name, lv, lf, mat, bone, (v, f), **k)
-    def __getstate__(s): return {k: x for k, x in s.__dict__.items() if k in ('name', 'v', 'f', 'n', 'dense', 'sheer', 'slot')}
+        t = min(.98, max(.0, 1 - faces / len(f))); lv, lf = fast_simplification.simplify(v, f, t, agg=4) if t > .02 else (v, f); lv, lf = biggest(np.asarray(lv, np.float32), np.asarray(lf, np.int32), least); return Piece(name, lv, lf, mat, bone, (v, f), **k)
+    def __getstate__(s): return {k: x for k, x in s.__dict__.items() if k in ('name', 'v', 'f', 'n', 'dense', 'sheer', 'slot', 'bone') and not (k == 'bone' and not isinstance(x, str))}
     def mirrored(s, name=None):
-        m = np.array((-1, 1, 1), np.float32); q = object.__new__(Piece); q.__dict__.update(s.__dict__); q.name = name or other(s.name); q.v, q.n, q.hv, q.hn, q.f = s.v * m, s.n * m, s.hv * m, s.hn * m, s.f[:, ::-1].copy(); q.bone = other(s.bone) if isinstance(s.bone, str) else [other(b) for b in s.bone] if isinstance(s.bone, list) else s.bone; return q
+        m = np.array((-1, 1, 1), np.float32); q = object.__new__(Piece); q.__dict__.update(s.__dict__); q.name = name or other(s.name); q.v, q.n, q.hv, q.hn, q.f = s.v * m, s.n * m, s.hv * m, s.hn * m, s.f[:, ::-1].copy(); q.hid = None if s.hid is None else np.array((1, 0, 2, -1), np.int8)[s.hid]; q.bone = other(s.bone) if isinstance(s.bone, str) else [other(b) for b in s.bone] if isinstance(s.bone, list) else s.bone; return q
 
 
 def swept(pts, sides=8, wide=(1, 0, 0), n=None, cap=True, shape=None, closed=False):
@@ -217,6 +224,7 @@ def hollow(pieces, rays=80):
         for p, x in zip(q, P):
             z = o[i:i + len(x)]; i += len(x); keep = z[len(p.v):] | z[p.f].any(1); made = p.fine_faces == len(p.f)
             if keep.sum() < 4 or keep.all(): continue
+            if p.hid is not None: p.hid = p.hid[keep]
             u, f = np.unique(p.f[keep], return_inverse=True); p.v, p.n, p.f = p.v[u], p.n[u], f.reshape(-1, 3).astype(np.int32); p.fine_faces = len(p.f) if made else p.fine_faces
     return pieces
 
@@ -252,13 +260,13 @@ class Beast:
         import xatlas
         key = [(p.v.tobytes(), p.f.tobytes()) for p in s.pieces]; A = xatlas.Atlas()
         for p in s.pieces: A.add_mesh(p.v * p.dense, p.f.astype(np.uint32), p.n)
-        co = xatlas.ChartOptions(); co.max_iterations = 1; co.normal_deviation_weight = 1.2; co.max_cost = 4.; po = xatlas.PackOptions(); po.padding = 5; po.bilinear = True; po.resolution = s.size; po.bruteForce = False
+        co = xatlas.ChartOptions(); co.max_iterations = 1; co.normal_deviation_weight = 1.; co.max_cost = 9.; po = xatlas.PackOptions(); po.padding = 5; po.bilinear = True; po.resolution = s.size; po.bruteForce = False
         lo, hi = 30., 6000.; area = sum(float(np.linalg.norm(np.cross(p.v[p.f[:, 1]] - p.v[p.f[:, 0]], p.v[p.f[:, 2]] - p.v[p.f[:, 0]]), axis=1).sum() / 2) * p.dense ** 2 for p in s.pieces); po.texels_per_unit = sqrt(s.size ** 2 * .60 / area)
         for t in range(30):
             A.generate(co, po) if t == 0 else A.generate(co, po)
             if A.atlas_count <= 1 and max(A.width, A.height) <= s.size: break
             po.texels_per_unit *= .93
-        s.density = po.texels_per_unit; W, H = s.size, s.size; k = np.array((A.width / W, A.height / H), np.float32); s.v, s.n, s.f, s.t, s.w, s.own = [], [], [], [], [], []; o = 0
+        s.density = po.texels_per_unit; W, H = s.size, s.size; k = np.array((A.width / W, A.height / H), np.float32); s.v, s.n, s.f, s.t, s.w, s.own = [], [], [], [], [], []; o = 0; s.hid = np.concatenate([p.hid if p.hid is not None else np.full(len(p.f), -1, np.int8) for p in s.pieces])
         for i, p in enumerate(s.pieces):
             m, f, uv = A[i]; m = m.astype(np.int64); uv = np.asarray(uv, np.float32) * k; p.slot = (o, o + len(m)); s.v.append(p.v[m]); s.n.append(p.n[m]); s.f.append(np.asarray(f, np.int32) + o); s.t.append(np.stack([uv[:, 0], 1 - uv[:, 1]], 1)); s.w.append(p.w[m]); s.own.append(np.full(len(f), i)); o += len(m)
         s.v, s.n, s.f, s.t, s.w, s.own = (np.concatenate(q) for q in (s.v, s.n, s.f, s.t, s.w, s.own)); s.tn = tangents(s.v, s.f, s.t); print(f'{s.name}: {len(s.f)} triangles, {len(s.v)} points, {s.density:.0f} texels a metre, {A.chart_count} charts, {A.utilization * 100 if np.isscalar(A.utilization) else float(np.max(A.utilization)) * 100:.0f}% used', flush=True)

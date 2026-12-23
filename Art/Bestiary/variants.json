@@ -5,13 +5,13 @@
   "triangles": {
    "TrickHood__Head": [
     6502,
-    4136,
-    4136
+    4168,
+    1266
    ],
    "TrickMantle__Chest": [
     13836,
-    6653,
-    6653
+    6691,
+    1733
    ]
   },
   "glow": 0.0
@@ -22,23 +22,23 @@
   "triangles": {
    "ScavHelm__Head": [
     6408,
-    4377,
-    2129
+    4379,
+    904
    ],
    "ScavPlate__Chest": [
     12240,
-    5331,
-    2198
+    5335,
+    946
    ],
    "ScavPauldronL__ArmL": [
     7914,
-    3852,
-    1650
+    3838,
+    668
    ],
    "ScavPauldronR__ArmR": [
     6614,
-    3055,
-    1348
+    3063,
+    482
    ]
   },
   "glow": 0.0
@@ -49,23 +49,23 @@
   "triangles": {
    "AncientCairnL__ArmL": [
     6984,
-    3368,
-    1452
+    3372,
+    694
    ],
    "AncientCairnR__ArmR": [
     6226,
-    2860,
-    1278
+    2862,
+    578
    ],
    "AncientCrown__Head": [
     5338,
-    2584,
-    1070
+    2580,
+    522
    ],
    "AncientSpine__Chest": [
     9872,
-    5394,
-    2448
+    5392,
+    1206
    ]
   },
   "glow": 0.0
@@ -76,18 +76,18 @@
   "triangles": {
    "AlphaMane__Withers": [
     15600,
-    7758,
-    3278
+    7756,
+    1832
    ],
    "AlphaRidge__Spine": [
     4612,
-    2378,
-    1034
+    2380,
+    774
    ],
    "AlphaCrest__Skull": [
     2258,
     1098,
-    630
+    394
    ]
   },
   "glow": 0.0
@@ -99,7 +99,7 @@
    "ShadowEyes__Skull": [
     2488,
     1500,
-    546
+    496
    ]
   },
   "glow": 4.2
@@ -110,13 +110,13 @@
   "triangles": {
    "CursedShards__Chest": [
     8274,
-    6050,
-    5628
+    6048,
+    1804
    ],
    "CursedBrand__Head": [
     1774,
     776,
-    698
+    204
    ]
   },
   "glow": 2.0

@@ -145,6 +145,81 @@ Deepcrawler=_(4, 0.55, 0.7, '''
     Impale: any BodySweep .56, hit Snip .46
     Descend: hit Flurry .50
     Parried: parry Scythe .70 0.13, Curl .46 0.098'''))
+# What the blows that travel (lively.py) add to it: a charge that arrives keeps going, and whoever steps back out of a blow is come after.
+def also(name, text): STRINGS[name]['links'] += _(0, 0, 0, text)['links']
+also('Scavenger', """
+    Swing: miss Rush .62 .8
+    Reverse: miss Tumble .74 .9
+    Rush: any Reverse .36 1.3, Whirl .38, miss Ankles .54, hit Kick .36, block Tumble .74
+    Tumble: any Swing .42 1.2, Kick .36, hit Overhead .72, block Jab .38
+    HitAndRun: miss Rush .64, block Leap .60""")
+also('Skeleton', """
+    Swing: miss Reel .80 .8
+    Whirl: miss Dervish .66 .7
+    Reel: any Reverse .44 1.4, miss Reap .62, hit Thrust .52, block Whirl .44
+    Dervish: any Thrust .56, Swing .54, miss Reel .80""")
+also('Knight', """
+    Swing: miss CrossL .58 .9
+    Reverse: miss CrossR .58 .9
+    Whirl: miss Tempest .74 .7
+    Boot: hit Onslaught .84 .6
+    Onslaught: any Reverse .56, Whirl .48, hit Overhead .88, block Boot .44 1.4
+    CrossL: any Reverse .44/.80 1.4, miss Thrust .60, block Boot .40
+    CrossR: any Swing .54 1.3, miss Reap .64, block Boot .40
+    Tempest: any Thrust .62, miss Judgement .84, hit Swing .56""")
+also('Brute', """
+    Crush: miss Haymaker .84 .8
+    Hook: miss Haymaker .84 .8
+    Stampede: any Sweep .58, hit Stomp .68, block Hook .56 1.3
+    Haymaker: any Backhand .56 1.3, Sweep .56, miss Gore .80, hit Drive .68
+    Quake: any Sweep .60, hit Stomp .70""")
+also('Hound', """
+    Bite: miss Pounce .60 .9
+    Swipe: miss SpringL .48 .8, SpringR .48 .8
+    Snap: miss SpringL .48 .8, SpringR .48 .8
+    Zigzag: any Snap .34 1.3, Harry .38, HarryR .38, miss Lunge .48, hit Rake .56, block SpringL .48, SpringR .48
+    SpringL: any Swipe .38, Harry .38, miss Pounce .60, hit Snap .34, block SpringR .48
+    SpringR: any Swipe .38, HarryR .38, miss Pounce .60, hit Snap .34, block SpringL .48
+    Pounce: any Bite .34 1.2, Harry .38, HarryR .38, hit Snap .34, miss Zigzag .62""")
+SPIN = """
+    Stab: miss SpringL {b} .8, SpringR {b} .8
+    Bite: miss Skitter {c} .8
+    Skitter: any Stab {a} 1.2, Whirl {a}, miss Lash {b}, hit Flurry {b}, block SpringL {b}, SpringR {b}
+    SpringL: any Bite {a} 1.3, Whirl {a}, miss Lash {b}, hit Flurry {b}
+    SpringR: any Bite {a} 1.3, Whirl {a}, miss Lash {b}, hit Flurry {b}
+    Drop: any Bite {a}, Whirl {a}, miss Skitter {c}"""
+also('Spider', SPIN.format(a='.42', b='.50', c='.62')); also('Broodmother', SPIN.format(a='.52', b='.62', c='.80'))
+also('Bat', """
+    Bite: miss Swoop .66 .9
+    Swoop: any Bite .40 1.3, Wheel .36, hit Buffet .46
+    Flyby: any Wheel .40, miss Swoop .70, hit Rake .46""")
+also('Mimic', """
+    Chomp: miss SpringL .54 .7, SpringR .54 .7
+    Gnash: miss Bounding .80 .8
+    Bounding: any Gnash .48 1.3, Buck .48, hit Gulp .90, block Thrash .62
+    SpringL: any Chomp .58, Buck .48, hit Gnash .48, block SpringR .54
+    SpringR: any Chomp .58, Buck .48, hit Gnash .48, block SpringL .54""")
+also('Crystalback', """
+    Headbutt: miss Pounce .74 .8
+    Gore: miss Swerve .84 .7
+    Swerve: any Stomp .60, Tailsweep .60, hit Trample .56, block Headbutt .58
+    Pounce: any Headbutt .58, Tailsweep .60""")
+also('Burrower', """
+    Rake: miss SpringL .50 .8, SpringR .50 .8
+    Creep: miss Weave .64 .8
+    Weave: any Creep .42 1.3, Tailwhip .46, miss Spring .68, hit Maul .78, block Bite .44
+    SpringL: any Rake .44, Tailwhip .46, hit Creep .42, block SpringR .50
+    SpringR: any Rake .44, Tailwhip .46, hit Creep .42, block SpringL .50""")
+also('Sentinel', """
+    Piston: miss Haul .84 .8
+    ArmSweep: miss Vault .84 .6
+    Haul: any Piston .58, Turnabout .60, hit Hammerfall 1.0, block Bulwark .50
+    Vault: any Turnabout .62, hit Piston .60""")
+also('Deepcrawler', """
+    Snip: miss Coil .72 .8
+    Flurry: miss Sidewind .66 .8
+    Sidewind: any Flurry .46 1.3, BodySweep .56, miss Lash .52, hit Scythe .60
+    Coil: any Snip .42, BodySweep .56, miss Scuttle .60, hit Flurry .48""")
 # The Drowned Cathedral's own creatures (Art/Cathedral/Creatures) keep the clips they have: no joining clip is made for them, the game leads one
 # blow over into the other as it runs. (Vigil Saint and Votive have a single blow each, and nothing to join it to.)
 CATHEDRAL = dict(

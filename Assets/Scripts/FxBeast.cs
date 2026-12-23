@@ -99,7 +99,7 @@ public sealed class FxBeast : MonoBehaviour
                 {
                     // Each creature already has its own copies (Health keeps them for the hit flush): the shared asset is never touched.
                     if(!m || !m.name.Contains("(Instance)") || !m.HasProperty(Emission))continue;
-                    if(m.name.Contains("_Skin")){if(m.IsKeywordEnabled("_EMISSION"))eyes.Add((m,m.GetColor(Emission),true));continue;}
+                    if(m.name.Contains("_Skin") || m.name.EndsWith("_Far")){if(m.IsKeywordEnabled("_EMISSION"))eyes.Add((m,m.GetColor(Emission),true));continue;}
                     foreach(var s in skins)if(m.name.StartsWith(s)){eyes.Add((m,m.IsKeywordEnabled("_EMISSION")?m.GetColor(Emission):Color.black,false));break;}
                 }
         TryGetComponent(out digger);TryGetComponent(out crawler);TryGetComponent(out mimic);TryGetComponent(out sentinel);

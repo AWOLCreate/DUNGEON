@@ -41,8 +41,9 @@ public static class BestiaryImport
         new(){name="Deepcrawler",home=Deep,own="Hang,Drop,Climb",sounds="Snip=Bite,Impale=Pierce,Scythe=BodySweep,Scuttle=Lash",room=2}};
     static readonly string[] ordinary={"Idle","Alert","Guard","TurnLeft","TurnRight","Start","Stop","Walk","Run","Flinch","HeavyHit","Parried","Stunned","Recover","Death","Dead"};
 
-    [System.Serializable] sealed class Blow{public string id,socket;public int damage,side;public float minimum,reach,startup,active,recovery,cooldown,advance,radius,weight=1,stagger,push,armor,armorFrom=.35f,clash,turn=35;public bool blockable=true,flank;}
-    [System.Serializable] sealed class Creature{public int[] triangles;public float glow;public Blow[] strikes;}
+    [System.Serializable] sealed class Blow{public string id,socket,like;public float[] way;public int damage,side;public float minimum,reach,startup,active,recovery,cooldown,advance,radius,weight=1,stagger,push,armor,armorFrom=.35f,clash,turn=35;public bool blockable=true,flank;}
+    [System.Serializable] sealed class Play{public string id;public float seconds,minimum,maximum,cooldown,weight;public bool near,dodge;public string[] into;public float[] way;}
+    [System.Serializable] sealed class Creature{public int[] triangles;public float glow,weave,side,back;public Blow[] strikes;public Play[] antics;}
     [System.Serializable] sealed class Join{public string after,on,next,clip;public float at,beat,weight;}
     [System.Serializable] sealed class Strings{public int most;public float restraint,breath;public Join[] links;}
     [System.Serializable] sealed class Hide{public Flesh[] flesh;}
@@ -144,17 +145,27 @@ public static class BestiaryImport
         var d=Resources.Load<MonsterDefinition>(kind.home+kind.name);
         if(!d || !d.prefab){Ok(false,"no creature at "+kind.home+kind.name);return;}
         string path=Dir+kind.name+".fbx";var model=Model(path,true);var skin=Skin(Dir+kind.name+"_Skin",made.glow);
+        // The copy for a distance has a layout of its own, and a small sheet to go with it.
+        var afar=Skin(Dir+kind.name+"_Far",made.glow);
         d.clips=AssetDatabase.LoadAllAssetsAtPath(path).OfType<AnimationClip>().Where(c=>!c.name.StartsWith("__")).ToArray();
         // It moves by its own poses now, whoever's voice and hit regions it still has.
         d.motion=kind.name;d.flesh=flesh;
         var clips=new Dictionary<string,AnimationClip>();foreach(var c in d.clips)clips[c.name.Split('|')[^1]]=c;
         var sounds=kind.sounds.Split(',').Select(s=>s.Split('=')).Where(s=>s.Length==2).ToDictionary(s=>s[0],s=>s[1]);
-        d.attacks=made.strikes.Select(b=>Strike(b,d.attacks.FirstOrDefault(a=>a.id==b.id),sounds.TryGetValue(b.id,out var s)?s:null)).ToArray();
+        // A new blow made on an old one sounds like it, unless it has been given a sound of its own.
+        string Heard(string id)=>string.IsNullOrEmpty(id)?null:sounds.TryGetValue(id,out var s)?s:made.strikes.Any(x=>x.like==id) && !made.strikes.Any(x=>x.id==id && !string.IsNullOrEmpty(x.like))?id:null;
+        d.attacks=made.strikes.Select(b=>Strike(b,d.attacks.FirstOrDefault(a=>a.id==b.id),Heard(b.id) ?? Heard(b.like))).ToArray();
+        d.antics=(made.antics??new Play[0]).Select(a=>new MonsterAntic{id=a.id,seconds=a.seconds,minimum=a.minimum,maximum=a.maximum,cooldown=a.cooldown,weight=a.weight,near=a.near,dodge=a.dodge,into=a.into,way=Way(a.way)}).ToArray();
+        d.weave=made.weave;d.sidePace=made.side;d.backPace=made.back;
         if(kind.height>0)d.height=kind.height;if(kind.radius>0)d.radius=kind.radius;
-        var needed=ordinary.Concat(d.attacks.Select(a=>a.id)).Concat(kind.own.Split(',').Where(n=>n!="")).ToArray();
+        var needed=ordinary.Concat(d.attacks.Select(a=>a.id)).Concat(d.antics.Select(a=>a.id)).Concat(made.side>0?new[]{"StrafeL","StrafeR","Back"}:new string[0]).Concat(kind.own.Split(',').Where(n=>n!="")).ToArray();
         Ok(needed.All(clips.ContainsKey),$"{d.title} has every motion it plays ({d.clips.Length} clips; missing {string.Join(",",needed.Where(n=>!clips.ContainsKey(n)))})");
         var off=d.attacks.Where(a=>clips.TryGetValue(a.id,out var c) && Mathf.Abs(c.length-a.Duration)>.07f).Select(a=>$"{a.id} {clips[a.id].length:0.00} for {a.Duration:0.00} s").ToArray();
         Ok(off.Length==0,$"{d.title}'s clips are as long as its {d.attacks.Length} blows"+(off.Length>0?" ("+string.Join(", ",off)+")":""));
+
+        // The way under a blow is as long as the blow, and an antic's as long as its clip; what may follow an antic is a blow it has.
+        var short_=d.attacks.Where(a=>a.Travels && Mathf.Abs((a.way.Length-1)*MonsterBrain.WayStep-a.Duration)>.08f).Select(a=>a.id).Concat(d.antics.Where(a=>a.way.Length<2 || Mathf.Abs((a.way.Length-1)*MonsterBrain.WayStep-a.seconds)>.08f || !clips.TryGetValue(a.id,out var c) || Mathf.Abs(c.length-a.seconds)>.07f || a.into.Any(n=>d.attacks.All(b=>b.id!=n))).Select(a=>a.id)).ToArray();
+        Ok(short_.Length==0,$"{d.title} goes somewhere in {d.attacks.Count(a=>a.Travels)} of its blows and {d.antics.Length} antics"+(short_.Length>0?" (wrong: "+string.Join(", ",short_)+")":""));
 
         var at=AssetDatabase.GetAssetPath(d.prefab);var root=PrefabUtility.LoadPrefabContents(at);
         try
@@ -165,7 +176,7 @@ public static class BestiaryImport
             foreach(var t in body.GetComponentsInChildren<Transform>())t.gameObject.layer=body.layer;
             foreach(var r in body.GetComponentsInChildren<SkinnedMeshRenderer>())
             {
-                r.sharedMaterials=r.sharedMaterials.Select(_=>skin).ToArray();var b=r.localBounds;b.Expand(kind.room*2/Mathf.Max(.0001f,(r.rootBone?r.rootBone:r.transform).lossyScale.x));r.localBounds=b;
+                var worn=r.name.EndsWith("_LOD2")?afar:skin;r.sharedMaterials=r.sharedMaterials.Select(_=>worn).ToArray();var b=r.localBounds;b.Expand(kind.room*2/Mathf.Max(.0001f,(r.rootBone?r.rootBone:r.transform).lossyScale.x));r.localBounds=b;
             }
             Distances(body);
             var bones=body.GetComponentsInChildren<Transform>().GroupBy(t=>t.name).ToDictionary(g=>g.Key,g=>g.First());
@@ -188,6 +199,7 @@ public static class BestiaryImport
         EditorUtility.SetDirty(d);
         Ok(d.prefab && d.prefab.GetComponent<MonsterBrain>().visual && d.prefab.GetComponentsInChildren<SkinnedMeshRenderer>(true).Length==3,$"{d.title} stands in its new body ({made.triangles[0]} triangles near, {made.triangles[^1]} far)");
     }
+    static Vector3[] Way(float[] w)=>w==null || w.Length<6?new Vector3[0]:Enumerable.Range(0,w.Length/3).Select(i=>new Vector3(w[i*3],w[i*3+1],w[i*3+2])).ToArray();
     static readonly Dictionary<string,AudioClip> heard=new();
     static AudioClip Sound(string named)
     {
@@ -199,7 +211,7 @@ public static class BestiaryImport
     {
         var s=had??new MonsterStrike{defense=b.blockable?Defense.Either:Defense.None};
         s.id=b.id;s.socket=b.socket;s.damage=b.damage;s.minimum=b.minimum;s.reach=b.reach;s.startup=b.startup;s.active=b.active;s.recovery=b.recovery;s.cooldown=b.cooldown;s.advance=b.advance;
-        s.radius=b.radius;s.weight=b.weight;s.stagger=b.stagger;s.push=b.push;s.armor=b.armor;s.armorFrom=b.armorFrom;s.clash=b.clash;s.turn=b.turn;s.blockable=b.blockable;s.flank=b.flank;s.side=b.side;
+        s.radius=b.radius;s.weight=b.weight;s.stagger=b.stagger;s.push=b.push;s.armor=b.armor;s.armorFrom=b.armorFrom;s.clash=b.clash;s.turn=b.turn;s.blockable=b.blockable;s.flank=b.flank;s.side=b.side;s.way=Way(b.way);
         if(had==null && sound!=null){s.cue=Sound(sound);Ok(s.cue,$"{b.id} has a sound ({sound})");}
         return s;
     }
@@ -236,14 +248,14 @@ public static class BestiaryImport
     // ---- What the variants wear: one prefab to a piece, under the name CreatureVariants asks for, in the creature's own space.
     static void Outfits(Outfit o)
     {
-        string dir=Dir+"Variants/";var model=Model(dir+o.model+".fbx",false);var skin=Skin(dir+o.model+"_Worn",o.glow);
+        string dir=Dir+"Variants/";var model=Model(dir+o.model+".fbx",false);var skin=Skin(dir+o.model+"_Worn",o.glow);var afar=Skin(dir+o.model+"_WornFar",o.glow);
         var whole=Object.Instantiate(model);
         try
         {
             foreach(var group in whole.GetComponentsInChildren<MeshRenderer>(true).GroupBy(r=>r.name.Substring(0,r.name.LastIndexOf("_LOD"))).ToArray())
             {
                 var piece=new GameObject(group.Key);
-                foreach(var r in group){r.transform.SetParent(piece.transform,true);r.sharedMaterials=r.sharedMaterials.Select(_=>skin).ToArray();}
+                foreach(var r in group){r.transform.SetParent(piece.transform,true);var worn=r.name.EndsWith("_LOD2")?afar:skin;r.sharedMaterials=r.sharedMaterials.Select(_=>worn).ToArray();}
                 Distances(piece);
                 var made=PrefabUtility.SaveAsPrefabAsset(piece,"Assets/Resources/Variants/"+group.Key+".prefab");Object.DestroyImmediate(piece);
                 Ok(made && VariantTuning.Live.table.Any(v=>v.pieces.Contains(group.Key)),$"{group.Key} is worn by a variant");
