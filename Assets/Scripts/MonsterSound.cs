@@ -30,7 +30,12 @@ public sealed partial class MonsterBrain
             // A bigger one of its kind sounds it, but not so slow that the warning is late.
             if(a && voicePitch!=1)a.pitch*=Mathf.Lerp(1,voicePitch,.5f);
         }
-        else a=AudioCuePlayer.Play(s.id,Eye,Bus.Attacks,.64f,false,25,s.cue);
+        else
+        {
+            a=AudioCuePlayer.Play(s.id,Eye,Bus.Attacks,.64f,false,25,s.cue);
+            // The Cathedral's blows are one sound from the first breath to the landing, timed to the blow.
+            if(a && from>.02f && a.clip && a.clip.length>s.startup)a.time=Mathf.Min(from,a.clip.length-.05f);
+        }
         warningClip=a?a.clip:null;
         return a;
     }
