@@ -252,11 +252,14 @@ class Beast:
     def paint(s, scale=1.):
         z = int(s.size * scale); s.res = z; O = dict(col=np.zeros((z, z, 3), np.float32), rough=np.full((z, z), .6, np.float32), metal=np.zeros((z, z), np.float32), H=np.zeros((z, z), np.float32), glow=np.zeros((z, z, 3), np.float32), ao=np.ones((z, z), np.float32)); hit = np.zeros((z, z), bool); P, N = np.zeros((z, z, 3), np.float32), np.zeros((z, z, 3), np.float32); L = np.zeros((z, z, 3), np.float32); L[..., 2] = 1
         if not hasattr(s, 'sky'): s.sky = seen([(s.v, s.f)], s.v, s.n)
-        xy = np.stack([s.t[:, 0] * z, (1 - s.t[:, 1]) * z], 1).astype(np.float32); at = np.concatenate([s.v, s.n, s.tn, s.sky[:, None]], 1); G = np.zeros((z, z, 6), np.float32)
+        xy = np.stack([s.t[:, 0] * z, (1 - s.t[:, 1]) * z], 1).astype(np.float32); own_cv = np.zeros(len(s.v), np.float32); at = np.concatenate([s.v, s.n, s.tn, s.sky[:, None], own_cv[:, None]], 1); G = np.zeros((z, z, 6), np.float32)
         for i, p in enumerate(s.pieces):
-            f = s.f[s.own == i]; o, _, idn = raster(xy, None, f, at, z, z, depth=False); k = idn >= 0; o = o[k]
+            f = s.f[s.own == i]; plain = p.fine_faces == len(p.f)
+            # What was made by hand is its own fine mesh: its corners are shaded across each face, not guessed from the nearest ones.
+            if plain and len(f): u = np.unique(f); at[u, 10] = p.cv[cKDTree(p.hv).query(s.v[u])[1]]
+            o, _, idn = raster(xy, None, f, at, z, z, depth=False); k = idn >= 0; o = o[k]
             if not len(o): continue
-            tr = cKDTree(p.hv); q = o[:, :3]; d, j = tr.query(q, k=3, workers=-1); w = 1 / (d + 1e-5); w /= w.sum(1, keepdims=True); hn = (p.hn[j] * w[..., None]).sum(1); ln = o[:, 3:6] / np.maximum(np.linalg.norm(o[:, 3:6], axis=1, keepdims=True), 1e-9); hn = np.where(((hn * ln).sum(1) < .15)[:, None], ln, hn); hn /= np.maximum(np.linalg.norm(hn, axis=1, keepdims=True), 1e-9); cv = (p.cv[j] * w).sum(1); m = dict(P=q, N=hn.astype(np.float32), cv=cv.astype(np.float32), ao=o[:, 9], seed=float(sum(map(ord, p.name)) % 97))
+            tr = cKDTree(p.hv); q = o[:, :3]; d, j = tr.query(q, k=3, workers=-1); w = 1 / (d + 1e-5); w /= w.sum(1, keepdims=True); hn = (p.hn[j] * w[..., None]).sum(1); ln = o[:, 3:6] / np.maximum(np.linalg.norm(o[:, 3:6], axis=1, keepdims=True), 1e-9); hn = np.where(((hn * ln).sum(1) < .15)[:, None], ln, hn); hn /= np.maximum(np.linalg.norm(hn, axis=1, keepdims=True), 1e-9); hn = ln if plain else hn; cv = o[:, 10] if plain else (p.cv[j] * w).sum(1); m = dict(P=q, N=hn.astype(np.float32), cv=cv.astype(np.float32), ao=o[:, 9], seed=float(sum(map(ord, p.name)) % 97))
             for name, a in p.carry.items(): m[name] = (np.asarray(a, np.float32)[j] * w).sum(1).astype(np.float32)
             r = p.mat(m); O['col'][k] = np.clip(r['col'], .002, .95); O['rough'][k] = np.clip(r.get('rough', .6), .06, 1); O['metal'][k] = np.clip(r.get('metal', 0), 0, 1); O['H'][k] = r.get('H', 0); O['ao'][k] = o[:, 9] * r.get('ao', 1.); P[k], N[k] = q, hn; G[k] = o[:, 3:9]; hit |= k
             if 'glow' in r: O['glow'][k] = r['glow']

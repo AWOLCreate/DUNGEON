@@ -50,3 +50,11 @@ def rag(top, fall, wide, long, rows=9, cols=7, thick=.004, ragged=.35, seed=0, f
     for j in range(cols):
         for i in range(rows): u = i / (rows - 1); s = (j / (cols - 1) - .5) * 2; P[i, j] = T[j] + np.asarray(fall, float) * ln[j] * u + (T[-1] - T[0]) * s * flare * .5 * u + o * (deep * sin(folds * pi * j / (cols - 1) * 2 + ph) * (.2 + u) + .010 * u * sin(3 * u + ph))
     th = np.full((rows, cols), thick); th[-1] *= .4; return orient(sheet(P, th))
+def scales(body, X, N, step, tall, tilt=.26, back=(0, .85, -.45), gap=.0045, reach=.15, keel=.10, rough=.010, warp=.016, worn=(.030, .020), keep=None, seed=3):
+    # Armour grown out of a hide: every block a cell round its own seed (X, pointing N), its rear edge tipped up over the next, worn at the rim, a
+    # deep joint between. tall, reach: one figure or one a seed. keep(points, distance, which seed) -> how far each point may be from its seed (metres).
+    g = body.field(step, .09); X = np.asarray(X, float); t = cKDTree(X); top = float(np.max(tall)) + .07; m = (g.g < top) & (g.g > -.03); P = g.points()[m]; b0 = g.g[m]; w = P + warp * np.stack([fbm(P * 8, 2, k) for k in (1, 2, 3)], 1); d, i = t.query(w, 3, workers=-1); a = X[i[:, 0]]; own = i[:, 0]
+    e = np.min([(d[:, j] ** 2 - d[:, 0] ** 2) / (2 * np.maximum(np.linalg.norm(X[i[:, j]] - a, axis=1), 1e-6)) for j in (1, 2)], 0); bk = np.asarray(back, float); bk = np.broadcast_to(bk, X.shape) - N * (np.broadcast_to(bk, X.shape) * N).sum(1, keepdims=True); bk = bk / np.maximum(np.linalg.norm(bk, axis=1, keepdims=True), 1e-6); lie = w - a
+    H = np.broadcast_to(np.asarray(tall, float), len(X))[own] + (lie * bk[own]).sum(1) * tilt - np.abs((lie * np.cross(bk[own], N[own])).sum(1)) * keel + rough * fbm(P * 26, 4, seed + 2) + rough * .6 * fbm(P * 9, 2, seed + 3) - worn[1] * smooth(e, worn[0], .006) ** 2; far = np.broadcast_to(np.asarray(reach, float), len(X))[own]
+    if keep is not None: far = np.minimum(far, keep(P, b0, own))
+    out = np.full(g.g.shape, step * 3, np.float32); out[m] = np.maximum(np.maximum(b0 - H, -(b0 + .012)), np.maximum(gap - e, d[:, 0] - far)); return Grid(np.where(g.g < -.03, step * 2, out), g.org, step)
