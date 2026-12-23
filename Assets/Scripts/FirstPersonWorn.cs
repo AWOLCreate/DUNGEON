@@ -14,7 +14,8 @@ public sealed partial class FirstPersonViewModel
     static readonly Dictionary<ItemDefinition,string> fists=new();
     static string FistPiece(ItemDefinition d){if(!d)return "";if(!fists.TryGetValue(d,out var n)){n="Fist_"+Named(d)+"_Right";fists[d]=n=Piece(n)?n:"";}return n;}
     // The same on the other fist, while that hand holds nothing.
-    static string OtherPiece(string right)=>right==""?"":right[..^"Right".Length]+"Left";
+    static readonly Dictionary<string,string> lefts=new(){[""]=""};
+    static string OtherPiece(string right){if(!lefts.TryGetValue(right,out var n))lefts[right]=n=right[..^"Right".Length]+"Left";return n;}
     WornArmor armour;WornLook dressed;int dressedAt=-1;
     static readonly Dictionary<string,GameObject> gear=new();
     static GameObject Piece(string name)
