@@ -474,7 +474,7 @@ All point: a stiff needle of a blade behind a swept cage of forged bars that wra
 - Made by: `forge/arms/swords.py`. In the project: `Assets/WeaponArt/IronRapier/`, prefab `Assets/Resources/Starter/IronRapierModel.prefab`, inventory picture `Assets/Resources/Starter/IronRapierIcon.asset`.
 - Triangles 24,322 near and 2,748 far, 18 parts, one material (iron, leather, steel, wire painted in one 2048 texture), 52 texels a centimetre, 21 x 119 x 7 cm.
 - Reviewer: silhouette 9, construction 8.5, detail 8.5, materials 8, close to the eye 8: **84 of 100**. Strong hilt and fine blade.
-- Changed after that mark: hand guard wider and grip longer, clear of the knuckles. Looked at by its maker only.
+- Changed after that mark: hand guard wider and grip longer, clear of the knuckles in steel gloves too. Looked at by its maker only.
 
 ### IronSabre
 A rider's sabre: long shallow curve, broad fuller under a thick back, stirrup guard sweeping into a knuckle bow, ribbed grip under a backstrap.
