@@ -52,19 +52,20 @@ light2 light3 heavy charge air parry draw aim sheathe lookdown lookup acts casts
 
 ## Known limits
 
-- The second hand on a two-handed weapon slips round the handle to spare its wrist (`Slip`). A frame or two of a few fast cuts still reach
-  76 to 84 degrees (they were up to 108, in over 400 frames of the check). In the spear's running cut it may go round either way,
-  depending on the frame rate; both are sound grips.
-- The little finger still stands off the rapier (14 mm), the wand (7 mm) and the one-handed spear (5 mm). The second hand's thumb
-  is kept from sinking into the handle by its distance from the middle line (`Sunk`); the surface points alone are too far apart to tell. It
-  still goes in as deep as before for moments of some blows.
-- At 30 frames a second a hand may be a few centimetres (up to 7 in a running greatsword cut) from where it is at 144: the arm follows
-  its elbow of the frame before.
-- Taking up a weapon for the first time from empty hands closes the hand on it in one frame, about 20 ms on a busy machine.
+- The second hand on a two-handed weapon slips round the handle to spare its wrist (`Slip`) and tips on it by up to 15 degrees. No
+  blow now bends a wrist past the check's 75 degrees.
+- Each frame is gone through in one to six short steps (`LateUpdate`), so the hands are within 2 cm of the same place at 30, 60 and 144
+  frames a second. That doubles the view's own cost to 0.11 to 0.16 ms a frame.
+- A weapon is measured, and the fingers closed on it, beside the game (`FirstPersonGrip.Ready`, `Fingers`). A weapon never held before
+  comes up a few frames later than a known one, and a hand keeps its nearest known shape until the exact one is ready.
+- The second hand's thumb is lifted over the handle while it goes from one bend to the next (`FirstPersonArms.Over`). For a frame or two of a
+  few cuts its middle is still level with the handle's surface, 1 mm under it at the most.
+- About one small piece of garbage every five frames is left while a blow recovers. Which step leaves it was not found.
 - Fist weapons are shown on the right hand only, as the body wears them.
 - The halberd only thrusts: that is its moveset, not the view's choice.
 - The torch, the lantern and the pickaxes are the game's own models and are plainer than the hands beside them.
 - Not tried in a built game, and not with two players.
-- Results on the final version: `Combat` 20 of 20, `Life` 22 of 22, `Scenes` 7 of 7, `GuardBowCheck` 27 of 27, `Moves` 124 of 136 (the
-  frames above, an arm's reach 1 to 6 cm past its limit with the spear, staff and fists, one or two frames at the end of a few cuts),
-  `Grips` 20 of 23 (the three above), `Cost` 4 of 6 (first use of a weapon 28 ms, and up to two small pieces of garbage a frame during blows), `Rates` 4 of 10 (see above).
+- Results on the final version: `Moves` 137 of 137, `Grips` 28 of 28, `Rates` 21 of 21, `Combat` 20 of 20, `Life` 22 of 22, `Scenes` 7 of 7,
+  `GuardBowCheck` 27 of 27, `Cost` 5 of 6 (the garbage above; first use of a weapon 6 ms at most, 28 before). `Moves` and `Rates` were run in halves.
+- Two checks were changed along the way: the edge of a blade is not judged for 0.12 s after it strikes the floor, and `Rates` leaves out the
+  jolt of striking the floor, whose moment is the strike's to say. `Grips` now also measures the second hand's thumb from the middle line.

@@ -43,6 +43,8 @@ public sealed class ViewHandling
     public float seat=float.NaN;
     // How the handle slants across each palm, how far each hand is rolled round it, and the thickest a handle is shown.
     public float slant=20,offSlant=16,roll,offRoll,most=.0175f;
+    // The furthest it may come to slant as the weapon is reached out with.
+    public float lay=46;
     // 0 a dagger, 1 the heaviest: how much it lags, how deep it winds up, how long it takes to settle.
     public float weight=.35f;
     // A swing's hand travel (metres) and how far ahead it reaches when it lands.
@@ -62,7 +64,7 @@ public static class ViewHandlings
         ready=P(.200f,-.168f,.47f, -.16f,.70f,.70f, -.74f,-.42f,.42f),
         guard=P(.185f,-.125f,.43f, -.80f,.54f,.26f, -.10f,-.72f,.62f).L(-.20f,-.24f,.36f, .35f,.85f,.1f, .25f,.35f,.9f).Rolled(42),
         sprint=P(.235f,-.205f,.44f, -.34f,.34f,.88f, -.45f,-.85f,.2f)},
-    Rapier=new(){name="rapier",weight=.2f,arc=.17f,reach=.12f,seat=.048f,slant=34,rise=6,
+    Rapier=new(){name="rapier",weight=.2f,arc=.17f,reach=.12f,seat=.048f,slant=18,lay=28,rise=6,
         low=P(.225f,-.255f,.48f, -.12f,.34f,.93f, -.45f,-.85f,.2f),
         ready=P(.19f,-.20f,.50f, -.17f,.36f,.92f, -.55f,-.75f,.25f),
         guard=P(.18f,-.10f,.44f, -.62f,.62f,.48f, .1f,-.5f,.85f).L(-.20f,-.24f,.36f, .35f,.85f,.1f, .25f,.35f,.9f),
@@ -102,7 +104,7 @@ public static class ViewHandlings
         ready=P(.215f,-.180f,.33f, -.36f,.17f,.92f, -.1f,-.98f,.15f),
         guard=P(.190f,-.155f,.36f, -.76f,.42f,.48f, .1f,-.7f,.7f),
         sprint=P(.24f,-.22f,.32f, -.22f,.55f,.80f, -.2f,-.8f,.5f)},
-    SpearOne=new(){name="spearone",weight=.45f,arc=.16f,reach=.15f,slant=28,roll=-15,most=.0160f,rise=5,
+    SpearOne=new(){name="spearone",weight=.45f,arc=.16f,reach=.15f,slant=20,lay=38,roll=-15,most=.0160f,rise=5,
         low=P(.235f,-.235f,.44f, -.16f,.20f,.96f, -.1f,-.98f,.15f),
         ready=P(.225f,-.185f,.44f, -.14f,.18f,.97f, -.1f,-.98f,.15f),
         guard=P(.21f,-.12f,.42f, -.62f,.60f,.50f, .1f,-.6f,.8f).L(-.20f,-.24f,.36f, .35f,.85f,.1f, .25f,.35f,.9f),
@@ -139,7 +141,7 @@ public static class ViewHandlings
         guard=P(.17f,-.20f,.44f, -.72f,.62f,.30f, .1f,.0f,.98f),
         sprint=P(.23f,-.25f,.43f, -.45f,.68f,.58f, -.35f,-.35f,.85f)},
     // Things carried in the hand that are not swung as a rule: a wand, a chime, a symbol, an orb, a book.
-    Charm=new(){name="charm",weight=.1f,slant=24,most=.014f,arc=.18f,reach=.14f,
+    Charm=new(){name="charm",weight=.1f,slant=16,lay=26,most=.014f,arc=.18f,reach=.14f,
         low=P(.225f,-.245f,.46f, -.16f,.60f,.78f, -.55f,-.6f,.4f),
         ready=P(.195f,-.172f,.47f, -.16f,.66f,.73f, -.62f,-.45f,.5f),
         guard=P(.13f,-.10f,.42f, -.52f,.82f,.2f, .1f,.1f,.98f).L(-.18f,-.20f,.36f, .35f,.85f,.1f, .25f,.35f,.9f),
@@ -300,7 +302,7 @@ public readonly struct FirstPersonMove
                 // Two hands bring an overhead blow right down before them: the arms go out at the foot of the picture and the weapon is seen over them.
                 if(h.joined && travel.y<-.5f && hand>.12f)pose.grip+=new Vector3(0,-.040f,.02f)*(-travel.y*Mathf.Clamp01((hand-.12f)/.7f));
                 // As the blow runs out the forearm turns the edge down again: held sideways to the end, the hand is folded double on it.
-                float ease=Run(t,0,0,0,0,.08f,.66f,.96f)*(h.joined?Mathf.Clamp01((travel.x-.3f)*1.6f):1);
+                float ease=Run(t,0,0,0,0,.08f,Mathf.Lerp(.36f,.66f,h.weight*2.8f),.96f)*(h.joined?Mathf.Clamp01((travel.x-.3f)*1.6f):1);
                 if(ease>0)
                 {
                     var rest=h.ready.turn*Vector3.forward;float over=Vector3.SignedAngle(Vector3.ProjectOnPlane(edge,up),Vector3.ProjectOnPlane(rest,up),up);
@@ -329,7 +331,7 @@ public readonly struct FirstPersonMove
             {
                 float push=Run(t,-.2f,-.75f,.25f,1,.95f,.40f,.05f),bow=Run(t,.1f,.65f,.95f,.35f,-.25f,-.45f,-.1f);
                 float s=left?-1:1;float w=way*Mathf.Deg2Rad;var travel=new Vector3(Mathf.Cos(w),Mathf.Sin(w),0);
-                var from=left?h.ready.off:h.ready.grip;var to=new Vector3(s*.025f,-.055f+y,.66f);
+                var from=left?h.ready.off:h.ready.grip;var to=new Vector3(s*.025f,-.055f+y,.645f);
                 var p=push>=0?Vector3.Lerp(from,to,push):from+new Vector3(s*.03f,-.01f,-.12f)*-push*deep;
                 p-=travel*(curl*bow);
                 // A straight turns over as it lands; a hook keeps its thumb up; an uppercut's palm faces back.

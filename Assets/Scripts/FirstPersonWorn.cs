@@ -11,7 +11,8 @@ public sealed partial class FirstPersonViewModel
     sealed class Layer{public string name="";public SkinnedMeshRenderer skin;public Color tint;}
     readonly Layer gloves=new(),sleeves=new(),fist=new();
     // A weapon worn on the fist is a piece of the arm here, not a thing held: its name, or nothing.
-    static string FistPiece(ItemDefinition d){if(!d)return "";string n="Fist_"+Named(d)+"_Right";return Piece(n)?n:"";}
+    static readonly Dictionary<ItemDefinition,string> fists=new();
+    static string FistPiece(ItemDefinition d){if(!d)return "";if(!fists.TryGetValue(d,out var n)){n="Fist_"+Named(d)+"_Right";fists[d]=n=Piece(n)?n:"";}return n;}
     WornArmor armour;WornLook dressed;int dressedAt=-1;
     static readonly Dictionary<string,GameObject> gear=new();
     static GameObject Piece(string name)

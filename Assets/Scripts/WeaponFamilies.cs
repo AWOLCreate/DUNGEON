@@ -168,7 +168,16 @@ public sealed class WeaponArts : MonoBehaviour
         Slack();
         Say("The draw is broken");
     }
-    public int Arrows=>weapon && bag && !string.IsNullOrEmpty(weapon.ammo)?bag.items.Where(i=>i.definition && i.definition.id==weapon.ammo).Sum(i=>i.quantity):0;
+    // Asked every frame while a crossbow is held: counted without leaving garbage.
+    public int Arrows
+    {
+        get
+        {
+            if(!weapon || !bag || string.IsNullOrEmpty(weapon.ammo))return 0;
+            int n=0;for(int i=0;i<bag.items.Count;i++){var s=bag.items[i];if(s.definition && s.definition.id==weapon.ammo)n+=s.quantity;}
+            return n;
+        }
+    }
     public bool Begin()
     {
         if(!Bow || Drawing)return false;

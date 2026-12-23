@@ -365,11 +365,11 @@ public sealed partial class FirstPersonViewModel
 
     // ---- Walls -------------------------------------------------------------------------------------------------------------------------------
     // A long weapon is drawn in and stood up before it reaches a wall. What it can strike is not asked here and does not change.
-    readonly RaycastHit[] ahead=new RaycastHit[12];float near;
+    readonly RaycastHit[] ahead=new RaycastHit[12];float near,walled;
     void Wall(ref FirstPersonPose p,float dt)
     {
-        float want=0;
-        if(main.shown && main.grip!=null)
+        float want=first?0:walled;
+        if(first && main.shown && main.grip!=null)
         {
             var tip=p.grip+p.turn*Vector3.up*Mathf.Max(.1f,Mathf.Min(main.grip.top-bodyAt,1.5f));
             Vector3 eye=view.transform.position,to=transform.TransformPoint(tip)-eye;float far=to.magnitude+.06f;
@@ -381,7 +381,7 @@ public sealed partial class FirstPersonViewModel
                 want=Mathf.Max(want,1-ahead[i].distance/far);
             }
         }
-        want=Mathf.Clamp01(want*1.25f);
+        walled=want;want=Mathf.Clamp01(want*1.25f);
         near=Mathf.Lerp(near,want,1-Mathf.Exp(-(want>near?16:7)*dt));
         if(near<.004f)return;
         bool strikes=combat.Attack!=null;float k=near;
