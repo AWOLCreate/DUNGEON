@@ -67,7 +67,7 @@ def icon(name, im):
 
 
 def put(w, name=None, seat=None):
-    name = name or w.name; folder = ART + name; os.makedirs(folder, exist_ok=True); seat = held.seats().get(name) if seat is None else seat; a, b = (model_space(m, seat) for m in w.lod); fbx.write(f'{folder}/{name}.fbx', [(name, a), (name + '_LOD1', b)]); glow = textures(w, folder, name); metas(folder, name, glow); prefab(name, folder, a); return folder
+    import smith; name = name or w.name; folder = ART + name; os.makedirs(folder, exist_ok=True); own = smith.ARMS.get(name, {}).get('own'); seat = {} if own else held.seats().get(name) if seat is None else seat; a, b = (model_space({**m, 'v': m['v'] + np.array(own or (0, 0, 0))}, seat) for m in w.lod); fbx.write(f'{folder}/{name}.fbx', [(name, a), (name + '_LOD1', b)]); glow = textures(w, folder, name); metas(folder, name, glow); prefab(name, folder, a); return folder
 
 
 def readback(name):

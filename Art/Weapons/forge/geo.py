@@ -192,11 +192,11 @@ def loop(path, r, mat, n=8, up=(0, 0, 1.), flat=1., p=2., **kw):
     u = ring(n, 1., flat, p) * (np.asarray(r, float)[:, None, None] if np.ndim(r) else r); P = path[:, None] + S[:, None] * u[..., :1] + U[:, None] * u[..., 1:]; P = np.concatenate([P, P[:1]]); return Part(P, mat, **kw).outward()
 
 
-def slab(A, B, half, mat, ncol=24, us=None, flat=((1, 0, 0), (0, 1, 0)), mid=None, edge_attr=True, crease=30, **kw):
+def slab(A, B, half, mat, ncol=24, us=None, flat=((1, 0, 0), (0, 1, 0)), mid=None, edge_attr=True, crease=30, C=None, **kw):
     """A plate between two outline curves A(row) and B(row) (rows x 3), as thick as half(u, row numbers 0..1) says to either side
     (metres; u 0 at A, 1 at B). Blades, axe heads, wings, straps. mid(u, v): how far the middle surface itself bows out of the plane."""
     A, B = np.asarray(A, float), np.asarray(B, float); ni = len(A); u = np.linspace(0, 1, ncol) if us is None else np.asarray(us, float); u = np.broadcast_to(u, (ni, u.shape[-1])); v = np.linspace(0, 1, ni)[:, None] * np.ones_like(u)
-    n = np.cross(flat[0], flat[1]).astype(float); C = A[:, None] + (B - A)[:, None] * u[..., None]; C = C + n * (mid(u, v)[..., None] if mid else 0); h = np.asarray(half(u, v), float)[..., None]
+    n = np.cross(flat[0], flat[1]).astype(float); C = (A[:, None] + (B - A)[:, None] * u[..., None]) if C is None else np.asarray(C, float); C = C + n * (mid(u, v)[..., None] if mid else 0); h = np.asarray(half(u, v), float)[..., None]
     F, K = C + n * h, C - n * h; m = u.shape[1]; w = np.linalg.norm(B - A, axis=1)[:, None]
     P = np.concatenate([F, K[:, ::-1]], 1); at = kw.pop('attr', {}); at = {k: np.asarray(x(u, v) if callable(x) else np.broadcast_to(x, u.shape)) for k, x in at.items()}
     at['ea'], at['eb'] = u * w, (1 - u) * w; at = {k: np.concatenate([x, x[:, ::-1]], 1) for k, x in at.items()}

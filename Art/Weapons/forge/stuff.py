@@ -43,7 +43,7 @@ def steel(tone=1., hue='c9c6c1', dark='2c2a29', rough=.34, polish=.12, scale=.55
 
 def gilt(kind='brass', worn=.5, tarnish=.5, engrave=None, hammer=0.):
     """Brass, bronze, gold, silver, copper: warm metals and their own tarnish."""
-    hue, dk, pat = dict(brass=('b6924f', '35260f', '4c4a2a'), bronze=('a8743c', '2c1c10', '3f5a4a'), gold=('e2b04a', '4a3010', '5a4018'), silver=('d9d6cf', '262422', '3a3836'), copper=('a8694a', '3a1c10', '4a7a68'))[kind]
+    hue, dk, pat = dict(brass=('a88a55', '35260f', '4c4a2a'), bronze=('8f6e44', '261a10', '3f5a4a'), gold=('d3aa5c', '4a3010', '5a4018'), silver=('d9d6cf', '262422', '3a3836'), copper=('a8694a', '3a1c10', '4a7a68'))[kind]
     def go(d):
         P, ao, cv, sd = d['P'], d['ao'], d['cv'], d['seed']; a, b, c = fbm(P + sd, 22, 5, .55), fbm(P - sd, 130, 4, .55), fbm(P + 2 * sd, 700, 2, .6); H = b * 1.2e-5 + c * 3e-6; col = lin(hue) * (1 + .10 * a + .08 * b)[:, None]; r = .33 + .08 * a + .08 * b + .04 * c; low = np.clip((1 - ao) * 1.7 + .3 * a + .25 * b - .15, 0, 1) * tarnish
         if hammer: q, _, w = cells(P, 160, .9); H -= hammer * np.exp(-(q * 160 / .42) ** 2)
@@ -72,7 +72,7 @@ def cord(tone='6b5a42', deep='241a10', twist=900., fibre=1.):
 
 def wood(kind='ash', worn=.5, axis=(0, 1, 0), centre=(.02, 0, .035), char=0., grain=1.):
     """Split along the grain: rings round a heart that lies outside the staff, long fibres, pores, hand polish and handling dirt."""
-    pale, mid, dark, ring, rr = dict(ash=('9c7d57', '725236', '352314', 420, .52), oak=('9a7448', '6e4a28', '2e1c0f', 300, .55), yew=('b5733a', '8a4a20', '40200f', 520, .42), walnut=('6e4c32', '46301f', '1c120b', 380, .46), ebony=('3a302a', '231c18', '0c0908', 500, .36), bog=('5a4a38', '382c20', '15100b', 420, .55), birch=('c4a67c', '9a7a50', '5a4128', 460, .5))[kind]
+    pale, mid, dark, ring, rr = dict(ash=('8c7252', '5f4832', '2a1d12', 420, .52), oak=('7d6040', '553b24', '24170d', 300, .55), yew=('b5733a', '8a4a20', '40200f', 520, .42), walnut=('6e4c32', '46301f', '1c120b', 380, .46), ebony=('3a302a', '231c18', '0c0908', 500, .36), bog=('5a4a38', '382c20', '15100b', 420, .55), birch=('c4a67c', '9a7a50', '5a4128', 460, .5))[kind]
     ax = np.array(axis, np.float32); ax /= np.linalg.norm(ax)
     def go(d):
         P, ao, cv, sd = d['P'], d['ao'], d['cv'], d['seed']; y = P @ ax; Q = P - y[:, None] * ax; L = Q * 1. + y[:, None] * ax * .06; w = fbm(L + sd, 34, 4, .5); rad = np.linalg.norm(Q - S(*centre) + .006 * np.stack([w, w * 0, fbm(L - sd, 30, 3, .5)], 1), axis=1); s = rad * ring + 1.2 * w; f = s - np.floor(s); late = step(f, .45, .92) * step(f, 1., .95); fib = fbm(Q * 1. + y[:, None] * ax * .03 + sd, 900, 3, .65); pore = step(fbm(Q + y[:, None] * ax * .045 - 2 * sd, 1500, 2, .5), .42, .62) * (1 - late * .6); a = fbm(P + sd, 12, 4, .55)

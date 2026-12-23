@@ -113,11 +113,13 @@ def spiral(y0, y1, turns, r, sx=1., sz=1., phase=0., per=22, hand=1):
     t = np.linspace(0, 1, int(abs(turns) * per) + 2); y = y0 + (y1 - y0) * t; a = phase + hand * turns * TAU * t; q = np.array([r(v) for v in y]); return np.stack([q * np.cos(a) * sx, y, q * np.sin(a) * sz], 1)
 
 
-def shaft(y0, y1, r, mat, n=26, m=90, p=2., wander=.0, seed=1, facets=0, name='shaft', knots=(), cx=0., cz=0., squash=1., even=True, **kw):
+def shaft(y0, y1, r, mat, n=26, m=90, p=2., wander=.0, seed=1, facets=0, name='shaft', knots=(), cx=0., cz=0., squash=1., even=True, under=(), **kw):
     """A pole: shaved, not turned, so never quite straight or round. r: number or function of y. facets: planed flats. knots: (y, angle, height, size)."""
     y = np.linspace(y0, y1, m); rs = np.random.default_rng(seed); w = lambda a: np.interp(y, np.linspace(y0, y1, 9), rs.normal(0, a, 9)); r_ = np.array([r(v) for v in y]) if callable(r) else np.full(m, float(r)); t = np.arange(n) / n * TAU; q = np.ones((m, n))
     if facets: a = (t * facets / TAU) % 1 - .5; q = q * (cos(pi / facets) / np.cos(a * TAU / facets)) * (1 + .5 * (1 - cos(pi / facets)))
-    near = np.exp(-(np.minimum(y - y0, y1 - y) / .04) ** 2); dx, dz = w(wander) * (1 - near), w(wander) * (1 - near); R = r_[:, None] * q * (1 + rs.normal(0, .006, (m, 1)))
+    near = np.exp(-(np.minimum(y - y0, y1 - y) / .04) ** 2); dx, dz = w(wander) * (1 - near), w(wander) * (1 - near); hid = np.zeros(m)
+    for a, b in under: hid = np.maximum(hid, ease(y, a + .001, a + .007) * ease(y, b - .001, b - .007)); far = np.maximum(ease(y, a - .10, a) * (y < b), ease(y, b + .10, b) * (y > a)); dx, dz = dx * (1 - far), dz * (1 - far)
+    R = r_[:, None] * q * (1 + rs.normal(0, .006, (m, 1))) - (.0030 * hid)[:, None]
     for ky, ka, kh, ks in knots: da = np.angle(np.exp(1j * (t[None] - ka))); d2 = ((y[:, None] - ky) / ks) ** 2 + (da * r_[:, None] / ks) ** 2; R = R + kh * np.exp(-d2) - kh * .55 * np.exp(-d2 * 9)
     P = np.stack([R * np.cos(t) + cx + dx[:, None], np.repeat(y[:, None], n, 1), R * np.sin(t) * squash + cz + dz[:, None]], 2); P = ends(P, (r_[0] * .25, r_[-1] * .25)); return Part(P, mat, name=name, charts=[(0, n, 'even' if even else 'unroll')], crease=30 if facets else 50, **kw).outward()
 
@@ -205,3 +207,77 @@ def ito(y0, y1, r, mat, pitch=.022, wide=.0095, thick=.0013, sz=.72, n=11, name=
             if (q.normals()[m, n // 2, 0] * nor[m]).sum() < 0: q.flip()
             out.append(q)
     return out
+
+
+# ---- hafted heads --------------------------------------------------------------------------------------------------------------------
+def coons(root, edge, bottom, top, m=40, k=22, up=1.):
+    """A sheet stretched in a frame of four curves (each a list of x, y points): root and edge run bottom to top, bottom and top run root to edge."""
+    f = lambda c, n: spline(np.asarray(c, float), n) if len(c) > 2 else np.asarray(c[0], float) + np.linspace(0, 1, n)[:, None] * (np.asarray(c[1], float) - np.asarray(c[0], float)); t = np.linspace(0, 1, m); v = .5 - .5 * np.cos(pi * t); v = .45 * t + .55 * v; w = np.linspace(0, 1, 201); g = lambda c, q: np.stack([np.interp(q, w, f(c, 201)[:, i]) for i in (0, 1)], 1); u = 1 - (1 - np.linspace(0, 1, k)) ** up
+    R, E, B, T = g(root, v), g(edge, v), g(bottom, u), g(top, u); V, U = v[:, None, None], u[None, :, None]; return (1 - U) * R[:, None] + U * E[:, None] + (1 - V) * B[None] + V * T[None] - ((1 - U) * (1 - V) * B[0] + (1 - U) * V * T[0] + U * (1 - V) * B[-1] + U * V * T[-1]), u, v
+
+
+def axe(root, edge, bottom, top, thick, mat, bevel=.014, m=44, k=26, soft=.006, name='bit', lip=.00010, up=1.25, cheek=None, edge_at='B', **kw):
+    """An axe blade: thick at the eye, hollowing to the cheek, then a ground bevel. thick: half thickness as (at the root, at the bevel)."""
+    C2, u, v = coons(root, edge, bottom, top, m, k, up); L = np.linalg.norm(np.diff(C2, axis=1), axis=2); d = np.concatenate([np.zeros((m, 1)), np.cumsum(L, 1)], 1); left = d[:, -1:] - d; s_ = np.concatenate([np.zeros((1, k)), np.cumsum(np.linalg.norm(np.diff(C2, axis=0), axis=2), 0)]); rim = np.minimum(s_, s_[-1:] - s_)
+    # put a column exactly on the bevel's shoulder
+    t = d / d[:, -1:]; bt = 1 - np.minimum(bevel / d[:, -1:], .5); j = k - 5; q = np.linspace(0, 1, k); tn = np.where(q[None] <= q[j], q[None] / q[j] * bt, bt + (1 - bt) * (q[None] - q[j]) / (1 - q[j])); C3 = np.stack([np.stack([np.interp(tn[i], t[i], C2[i, :, a]) for a in (0, 1)], 1) for i in range(m)]); left = (1 - tn) * d[:, -1:]
+    a = np.clip(tn / bt, 0, 1); h = thick[1] + (thick[0] - thick[1]) * (1 - a) ** (cheek or 1.8); h = np.where(left < bevel, lip + (h - lip) * np.clip(left / bevel, 0, 1), h); r = np.clip(rim / soft, 0, 1); h = h * np.sqrt(np.clip(1 - (1 - r) ** 2, 0, 1)); C4 = np.concatenate([C3, np.zeros((m, k, 1))], 2)
+    p = slab(C4[:, 0], C4[:, -1], lambda x, y: h, mat, us=tn, C=C4, crease=16, name=name, **kw); w = d[:, -1:]; e = np.concatenate([left, left[:, ::-1]], 1); f = p.attr['ea'].shape == e.shape; flip = np.abs(p.P[m // 2, 0, :2] - C4[m // 2, 0, :2]).sum() > 1e-6; p.attr['eb'] = e if not flip else e[:, ::-1]; p.attr['ea'] = np.ones_like(e); return p
+
+
+def eye(y0, y1, rx, rz, mat, soft=.004, p=3.2, n=44, bulge=0., name='eye', cx=0., **kw):
+    """The socket of a head: a squared barrel with worked rims round the haft. rx, rz: number or (bottom, top)."""
+    a, b = np.broadcast_to(rx, (2,)), np.broadcast_to(rz, (2,)); h = y1 - y0; t = np.r_[0, .0, np.array([.12, .3, .6, 1.]) * soft / h, np.linspace(soft / h, 1 - soft / h, 9)[1:-1], 1 - np.array([1., .6, .3, .12]) * soft / h, 1., 1.]; k = np.r_[-.9 * soft, -.62 * soft, -.40 * soft, -.16 * soft, -.03 * soft, 0, bulge * np.sin(np.linspace(0, pi, 9))[1:-1], 0, -.03 * soft, -.16 * soft, -.40 * soft, -.62 * soft, -.9 * soft]; u = ring(n, 1, 1, p, turn=pi / n)
+    P = np.stack([np.stack([cx + u[:, 0] * (a[0] + (a[1] - a[0]) * q + e), np.full(n, y0 + h * q), u[:, 1] * (b[0] + (b[1] - b[0]) * q + e)], 1) for q, e in zip(t, k)])
+    if not cx: P[0][:, 1] += min(.0015, h * .1); P[-1][:, 1] -= min(.0015, h * .1); shut = lambda R: R * (0, 1, 0); P = np.concatenate([shut(P[:1]), P, shut(P[-1:])])
+    return Part(P, mat, name=name, crease=34, **kw).outward()
+
+
+def block(path, half, mat, p=5., n=40, soft=.003, name='block', up=(0, 0, 1.), crease=34, **kw):
+    """A forged block along a path with worked end faces: hammer polls, faces, lugs. half: rows (side, up) one for each path point."""
+    path = np.asarray(path, float); half = np.asarray(half, float); T, S_, U = frames(path, up); q = ring(n, 1, 1, p, turn=pi / n); P = path[:, None] + S_[:, None] * (q[None, :, :1] * half[:, None, :1]) + U[:, None] * (q[None, :, 1:] * half[:, None, 1:]); out = []
+    for e, sg in ((0, -1), (-1, 1)):
+        c, t = path[e], T[e] * sg; R = P[e] - c; hv = half[e].min(); cap = [c + R * (1 - soft / hv * (1 - cos(a))) + t * soft * sin(a) for a in np.linspace(0, pi / 2, 5)[1:]]; cap += [c + R * (1 - soft / hv) * k + t * soft for k in (.82, .4, 0.)]; out.append(np.stack(cap))
+    return Part(np.concatenate([out[0][::-1], P, out[1]]), mat, name=name, crease=crease, **kw).outward()
+
+
+def pyramid(at, d, r, h, mat, n=4, turn=pi / 4, flat=.12, name='stud', up=(0, 1, 0)):
+    """A stud filed to a point, standing on a surface facing d."""
+    d = np.asarray(d, float); d /= np.linalg.norm(d); a = np.cross(d, up); a = a / np.linalg.norm(a) if np.linalg.norm(a) > 1e-6 else np.array((1., 0, 0)); b = np.cross(d, a); k = n * 4; t = np.arange(k) / k * TAU; q = cos(pi / n) / np.cos(((t * n / TAU) % 1 - .5) * TAU / n); prof = [(1.04, -.35), (1.0, .10), (.93, .18), (flat, .97), (flat * .5, 1.), (0, 1.)]
+    P = np.stack([np.asarray(at, float) + (np.cos(t + turn)[:, None] * a + np.sin(t + turn)[:, None] * b) * (q * r * x)[:, None] + d * h * y for x, y in prof]); return Part(P, mat, name=name, crease=20).outward()
+
+
+def langets(y0, y1, z, hw, mat, sides=(1, -1), th=.0016, rivets=(), rmat=None, tip=.02, x=0., r=None, curve=None, name='langet', rr=.0042):
+    """Iron straps down the haft from the head, with their rivets. z: how far out they lie."""
+    out = []
+    for f in sides:
+        y = np.linspace(y0, y1, 40); w_ = hw * np.sqrt(np.clip(1 - (1 - np.clip((y - y0) / tip, 0, 1)) ** 2, 0, 1)); c = r or 1e9; Z = lambda xx: f * (z - (c - np.sqrt(np.maximum(c * c - xx * xx, 0)) if r else 0)); q = slab(np.stack([x - w_, y, 0 * y], 1), np.stack([x + w_, y, 0 * y], 1), lambda a, b: th * (1 - .5 * np.abs(2 * a - 1) ** 6), mat, ncol=11, name=name, crease=30); out.append(q.moved(lambda p: np.c_[p[:, 0], p[:, 1], p[:, 2] + Z(p[:, 0] - x)]).outward())
+        for ry in rivets: out.append(rivet((x, ry, f * (z + th * .8)), (0, 0, f), rr, rr * .55, rmat or mat, n=12))
+    return out
+
+
+def haft(y0, y1, r, mat, sz=.86, seed=1, m=110, n=30, knots=2, wander=.0012, facets=0, **kw):
+    """A shaved haft, oval so it does not turn in the hand."""
+    rs = np.random.default_rng(seed); u = kw.get('under', ()); k = [q for q in ((rs.uniform(y0 + .15, y1 - .15), rs.uniform(0, TAU), .0022, .010) for _ in range(knots)) if not any(a - .02 < q[0] < b + .02 for a, b in u)]; return shaft(y0, y1, r, mat, n=n, m=m, wander=wander, seed=seed, knots=k, squash=sz, facets=facets, name='haft', **kw)
+
+
+# ---- crystals, stones and grown wood ------------------------------------------------------------------------------------------------------
+def aim(d, up=(0, 0, 1.)):
+    """Turns +Y to d."""
+    d = np.asarray(d, float); d = d / np.linalg.norm(d); a = np.cross(d, up); a = np.array((1., 0, 0)) if np.linalg.norm(a) < 1e-6 else a / np.linalg.norm(a); return np.stack([a, d, np.cross(a, d)], 1)
+
+
+def shard(at, d, r, length, mat, sides=6, seed=1, point=.34, root=.12, name='shard', skew=.35):
+    """A grown crystal: uneven sides, a slanted point."""
+    rs = np.random.default_rng(seed); k = sides * 3; a = (np.arange(sides) + rs.uniform(-.22, .22, sides)) * TAU / sides; rr = r * rs.uniform(.80, 1.12, sides); c = np.stack([rr * np.cos(a), rr * np.sin(a)], 1); c = np.concatenate([c, c[:1]]); s = np.linspace(0, 1, 3, endpoint=False); sec = np.concatenate([c[i] + (c[i + 1] - c[i]) * s[:, None] for i in range(sides)]); tip = np.array(rs.normal(0, r * skew * .5, 2)); lean = rs.normal(0, .16, 2); rows_ = [(0, 0), (.0, .72), (root, 1.), (1 - point, .96)]; P = []
+    for t, q in rows_: P.append(np.stack([sec[:, 0] * q, t * length + (sec @ lean) * (t > .5) * 1., sec[:, 1] * q], 1))
+    P.append(np.stack([np.full(k, tip[0]), np.full(k, length), np.full(k, tip[1])], 1)); q = Part(np.stack(P), mat, name=name, crease=12).outward(); return place(q, aim(d), at)
+
+
+def root(points, r0, r1, mat, seed=1, n=16, m=60, knob=.10, name='root', twist=3., flat=1.):
+    """A limb of living wood: bends, swells and furrows along its length."""
+    q = spline(points, m); t = np.linspace(0, 1, m); rs = np.random.default_rng(seed); ph = rs.uniform(0, TAU, 4); r = (r0 + (r1 - r0) * t ** .9) * (1 + knob * np.sin(t * 9 + ph[0]) * .5 + knob * np.sin(t * 21 + ph[1]) * .4); a = np.arange(n) / n * TAU; u = np.stack([np.cos(a), np.sin(a) * flat], 1); g = 1 + .10 * np.cos(3 * a[None] + twist * t[:, None] * 2 + ph[2]) + .05 * np.cos(5 * a[None] - twist * t[:, None] * 3 + ph[3]); T, S_, U = frames(q); P = q[:, None] + (S_[:, None] * u[None, :, :1] + U[:, None] * u[None, :, 1:]) * (r[:, None] * g)[..., None]; return Part(ends(P, (r0 * .3, r1 * .6)), mat, name=name, crease=60).outward()
+
+
+def ball(at, r, mat, n=32, sy=1., name='ball', lobes=None, m=20): t = np.linspace(0, pi, m); return lathe(np.c_[r * np.sin(t), -r * np.cos(t) * sy], mat, n=n, at=at, name=name, lobes=lobes, crease=60)
+def torus(at, R, r, mat, turn=None, n=72, m=10, flat=1., p=2.4, name='hoop', sx=1.): t = np.linspace(0, TAU, n, False); q = loop(np.stack([R * np.cos(t) * sx, 0 * t, R * np.sin(t)], 1), r, mat, n=m, up=(0, 1, 0), flat=flat, p=p, name=name); return place(q, turn, at)

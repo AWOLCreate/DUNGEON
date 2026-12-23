@@ -27,9 +27,9 @@ def sheet(w, near=None, spp=40, tex=None):
 
 def line(names, H=640, spp=28, zone={}):
     """Several weapons under one another: whole, hilt or head in clay, the same textured, other end."""
-    import look; out = []
+    import look, smith; out = []
     for n in names:
-        w = forge(n, 1024, 24); v = w.full['v'] * (-1, 1, 1); lo, hi = v.min(0), v.max(0); T = hi[1] - lo[1]; K, M = look.mesh(w.lod[0], look.CLAY), look.mesh(w.lod[0], look.skin(w.maps)); a = (lo[1], lo[1] + .34 * T) if T < 1.12 else (lo[1], lo[1] + .27 * T); b = (hi[1] - .36 * T, hi[1]) if T < 1.12 else (hi[1] - .24 * T, hi[1])
+        w = forge(n, 1024, 24); v = w.full['v'] * (-1, 1, 1); lo, hi = v.min(0), v.max(0); T = hi[1] - lo[1]; K, M = look.mesh(w.lod[0], look.CLAY), look.mesh(w.lod[0], look.skin(w.maps)); a = (lo[1], lo[1] + .34 * T) if T < 1.12 else (lo[1], lo[1] + .27 * T); b = (hi[1] - .36 * T, hi[1]) if T < 1.12 else (hi[1] - .24 * T, hi[1]); o = smith.ARMS[n]; a, b = o.get('near', a), o.get('far', b)
         def box(q): z = v[(v[:, 1] >= q[0]) & (v[:, 1] <= q[1])]; return np.r_[z[:, 0].min(), q[0], z[:, 2].min()], np.r_[z[:, 0].max(), q[1], z[:, 2].max()]
         W = int(np.clip(H * ((hi[0] - lo[0]) + (hi[2] - lo[2]) * .4) / T * 1.1, 150, 420)); out.append(np.hstack([look.label(look.view([M], (lo, hi), (.4, .1, 1), res=(W, H), spp=spp), n), look.view([K], box(a), (.55, .3, 1), res=(430, H), spp=spp), look.view([M], box(a), (.55, .3, 1), res=(430, H), spp=spp * 2), look.view([M], box(a), (-1, .12, .25), res=(260, H), spp=spp), look.view([M], box(b), (-.45, .2, 1), res=(330, H), spp=spp * 2)]))
     W = max(o.shape[1] for o in out); return np.vstack([np.pad(o, ((0, 6), (0, W - o.shape[1]), (0, 0)), constant_values=90) for o in out])
