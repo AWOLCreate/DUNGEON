@@ -130,7 +130,7 @@ public sealed class Crystalback : MonoBehaviour
                 var at=brain.StrikeAt;at.y=transform.position.y;
                 if(id=="Quake")Quakes++;
                 Tremor.Emit(at,id=="Quake"?46:28,transform);
-                AudioCuePlayer.Play("Heavy",at,Bus.Attacks,.62f);
+                if(!AudioCuePlayer.Has("CrystalbackQuakeHit"))AudioCuePlayer.Play("Heavy",at,Bus.Attacks,.62f);
                 HuntCue.Burst(at+Vector3.up*.2f,new Color(.55f,.5f,.46f),id=="Quake"?22:10,Vector3.up*.4f);
                 if(id=="Quake")HuntCue.Burst(at+Vector3.up*.4f,new Color(.5f,.95f,.9f),10,Vector3.up);
             }

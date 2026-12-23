@@ -15,6 +15,10 @@ This folder rebuilds cues as shaped noise and resonances (no samples, no downloa
 - recorded.py: cues built from real recordings (LICENSES.md). Run it after swords.py.
 - world.py: footsteps on grass, gravel, sand, water, metal, bone, glass and hide; the camp, guild and dungeon beds (quiet floors, sparse real-world events, seamless loops).
 - matter.py + hollowdeep.py: stone, iron, wood creaks (stick-slip friction), chain, ratchet, crystal, a cast bronze bell, furnace and steam; the Hollowdeep creatures (voices for living ones, materials for constructs), the mine and Kista. Cue lengths and 48 kHz rates are kept.
+- Beasts/: every creature's calls, steps and attacks, made from code alone (Python, numpy, scipy, numba; no recordings). kit.py is the engine (vocal folds, throat,
+  struck and scraped bodies, air), beasts.py the creatures and their variants, iron.py the Iron Colossus's blows. `python3 Art/Sound/Beasts/make.py [names]` writes them
+  into Resonance, replacing older ones in place. Each attack is two sounds, the wind-up (HoundBite) and the blow let go (HoundBiteHit); MonsterSound.cs plays them.
+  They replace what hounds.py, creatures.py, hollowdeep.py and recorded.py made for these creatures: running those again would overwrite them.
 - colossus_machine.py: the Iron Colossus's engine, furnace and jet loops, and his struck and blown sounds.
 - ColossusMusic/: the music of his fight (ten files in Creatures/Colossus/Music). CUE_SHEET.md says what plays when; the other scripts are how it was made, on another machine (numpy, scipy, soundfile, pyloudnorm; paths as they were there). fightmix.py measures what can be heard over it in a recorded fight.
 - body.py: hurt grunts, jump, land, fall, dodge, guard (Kenney boots, cloth and leather), wood and clay breaking, scrapes, and the interface as wood taps, a plucked string and small bells (D minor, low and warm).

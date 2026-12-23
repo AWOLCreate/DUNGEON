@@ -78,13 +78,12 @@ public sealed partial class MonsterBrain : MonoBehaviour
     void StopWarning()
     {
         if(warning && warning.isPlaying && Strike!=null &&
-            (warning.clip==Strike.cue || warning.clip.name.StartsWith(Strike.id+"_")))warning.Stop();
+            (warning.clip==warningClip || warning.clip==Strike.cue || warning.clip.name.StartsWith(Strike.id+"_")))warning.Stop();
         warning=null;
     }
     void Voice(string cue,float gain=.4f)
     {
-        var said=AudioCuePlayer.Play(data.Voice+cue,Eye,Bus.Voices,gain,false,cue=="Idle"?199:74);
-        if(said && voicePitch!=1)said.pitch*=voicePitch;
+        Call(cue,gain,cue=="Idle"?199:74);
         nextVoice=Time.time+6+Mathf.Repeat(GetInstanceID()*.73f,4);
     }
     // What it sets down: paws, boots, or four of the eight points a crab goes on.
@@ -93,6 +92,7 @@ public sealed partial class MonsterBrain : MonoBehaviour
     void Steps()
     {
         if(State==HuntState.Idle && Time.time>nextVoice)Voice("Idle",.17f);
+        Wings();
         if(Owned || Committed || Life.IsDead || Velocity.sqrMagnitude<.09f)return;
         for(int i=0;i<feet.Length;i++)
         {
@@ -144,7 +144,7 @@ public sealed partial class MonsterBrain : MonoBehaviour
         // It looks about it the moment it stands there (a creature set down facing someone sees him at once); from its second
         // look on, its own beat (scanPhase), so a room full of them still never all scan in the same frame.
         nextScan=0;scanPhase=Mathf.Repeat(Mathf.Abs(GetInstanceID())*.0371f,.14f);
-        footKey=data.Voice+"Step";if(data.pitch!=1)voicePitch*=data.pitch;
+        footKey=data.Voice+"Step";if(data.VoicePitch!=1)voicePitch*=data.VoicePitch;
         nextVoice=Time.time+2+Mathf.Repeat(GetInstanceID()*.73f,5);
         motion=new MonsterMotion(visual,data);
         feet=Feet(data,motion);lastHeight=new float[feet.Length];trend=new float[feet.Length];
@@ -167,12 +167,12 @@ public sealed partial class MonsterBrain : MonoBehaviour
         if(state!=HuntState.Forage && state!=HuntState.Carry)wanted=null;
         if(state==HuntState.Active && Strike!=null)
         {
-            AudioCuePlayer.Play(data.Body==Tribe.Hound?"Hook":data.Body==Tribe.Brute?"Haymaker":"Sweep",Eye,Bus.Attacks,.43f);
+            if(!LetGo(Strike))AudioCuePlayer.Play(data.Body==Tribe.Hound?"Hook":data.Body==Tribe.Brute?"Haymaker":"Sweep",Eye,Bus.Attacks,.43f);
         }
         if(state==HuntState.Recovery && Strike?.id=="Smash")
         {
             var at=motion.Point(Strike.socket);
-            AudioCuePlayer.Play("Heavy",at,Bus.Attacks,.61f);
+            if(Struck(Strike.id)==null)AudioCuePlayer.Play("Heavy",at,Bus.Attacks,.61f);
             HuntCue.Burst(at,Color.gray,9);
         }
         if(state!=HuntState.Active && state!=HuntState.Prepare && state!=HuntState.Recovery)Strike=null;
@@ -513,7 +513,7 @@ public sealed partial class MonsterBrain : MonoBehaviour
     {
         Enter(HuntState.Prepare);Fresh();Strike=priorMove=attack;attempts++;
         began=Time.time;resolved.Clear();SetOut(attack,0);reuse[attack]=began+attack.Duration+attack.cooldown*RageCooldownFactor;
-        warning=AudioCuePlayer.Play(attack.id,Eye,Bus.Attacks,.64f,false,25,attack.cue);
+        warning=SoundWindUp(attack);
         if(attack.defense==Defense.None)AudioCuePlayer.Play("Warning",Eye,Bus.Attacks,.41f,false,27);
     }
     // hand: which side of it they stand on (1 its left, -1 its right), for the blows that reach only one of them.
