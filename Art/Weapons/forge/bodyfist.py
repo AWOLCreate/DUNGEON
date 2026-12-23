@@ -42,11 +42,15 @@ def mesh(path, name=None):
     return np.c_[V, np.ones(len(V))] @ (F @ L.pop('at')).T, np.array(T), W, L
 
 
-def fist(path=BODY, name=None, clip='Hand_Fist', back=-.16):
+# how far each knuckle moves in a full fist (metres in the hand's frame, thumb to little), so that the little finger lies in the row
+DRAWN = np.array([(0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0), (-.002, -.016, -.010)])
+
+
+def fist(path=BODY, name=None, clip='Hand_Fist', back=-.16, drawn=None):
     """The right hand, closed. -> points in the hand's frame (metres), triangles."""
     names, C = bank(A + 'Resources/DungeonHands.bytes'); q = C[clip][0]; X, T, W, L = mesh(path, name); K = mesh(BODY)[3] if 'RightHand' not in L else L; P = {'RightHand': K['RightHand']}; out = np.zeros((len(X), 3)); mine = np.zeros(len(X)); total = sum(W.values())
-    for f in fparm.FINGERS:
-        for j in (1, 2, 3): b, p = f'Right{f}{j}', f'Right{f}{j - 1}' if j > 1 else 'RightHand'; M = np.linalg.inv(K[p]) @ K[b]; M[:3, :3] = turn(q[names.index(b)]); P[b] = P[p] @ M
+    for i, f in enumerate(fparm.FINGERS):
+        for j in (1, 2, 3): b, p = f'Right{f}{j}', f'Right{f}{j - 1}' if j > 1 else 'RightHand'; M = np.linalg.inv(K[p]) @ K[b]; M[:3, :3] = turn(q[names.index(b)]); M[:3, 3] += (DRAWN if drawn is None else np.asarray(drawn))[i] * 200 * (j == 1); P[b] = P[p] @ M
     for b, w in W.items():
         out += (w / np.maximum(total, 1e-9))[:, None] * (X @ (P[b] @ np.linalg.inv(K[b])).T if b in P else X)[:, :3]; mine += w * (b in P or b == 'RightLowerArm')
     O = (np.c_[out, np.ones(len(out))] @ np.linalg.inv(K['RightHand']).T)[:, :3] * .005; keep = (mine > .5) & (O[:, 1] > back); r = -np.ones(len(O), int); r[keep] = np.arange(keep.sum()); T = T[keep[T].all(1)]; return O[keep], r[T]      # .005: half size (the importer's globalScale), centimetres
