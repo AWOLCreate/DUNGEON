@@ -25,4 +25,3 @@ Motion: legs no longer leap in Whirl. Planted feet go by at 1.25 m/s in Walk and
 - The bristles on the legs are sparse cards; within half a metre they can be told apart.
 - The silk weave on the sacs is rather regular, close to a net.
 - In Death the belly swings high for a moment while she rolls over.
-- Skitter (`forge/travel.py`'s quick footfalls) still turns one shank 90 degrees in a frame.

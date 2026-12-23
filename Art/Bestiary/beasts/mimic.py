@@ -44,33 +44,49 @@ def hewn(g, amp, f, seed):
     f = np.asarray(f) * .34; p = g.points(); m = abs(g.g) < .022; q = p[m]; g.g[m] += amp * (fbm(q * f, 2, seed) * .9 + .9 * np.clip(fbm(q * f * .6, 2, seed + 1), -.1, 1)); return g
 ROWS = [(.1175, .0925), (.3100, .0935), (.5030, .0930)]; T = .045           # the three boards of every side, middle and half height; between them the joints have opened by a hair
 STAVES = 9; GATE = [(.445, -.245), (.445, .235)]                            # where the floor has been broken for the legs
+def board(c, l, wide, w, t): return outward(*swept([(*(c + l * x), w, t) for x in np.linspace(-1, 1, 8)], 16, tuple(wide), shape=sq))
+def endboard(s, y, w):
+    # An end board of the lid: its top is cut to the round.
+    ys = np.linspace(y + w, y - w, 6); P = np.array([(y - w, 0.), (y + w, 0.)] + [(q, np.interp(q, PROF[:, 0] * .965, PROF[:, 1] - .014)) for q in ys]); m = P.mean(0); inn = m + (P - m) * (1 - .006 / np.maximum(np.abs(P - m), .03)); x = s * (W / 2 - .032); n = len(P)
+    v = np.array([(x + s * d, a, Z(.60) + b) for Q, d in ((inn, -.0195), (P, -.0135), (P, .0135), (inn, .0195)) for a, b in Q] + [(x - s * .0195, m[0], Z(.60) + m[1]), (x + s * .0195, m[0], Z(.60) + m[1])]); f = []
+    for k in range(n):
+        j = (k + 1) % n; f += [(4 * n, j, k), (4 * n + 1, 3 * n + k, 3 * n + j)] + [t for g in range(3) for t in ((g * n + k, g * n + j, g * n + n + j), (g * n + k, g * n + n + j, g * n + n + k))]
+    f = np.array(f, np.int32); return outward(v.astype(np.float32), f)
 def timber(step):
-    r = np.random.default_rng(4); out = []; a = Sculpt(.0006); b = Sculpt(.0006); j = lambda k=.003: r.uniform(-k, k); crack = lambda s, p, d, l, w, wide: s.limb(None, [(*p, w * 1.6), (*(p + d * l * .5 + j() * V(0, 0, 1)), w * 1.2), (*(p + d * l), .0005)], .001, wide=wide, op=1)
+    r = np.random.default_rng(4); out = []; a = Sculpt(.0006); b = Sculpt(.0006); fl = Sculpt(.0006); walls, ends = [], []; j = lambda k=.003: r.uniform(-k, k); crack = lambda s, p, d, l, w, wide: s.limb(None, [(*p, w * 1.6), (*(p + d * l * .5 + j() * V(0, 0, 1)), w * 1.2), (*(p + d * l), .0005)], .001, wide=wide, op=1)
     for z, h in ROWS:
-        for s in (-1, 1): a.box('Body', (0, s * (D / 2 - T / 2) + j(), Z(z) + j(.0015)), (W / 2 - .012, T / 2, h), .008); b.box('Body', (s * (W / 2 - T / 2) + j(), 0, Z(z) + j(.0015)), (T / 2, D / 2 - .045, h), .008)
-    for k in range(4): a.box('Body', (0, -.27 + k * .18, Z(.045)), (W / 2 - .045, .086, .017), .006)
+        for s in (-1, 1):
+            p, q = V(0, s * (D / 2 - T / 2) + j(), Z(z) + j(.0015)), V(s * (W / 2 - T / 2) + j(), 0, Z(z) + j(.0015)); a.box('Body', p, (W / 2 - .012, T / 2, h), .008); b.box('Body', q, (T / 2, D / 2 - .045, h), .008)
+            walls.append(board(p, V(W / 2 - .012, 0, 0), (0, 0, 1), h, T / 2)); ends.append(board(q, V(0, D / 2 - .045, 0), (0, 0, 1), h, T / 2))
+    for k in range(4): fl.box('Body', (0, -.27 + k * .18, Z(.045)), (W / 2 - .045, .086, .017), .006)
     # Under it the boards are broken outward, from the inside.
     for s in (-1, 1):
         for x, y in GATE:
-            a.ball(None, (s * x, y, Z(.045)), (.098, .098, .09), .002, op=1)
-            for k in range(9): t = 2 * pi * k / 9 + r.uniform(-.2, .2); c = V(s * x + cos(t) * .088, y + sin(t) * .088, Z(.045)); a.limb(None, [(*c, .016, .05), (*(c + V(cos(t) * r.uniform(.03, .10), sin(t) * .015, 0)), .001, .05)], .001, op=1)
+            fl.ball(None, (s * x, y, Z(.045)), (.098, .098, .09), .002, op=1)
+            for k in range(9): t = 2 * pi * k / 9 + r.uniform(-.2, .2); c = V(s * x + cos(t) * .088, y + sin(t) * .088, Z(.045)); fl.limb(None, [(*c, .016, .05), (*(c + V(cos(t) * r.uniform(.03, .10), sin(t) * .015, 0)), .001, .05)], .001, op=1)
     # Seasoning: splits that run in from the ends and stop, the rim worn down where hands have lifted things over it, corners knocked round.
     for s, k, x, dz, l in ((-1, 0, -.548, .02, .20), (-1, 0, .548, -.03, .11), (-1, 1, .548, .035, .23), (-1, 2, -.548, -.02, .13), (-1, 2, .548, .01, .09), (1, 0, -.548, .0, .16), (1, 1, .548, -.02, .20), (1, 2, -.548, .03, .22), (1, 1, -.548, .04, .10)): crack(a, V(x, s * D / 2, Z(ROWS[k][0] + dz)), V(-np.sign(x), 0, 0), l, .0030, (0, 0, 1))
     for s, k, y, dz, l in ((-1, 0, -.33, .02, .14), (-1, 1, .33, -.02, .20), (-1, 2, -.33, -.03, .10), (1, 0, .33, .03, .17), (1, 1, -.33, .0, .12), (1, 2, .33, -.01, .20)): crack(b, V(s * W / 2, y, Z(ROWS[k][0] + dz)), V(0, -np.sign(y), 0), l, .0030, (0, 0, 1))
     a.limb(None, [(-.24, -.40, Z(.622), .022, .06), (-.02, -.40, Z(.6155), .024, .06), (.20, -.40, Z(.622), .022, .06)], .012, op=1)
     for x, z, q in ((.565, .05, .026), (-.57, .03, .020), (-.40, .035, .016), (.12, .03, .018), (.36, .30, .012), (-.47, .37, .010)): a.ball(None, (x, -.392, Z(z)), (q * 1.7, .016, q), .004, op=1)
-    out.append(raised(spare(Piece.of('planks', hewn(a.field(step), .0022, (5, 55, 60), 3), MAT['plank'], 2300, 'Body', dense=1.), 3700), False)); out.append(raised(spare(Piece.of('ends', hewn(b.field(step), .0022, (55, 5, 60), 5), MAT['end'], 1200, 'Body', dense=1.), 1700), False))
-    c = Sculpt(.0006); e = Sculpt(.0006); n = STAVES
+    skin = lambda g, *k: biggest(*hewn(g.field(step), *k).mesh(), .02)
+    # Flat boards are laid by hand with clean edges, the wear is in their skin; only the broken floor is thinned from the carving.
+    out += [raised(Piece('planks', *joined(*walls), MAT['plank'], 'Body', fine=skin(a, .0022, (5, 55, 60), 3), dense=1.), False), raised(Piece('ends', *joined(*ends), MAT['end'], 'Body', fine=skin(b, .0022, (55, 5, 60), 5), dense=1.), False), raised(spare(Piece.of('floor', hewn(fl.field(step), .0022, (5, 55, 60), 3), MAT['plank'], 1200, 'Body', dense=.6), 1300), False)]
+    c = Sculpt(.0006); e = Sculpt(.0006); n = STAVES; clean = []
     for i in range(n):
-        u0, u1 = i / n + .0022, (i + 1) / n - .0022; p0, p1 = over(u0, -.018), over(u1, -.018); c0 = V(j(), (p0[0] + p1[0]) / 2, Z(.60) + (p0[1] + p1[1]) / 2); d = V(0, p1[0] - p0[0], p1[1] - p0[1]); l = np.linalg.norm(d); d = d / l; c.box('Lid', c0, (W / 2 - .012, l / 2, .0175), .007, axes=(V(1, 0, 0), d, np.cross(V(1, 0, 0), d)))
+        u0, u1 = i / n + .0022, (i + 1) / n - .0022; p0, p1 = over(u0, -.018), over(u1, -.018); c0 = V(j(), (p0[0] + p1[0]) / 2, Z(.60) + (p0[1] + p1[1]) / 2); d = V(0, p1[0] - p0[0], p1[1] - p0[1]); l = np.linalg.norm(d); d = d / l; c.box('Lid', c0, (W / 2 - .012, l / 2, .0175), .007, axes=(V(1, 0, 0), d, np.cross(V(1, 0, 0), d))); clean.append(board(c0, V(W / 2 - .012, 0, 0), d, l / 2, .0175))
     for s in (-1, 1): [e.box('Lid', (s * (W / 2 - .032), y, Z(.60 + h / 2)), (.0195, .0935, h / 2), .007) for y, h in ((-.285, .232), (-.095, .287), (.095, .287), (.285, .232))]
     for u, x, l in ((.05, -.548, .18), (.20, .548, -.24), (.33, -.548, .12), (.45, .548, -.15), (.58, -.548, .27), (.72, .548, -.12), (.86, -.548, .16)): y, z = over(u); c.limb(None, [(x, y, Z(.6) + z, .0050), (x + l * .5, y + j(), Z(.6) + z, .0038), (x + l, y, Z(.6) + z, .0005)], .001, wide=(0, 1, 0), op=1)
     y, z = over(.36); c.ball(None, (-.12, y, Z(.6) + z + .006), (.075, .030, .013), .005, op=1); y, z = over(.55); c.ball(None, (.45, y, Z(.6) + z + .004), (.05, .022, .012), .004, op=1)          # knocks from above
-    out.append(raised(spare(Piece.of('staves', hewn(c.field(step), .0022, (5, 55, 60), 7), MAT['stave'], 1900, 'Lid', dense=1.), 2500), True)); out.append(raised(spare(Piece.of('lidends', hewn(e.field(step), .002, (60, 60, 6), 9), MAT['lidend'], 620, 'Lid', dense=1.), 900), True)); return out
+    out.append(raised(Piece('staves', *joined(*clean), MAT['stave'], 'Lid', fine=skin(c, .0022, (5, 55, 60), 7), dense=1.), True))
+    out.append(raised(Piece('lidends', *joined(*(endboard(q, y, .0935) for q in (-1, 1) for y in (-.285, -.095, .095, .285))), MAT['lidend'], 'Lid', fine=under(skin(e, .002, (60, 60, 6), 9)), dense=1.), True)); return out
+def under(m):
+    # The end boards are cut to the round of the lid, or their corners would stand through the staves.
+    v = np.array(m[0]); top = Z(.6) + np.interp(v[:, 1], PROF[:, 0] * .965, PROF[:, 1] - .014); v[:, 2] = np.minimum(v[:, 2], np.where(v[:, 2] > Z(.72), top, 9)); return v, m[1]
 def spare(p, faces):
     # Boards are flat: a second thinning, past what the first allows.
     import fast_simplification
-    v, f = fast_simplification.simplify(p.v, p.f, max(0., 1 - faces / len(p.f)), agg=3); p.v, p.f = np.asarray(v, np.float32), np.asarray(f, np.int32); p.n = p.hn[cKDTree(p.hv).query(p.v)[1]]; return p
+    v, f = fast_simplification.simplify(p.v, p.f, max(0., 1 - faces / len(p.f)), agg=2.5); p.v, p.f = np.asarray(v, np.float32), np.asarray(f, np.int32); p.n = p.hn[cKDTree(p.hv).query(p.v)[1]]; return p
 def nail(p, n, r, k): h = r * k.uniform(.5, .8); r = r * k.uniform(.92, 1.10); return lathe([(r, -h * .3), (r * .92, h * .5), (0, h)] if r < .0085 else [(r, -h * .4), (r * .90, h * .55), (r * .45, h * .95), (0, h)], np.asarray(p, float), unit(V(*n) + k.normal(0, .06, 3)), 6)
 def iron():
     a, l, br, bl = [], [], [], []; r = np.random.default_rng(6); F = D / 2
@@ -87,7 +103,7 @@ def iron():
         a.append(swept([(x + s * .020, -.142, Z(.396), .0085), (x + s * .022, -.118, Z(.394), .0095), (x + s * .034, -.112, Z(.345), .0105), (x + s * .036, -.085, Z(.306), .0115), (x + s * .036, 0, Z(.299), .0135), (x + s * .036, .085, Z(.306), .0115), (x + s * .034, .112, Z(.345), .0105), (x + s * .022, .118, Z(.394), .0095), (x + s * .020, .142, Z(.396), .0085)], 7, n=19))
         for x, w in ((s * (W / 2 - .030), .0385), (s * .30, .0365)):
             l.append(band([(x, over(u, .006)[0], Z(.6) + over(u, .006)[1]) for u in np.linspace(.02, .985, 27)], w, .0080, n=24))
-            for u in (.055, .22, .36, .5, .64, .78, .95): y, z = over(u, .0135); y1, z1 = over(u, .03); bl.append(nail((x, y, Z(.6) + z), (0, y1 - y, z1 - z), .0125, r))
+            for u in (.055, .22, .36, .5, .64, .78, .95): y, z = over(u, .0190); y1, z1 = over(u, .035); bl.append(nail((x, y, Z(.6) + z), (0, y1 - y, z1 - z), .0125, r))
         l.append(band([(s * (W / 2 + .003), y, Z(.6255)) for y in np.linspace(-.374, .376, 11)], .0095, .0235, (1, 0, 0)))
         # The hinges: five knuckles on one pin, three on the box and two on the lid, and a strap of each running out under the bands.
         for k in range(5): (l if k % 2 else a).append(lathe([(.0125, -.0125), (.0145, -.0100), (.0145, .0100), (.0125, .0125)], (s * .30 + (k - 2) * .0262, .391, Z(.600)), (1, 0, 0), 10))
@@ -223,7 +239,7 @@ def roots():
     s = Sculpt(.010); r = np.random.default_rng(5); seam = (.4065, .2135)
     def claw(b, at, n, t, wide, ends):
         at, n, t = V(*at), V(*n), V(*t); P = lambda u, h, o: at + t * u + n * o + V(0, 0, Z(h)); s.limb(b, [(*P(0, .588, -.062), wide * .9, .020), (*P(0, .612, -.028), wide * .85, .014), (*P(0, .612, .010), wide * .72, .010), (*P(0, .585, .024), wide * .60, .009), (*P(0, .540, .016), wide * .50, .007)], .010, wide=t, n=16); s.limb(b, [(*P(-wide * 2.1, .606, -.018), .004), (*P(-wide * 1.2, .609, -.006), .010, .014), (*P(0, .609, .004), .014, .018), (*P(wide * 1.3, .609, -.006), .010, .014), (*P(wide * 2.4, .606, -.020), .004)], .016, wide=(0, 0, 1), n=18)
-        for u, v, k, w in ends: h = seam[k]; s.limb(b, [(*P(u * .4, .570, .022), w * 1.7, .008), (*P(u, .525, .012), w * 1.35, .0075), (*P(lerp(u, v, .55), lerp(.525, h, .5), .0105), w * .85, .0068), (*P(v * .97, h + .022, .0090), w * .62, .0055), (*P(v, h + .002, .002), w * .45, .006), (*P(v * 1.05, h - .003, -.016), w * .5, .006)], .013, wide=t, n=22); g = 1 if k else -1; s.limb(b, [(*P(lerp(u, v, .4), lerp(.525, h, .38), .0105), w * .6, .006), (*P(lerp(u, v, .7) + g * .022, lerp(.525, h, .62), .0095), w * .42, .005), (*P(v + g * .032, lerp(.525, h, .86), .0085), w * .22, .003)], .007, wide=t, n=10)
+        for u, v, k, w in ends: h = seam[k]; s.limb(b, [(*P(u * .4, .570, .022), w * 1.7, .008), (*P(u, .525, .012), w * 1.35, .0075), (*P(lerp(u, v, .55), lerp(.525, h, .5), .0105), w * .85, .0068), (*P(v * .97, h + .022, .0090), w * .62, .0055), (*P(v, h + .002, .002), w * .45, .006), (*P(v * 1.05, h - .003, -.016), w * .5, .006)], .013, wide=t, n=22); g = 1 if k else -1; s.limb(b, [(*P(lerp(u, v, .4), lerp(.525, h, .38), .0118), w * .7, .0065), (*P(lerp(u, v, .7) + g * .022, lerp(.525, h, .62), .0120), w * .52, .0058), (*P(v + g * .032, lerp(.525, h, .86), .0112), w * .32, .0042)], .007, wide=t, n=10)
     F, S = -D / 2, W / 2
     claw('StringF', (-.440, F, 0), (0, -1, 0), (1, 0, 0), .070, ((-.030, -.052, 0, .012), (.012, .004, 1, .0135), (.045, .092, 0, .011))); claw('StringF', (.165, F, 0), (0, -1, 0), (1, 0, 0), .046, ((-.022, -.050, 0, .0105), (.020, .038, 0, .0115))); claw('StringF', (.455, F, 0), (0, -1, 0), (1, 0, 0), .050, ((-.025, -.040, 1, .0115), (.020, .048, 0, .0100)))
     claw('StringL', (S, -.205, 0), (1, 0, 0), (0, 1, 0), .056, ((-.026, -.050, 0, .0105), (.012, .010, 1, .0125), (.035, .060, 0, .010))); claw('StringL', (S, .245, 0), (1, 0, 0), (0, 1, 0), .036, ((-.012, -.030, 0, .010), (.014, .026, 0, .009)))
@@ -277,7 +293,7 @@ def claws():
     return out + [p.mirrored() for p in out]
 def build(size=2048, fine=.0046, layout=True):
     ln, pl, sk, rt = lining(), palate(), shank(), roots(); ps = timber(fine * 1.05) + iron(); ps.append(raised(Piece.of('maw', ln.field(fine), MAT['maw'], 5000, 'Body', dense=1.05), False)); ps.append(raised(Piece.of('palate', pl.field(fine), MAT['palate'], 3600, 'Lid', dense=1.05), True)); ps += [teeth(0), teeth(1)] + eyes() + lick() + cheeks() + back()
-    ps.append(raised(Piece.of('roots', rt.field(fine * .8), MAT['root'], 1300, rt, dense=1.), False)); ps.append(Piece.of('legs', sk.field(fine * .92), MAT['sinew'], 6900, sk, dense=1.05)); ps += sinew() + claws()
+    ps.append(raised(Piece.of('roots', rt.field(fine * .8), MAT['root'], 3400, rt, dense=1.), False)); ps.append(Piece.of('legs', sk.field(fine * .92), MAT['sinew'], 6500, sk, dense=1.05)); ps += sinew() + claws()
     bind = Sculpt(.02); bind.P, bind.G, bind.B, bind.M = list(sk.P), list(sk.G), list(sk.B), list(sk.M); return Beast(NAME, B, ps, size, bind, .012, 5) if layout else ps
 # ---- What it is made of ---------------------------------------------------------------------------------------------------------------
 def oak(lid, along, face):
@@ -286,7 +302,7 @@ def oak(lid, along, face):
     a = 0 if along == 'x' else 1 if along == 'y' else 2; base, dark, worn, tan = mats.H3('5a4632'), mats.H3('281b12'), mats.H3('8d7a5e'), mats.H3('16161a')
     def f(m):
         P = m['P']; Q = shut(P) if lid else P; x, y, h = Q[:, 0], Q[:, 1], Q[:, 2] - H0; N = m['N'] @ LIFT if lid else m['N']
-        if lid and face == 'stave': u = np.interp(np.arctan2(h - .60 - .02, -y), np.arctan2(PROF[:, 1] - .02, -PROF[:, 0]), _L); q = u * STAVES; w = q * .115
+        if lid and face == 'stave': rd = lambda b, a: np.mod(np.arctan2(b, a) + .5, 2 * pi) - .5; u = np.interp(rd(h - .60 - .02, -y), rd(PROF[:, 1] - .02, -PROF[:, 0]), _L); q = u * STAVES; w = q * .115
         elif lid: q = (y + .38) / .19; w = y
         else: q = np.interp(h, (.0255, .2135, .4065, .598), (0, 1, 2, 3)) if face != 'floor' else (y + .36) / .18; w = h
         i = np.clip(np.floor(q), 0, 9).astype(int); sd = np.where((y if face == 'plank' else x) > 0, 1, 0) * 4 + (20 if lid else 0) + (40 if along == 'y' else 0); k = (i * 7 + sd * 3) % 17; rnd = lambda c: np.modf(np.sin(k * 12.99 + c * 78.2) * 43758.5)[0] % 1.; s = Q[:, a]; depth = (np.abs(y) - .38 if face == 'plank' else np.abs(x) - .58) if not lid else h * 0
@@ -353,31 +369,44 @@ def rig():
         for i in range(6): a_ = -(ang(P[i + 1] - P[i]) - ang(B[t[i + 1]][0] - B[t[i]][0])); a_ = (a_ + 180) % 360 - 180; o_[t[i]] = (a_ - got, 0, 0); got = a_
         return o_
     st = {'Body': (0, .02, .02), 'Core': (-3, 0, 0), 'Lid': (4, 0, 0), 'FootL': (.02, -.05, 0), 'FootR': (-.02, .02, 0), **lie(.62, (.16, .37), (.105, .505), (.0, .610), (-.13, .690), (-.27, .720), (-.405, .690), (-.475, .565)), **OUT}
-    coil = {'Draw': (.60, 0, 0), 'Tongue1': (22, 38, 0), 'Tongue2': (40, 62, 0), 'Tongue3': (14, 74, 0), 'Tongue4': (-6, 78, 0), 'Tongue5': (0, 80, 0), 'Tongue6': (0, 76, 0)}
+    coil = lie(.55, (.17, .37), (.135, .495), (.04, .580), (-.085, .605), (-.195, .560), (-.235, .445), (-.16, .37))
     R = Rig(B, limbs, [], 'Core', st); inner = R.pose
     def pose(c):
         # A lid only opens and shuts, and stops where it meets the box.
         c = dict(c); l = np.asarray(c.get('Lid', (0, 0, 0)), float)
         c['Lid'] = V(np.clip(l[0], -78, OA), l[1] * .04, l[2] * .06); Rs, Ts = inner(c); Rs, Ts = dict(Rs), dict(Ts); d = float(np.ravel(c.get('Draw', 1.))[0])
-        # The tongue is a muscle: it grows short and long. Draw is how much of its length it has let out.
-        if abs(d - 1) > 1e-4:
-            t = [f'Tongue{i}' for i in range(1, 7)] + ['TongueTip']; at = Ts[t[0]] + Rs['Body'] @ V(0, .07, -.04) * (1 - d) * 1.2; Ts = dict(Ts); Ts[t[0]] = at
-            for p, q in zip(t, t[1:]): at = at + Rs[p] @ (B[q][0] - B[p][0]) * (d if q != 'TongueTip' else .5 + d * .5); Ts[q] = at
+        # The tongue is a muscle: it grows short and long. Draw is how much of its length it has let out. It goes over the edge of the box, never through it.
+        t = [f'Tongue{i}' for i in range(1, 7)] + ['TongueTip']; Rb, Tb = Rs['Body'], Ts['Body']; own = [Rb.T @ Rs[t[0]]] + [Rs[a].T @ Rs[b] for a, b in zip(t, t[1:])]; u = np.linspace(0, 6, 61); rr = np.interp(u, range(7), (.080, .062, .052, .045, .038, .030, .018))
+        def laid(x):
+            Q, P = [], [B[t[0]][0] - B['Body'][0] + V(0, .07, -.04) * (1 - d) * 1.2]; G = np.eye(3)
+            for k, L in enumerate(own):
+                G = G @ rx(radians((-46, -16, 0, 26, 22, 0, 0)[k] * x)) @ L; Q.append(G)
+                if k < 6: P.append(P[-1] + G @ (B[t[k + 1]][0] - B[t[k]][0]) * (d if k < 5 else .5 + d * .5))
+            return Q, P
+        def through(P):
+            q = np.array(P); y, x, h = (np.interp(u, range(7), q[:, k]) for k in (1, 0, 2)); wall = smooth(-y, .29, .325) * smooth(-y, .435, .40) * (abs(x) < .57); wall = np.maximum(wall, smooth(abs(x), .48, .52) * smooth(abs(x), .635, .60) * (y > -.38)); return float((np.minimum(.605 + rr - h, .35) * wall).max())
+        Q, P = laid(0.)
+        if not any(float(np.ravel(c.get(f'fold{i}{q}', 0.))[0]) > .02 for i in (0, 1) for q in 'LR') and through(P) > .004:
+            lo, hi = 0., 1.
+            for _ in range(9): mid = (lo + hi) / 2; lo, hi = (lo, mid) if through(laid(mid)[1]) <= .004 else (mid, hi)
+            Q, P = laid(hi)
+        for b, q, p in zip(t, Q, P): Rs[b], Ts[b] = Rb @ q, Tb + Rb @ p
         # What has grown over the rim draws in over it, and down inside.
         for b, n in (('StringF', V(0, .115, -.11)), ('StringL', V(-.105, 0, -.11)), ('StringR', V(.105, 0, -.11))): t = min(1., float(np.abs(np.asarray(c.get(b, (0, 0, 0)), float)).max()) / 262); Ts[b] = Ts[b] + Rs['Body'] @ n * smooth(t, .35, 1.)
         # A leg that is put away lies along the floor of the box, the shin back upon the thigh. It comes out downward through the hole, and then to the side.
         for i in range(2):
             for q, g in (('L', 1), ('R', -1)):
-                w = float(np.ravel(c.get(f'fold{i}{q}', 0.))[0])
-                if w < 1e-4: continue
+                w0 = float(np.ravel(c.get(f'fold{i}{q}', 0.))[0])
+                if w0 < 1e-4: continue
                 n = [x + q for x in LEG[i]]; Rb = Rs['Body']; at = Ts[n[0]]
                 for j, x in enumerate(n):
+                    w = w0 if j == 0 else 1 - (1 - w0) ** 2.6          # the shin stays up against the thigh until that is out
                     X = Rb.T @ Rs[x]; M_, F_ = (Q if g > 0 else FLIP @ Q @ FLIP for Q in FOLD[i][j]); X = X @ part(X.T @ M_, min(1, w * 2)) if w < .5 else M_ @ part(M_.T @ F_, w * 2 - 1); Rs[x] = Rb @ X; Ts[x] = at
                     if j < 2: at = at + Rs[x] @ (B[n[j + 1]][0] - B[x][0])
         return Rs, Ts
     R.pose = pose; k = .42; rest = {**{q: (0, 0, 0) for q in st}, 'Draw': (.55, 0, 0), 'Body': (0, 0, -.06), 'Lid': (22, 0, 0), **lie(.55, (.17, .37), (.135, .495), (.04, .580), (-.085, .605), (-.195, .560), (-.235, .445), (-.16, .37))}
     four = dict(FootL=.0, HeelR=.08, FootR=.5, HeelL=.58); bound = dict(FootL=.06, FootR=.18, HeelL=.56, HeelR=.66)
-    dead = {'Body': (.02, .04, -.205), 'Core': (3, 6, -6), 'Lid': (-66, 0, 0), 'FootL': (.14, -.10, .035), 'FootR': (-.10, -.20, .035), 'HeelL': (.16, .10, .035), 'HeelR': (-.12, .16, .035), 'FootL.turn': (20, 30, 20), 'FootR.turn': (25, -30, -20), 'HeelL.turn': (10, 60, 30), 'HeelR.turn': (10, -70, -30), 'Tongue1': (-8, 6, 0), 'Tongue2': (14, 6, 0), 'Tongue3': (42, 10, 0), 'Tongue4': (34, 14, 0), 'Tongue5': (0, 16, 0), 'Tongue6': (-46, 24, 0), 'Draw': (.95, 0, 0)}
+    dead = {'Body': (.02, .04, -.205), 'Core': (3, 6, -6), 'Lid': (-66, 0, 0), 'FootL': (.14, -.10, .035), 'FootR': (-.10, -.20, .035), 'HeelL': (.16, .10, .035), 'HeelR': (-.12, .16, .035), 'FootL.turn': (20, 30, 20), 'FootR.turn': (25, -30, -20), 'HeelL.turn': (10, 60, 30), 'HeelR.turn': (10, -70, -30), **lie(.90, (.16, .37), (.08, .56), (-.07, .70), (-.26, .755), (-.42, .66), (-.475, .47), (-.49, .29))}
     w = Walker(R, STRIKES, SPEED, k, 'Core', 'Lid', (four, .62, .10, 25, .50), (bound, .42, .15, 40, .40), ('FootL', 'FootR'), tail=('Tongue3', 'Tongue4', 'Tongue5', 'Tongue6'), rest=rest, dead=dead, fall={'Idle': 1}, heavy=1.1, bob=1.4, roll=1.3, gallop=.85, look=.3); w.common(); C, go, v, b = R.clip, w.go, w.v, w.b; o = lambda x, y, z: v('Body', (x, y, z))
     def lips(n, a): return lambda u: {'Lid': V(-a * .5 * (1 - cos(2 * pi * n * u)), 0, 0), 'Body': V(0, 0, -.006 * (1 - cos(2 * pi * n * u))), 'Core': V(.8 * wave(u, n), 0, 0), **{f'Tongue{i}': V(2.5 * wave(u, n, .1 * i), 5 * wave(u, 1, .13 * i), 0) for i in range(2, 7)}}
     rs = lambda c, d=(0, 0, 0): v(c, d, w.rest)
@@ -418,7 +447,7 @@ def rig():
     C('Shiver', .55, {'Lid': {.1375: h('Lid', (-4, 0, 0)), .2: h('Lid', (0, 0, 0)), .27: h('Lid', (-5, 0, 0)), .33: h('Lid'), .39: h('Lid', (-2.5, 0, 0)), .45: h('Lid')}, 'Core': {.1375: (0, 0, 0), .19: (0, .8, .7), .25: (0, -.9, -.8), .31: (0, .7, .5), .38: (0, -.4, -.3), .46: (0, 0, 0)}, 'BlinkU': {.13: IN['BlinkU'], .20: (4, 0, 0), .33: (4, 0, 0), .40: IN['BlinkU']}, 'BlinkD': {.13: IN['BlinkD'], .20: (-4, 0, 0), .33: (-4, 0, 0), .40: IN['BlinkD']}}, base=hid)
     L = 1.; go_ = {}
     for n, i, c, s in LEGS: t = .12 + .02 * i + .03 * (s < 0); go_[f'fold{i}{c}'] = {t: (1., 0, 0), t + .11: (.54, 0, 0), t + .25: (0., 0, 0)}; go_[n + c] = {.0: v(n + c, (s * .10, 0, .14)), t + .25: v(n + c, (s * .10, 0, .10)), .47: v(n + c, (s * .08, 0, 0)), .80: v(n + c, (s * .08, 0, 0)), .90: v(n + c, (s * .03, 0, .05)), .97: v(n + c)}
-    C('Reveal', L, {**go_, **{k: {.10 if k[0] == 'B' else .24: IN[k], .16 if k[0] == 'B' else .50: OUT[k]} for k in IN}, 'Body': {.08: (0, 0, -H0), .24: (0, .02, .10), .36: (0, .02, .16), .48: (0, .04, -.10), .66: (0, .06, .06), .84: (0, .03, .04)}, 'Core': {.1: (0, 0, 0), .16: (0, 3, 3), .24: (-6, -4, -3), .48: (4, 0, 0), .66: (-18, 0, 0), .84: (-12, 0, 0)}, 'Lid': {.06: h('Lid'), .12: h('Lid', (-14, 0, 0)), .17: h('Lid', (-2, 0, 0)), .34: (-20, 0, 0), .48: (18, 0, 0), .66: (-52, 0, 0), .72: (-46, 0, 0), .78: (-54, 0, 0), .86: (-40, 0, 0)}, **{t: {.40: coil[t], .68: gape[t], .84: gape[t]} for t in coil}}, start=hid, end=st0)
+    C('Reveal', L, {**go_, **{k: {.10 if k[0] == 'B' else .24: IN[k], .16 if k[0] == 'B' else .50: OUT[k]} for k in IN}, 'Body': {.08: (0, 0, -H0), .22: (0, .02, .13), .34: (0, .02, .17), .48: (0, .04, -.10), .66: (0, .06, .06), .84: (0, .03, .04)}, 'Core': {.1: (0, 0, 0), .16: (0, 3, 3), .24: (-6, -4, -3), .48: (4, 0, 0), .66: (-18, 0, 0), .84: (-12, 0, 0)}, 'Lid': {.06: h('Lid'), .12: h('Lid', (-14, 0, 0)), .17: h('Lid', (-2, 0, 0)), .34: (-20, 0, 0), .48: (18, 0, 0), .66: (-52, 0, 0), .72: (-46, 0, 0), .78: (-54, 0, 0), .86: (-40, 0, 0)}, **{t: {.40: coil[t], .68: gape[t], .84: gape[t]} for t in coil}}, start=hid, end=st0)
     rest0 = {**rest, **out}; bk = {}
     for n, i, c, s in LEGS: t = .42 + .03 * i + .04 * (s < 0); bk[f'fold{i}{c}'] = {t: (0., 0, 0), t + .15: (.46, 0, 0), t + .30: (1., 0, 0)}; bk[n + c] = {t: v(n + c, (s * .06, 0, 0), rest), t + .12: v(n + c, (s * .04, 0, .10), rest)}
     C('Settle', 1.3, {**bk, **{k: {.85 if k[0] == 'B' else .10: OUT[k], .97 if k[0] == 'B' else .62: IN[k]} for k in IN}, 'Body': {.30: (0, 0, -.12), .46: (0, 0, .08), .60: (0, 0, .11), .70: (0, 0, .02), .84: (0, 0, -H0), .92: (0, 0, -H0 + .016), 1.00: (0, 0, -H0)}, 'Core': {.3: (-3, 5, 0), .6: (2, -4, 2), .9: (0, 0, 0), 1.02: (0, 0, 1.5), 1.12: (0, 0, 0)}, 'Lid': {.25: (-8, 0, 0), .55: (4, 0, 0), .92: h('Lid', (-12, 0, 0)), 1.0: h('Lid'), 1.06: h('Lid', (-4, 0, 0)), 1.13: h('Lid')}, **{t: {.5: coil[t]} for t in coil}}, start=rest0, end=hid)

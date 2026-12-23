@@ -23,5 +23,4 @@ Motion: the legs no longer leap in Whirl (it goes round in two short hops, the f
 ## Still weak
 
 - The coat on the legs is sparse; from less than half a metre single cards can be told apart.
-- In the quick evasions made by `forge/travel.py` (Skitter, RoundL/R) one shank still turns 70 to 100 degrees in one frame, because the step is that short.
 - The scar on the shield is painted and in low relief only.

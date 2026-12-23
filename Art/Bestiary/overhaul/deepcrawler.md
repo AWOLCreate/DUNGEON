@@ -23,7 +23,6 @@ Motion: Death was rewritten. The legs fold in, it rolls over its own edge and li
 
 ## Still weak
 
-- In Sidewind, Coil and RoundR (`forge/travel.py`) single shanks turn 80 to 90 degrees in one frame.
 - In Death the folding legs lift it 0.3 m off the floor for a quarter of a second before it turns over. It reads as a cramp.
 - The feet pass at 1.8 m/s in Walk and 4.0 in Run; it moves at 5.0. The stride is as long as these legs allow.
 - From straight in front the feelers cover part of the pits and eyes.
