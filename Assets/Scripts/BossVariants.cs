@@ -357,7 +357,7 @@ public sealed class BossVariant:MonoBehaviour
                 var d=p.transform.position-z.at;d.y=0;
                 if(d.sqrMagnitude>z.radius*z.radius)continue;
                 HazardHits++;
-                p.ReceiveHit(Mathf.RoundToInt(z.damage),z.at,z.once?.5f:0,z.once?2:0);
+                p.ReceiveHit(DamageKinds.Felt(p,z.status is StatusKind s?DamageKinds.Of(s):DamageType.Magic,Mathf.RoundToInt(z.damage)),z.at,z.once?.5f:0,z.once?2:0);
                 if(z.status is StatusKind k)StatusBearer.Apply(p,k);
             }
             if(z.once){Destroy(z.go);zones.RemoveAt(i);}
