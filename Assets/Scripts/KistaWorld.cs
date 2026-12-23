@@ -64,6 +64,10 @@ public sealed partial class KistaWorld : MonoBehaviour
         // An expedition left in the middle (ExpeditionSave): the same dungeon again, under its own name, grown as far as it had.
         seed=ExpeditionSave.Seed(destination.id,seed);
         w.plan=new(seed==0?System.Guid.NewGuid().GetHashCode():seed,destination.id);
+#if UNITY_EDITOR
+        // A trial that has looked for a dungeon with what it wants to try names it: seed and expedition together make the layout.
+        if(UnityEditor.SessionState.GetString("Kista.Expedition","") is {Length:>0} named)w.plan.expedition=named;
+#endif
         ExpeditionSave.Adopt(w.plan);
         w.shell=new GameObject("Architecture").transform;w.shell.SetParent(w.transform,false);
         w.surface=w.shell.gameObject.AddComponent<NavMeshSurface>();

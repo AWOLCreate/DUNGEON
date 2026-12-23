@@ -304,17 +304,32 @@ public sealed class DungeonFixtures : MonoBehaviour
     {
         var root=Root(parent,id,at,Quaternion.identity);
         var trap=root.gameObject.AddComponent<RuneTrap>();
+        // The carved stone, let into the floor, and what burns in its cuts.
+        if(Made("RuneStone",root,Vector3.zero,Vector3.one*(trap.radius/1.2f)) && Made("RuneCuts",root,Vector3.zero,Vector3.one*(trap.radius/1.2f)) is {} cuts)
+        {
+            trap.mark=cuts.GetComponentInChildren<Renderer>();trap.mark.sharedMaterial=Interactable.Glow(RuneTrap.Hue);trap.mark.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
+            trap.glow=Lamp(root);return trap;
+        }
         var disc=Part(root,PrimitiveType.Cylinder,new Vector3(0,.012f,0),new Vector3(trap.radius*2,.006f,trap.radius*2),"Ink");
         var ring=Part(root,PrimitiveType.Cylinder,new Vector3(0,.02f,0),new Vector3(trap.radius*1.5f,.006f,trap.radius*1.5f),"Ink");
         var bar=Part(root,PrimitiveType.Cube,new Vector3(0,.03f,0),new Vector3(trap.radius*1.7f,.01f,.12f),"Ink",false,new Vector3(0,45,0));
         var glow=Interactable.Glow(RuneTrap.Hue);
         ring.GetComponent<Renderer>().sharedMaterial=glow;bar.GetComponent<Renderer>().sharedMaterial=glow;
         trap.mark=ring.GetComponent<Renderer>();
+        trap.glow=Lamp(root);
+        return trap;
+    }
+    static Light Lamp(Transform root)
+    {
         var lamp=new GameObject("Glow").AddComponent<Light>();
         lamp.transform.SetParent(root,false);lamp.transform.localPosition=Vector3.up*.5f;
-        lamp.type=LightType.Point;lamp.color=RuneTrap.Hue;lamp.range=4.5f;lamp.shadows=LightShadows.None;
-        trap.glow=lamp;
-        return trap;
+        lamp.type=LightType.Point;lamp.color=RuneTrap.Hue;lamp.range=4.5f;lamp.shadows=LightShadows.None;return lamp;
+    }
+    // A modelled piece (Art/Cathedral/more.py); null where it has not been imported, and the plain blocks stand in.
+    public static GameObject Made(string key,Transform parent,Vector3 at,Vector3? size=null)
+    {
+        var prefab=Resources.Load<GameObject>("World/Cathedral/"+key);if(!prefab)return null;
+        var o=Instantiate(prefab,parent,false);o.name=key;o.transform.localPosition=at;o.transform.localRotation=Quaternion.identity;o.transform.localScale=size??Vector3.one;ColliderStrip.StripAll(o);return o;
     }
     public static SwingBlade Blade(Transform parent,string id,Vector3 floor,Quaternion facing)
     {
@@ -331,11 +346,21 @@ public sealed class DungeonFixtures : MonoBehaviour
     public static TreasureChest Chest(Transform parent,string id,Vector3 at,Quaternion facing)
     {
         var root=Root(parent,id,at,facing);
-        Part(root,PrimitiveType.Cube,new Vector3(0,.3f,0),new Vector3(1.1f,.6f,.7f),"Bark",true);
-        for(int s=-1;s<=1;s+=2)Part(root,PrimitiveType.Cube,new Vector3(s*.4f,.3f,0),new Vector3(.09f,.62f,.72f),"Bronze");
-        var lid=new GameObject("Lid").transform;lid.SetParent(root,false);lid.localPosition=new Vector3(0,.6f,-.35f);
-        Part(lid,PrimitiveType.Cube,new Vector3(0,.09f,.35f),new Vector3(1.12f,.18f,.72f),"Bark",true);
-        Part(lid,PrimitiveType.Cube,new Vector3(0,.09f,.71f),new Vector3(.16f,.2f,.05f),"Brass");
+        var lid=new GameObject("Lid").transform;lid.SetParent(root,false);
+        if(Made("ChestBody",root,Vector3.zero))
+        {
+            lid.localPosition=new Vector3(0,.6f,-.385f);Made("ChestLid",lid,Vector3.zero);Made("ChestLock",lid,Vector3.zero);
+            var hull=root.gameObject.AddComponent<BoxCollider>();hull.center=new Vector3(0,.3f,0);hull.size=new Vector3(1.16f,.6f,.76f);
+            var top=lid.gameObject.AddComponent<BoxCollider>();top.center=new Vector3(0,.14f,.385f);top.size=new Vector3(1.16f,.28f,.76f);
+        }
+        else
+        {
+            Part(root,PrimitiveType.Cube,new Vector3(0,.3f,0),new Vector3(1.1f,.6f,.7f),"Bark",true);
+            for(int s=-1;s<=1;s+=2)Part(root,PrimitiveType.Cube,new Vector3(s*.4f,.3f,0),new Vector3(.09f,.62f,.72f),"Bronze");
+            lid.localPosition=new Vector3(0,.6f,-.35f);
+            Part(lid,PrimitiveType.Cube,new Vector3(0,.09f,.35f),new Vector3(1.12f,.18f,.72f),"Bark",true);
+            Part(lid,PrimitiveType.Cube,new Vector3(0,.09f,.71f),new Vector3(.16f,.2f,.05f),"Brass");
+        }
         var chest=root.gameObject.AddComponent<TreasureChest>();
         chest.id=id;chest.title="chest";chest.lid=lid;chest.holdSeconds=.9f;chest.range=2.8f;
         return chest;

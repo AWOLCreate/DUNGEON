@@ -9,7 +9,7 @@ exec(compile(open(os.path.join(here, '../PhaseIII/forge.py')).read(), 'forge', '
 exec(compile(open(os.path.join(here, '../PhaseX/Hollowdeep/hd.py')).read(), 'hd', 'exec'))
 TEX = os.path.abspath(os.path.join(here, '../../Assets/Resources/World/Cathedral/Textures'))
 random.seed(7703); R = random.uniform
-port, tide, marb, slate, algae, barn, verd, silver, oak, kelp, coral, vellum, tallow, flame, gb, gr, gg, gy = [pmat(k) for k in PALETTE]
+port, tide, marb, slate, algae, barn, verd, silver, oak, kelp, coral, vellum, tallow, flame, gb, gr, gg, gy = [pmat(k) for k in PALETTE][:18]   # more.py asks for the rest by name
 glass = [gb, gr, gg, gy]
 _done = done
 def done(label, bevel=.01, **k):

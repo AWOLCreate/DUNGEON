@@ -36,13 +36,13 @@ public static partial class PhaseIIITest
 
         // --- The table ------------------------------------------------------------------------------------------------
         var plain=new Dictionary<Tribe,MonsterDefinition>();
-        foreach(var t in new[]{Tribe.Scavenger,Tribe.Hound,Tribe.Brute})plain[t]=Resources.Load<MonsterDefinition>("Hunt/"+t);
+        foreach(var t in new[]{Tribe.Scavenger,Tribe.Hound,Tribe.Brute,Tribe.Penitent,Tribe.SluiceEel})plain[t]=CreatureVariants.Base(t);
         int hp0=plain[Tribe.Scavenger].hp;float caution0=plain[Tribe.Scavenger].caution;int rows0=plain[Tribe.Brute].harvest.Length,blow0=plain[Tribe.Hound].attacks[0].damage;
         var defs=rules.table.ToDictionary(v=>v.id,v=>CreatureVariants.Make(plain[v.tribe],v.id));
         // More than health and colour: each must change how it is fought (a trick or its mind) and what it wears and yields.
         bool Tricks(VariantDefinition v)=>v.guard>0 || v.feint>0 || v.slip>0 || v.rally>0 || v.fade>0 || v.quake>0 || v.inflict || v.armor>0;
-        bool table=rules.table.Length==6 && rules.table.GroupBy(v=>v.tribe).All(g=>g.Count()==2) && rules.table.All(v=>v.title!="" && v.role.Length>30 && Tricks(v) && v.pieces.Length>0 && v.spoils.Length>0 && v.chance>0) &&
-            rules.table.All(v=>v.pieces.All(k=>Resources.Load<GameObject>("Variants/"+k)) && v.spoils.All(s=>{var i=Resources.Load<ItemDefinition>("Variants/"+s.item);return i && i.worldPrefab && i.icon && i.displayName!="";}));
+        bool table=rules.table.Length==8 && rules.table.GroupBy(v=>v.tribe).All(g=>g.Count()==(g.Key is Tribe.Penitent or Tribe.SluiceEel?1:2)) && rules.table.All(v=>v.title!="" && v.role.Length>30 && Tricks(v) && v.pieces.Length>0 && v.spoils.Length>0 && v.chance>0) &&
+            rules.table.All(v=>v.pieces.All(k=>Resources.Load<GameObject>("Variants/"+k)) && v.spoils.All(s=>{var i=CreatureVariants.Spoil(s.item);return i && i.worldPrefab && i.icon && i.displayName!="";}));
         bool laid=defs.All(kv=>kv.Value!=plain[rules.For(kv.Key).tribe] && kv.Value.title==rules.For(kv.Key).title && CreatureVariants.Of(kv.Value)==rules.For(kv.Key) && kv.Value.harvest.Length==plain[kv.Value.tribe].harvest.Length+rules.For(kv.Key).spoils.Length) &&
             CreatureVariants.Make(plain[Tribe.Hound],"alpha")==defs["alpha"] && CreatureVariants.Make(plain[Tribe.Hound],"armored")==plain[Tribe.Hound] && CreatureVariants.Of(plain[Tribe.Hound])==null;
         bool untouched=plain[Tribe.Scavenger].hp==hp0 && plain[Tribe.Scavenger].caution==caution0 && plain[Tribe.Brute].harvest.Length==rows0 && plain[Tribe.Hound].attacks[0].damage==blow0;
@@ -51,7 +51,7 @@ public static partial class PhaseIIITest
             an.attacks.All(s=>s.armor>=26) && plain[Tribe.Brute].attacks.Count(s=>s.armor>0)<an.attacks.Length && an.attacks.Zip(plain[Tribe.Brute].attacks,(x,y)=>Mathf.Approximately(x.turn,y.turn*.55f) && Mathf.Approximately(x.recovery,y.recovery*1.25f)).All(x=>x) &&
             al.attacks[0].damage==Mathf.RoundToInt(blow0*1.25f) && Mathf.Approximately(al.radius,plain[Tribe.Hound].radius*1.32f) && Mathf.Approximately(al.attacks[1].reach,plain[Tribe.Hound].attacks[1].reach*1.32f) && al.callRange==26 && defs["shadow"].lightShy==1 && defs["trickster"].caution>caution0;
         Check(table && laid && untouched && numbers,
-            $"six variants are rows of data, two for each of Scavenger, Hound and Brute; each has a role, something worn, something carved, and at least one trick beyond health and colour; each is the base creature with the row laid over it and the base is left as it was ({string.Join(", ",rules.table.Select(v=>v.title+" "+defs[v.id].hp+" hp"))})");
+            $"eight variants are rows of data, two for each of Scavenger, Hound and Brute and one each for the cathedral's Penitent and eel; each has a role, something worn, something carved, and at least one trick beyond health and colour; each is the base creature with the row laid over it and the base is left as it was ({string.Join(", ",rules.table.Select(v=>v.title+" "+defs[v.id].hp+" hp"))})");
 
         // --- Bodies ---------------------------------------------------------------------------------------------------
         var row=new List<MonsterBrain>();
@@ -311,7 +311,8 @@ public static partial class PhaseIIITest
         Object.Destroy(bare.gameObject);
 
         // --- Carving --------------------------------------------------------------------------------------------------
-        cursed.Life.TakeDamage(99999);
+        // By the player's hand: nothing is owed on a body nobody hurt (KillCredit).
+        Health.Dealer=p.transform;cursed.Life.TakeDamage(99999);Health.Dealer=null;
         bool dimmed=!lamp.enabled;
         var body=cursed.GetComponent<Carvable>();
         foreach(var _ in Wait(4,()=>body.CanCarve))yield return null;

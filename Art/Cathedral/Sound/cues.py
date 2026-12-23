@@ -277,6 +277,16 @@ simple('CathedralGroan', 4.6, lambda t: grindstone(t, bow(t, .2, 1.4, 2.2, 4.2),
 simple('CathedralBell', 7.0, lambda t: bell(7.0, R(172, 177), .0, 1.6, .85) * bow(t, 0, .06, 5, 7) + water(t, bow(t, .2, 1.6, 2.4, 5.4)) * .12, loud=.11, wet=.8, room=3.6, fade=.6)
 
 
+# ==== What the tide works, and the belfry (CathedralTide, CathedralWays, ChoirBells) ==============================================================
+# The surge: a long low swell that arrives, breaks softly over stone and runs on; nothing sharp in it.
+@cue('TideSurge', 5.5, takes=2, loud=.15, wet=.5, room=3.0, fade=.3)
+def _(t): e = bow(t, .1, 1.7, 2.6, 5.2); return lp(water(t, e, .25, 1.5), 1500) * 1.1 + shaped(t, line(t, (0, 60), (1.8, 120), (5.5, 70)), .6) * bow(t, .2, 1.6, 2.4, 4.6) * 1.6 + mix(N(t), (lp(splash(1.8, 1.8, .4), 1100), 1.7, .7), (lp(splash(1.4, 1.2, .4), 900), 2.5, .4))
+# One of the drowned bells; the game pitches it for the four (ChoirBells.Notes). Low, and most of its top gone with the water.
+@cue('ChoirBell', 4.6, takes=2, loud=.15, wet=.42, room=3.2, fade=.5)
+def _(t): return lp(bell(4.6, 147, .12, .85, .72), 2100)
+@cue('ArkOpen', 4.0, takes=1, loud=.13, wet=.42, room=2.8, fade=.3)
+def _(t): return lp(grindstone(t, bow(t, .15, .6, 2.2, 3.0), 105, 11), 1300) * .9 + mix(N(t), (thump(T(.9), 46, .24), .1, .8), (thump(T(1.1), 40, .3), 2.6, 1.1), *((lp(bell(2.6, 147 * r, .04, .5, .8), 1700), .3 + i * .22, .32) for i, r in enumerate((1, 1.1892, 1.4983, 1.7818))))
+
 def make(name):
     f, d, takes, loud, wet, room, fade = CUES[name]; takes = ONCE.get(name, takes)
     for i in range(takes): seed(sum(ord(c) * (j + 7) for j, c in enumerate(name)) * 31 + i * 977); t = T(d); y = f(t); path = f'{OUT}/{name}_{i}.wav'; write(path, level(hall(y, room, wet), loud * 2.1, .95, fade)); meta(path, d > 2.6)

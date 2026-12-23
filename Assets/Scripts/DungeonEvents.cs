@@ -231,7 +231,7 @@ public sealed partial class DungeonEvents : MonoBehaviour
             if(!thing || !Clear(thing.transform.position))continue;
             int room=DungeonDirector.RoomOf(world,rooms,thing.transform.position);
             if(room<0 || plan.rooms[room].depth<e.rule.depth)continue;
-            if(thing is DungeonGate gate && gate.mechanismOnly && !gate.IsOpen || thing is SecretCache cache && !cache.Found)sealed_.Add(thing);
+            if(thing is DungeonGate gate && gate.mechanismOnly && gate.hint=="" && !gate.IsOpen || thing is SecretCache cache && !cache.Found)sealed_.Add(thing);
         }
         if(sealed_.Count==0)return false;
         var pick=sealed_.OrderBy(t=>t.id).ElementAt(rng.Next(sealed_.Count));
@@ -315,8 +315,10 @@ public sealed partial class DungeonEvents : MonoBehaviour
     {
         var rooms=world.Rooms;var plan=world.plan;
         var party=Occupied(rooms);
-        var spare=plan.ways.Where(w=>!w.azure && !blocked.Contains(w.id) && w.a<rooms.Length && w.b<rooms.Length && !party.Contains(w.a) && !party.Contains(w.b) && w.a!=plan.boss && w.b!=plan.boss &&
-            Mathf.Max(plan.rooms[w.a].depth,plan.rooms[w.b].depth)>=e.rule.depth && Spare(plan,w,blocked)).OrderBy(w=>w.id).ToList();
+        // The cathedral's sea gates are shut half the day: a way that is only spare because of one of them is not spare.
+        var gated=CathedralWays.Gated(plan);var gone=gated.Count>0?blocked.Concat(gated).ToList():(IEnumerable<string>)blocked;
+        var spare=plan.ways.Where(w=>!w.azure && !blocked.Contains(w.id) && !gated.Contains(w.id) && w.a<rooms.Length && w.b<rooms.Length && !party.Contains(w.a) && !party.Contains(w.b) && w.a!=plan.boss && w.b!=plan.boss &&
+            Mathf.Max(plan.rooms[w.a].depth,plan.rooms[w.b].depth)>=e.rule.depth && Spare(plan,w,gone)).OrderBy(w=>w.id).ToList();
         while(spare.Count>0)
         {
             var way=spare[rng.Next(spare.Count)];spare.Remove(way);

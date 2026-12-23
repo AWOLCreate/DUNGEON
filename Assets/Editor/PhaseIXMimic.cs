@@ -19,6 +19,8 @@ public static partial class PhaseIIITest
         Object.Destroy(baked);
         var b=new Bounds(pts[0],Vector3.zero);
         foreach(var q in pts)b.Encapsulate(q);
+        // What it wears over that to pass for a chest (Mimic.Dress).
+        foreach(var r in m.GetComponentsInChildren<MeshRenderer>())if(r.name!="MimicLock" && r.enabled)b.Encapsulate(r.bounds);
         return b;
     }
     static Bounds Measure(TreasureChest c)
@@ -60,8 +62,8 @@ public static partial class PhaseIIITest
         Bounds real=Measure(chest),fake=Measure(m);
         Vector3 diff=real.size-fake.size;
         bool measure=Mathf.Abs(diff.x)<.03f && Mathf.Abs(diff.y)<.03f && Mathf.Abs(diff.z)<.03f && Mathf.Abs(fake.min.y-real.min.y)<.03f;
-        var paint=m.GetComponentInChildren<SkinnedMeshRenderer>().sharedMaterials;
-        var realPaint=chest.GetComponentsInChildren<Renderer>().Select(r=>r.sharedMaterial).Distinct().ToArray();
+        var paint=m.GetComponentsInChildren<Renderer>().SelectMany(r=>r.sharedMaterials).ToArray();
+        var realPaint=chest.GetComponentsInChildren<Renderer>().SelectMany(r=>r.sharedMaterials).Distinct().ToArray();
         // Its skin is its own copy of each material (a creature flashes when hurt), so they are compared by what they are.
         bool same=realPaint.Length==3 && realPaint.All(r=>paint.Any(q=>q.name.Replace(" (Instance)","")==r.name && q.color==r.color && q.shader==r.shader));
         bool why1=chest.Usable(p,out string a1),why2=m.lure.Usable(p,out string a2);
@@ -224,13 +226,13 @@ public static partial class PhaseIIITest
         PlacePlayer(m.transform.position+Vector3.back*2.2f);
         yield return null;
         var again=Measure(m);
-        bool offers=m.lure.Usable(p,out _) && m.lure.State==1 && again.size.y<.83f && again.size.x<1.15f;
+        bool offers=m.lure.Usable(p,out _) && m.lure.State==1 && again.size.y<.95f && again.size.x<1.33f;
         Check(back && offers,$"with nobody left to eat it walks back to where it sat and folds itself away again ({took:F0}s after the room emptied): a chest once more, in the same place, with the same prompt");
 
         // --- Killed ---------------------------------------------------------------------------------------------------
         m.lure.Use(p);
         foreach(var _ in Wait(2,()=>!m.Disguised))yield return null;
-        mb.Life.TakeDamage(99999);
+        Health.Dealer=p.transform;mb.Life.TakeDamage(99999);Health.Dealer=null;
         yield return null;
         bool spilled=m.Spilled.Count==2 && m.Spilled.All(l=>l && (l.transform.position-m.transform.position).magnitude<3) && m.loot.Count==0 && m.lure.State==2 && !m.lure.Usable(p,out _) && m.Slain;
         string held=string.Join(" and ",m.Spilled.Where(l=>l).Select(l=>l.itemName));

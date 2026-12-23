@@ -16,11 +16,11 @@ using Object=UnityEngine.Object;
 public static class SpecialArmourBuild
 {
     const string Gear="Assets/Resources/Loadout/",Sets=Gear+"Sets/",Source=Gear+"SpecialArmour.fbx",Pictures="Assets/Resources/UI/ItemIcons/";
-    public const int Count=16;
+    public const int Count=20;
     public static IEnumerable<(string dir,string key,GearSlot slot)> Pieces()
     {
         foreach(var key in new[]{"Hauberk","Robe","Vestment","ThiefLeathers"})yield return (Gear,key,GearSlot.Chest);
-        foreach(var set in new[]{"Sovereign","Hollowdeep","HollowHunter"})
+        foreach(var set in new[]{"Sovereign","Hollowdeep","HollowHunter","Tidewarden"})
             foreach(var slot in new[]{GearSlot.Head,GearSlot.Chest,GearSlot.Hands,GearSlot.Feet})yield return (Sets,set+slot,slot);
     }
     public static void Build()

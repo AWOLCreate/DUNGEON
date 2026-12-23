@@ -21,7 +21,7 @@ using System.Linq;
 //   - Nothing changes attack speed.
 //   - The defensive bonus lasts less time than its cooldown, so it can never be kept up.
 //   - All damage bonuses share one pool and one cap.
-public enum EquipmentSetId { None, Sovereign, Hollowdeep, HollowHunter }
+public enum EquipmentSetId { None, Sovereign, Hollowdeep, HollowHunter, Tidewarden }
 
 [System.Serializable]
 public class SetBonus
@@ -46,6 +46,9 @@ public class SetTuning
     public bool enabled=true;
     // Caps on what only sets add (the enchantment caps still hold for the rest).
     public float poiseCap=.5f,riposteCap=.5f,catalystCap=.3f,schoolCap=.3f,effortFloor=.4f;
+    public float wadeCap=.8f,knellCap=40,undertowCap=.25f;
+    // How far the Tidewarden's bell carries.
+    public float knellReach=5;
     // Chances that a secret cache or a felled boss of the set's home holds one piece.
     public float cacheChance=.22f,bossChance=.5f;
     // How close an enemy's posture break must be for Resolve to answer it.
@@ -82,6 +85,14 @@ public static class EquipmentSets
                 new SetBonus{pieces=2,text="Your steps are 20% quieter.",effect=E("set.hunter.2","Hunter's Hush",EnchantKind.Hushed,.2f)},
                 new SetBonus{pieces=3,text="The first blow within 3 s of a perfect dodge deals 30% more.",effect=E("set.hunter.3","Hunter's Riposte",EnchantKind.Riposte,.3f,3)},
                 new SetBonus{pieces=4,text="After a perfect dodge, stamina costs 30% less for 4 s.",effect=E("set.hunter.4","Hunter's Flow",EnchantKind.Flow,.3f,4)}}},
+        new(){id="tidewarden",name="Tidewarden",home="cathedral",boss=true,
+            description="Harness of the order that kept the cathedral's sluices: sea-green bronze fluted like a shell, rose glass and black pearl. It was made to be worn in the water.",
+            sources="The drowned and floating reliquaries of the Drowned Cathedral, its caches, its belfry and its bishop. The guild forge can make it from bronze, rose glass and pearl.",
+            look="Fluted verdigris bronze, rose glass, black pearl, dark wet cloth",
+            bonuses=new[]{
+                new SetBonus{pieces=2,text="Water slows you 60% less.",effect=E("set.tidewarden.2","Tidewarden's Stride",EnchantKind.Tideborn,.6f)},
+                new SetBonus{pieces=3,text="A perfect guard rings like a bell: enemies within 5 m are drenched and lose posture (once every 8 s).",effect=E("set.tidewarden.3","Tidewarden's Knell",EnchantKind.Knell,22,0,8)},
+                new SetBonus{pieces=4,text="You deal 15% more to anything wet.",effect=E("set.tidewarden.4","Undertow",EnchantKind.Undertow,.15f)}}},
     };
     // The fourth Hollowdeep bonus also marks wounds; it is a second effect under the same threshold.
     public static readonly EnchantDefinition Frost=new(){id="set.hollowdeep.4b",name="Mineral Resonance",kind=EnchantKind.Elemental,amount=.12f,status=StatusKind.Frostbite,weapon=true,armour=true};
@@ -129,9 +140,14 @@ public static class EquipmentSets
     // Loot. Each source keeps its own dice, so a set piece never moves another roll.
     public static ItemDefinition Cache(System.Random rng,string destination)
     {
+        return Piece(rng,destination,SetTuning.Live.cacheChance);
+    }
+    // The same roll at odds of the caller's own.
+    public static ItemDefinition Piece(System.Random rng,string destination,float chance)
+    {
         double roll=rng.NextDouble();int pick=rng.Next(1000);
-        if(!SetTuning.Live.enabled || roll>=SetTuning.Live.cacheChance)return null;
-        var s=destination=="hollowdeep"?For("hollowdeep"):For("hollowhunter");
+        if(!SetTuning.Live.enabled || roll>=chance)return null;
+        var s=destination=="hollowdeep"?For("hollowdeep"):destination=="cathedral"?For("tidewarden"):For("hollowhunter");
         var pieces=Pieces(s).Where(d=>d.worldPrefab).ToArray();
         return pieces.Length==0?null:pieces[pick%pieces.Length];
     }

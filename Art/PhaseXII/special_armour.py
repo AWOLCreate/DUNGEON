@@ -291,11 +291,53 @@ def hunter():
     for i in range(12):
         a=i*30;top=an-.375;o=f.leg.at(top,a,.046);u=unit(f.leg.at(top,a,1)-f.leg.at(top,a,0));t=tuft(o,unit(np.array([0,0,-1.])+u*.40),u,.125,.115,D,'LeftLowerLeg',.045);s_.append(t)
     s_.append(T.turned([(.004,-.060),(.017,-.054),(.020,-.024),(.013,0),(.020,.024),(.017,.054),(.004,.060)],f.leg.at(an-.190,0,.078),(0,1,.15),N,'LeftLowerLeg',9));out['Feet']=b+both(s_,B);return out
-SPECIAL=dict(Sovereign=sovereign,Hollowdeep=hollowdeep,HollowHunter=hunter)
+def fan(at,out,up,r,spread,ribs,m,edge,w,hollow=.18,dish=.10,thick=.020,deep=.10,wide=.022):
+    """A scallop standing at a point: ribs from its foot to a scalloped rim, a little dished. out: the way its face looks."""
+    at=np.asarray(at,float);o=unit(np.asarray(out,float));u=np.asarray(up,float);u=unit(u-o*(u@o));s=np.cross(u,o);n=ribs*4+1;A=np.linspace(-spread,spread,n);G=[]
+    for t in np.linspace(0,1,5):
+        row=[]
+        for i,a in enumerate(A):
+            q=abs(math.sin(math.pi*ribs*i/(n-1)));rr=r*mixed(hollow,1.,t)*(1-.055*t*(1-q))*(1-.10*(a/spread)**2*t);row.append(at+(s*math.sin(a)+u*math.cos(a))*rr+o*(dish*r*t*t+deep*r*.55*q**.8*t))
+        G.append(row)
+    v,g=T.grid(np.array(G));p=part(v,T.facing(v,g,at-o*3),m,w);p['f']=[k[::-1] for k in p['f']];q=[dict(solid(p,thick,rim=edge),smooth=50)]
+    rim=np.array(G[-1]);return q+[strap(rim,np.repeat([o],n,0),wide,.012,edge,w)]+[T.turned([(0,-.01),(r*hollow*1.15,-.01),(r*hollow*1.15,.018),(r*hollow*.8,.034),(0,.038)],at+u*r*hollow*.35,o,edge,w,14)]
+def tidewarden():
+    """The sluice-keepers' harness: sea-green bronze fluted like a scallop, silver at the edges, rose glass, one black pearl."""
+    K,G,R_,N,W_='SetVerdigris','SetSeaSilver','SetRose','SetPearl','SetKelp';d=SA.ironplate(f);to={PLATE:K,EDGE:G,CHAIN:'SetIron',DARK:'SetLeather',IRON:G};out={}
+    flute=lambda q:abs(math.sin(q))**.75
+    # ---- the helm: one shell, its flutes running back from the brow over the crown; open at the eyes, a fin at each ear
+    def keep(x,y,z):line=np.where(y<.05,2.505,2.58-.04*ease((y-.05)/.3));return np.minimum(opened(.365,3.085,2.5,.120,x,y,z),z-line)
+    cap,_=SA.skull(f,.058,K,keep,n=104,rows=52);v=cap['v'];c0=np.array([0,-.43,3.06]);x=v-c0;ph=np.arctan2(x[:,0],np.maximum(x[:,2]+.42*np.maximum(0,x[:,1]),-.6)+.0001);nn=unit((v-f.C)/f.R**2);k=ease((np.linalg.norm(x,axis=1)-.17)/.30)*ease((v[:,2]-2.86)/.20);v=v+nn*(k*.036*(.5-.5*np.cos(ph*13)))[:,None];cap['v']=v;q=[dict(solid(cap,.032,rim=G),smooth=60)]+trim(cap,.042,.018,G,.034)
+    b=f.head((0,-1,.66),.080);q+=fan(b,(0,-1,.20),(0,.10,1),.265,1.02,7,K,G,'Head',dish=.03,deep=.09);q+=gem(b+np.array([0,-.050,.035]),(0,-1,.25),.040,R_,G,'Head',1.15,.75)
+    for s in(1,-1):e=f.head((s,.12,-.02),.100);q+=fan(e,(s,-.18,0),(0,.75,.62),.250,.62,5,K,G,'Head',dish=.18,deep=.07)
+    out['Head']=q
+    # ---- the breast: a shell of bronze over mail, the flutes rising from the belt; a pearl where they meet
+    c=dye(mail(low=1.46,skirt=True),{CHAIN:'SetIron',IRON:G});A=np.linspace(2,178,69);keel=lambda z,a:.034*max(0,1-front_(a)/70)*(.3+.7*bump(z,1.92,.26))
+    def ribs_(z,a,z0,k,mid):t=math.atan2(math.radians(a-mid)*.52,z-z0);return .026*flute(t*k+math.pi/2)*ease((z-z0-.10)/.16)
+    c+=sheet_(A,lambda a:1.650+.060*min(1,front_(a)/85),lambda a:2.270+.085*ease(front_(a)/42)-.30*ease((front_(a)-46)/44),lambda z,a:.070+keel(z,a)+ribs_(z,a,1.50,9.5,90),K,G,rows=14,wide=.040)
+    c+=sheet_(np.linspace(196,344,47),lambda a:1.70+.03*back_(a)/80,lambda a:2.350-.02*ease(1-back_(a)/40)-.30*ease((back_(a)-46)/36),lambda z,a:.066+ribs_(z,a,1.52,8.5,270)*.8,K,G,rows=11,wide=.038)
+    o=f.on(1.755,90,.112);c+=disc(o,(0,-1,.02),.098,.026,G,'Chest',rim=None,thick=.03,n=28,boss=.0);P=[(.060*math.cos(t),.060*math.sin(t)) for t in np.linspace(-1.2,math.pi/2,9)];c.append(dict(T.turned([(max(.0005,a_),b_+.028) for a_,b_ in P],o,(0,-1,.02),N,'Chest',22),smooth=80))
+    for i in range(10):t=i*math.pi/5;c.append(stud(o+np.array([math.cos(t)*.080,-.024,math.sin(t)*.080]),(0,-1,.02),.0085,.008,G,'Chest',8))
+    for s in(1,-1):
+        bb=['Chest','Neck','LeftShoulder','RightShoulder','LeftShoulderHelp','RightShoulderHelp'];x_=s*.292;hit=lambda o_,d_:B.cast(np.array(o_,float),np.array(d_,float),bb);P=[hit((x_,-1.,z),(0,1,0)) for z in(2.185,2.255)]+[hit((x_,y,3.),(0,0,-1)) for y in(-.100,-.030,.045,.120)]+[hit((x_,1.,z),(0,-1,0)) for z in(2.290,2.215)];P=[h_[0] for h_ in P if h_ is not None]
+        P=curve(P,14);k,n_,dd,_=B.near(P,['Chest','Neck','LeftShoulder','RightShoulder']);P=P+n_*(.056+.046*ease((np.abs(np.linspace(-1,1,len(P)))-.35)/.35)-dd)[:,None];n_=unit(n_*np.array([.25,1,1]));c.append(strap(P,n_,.074,.024,'SetLeather','Chest'));c+=gem(P[2]+n_[2]*.022,n_[2],.034,R_,G,'Chest',1.2,.8)
+    c.append(SA.belt(f,1.555,.070,.115,'SetLeather',.036,w='Hips'));c+=fan(f.on(1.500,90,.104),(0,-1,0),(0,0,1),.150,1.05,7,K,G,'Hips',dish=.02,deep=.09)
+    for a in(32,54,126,148,210,240,300,330):c.append(rivet(1.555,a,.094,G,'Hips',.018))
+    c+=SA.drape(f,1.545,1.02,W_,.046,.120,rim=None,lap=9,rows=10,n=34,thick=.020,hem=lambda t:zig(t,6,.11)+.040*math.sin(t*17)-.05,belt=1.49)
+    c+=both(SA.tasset(f,1.500,1.17,16,84,.074,.170,K,G,point=.05,lift=.06,thick=.028,rows=9,edge=.044,trimh=.017,bulge=.014,belt=1.46),B)
+    c+=guards([(-.236,.030,75,lambda u,t:.074+.012*ease((u+.05)/.1),.04,.05),(-.030,.115,75,lambda u,t:.060+.036*ease(u/.12),.05,.02),(.075,.225,73,lambda u,t:.048+.044*ease((u-.07)/.15),.05,0.)],K,G)
+    out['Chest']=c
+    # ---- gauntlets: the plate set's, rose glass in the cuffs
+    a_=dye(d['Arms'],to);w_=f.wrist;ex=[]
+    ex+=gem(f.arm.at(w_-.135,0,.112),f.arm.at(w_-.135,0,1)-f.arm.at(w_-.135,0,0),.036,R_,G,'LeftLowerArm',1.3,.8);out['Arms']=a_+both(ex,B)
+    # ---- the boots: sabatons under a fluted greave, a small shell at the knee
+    ft=dye(d['Feet'],to);k,an=f.knee,f.ankle;s_=lambda u:(u-k-.16)/(an-.02-k-.16);p=sleeve(f.leg,np.linspace(k+.16,an-.02,12),lambda u,a:.058+.02*bump(s_(u),.25,.28)+.026*ease((s_(u)-.76)/.24)+.014*flute(math.radians(a)*6)*bump(s_(u),.45,.45),K,60,w='LeftLowerLeg',round_=.25);g_=[dict(solid(p,.028,rim=G),smooth=60)]+trim(p,.040,.017,G,.03)
+    u=k+.215;o=f.leg.at(u,90,.105);y=unit(f.leg.at(u,90,1)-f.leg.at(u,90,0));g_+=fan(o,y,(0,0,1),.155,.95,5,K,G,'LeftLowerLeg',dish=.02,deep=.09);out['Feet']=ft+both(g_,B);return out
+SPECIAL=dict(Sovereign=sovereign,Hollowdeep=hollowdeep,HollowHunter=hunter,Tidewarden=tidewarden)
 CLASS=dict(Hauberk=hauberk,Robe=robe,Vestment=vestment,ThiefLeathers=thief)
 # ================================================================ the file for the game
 # Colours for looking at the file in Blender only: in the game each name is the material of that name (SpecialArmourBuild.cs).
-COLOURS=dict(GearSteel='8b8f9a',GearBrass='c9953f',GearHide='3a2618',GearCloth='27406f',GearAzure='3f8fe6',GearLinen='d9d3c2',ThiefShade='26282e',SetBlackSteel='2b2d33',SetBrass='b98a3a',SetAzure='3f8fe6',SetIron='5d5f63',SetLeather='3b2a1e',SetCrystal='62b6ff',SetHide='4a3a2a',SetBone='d8ccb0',SetHound='26211c')
+COLOURS=dict(GearSteel='8b8f9a',GearBrass='c9953f',GearHide='3a2618',GearCloth='27406f',GearAzure='3f8fe6',GearLinen='d9d3c2',ThiefShade='26282e',SetBlackSteel='2b2d33',SetBrass='b98a3a',SetAzure='3f8fe6',SetIron='5d5f63',SetLeather='3b2a1e',SetCrystal='62b6ff',SetHide='4a3a2a',SetBone='d8ccb0',SetHound='26211c',SetVerdigris='3d7566',SetSeaSilver='a7b0ab',SetRose='d4486a',SetPearl='14151f',SetKelp='1f302b')
 COLOURS.update({k:v[0] for k,v in SA.COLOURS.items()})
 def everything():
     """Every piece by the name of its item: {'Hauberk': parts, 'SovereignHead': parts, ...}."""

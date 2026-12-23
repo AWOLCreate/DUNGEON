@@ -17,5 +17,10 @@
   "GlassBlue": {"hex": "2f8fd6", "texture": "",        "metres": 1.0, "metallic": 0.0,  "smoothness": 0.85, "glow": 0.9},
   "GlassRed":  {"hex": "c9382f", "texture": "",        "metres": 1.0, "metallic": 0.0,  "smoothness": 0.85, "glow": 0.8},
   "GlassGreen":{"hex": "37b487", "texture": "",        "metres": 1.0, "metallic": 0.0,  "smoothness": 0.85, "glow": 0.8},
-  "GlassGold": {"hex": "e8b440", "texture": "",        "metres": 1.0, "metallic": 0.0,  "smoothness": 0.85, "glow": 0.8}
+  "GlassGold": {"hex": "e8b440", "texture": "",        "metres": 1.0, "metallic": 0.0,  "smoothness": 0.85, "glow": 0.8},
+  "Chestwood": {"hex": "6b4a31", "texture": "timber",  "metres": 1.1, "metallic": 0.0,  "smoothness": 0.26, "glow": 0},
+  "Chestiron": {"hex": "3d4044", "texture": "",        "metres": 1.0, "metallic": 0.75, "smoothness": 0.42, "glow": 0},
+  "Chestbrass":{"hex": "8d7142", "texture": "",        "metres": 1.0, "metallic": 0.8,  "smoothness": 0.52, "glow": 0},
+  "Fishbone":  {"hex": "b9ab88", "texture": "",        "metres": 1.0, "metallic": 0.0,  "smoothness": 0.35, "glow": 0},
+  "Eelfin":    {"hex": "2c3b2e", "texture": "",        "metres": 1.0, "metallic": 0.0,  "smoothness": 0.70, "glow": 0}
 }

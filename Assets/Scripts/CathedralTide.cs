@@ -54,7 +54,10 @@ public sealed class CathedralTide : MonoBehaviour
     public sealed class Pool
     {
         public int room;public Transform floor,sheet;public Vector2 half;public float cut,surface;
-        public TideSluice sluice;public TreasureChest chest;
+        public TideSluice sluice;public TreasureChest chest;public TideBier bier;public CathedralShape shape;
+        // The highest the stone round it is still wet, and what draws that.
+        public float wet;public Renderer light;
+        public float surge;public bool north;
         // Whoever keeps the hall may hold its water at a height of his own (SeaBishopHall): room-local, and how fast it gets there.
         public float? hold;public float rate=.1f;
         public bool Drained=>sluice && sluice.open;
@@ -65,6 +68,10 @@ public sealed class CathedralTide : MonoBehaviour
     public readonly List<Pool> Pools=new();
     public float Level {get;private set;}
     public int Bells {get;private set;}
+    // What the tide opens and shuts between the rooms (CathedralWays), by the passage it stands in.
+    public readonly Dictionary<string,TideGate> Gates=new();
+    [Tooltip("Metres a wet wall dries each second once the water has left it.")]
+    public float drying=.011f;
     [Tooltip("Metres the water in one basin rises or falls each second when its sluice is worked.")]
     public float drain=.11f;
     [Tooltip("Water shallower than this at the feet does not slow a body; at 'deep' it moves at 'wade' of its pace.")]
@@ -74,7 +81,9 @@ public sealed class CathedralTide : MonoBehaviour
     public float lid=.45f;
     // Tests and photographs: hold the tide at a level (negative: off).
     public static float Force=-1;
-    KistaWorld world;int built;float next;bool rang;
+    // Tests: the sea comes in, or does not, whatever the hour.
+    public static bool? Surging;
+    KistaWorld world;int built,hung;float next;bool rang;
     readonly HashSet<StatusBearer> wading=new();
     readonly List<StatusBearer> dry=new();
     readonly Dictionary<Health,Vector3> stood=new();
@@ -99,21 +108,34 @@ public sealed class CathedralTide : MonoBehaviour
     void Update()
     {
         var now=KistaWorld.Live;
-        if(now!=world){world=now;built=0;Pools.Clear();rang=false;Release();}
+        if(now!=world){world=now;built=0;hung=0;Pools.Clear();Gates.Clear();rang=false;Release();}
         if(!world || !CathedralPlan.Here(world.plan))return;
         var rooms=world.Rooms;int count=Mathf.Min(rooms.Length,world.plan.rooms.Count);
         // A night whose growth was rolled back took its rooms with it.
-        if(count<built){built=count;Pools.RemoveAll(p=>p.room>=count);}
+        if(count<built)
+        {
+            built=count;Pools.RemoveAll(p=>p.room>=count);
+            foreach(var k in new List<string>(Gates.Keys))if(!world.plan.ways.Exists(w=>w.id==k)){if(Gates[k])Destroy(Gates[k].gameObject);Gates.Remove(k);}
+        }
         Level=Want();
         for(;built<count;built++)
             try{Fill(rooms[built],built);}catch(System.Exception e){Debug.LogWarning($"Tide skipped room {built}: {e.Message}");}
+        if(hung!=world.plan.ways.Count && !Shared)
+        {
+            hung=world.plan.ways.Count;
+            foreach(var g in CathedralWays.Of(world.plan)){var id=world.plan.ways[g.way].id;if(Gates.ContainsKey(id) || g.room>=count)continue;if(CathedralWays.Raise(world,g) is {} gate)Gates[id]=gate;}
+        }
+        bool climbs=Surging??(Force<0 && !Shared && TideTable.Climbing(DayClock.Hour,world.plan.seed));var eye=climbs?Camera.main:null;
         foreach(var p in Pools)
         {
             if(!p.floor)continue;
+            float before=p.surface;
             float want=p.hold??p.At(p.Drained?0:Level);
             // The tide itself is slower than this, so only a sluice (or a jump in the clock) is ever held back by it.
             p.surface=Mathf.MoveTowards(p.surface,want,(p.hold.HasValue?p.rate:drain)*Time.deltaTime);
             if(p.sheet)p.sheet.localPosition=new Vector3(0,p.surface+.012f*Mathf.Sin(Time.time*.7f+p.room),0);
+            p.wet=Mathf.Max(p.surface,p.wet-drying*Time.deltaTime);if(p.light && p.light.isVisible)Shine(p);
+            if(eye && !p.hold.HasValue && !p.Drained)Surge(p,eye,before);
         }
         if(water)water.SetTextureOffset("_BaseMap",new Vector2(Time.time*.012f,Time.time*.007f));
         if(film)film.SetTextureOffset("_BaseMap",new Vector2(0,-Mathf.Repeat(Time.time*.09f,1)));
@@ -145,6 +167,30 @@ public sealed class CathedralTide : MonoBehaviour
         float depth=DepthAt(hit.point+Vector3.up*.01f);if(depth<=0 && SurfaceSound.Of(hit.collider)!="Water")return;
         var at=hit.point+Vector3.up*(depth+.03f);SeaRing.Send(at,.55f,.38f,.05f,new Color(.8f,.95f,.95f,.34f));SeaFoam.Splash(at,.05f,.12f,2);
     }
+    // While the sea climbs it comes in over each basin near the eye in low rollers, from one end and then the other.
+    void Surge(Pool p,Camera eye,float before)
+    {
+        if(Time.time<p.surge)return;p.surge=Time.time+Random.Range(6f,10f);
+        if((eye.transform.position-p.floor.position).sqrMagnitude>32*32 || p.surface<-p.cut+.2f || !AudioCuePlayer.Enabled(0))return;
+        p.north=!p.north;TideBore.Send(p,p.shape,Mathf.Lerp(.2f,.5f,Mathf.InverseLerp(.3f,1.4f,p.cut)),3.2f,p.north);
+        AudioCuePlayer.Play("TideSurge",p.floor.TransformPoint(new Vector3(0,p.surface,0)),Bus.Environment,.5f);
+    }
+    static readonly int surfaceAt=Shader.PropertyToID("_Surface"),wetAt=Shader.PropertyToID("_Wet"),levelAt=Shader.PropertyToID("_Level"),middleAt=Shader.PropertyToID("_Middle");
+    MaterialPropertyBlock shine;
+    void Shine(Pool p)
+    {
+        shine??=new();shine.SetFloat(surfaceAt,p.surface);shine.SetFloat(wetAt,p.wet);shine.SetFloat(levelAt,Mathf.InverseLerp(p.At(0),p.At(1),p.surface));shine.SetFloat(middleAt,p.light.transform.localPosition.y);p.light.SetPropertyBlock(shine);
+    }
+    static Material lit;
+    // The box over a basin that TideLight draws the wet line and the ripples in. It needs the picture's depth: without it, nothing.
+    void Light(Pool p)
+    {
+        if(!(UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline is UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset look) || !look.supportsCameraDepthTexture)return;
+        if(!lit){var shader=Resources.Load<Shader>("Shaders/TideLight");if(!shader)return;lit=new Material(shader){name="Tide light",hideFlags=HideFlags.DontSave};}
+        var o=GameObject.CreatePrimitive(PrimitiveType.Cube);ColliderStrip.Strip(o);o.name="Tide light";o.transform.SetParent(p.floor,false);
+        float low=-p.cut-.3f,high=4.2f;o.transform.localPosition=Vector3.up*((low+high)*.5f);o.transform.localScale=new Vector3(p.half.x*2+.7f,high-low,p.half.y*2+.7f);
+        p.light=o.GetComponent<Renderer>();p.light.sharedMaterial=lit;p.light.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;p.light.receiveShadows=false;Shine(p);
+    }
     // ---- What the water does to whoever stands in it ---------------------------------------------------------------------
     void Soak()
     {
@@ -167,6 +213,8 @@ public sealed class CathedralTide : MonoBehaviour
             stood[life]=feet;
             float pace=Pace(depth);
             if(brain){if(pace<1 && !CathedralEcology.AtHome(brain))brain.Slow(pace,.6f);continue;}
+            // The Tidewarden's harness was made for this.
+            pace=GearEffects.Wade(life,pace);
             if(StatusBearer.Of(life,true) is {} body && body){body.SetWade(pace);wading.Add(body);}
         }
         foreach(var b in dry)if(b && !wading.Contains(b))b.SetWade(1);
@@ -206,9 +254,10 @@ public sealed class CathedralTide : MonoBehaviour
     void Fill(Transform floor,int i)
     {
         var plan=world.plan;var r=plan.rooms[i];
-        var shape=CathedralPlan.Shape(plan,i);if(shape.cut<=0)return;
-        var p=new Pool{room=i,floor=floor,cut=shape.cut,half=new Vector2(shape.hx,shape.hz)};
-        p.surface=p.At(Level);
+        var shape=CathedralPlan.Shape(plan,i);if(!Shared && shape.module=="Fallen Belfry")ChoirBells.Hang(world,floor,i,shape);
+        if(shape.cut<=0)return;
+        var p=new Pool{room=i,floor=floor,cut=shape.cut,half=new Vector2(shape.hx,shape.hz),shape=shape};
+        p.surface=p.At(Level);p.wet=p.surface;
         // One sheet under the whole room: it shows only where the floor is cut below it.
         var sheet=GameObject.CreatePrimitive(PrimitiveType.Plane);
         ColliderStrip.Strip(sheet);
@@ -217,7 +266,7 @@ public sealed class CathedralTide : MonoBehaviour
         sheet.transform.localPosition=Vector3.up*p.surface;
         var skin=sheet.GetComponent<Renderer>();skin.sharedMaterial=Water();skin.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
         p.sheet=sheet.transform;
-        Pools.Add(p);
+        Pools.Add(p);Light(p);
         if(Shared)return;
         if(shape.wheel is Vector3 stand)
         {
@@ -228,13 +277,10 @@ public sealed class CathedralTide : MonoBehaviour
             DungeonFixtures.Recall(p.sluice);
             if(p.Drained)p.surface=p.At(0);
         }
-        if(!CathedralPlan.Holds(plan,i))return;
+        if(!CathedralPlan.Holds(plan,i)){p.bier=CathedralWays.Moor(world,p);return;}
         var box=p.chest=DungeonFixtures.Chest(world.transform,r.id+".reliquary",floor.TransformPoint(shape.chest.Value),floor.rotation*Quaternion.Euler(0,180,0));
         box.title="drowned reliquary";
-        var spoils=world.Biome?world.Biome.spoils:null;
-        var rng=new System.Random(CathedralPlan.Seed(plan,i,3));
-        if(spoils!=null && spoils.Length>0)
-            for(int k=0;k<3;k++)box.loot.Add(spoils[Mathf.Clamp(r.band+rng.Next(-1,2),0,spoils.Length-1)]);
+        CathedralWays.Fill(box,world,i,3,3);
         DungeonFixtures.Recall(box);
     }
 }
