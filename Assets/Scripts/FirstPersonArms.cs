@@ -75,6 +75,7 @@ public sealed class FirstPersonArms
         Skin.sharedMesh=skin.sharedMesh;Skin.bones=Bones;Skin.rootBone=root;Skin.sharedMaterials=skin.sharedMaterials;
         Skin.updateWhenOffscreen=true;Skin.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
         Valid=Measure(Left,"Left") && Measure(Right,"Right");
+        if(Valid && !closedEmpty){closedEmpty=true;Handle(Right,.0085f,0,out var at,out var line);Fist=Closed(Right,.0085f,at,line);}
     }
     bool Measure(Side a,string s)
     {
@@ -221,7 +222,9 @@ public sealed class FirstPersonArms
 
     // ---- Fingers ----------------------------------------------------------------------------------------------------------------
     // Set shapes of the hand: bends of knuckle, middle and end joint for the thumb and the four fingers.
-    public static readonly float[] Fist={24,38,42, 82,98,58, 84,100,60, 86,100,60, 88,98,58};
+    // An empty fist is closed as one round a handle is (the numbers stand only until the first arms are made).
+    public static float[] Fist {get;private set;}={24,38,42, 82,98,58, 84,100,60, 86,100,60, 78,98,58};
+    static bool closedEmpty;
     public static readonly float[] Loose={6,10,12, 22,26,14, 28,32,18, 33,36,20, 37,38,22};
     public static readonly float[] Flat={-4,2,2, 3,5,3, 2,5,3, 3,6,3, 5,8,4};
     public static readonly float[] Spell={-12,8,14, 8,24,16, 24,34,20, 38,42,24, 46,46,28};
