@@ -1,6 +1,6 @@
 # The first-person view
 
-Presentation only. When a blow starts, when it can land, what it costs and what it reaches come from `CombatController` and
+Presentation only, but for the two ways fist weapons fight (end of this page). When a blow starts, when it can land, what it costs and what it reaches come from `CombatController` and
 `MeleeContact`, exactly as before. These files say what it looks like through the player's own eyes.
 
 ## What was wrong (audit, 2026-12-22, master 0a58791b)
@@ -73,7 +73,7 @@ while the game runs: no model file is changed.
 - A weapon is measured, and the fingers closed on it, beside the game (`FirstPersonGrip.Ready`, `Fingers`). A weapon never held before
   comes up a few frames later than a known one, and a hand keeps its nearest known shape until the exact one is ready.
 - About one small piece of garbage every five frames is left while a blow recovers. Which step leaves it was not found.
-- A fist weapon is worn on both hands, in both views. The left one is hidden while that hand holds something else (shield, torch, conduit). It is for show: blows, reach and damage are unchanged.
+- A fist weapon is worn on both hands, in both views. The left one is hidden while that hand holds something else (shield, torch, conduit). Which fists strike follows from it (below).
 - The halberd only thrusts: that is its moveset, not the view's choice.
 - The torch, the lantern and the pickaxes are the game's own models and are plainer than the hands beside them.
 - Only started in a built game (camp, guild and dungeon load, no errors), not fought with by hand there, and not tried with two players.
@@ -94,3 +94,26 @@ while the game runs: no model file is changed.
 - `GripSeat` in `WeaponHold.cs` says how thick each model is where it is held. A new model needs its row.
 - `Moves` fails one line for the claws at rest: it counts what is worn on the fist as arm, and the claws' tips reach into the outer part of
   the picture's middle fifth. The very middle stays clear (looked at).
+
+## Fist weapons fight two ways (2026-12-23)
+
+- Left hand empty: both fists in turn (`MovesFistBoth`, `MovesClawsBoth`; bare hands and the gauntlet: `Boxing`). Something in the left hand:
+  the right fist alone (`MovesFist`, `MovesClaws`, `BoxingRight`). `CombatMoveset.both` and `one` tie the pairs together, and
+  `CombatController.RefreshGear` picks. Damage for the time and for the stamina is the same both ways.
+- A left blow lands with, trails from and wears the weapon on the left fist (`MeleeContact.Arm`).
+- `GripArmsBuild.FistStyles` builds the sets. `FistStyleCheck.Run` tries them with a torch, a shield and a talisman; `FistStyleCheck.Pictures`
+  photographs the body in each blow. In the view: `FirstPersonSheet -kits 'Claws,Claws+ArmoryWoodenShield'` with `light` to `light4`.
+- The claws at rest are held out in front while the other fist strikes (`WeaponHold`, `carryL`): the clips alone hold them against the eye.
+
+## Handles, shields and what hangs on the back (2026-12-23)
+
+- 19 weapons and 5 shields were made longer, thicker or deeper so that the fist fits. A shield's boards stand 6 cm before its bar, or the knuckles
+  come through the front.
+- `FingerFit.Run` and `HoldSheet.Run` now also take what lies under `Resources/World` (picks, trident); `-item 'Pick,Dagger'` picks by name.
+- The seat's thickness is not simply the handle's: where a finger stays off the handle, try the seat a few millimetres thinner, fit, and look.
+- `StowBoxes.Run` measures every held model beside its box in `StowSeat`. Shields have no box of their own any more: the old ones left them up to
+  19 cm off the back.
+- Results: `Moves` 135 of 136 (the claws' tips at rest, above), `Combat` 20 of 20, `Life` 22 of 22, `GripCheck` 66 of 66, `GuardBowCheck` 27 of 27,
+  `EquipFiveCheck` 30 of 30, `FistStyleCheck` 45 of 45, `Grips` 50 of 50, `FingerFit` 106 of 113. What `FingerFit` still counts: the little finger 1 to 3 mm over
+  its 4 mm on the iron dagger and the dirk, about as little on the great hammer and one Wayfarer finger, the Wayfarer's left little finger over
+  the narrow neck of its lantern, the torch's middle finger in the thick of its head, and the grimoire, which lies open on the hand.

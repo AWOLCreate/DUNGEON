@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ItemDefinition
   id: dungeon.fist.claws
   displayName: Iron Claws
-  description: 'A single iron claw strapped over the knuckles: one hand only, quick
-    raking blows that open bleeding wounds. The other hand stays free for a shield,
-    a light or a Magic Conduit.'
+  description: 'Iron claws strapped over the knuckles of both fists: quick raking blows,
+    left and right, that open bleeding wounds. With a shield, a light or a Magic Conduit
+    in the left hand, the right fights alone.'
   rarity: 
   icon: {fileID: 2800000, guid: 2d24fe93baece2a4a984f84080ba190b, type: 2}
   category: 2
