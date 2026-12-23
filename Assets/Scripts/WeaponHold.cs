@@ -969,7 +969,7 @@ public static class GripSeat
         ["SpearModel"]=new(.001f,0,.001f, 0,0,0, .025f,.025f, 0),
         ["StaffModel"]=new(.001f,0,0, 0,0,0, .028f,.028f, 0),
         ["SymbolModel"]=new(0,0,0, 0,0,0, .0225f,.0225f, 0),
-        ["WarhammerModel"]=new(-.001f,0,-.001f, 0,0,0, .0315f,.043f, .08f),
+        ["WarhammerModel"]=new(-.001f,0,-.001f, 0,0,0, .040f,.043f, .08f),
         ["LongbowModel"]=new(0,0,0, 0,0,0, .022f,.022f, 0),
         ["WoodenBowModel"]=new(0,0,0, 0,0,0, .022f,.022f, 0),
         ["HeavyCrossbowModel"]=new(0,0,0, 0,0,0, .023f,.024f, 0),
