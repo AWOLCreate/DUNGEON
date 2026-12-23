@@ -12,7 +12,7 @@ using UnityEngine;
 // Every blow comes from Art/Bestiary/moves.json, which the clips were made from too.
 public static class BestiaryImport
 {
-    const string Dir="Assets/Resources/World/Bestiary/",Book="Art/Bestiary/moves.json",Worn="Art/Bestiary/variants.json";
+    const string Dir="Assets/Resources/World/Bestiary/",Book="Art/Bestiary/moves.json",Worn="Art/Bestiary/variants.json",Hits="Art/Bestiary/flesh.json";
     const string Hunt="Hunt/",Deep="World/Hollowdeep/Creatures/";
     static int count,errors;
     static void Ok(bool pass,string what){count++;if(!pass)errors++;Debug.Log((pass?"BESTIARY PASS ":"BESTIARY FAIL ")+what);}
@@ -43,6 +43,7 @@ public static class BestiaryImport
 
     [System.Serializable] sealed class Blow{public string id,socket;public int damage,side;public float minimum,reach,startup,active,recovery,cooldown,advance,radius,weight=1,stagger,push,armor,armorFrom=.35f,clash,turn=35;public bool blockable=true,flank;}
     [System.Serializable] sealed class Creature{public int[] triangles;public float glow;public Blow[] strikes;}
+    [System.Serializable] sealed class Hide{public Flesh[] flesh;}
     [System.Serializable] sealed class Outfit{public string @base,model;public float glow;}
 
     [MenuItem("Dungeon/Bestiary/Import everything",false,0)]
@@ -52,11 +53,11 @@ public static class BestiaryImport
         try
         {
             AssetDatabase.Refresh();
-            var book=Entries(File.ReadAllText(Book));
+            var book=Entries(File.ReadAllText(Book));var hits=Entries(File.ReadAllText(Hits));
             foreach(var k in kinds)
             {
                 if(!book.TryGetValue(k.name,out var text)){Ok(false,k.name+" is not in "+Book);continue;}
-                Body(k,JsonUtility.FromJson<Creature>(text));
+                Body(k,JsonUtility.FromJson<Creature>(text),hits.TryGetValue(k.name,out var h)?JsonUtility.FromJson<Hide>(h).flesh:new Flesh[0]);
             }
             foreach(var (_,text) in Entries(File.ReadAllText(Worn)))Outfits(JsonUtility.FromJson<Outfit>(text));
             AssetDatabase.SaveAssets();
@@ -135,14 +136,14 @@ public static class BestiaryImport
     }
 
     // ---- Bodies
-    static void Body(Kind kind,Creature made)
+    static void Body(Kind kind,Creature made,Flesh[] flesh)
     {
         var d=Resources.Load<MonsterDefinition>(kind.home+kind.name);
         if(!d || !d.prefab){Ok(false,"no creature at "+kind.home+kind.name);return;}
         string path=Dir+kind.name+".fbx";var model=Model(path,true);var skin=Skin(Dir+kind.name+"_Skin",made.glow);
         d.clips=AssetDatabase.LoadAllAssetsAtPath(path).OfType<AnimationClip>().Where(c=>!c.name.StartsWith("__")).ToArray();
         // It moves by its own poses now, whoever's voice and hit regions it still has.
-        d.motion=kind.name;
+        d.motion=kind.name;d.flesh=flesh;
         var clips=new Dictionary<string,AnimationClip>();foreach(var c in d.clips)clips[c.name.Split('|')[^1]]=c;
         var sounds=kind.sounds.Split(',').Select(s=>s.Split('=')).Where(s=>s.Length==2).ToDictionary(s=>s[0],s=>s[1]);
         d.attacks=made.strikes.Select(b=>Strike(b,d.attacks.FirstOrDefault(a=>a.id==b.id),sounds.TryGetValue(b.id,out var s)?s:null)).ToArray();
@@ -173,6 +174,7 @@ public static class BestiaryImport
             }
             var lost=d.attacks.Select(a=>a.socket).Where(n=>!bones.ContainsKey(n)).Distinct().ToArray();
             Ok(lost.Length==0,$"every socket of {d.title} is a bone ({bones.Count} transforms{(lost.Length>0?"; missing "+string.Join(",",lost):"")})");
+            Ok(flesh.Length>0 && flesh.All(f=>bones.ContainsKey(f.bone)),$"a blade finds the whole of {d.title} ({flesh.Length} regions more)");
             // What the old skeleton had and this one has not may still be asked for by name.
             if(old){var gone=old.GetComponentsInChildren<Transform>(true).Where(t=>t!=old.transform && !t.GetComponent<Renderer>() && !bones.ContainsKey(t.name)).Select(t=>t.name).ToArray();if(gone.Length>0)Debug.Log($"BESTIARY note: {d.title}'s old body also had {string.Join(",",gone)}");}
             brain.visual=body;if(old)Object.DestroyImmediate(old);

@@ -2,7 +2,7 @@
 #                      paint        laid out and painted (add "half" for a quick look)
 #                      move Walk,Run [n]   film strips
 #                      check        reach, timing and the floor
-#                      ship         game files, read back; pictures and a film for people
+#                      ship [still] game files, read back; pictures and (unless still) a film for people
 import sys, os, time, importlib, subprocess
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [os.path.join(HERE, '..', 'beasts'), HERE]
 from forge import *
@@ -37,5 +37,5 @@ def main(kind, what, *rest):
     if what == 'check': anim.reaches(R, m.STRIKES, getattr(m, 'FRONT', .35)); low = anim.lowest(b, R); print('through the floor:', {k: v for k, v in low.items() if v[0] < -.03} or 'nothing', '| off it:', {k: v for k, v in low.items() if v[1] > .05} or 'nothing'); return say('checked')
     if what == 'ship':
         ship.ship(b, R, m.STRIKES, m.NAME); ship.readback(b, R, m.NAME); say('shipped'); d = os.path.join(ship.SHOWN, kind); os.makedirs(d, exist_ok=True); S = m.SHOTS; w = lambda n, i: cv2.imwrite(f'{d}/{n}.jpg', i, [1, 90])
-        w('1_painted', sheet_of([view(b, *s, res=(800, 700)) for s in S], 3)); w('2_clay', sheet_of([view(b, *s, res=(800, 700), clay='form') for s in S], 3)); w('3_wire_torch', sheet_of([wire(b, S[0]), wire(b, S[3]), lit(b, S[0], TORCH, (.004, .004, .005), (1000, 800)), lit(b, S[3], TORCH, (.004, .004, .005), (1000, 800))], 2)); ship.distance(b, m.NAME, f'{d}/4_distance.jpg', **{**m.STAGE, 'eye': S[0][0]}); w('5_silhouette', sheet_of([outline(b, s) for s in S[:3]], 3)); say('pictures'); anim.strip(b, R, list(m.STRIKES), f'{d}/6_blows.jpg', n=9, clay=False, res=(260, 220), **m.STAGE); film(kind, R, f'{d}/moves.mp4'); say('film')
+        w('1_painted', sheet_of([view(b, *s, res=(800, 700)) for s in S], 3)); w('2_clay', sheet_of([view(b, *s, res=(800, 700), clay='form') for s in S], 3)); w('3_wire_torch', sheet_of([wire(b, S[0]), wire(b, S[3]), lit(b, S[0], TORCH, (.004, .004, .005), (1000, 800)), lit(b, S[3], TORCH, (.004, .004, .005), (1000, 800))], 2)); ship.distance(b, m.NAME, f'{d}/4_distance.jpg', **{**m.STAGE, 'eye': S[0][0]}); w('5_silhouette', sheet_of([outline(b, s) for s in S[:3]], 3)); say('pictures'); anim.strip(b, R, list(m.STRIKES), f'{d}/6_blows.jpg', n=9, clay=False, res=(260, 220), **m.STAGE); say('strips'); 'still' in rest or (film(kind, R, f'{d}/moves.mp4'), say('film'))
 if __name__ == '__main__': main(*sys.argv[1:])

@@ -41,6 +41,16 @@ public class Harvest
     public bool guaranteed;
 }
 
+// A ball of a creature's flesh that a blade can find: on a bone, so far from it to the creature's right, up and ahead as it stands at rest.
+[System.Serializable]
+public struct Flesh
+{
+    public string bone;
+    public Vector3 at;
+    public float radius;
+    public BodyPart part;
+}
+
 [CreateAssetMenu(menuName="Dungeon/Monster")]
 public sealed class MonsterDefinition : ScriptableObject
 {
@@ -53,6 +63,8 @@ public sealed class MonsterDefinition : ScriptableObject
     [Min(0)] public float aloft;
     // Whose baked poses it moves by, when not its own name's: a variant is a copy with a name of its own and its origin's body.
     [HideInInspector] public string motion="";
+    // What the regions MonsterVolumes knows by name leave uncovered of this body (Art/Bestiary/forge/hits.py).
+    public Flesh[] flesh={};
     // Its voice, as a multiple of the pitch of the body it wears.
     [Min(.1f)] public float pitch=1;
     // Whose voice and footfall it has, when not its body's own (a cue prefix: "Burrower").

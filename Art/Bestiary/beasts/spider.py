@@ -28,10 +28,24 @@ def make(name, K, mother=False):
         for x, y, z, r in EYES: s.ball(None, (x, y - .004, z), (r * 1.02,) * 3, .006, op=1, sym=True); s.limb('Skull', [(*(V(x, y, z) + V(-r * 1.1, .004, 0)), r * .30), (*(V(x, y, z) + V(0, -.0, r * 1.15)), r * .36), (*(V(x, y, z) + V(r * 1.1, .006, 0)), r * .30)], .005, sym=True)
         for i in range(4): h = HIP[i]; o = unit(KNEE[i] * (1, 1, 0) - h * (1, 1, 0)); s.limb(f'Leg{i}L', [(*(h - o * .03 - (0, 0, .008)), .036), (*(h + o * .020 - (0, 0, .004)), .036), (*(h + o * .050 + (0, 0, .004)), .031)], .014, sym=True)
     def leg(s, i, sym=True):
-        h, k, t, f = HIP[i], KNEE[i], tars(i), TIP[i]; o = unit((k - h) * (1, 1, 0)); u = V(0, 0, 1); w = fat; b = f'Leg{i}L'; a = h + o * .062 + u * .012; s.limb(b, [(*(h + o * .045), .024 * w), (*a, .027 * w), (*(lerp(a, k, .35) + u * .012), .036 * w, .038 * w), (*(lerp(a, k, .75) + u * .010), .031 * w), (*(k - unit(k - a) * .030), .022 * w)], .010, sym=sym, n=13)
-        d = unit(t - k); s.limb(b, [(*(k - unit(k - a) * .022), .024 * w), (*(k + u * .010), .029 * w), (*(k + d * .024), .025 * w)], .006, sym=sym, n=9); s.limb(f'Shin{i}L', [(*(k + d * .030), .021 * w), (*(k + d * .070), .029 * w), (*lerp(k, t, .55), .026 * w), (*(t - d * .015), .0175 * w)], .005, sym=sym, n=13)
-        e = unit(f - t); s.limb(f'Tars{i}L', [(*(t - d * .004), .0170 * w), (*(t + e * .030), .0195 * w), (*lerp(t, f, .50), .0135 * w), (*lerp(t, f, .70), .0125 * w), (*lerp(t, f, .74), .0098 * w), (*lerp(t, f, .80), .0118 * w), (*lerp(t, f, .93), .0092 * w), (*(f + (0, 0, .012)), .0068 * w)], .004, sym=sym, n=22); s.ball(f'Tars{i}L', t, .0195 * w, .006, sym=sym)
-        for j in (.3, .5, .7): p = lerp(k, t, j); s.line([p + V(0, 0, .03) - o * .02, p + V(0, 0, .03) + o * .04], .004, .0025)
+        # Seven joints as a spider has them: a bowed thigh, deeper than wide and flared to a hood over the knee; the knee its own short horny cap; a fluted
+        # shank flared at its end; and two slim last joints with a waist between them. The forelegs, which strike, are the heavier.
+        h, k, t, f = HIP[i], KNEE[i], tars(i), TIP[i]; o = unit((k - h) * (1, 1, 0)); u = V(0, 0, 1); w = fat * (1.12, 1., .94, 1.04)[i]; b = f'Leg{i}L'; a = h + o * .062 + u * .012; c = unit(k - a); d = unit(t - k); e = unit(f - t); side = unit(np.cross(c, u)); top = unit(np.cross(side, c)); out = unit(c - d); along = lambda q, r, v: lerp(q, r, v)
+        F = lambda v, up=0., r=.03, r2=None: (*(along(a, k, v) + top * up), r * w, (r2 or r) * w)
+        s.limb(b, [(*(h + o * .040), .025 * w), (*(h + o * .056 + u * .006), .029 * w), (*(a + c * .012), .021 * w)], .004, sym=sym)
+        s.limb(b, [F(.04, .000, .020), F(.14, .006, .028, .033), F(.34, .017, .031, .043), F(.56, .018, .028, .037), F(.76, .010, .023, .028), F(.85, .008, .025, .029), F(.895, .008, .034, .038), F(.915, .008, .035, .039)], .005, wide=side, sym=sym, n=22)
+        s.limb(b, [(*(k - c * .046), .020 * w), (*(k - c * .024 + out * .003), .023 * w), (*(k + out * .007), .026 * w, .023 * w), (*(k + d * .026 + out * .003), .024 * w), (*(k + d * .042), .019 * w)], .004, wide=side, sym=sym, n=14)
+        s.limb(b, [(*(k - c * .032 + out * .020), .012 * w, .007 * w), (*(k - c * .006 + out * .029), .021 * w, .009 * w), (*(k + d * .022 + out * .024), .017 * w, .008 * w), (*(k + d * .044 + out * .019), .006 * w, .005 * w)], .003, wide=side, sym=sym, n=12)
+        for g in (1, -1): s.ball(b, k + side * g * .023 * w - out * .008, .0105 * w, .004, sym=sym)
+        ds = unit(np.cross(d, u)); dt = unit(np.cross(ds, d)); S = lambda v, r, r2=None, up=0.: (*(along(k, t, v) + dt * up), r * w, (r2 or r) * w)
+        s.limb(f'Shin{i}L', [S(.13, .018), S(.22, .025, .028, .002), S(.36, .029, .032, .005), S(.60, .023, .026, .003), S(.80, .0175, .019), S(.90, .019, .021), S(.955, .0235, .025)], .004, wide=ds, sym=sym, n=22)
+        s.limb(f'Tars{i}L', [(*(t - d * .004), .0165 * w), (*(t + e * .030), .0190 * w), (*lerp(t, f, .30), .0150 * w), (*lerp(t, f, .52), .0120 * w), (*lerp(t, f, .68), .0145 * w), (*lerp(t, f, .73), .0088 * w), (*lerp(t, f, .79), .0122 * w), (*lerp(t, f, .93), .0092 * w), (*(f + (0, 0, .012)), .0068 * w)], .003, sym=sym, n=24)
+        # Flutes down the thigh and the shank, and the rings where the hide creases.
+        cut = lambda q, wide, deep: s.line([x for x in s.on(q)[0]], wide, deep)
+        for g in (1, -1):
+            cut([along(a, k, v) + top * .055 * w + side * g * .024 * w for v in (.14, .26, .40, .56, .70)], .0065, .0075); cut([along(a, k, v) + side * g * .055 * w + top * .008 for v in (.14, .26, .40, .56, .70)], .0065, .0065)
+            cut([along(k, t, v) + dt * .045 * w + ds * g * .022 * w for v in (.22, .34, .48, .64, .80)], .0055, .0060); cut([along(k, t, v) + ds * g * .045 * w - dt * .010 for v in (.22, .34, .48, .64, .80)], .0055, .0055)
+        for v in (.775, .825): cut([along(a, k, v) + side * .05 * sin(x) * w + top * .05 * cos(x) * w for x in (-1.6, -.8, 0, .8, 1.6)], .0045, .0045)
     def face(s):
         for q in (1,):
             a, b = V(.036, -.320, .385), V(.046, -.418, .268); s.limb('ChelL', [(*(a + (0, .03, .0)), .034, .036), (*a, .038, .042), (*lerp(a, b, .5), .038, .042), (*b, .026, .030)], .006, sym=True); s.line([lerp(a, b, .2) + V(-.02, -.05, 0), lerp(a, b, .9) + V(-.012, -.04, 0)], .006, .004)
@@ -41,6 +55,13 @@ def make(name, K, mother=False):
         s = Sculpt(.03); s.limb('Abdomen', [(0, .110, .405, .030), (0, .165, .425, .036)], .02); s.ball('Abdomen', AC, AR, .05); s.ball('Abdomen', AC + V(0, -AR[1] * .55, .0), AR * V(.72, .55, .80), .06); s.ball('Abdomen', AC + V(0, AR[1] * .62, -.03), AR * V(.62, .48, .66), .06)
         g = lambda a, y: s.on([AC + V(sin(a) * AR[0] * 1.3, y * AR[1], cos(a) * AR[2] * 1.3)])[0][0]
         for y in (-.45, -.18, .10, .36): s.ball(None, g(.42, y), (.012, .014, .012), .012, op=1, sym=True)
+        s.limb('Abdomen', [(*(g(0, y) - V(0, 0, r * .62)), r * 1.25, r) for y, r in ((-.72, .020), (-.45, .034), (-.10, .040), (.25, .032), (.55, .016))], .022)
+        for y in (-.52, -.30, -.08, .14): s.line([g(.20, y), g(.62, y - .07), g(1.10, y - .16), g(1.55, y - .20)], .013, .0062)
+        # Where it hangs from the waist the hide is drawn together in pleats, and again round the spinnerets.
+        end = lambda a, z, y: s.on([AC + V(sin(a) * sin(z) * AR[0], y * cos(z) * AR[1], cos(a) * sin(z) * AR[2]) * 1.2])[0][0]
+        for i in range(13): a = (i - 6) * .46 + .12 * (i % 2); s.line([end(a, z, -1) for z in ((.42, .62, .84, 1.02), (.38, .55, .72))[i % 2]], .014, .0075, sym=False)
+        for i in range(11): a = (i - 5) * .50; s.line([end(a, z, 1) for z in (.34, .52, .70)], .011, .0055, sym=False)
+        for v in (1.75, 1.98, 2.20): s.line([g(v, y) for y in (-.45, -.20, .05, .30, .52)], .012, .0055)
         for y in (.30, .46, .60, .73): s.line([g(0, y), g(.7, y - .05), g(1.45, y - .16)], .016, .007)
         for j, (x, y, z, r) in enumerate(((.020, .030, .030, .017), (.034, .010, .046, .012), (.012, .012, .010, .009))): c = AC + V(0, AR[1] * 1.04, -AR[2] * .42); s.limb('Abdomen', [(*(c + (x, -.035, z - .02)), r * 1.1), (*(c + (x * 1.2, y, z - .035)), r), (*(c + (x * 1.1, y + .030, z - .045)), r * .5)], .008, sym=True)
         s.limb('Abdomen', [(.0, AC[1] - AR[1] * .55, AC[2] - AR[2] * .90, .05, .012), (0, AC[1] - AR[1] * .30, AC[2] - AR[2] * 1.02, .055, .012)], .02)
@@ -60,15 +81,27 @@ def make(name, K, mother=False):
         for i in range(4):
             for q, sg in (('L', 1), ('R', -1)):
                 h, k, t, f = HIP[i], KNEE[i], tars(i), TIP[i]
-                for b, a, e, n, l in ((f'Leg{i}', lerp(h, k, .22), k, 20, .050), (f'Shin{i}', k, t, 26, .056), (f'Tars{i}', t, f, 20, .034)):
+                for b, a, e, n, l in ((f'Leg{i}', lerp(h, k, .22), k, 30, .050), (f'Shin{i}', k, t, 34, .056), (f'Tars{i}', t, f, 26, .034)):
                     d = unit(e - a); x = unit(np.cross(d, (0, 0, 1))); y = np.cross(x, d)
                     for j in range(n): u = (j + r.uniform(.2, .8)) / n; w = r.uniform(0, 2 * pi); o = unit(x * cos(w) + y * sin(w)); p = lerp(a, e, u) + o * .014 * fat; g = unit(o * 1.0 + d * r.uniform(.5, 1.0)); z = l * r.uniform(.6, 1.25); z = min(z, max(0, p[2] - .004) / max(1e-3, .4 * .25 - g[2])) if g[2] < .1 else z; put(b + q, need(p * M(sg), g * M(sg), z, .0024)) if z > .008 else None
-        for p, n in zip(*ab.on([AC + V(sin(a) * AR[0] * 1.3, y * AR[1], cos(a) * AR[2] * 1.3) for a, y in zip(r.uniform(-1.8, 1.8, 150), r.uniform(-.8, .95, 150))])): put('Abdomen', need(p, unit(n + V(0, r.uniform(.5, 1.1), 0)), r.uniform(.05, .095), .0028))
+        q = r.normal(size=(300, 3)); q /= np.linalg.norm(q, axis=1, keepdims=True); q = q[(q[:, 2] > -.45) & (q[:, 1] < .93)]
+        for p, n in zip(*ab.on(AC + q * AR * 1.25)): put('Abdomen', need(p, unit(n + V(0, r.uniform(.4, 1.0), 0)), r.uniform(.035, .090), .0026))
         for p, n in zip(*bd.on([V(.17 * sin(a), r.uniform(-.33, .08), .52) for a in r.uniform(-1.3, 1.3, 54)])): put('Skull' if p[1] < -.15 else 'Core', need(p, unit(n + V(0, r.uniform(-.6, .4), .2)), r.uniform(.03, .06), .0022))
         for q, sg in (('L', 1), ('R', -1)):
             for _ in range(14): u = r.uniform(0, 1); w = r.uniform(0, 2 * pi); p = lerp(V(.135, -.455, .430), V(.120, -.575, .285), u); o = V(cos(w), .3, sin(w)); put('Palp2' + q, need((p + o * .012) * M(sg), unit(o + V(0, -.6, -.5)) * M(sg), r.uniform(.02, .04), .0018))
             for _ in range(9): u = r.uniform(.1, .95); p = lerp(V(.036, -.320, .385), V(.046, -.418, .268), u); o = unit(V(r.uniform(-.5, 1), -1, r.uniform(-.2, .6))); put('Chel' + q, need((p + o * .034) * M(sg), unit(o + V(0, 0, -.5)) * M(sg), r.uniform(.02, .038), .0018))
         return [mk('hair', joined(*m), 'hair', b, thin=True) for b, m in out.items()]
+    def spines():
+        # The stout spines a hunting spider pins its food with: in pairs under the shank, one pair at the knee of the thigh, moving with the joint.
+        out = []
+        for q, sg in (('L', 1), ('R', -1)):
+            for i in range(4):
+                h, k, t = HIP[i], KNEE[i], tars(i); d = unit(t - k); x = unit(np.cross(d, (0, 0, 1))); n = unit(np.cross(x, d)); c = unit(k - h); m = []
+                for u, l in ((.30, .050), (.50, .058), (.70, .052), (.93, .040)):
+                    for g in (1, -1): p = lerp(k, t, u) + (x * g * .017 - n * .012) * fat; m.append(fang(p * M(sg), unit(x * g * .75 - n * .65 + d * .95) * M(sg), l * fat, .0050 * fat, tuple(d * M(sg) * .12), 5))
+                out.append(mk('spine', joined(*m), 'horn', f'Shin{i}{q}'))
+                m = [fang((k - c * .045 + (x * g * .024 + V(0, 0, .010))* fat) * M(sg), unit(x * g + V(0, 0, .5) + c * .5) * M(sg), .036 * fat, .0048 * fat, (0, 0, 0), 5) for g in (1, -1)]; out.append(mk('spine', joined(*m), 'horn', f'Leg{i}{q}'))
+        return out
     def build(size=2048, fine=.0044, layout=True):
         bd, ab = body(), abdomen(); ps = [of('shell', bd, fine, 'chitin', 15000 if not mother else 17000, bd), of('abdomen', ab, fine * 1.25, 'belly', 4200 if not mother else 7500, 'Abdomen')]
         for q, sg in (('L', 1), ('R', -1)):
@@ -77,7 +110,7 @@ def make(name, K, mother=False):
             for i in range(4):
                 f = TIP[i]; e = unit(f - tars(i)); o = unit(f * (1, 1, 0)); x = V(-o[1], o[0], 0)
                 for g in (1, -1): p = f + V(0, 0, .014) + x * g * .004; ps.append(mk('claw', swept([(*((p - e * .006) * M(sg)), .0048), (*((p + o * .012 + x * g * .004 + V(0, 0, .002)) * M(sg)), .0040), (*((p + o * .024 + x * g * .006 + V(0, 0, -.010)) * M(sg)), .0008)], 6, (0, 0, 1), 6), 'fang', f'Foot{i}{q}'))
-        ps += bristles(bd, ab); ps += laden(bd, ab) if mother else []; return Beast(name, B, ps, size, sc(bd), .010 * K, 5) if layout else ps
+        ps += bristles(bd, ab) + spines(); ps += laden(bd, ab) if mother else []; return Beast(name, B, ps, size, sc(bd), .010 * K, 5) if layout else ps
     def laden(bd, ab):
         # Old: horned along the head and thighs, eggs under the skin of its flanks in nets of silk, its last brood riding on its back, and a head it has not finished with.
         r = np.random.default_rng(8); out = []; on = lambda a, y: tuple(x[0] for x in ab.on([AC + V(sin(a) * AR[0] * 1.35, y * AR[1], cos(a) * AR[2] * 1.35)]))
