@@ -38,6 +38,7 @@ public sealed class RigTuning : ScriptableObject
     [Tooltip("Scales the plant and drive of strikes (light, heavy, charged, finishing).")] [Range(0,2)] public float strikeDrive=1;
     [Tooltip("Scales the turn and brace of a deflection.")] [Range(0,2)] public float parryDrive=1;
     [Tooltip("Scales the limp, the guarded carriage and the whole-body part of hit reactions.")] [Range(0,2)] public float injury=1;
+    [Tooltip("Scales the wading walk: the lifted knees, the lean and the raised arms of a body in deep water. 0 walks as on dry floor.")] [Range(0,1.5f)] public float wade=1;
     [Tooltip("How much shorter the hurt leg's step is at a full limp (and the sound leg's longer by 0.6 of it).")] [Range(0,.4f)] public float limpStep=.18f;
     [Tooltip("How much of the planted-foot hold is used while the body stands (0 leaves the pose's own foot travel).")] [Range(0,1)] public float footHold=1;
     [Tooltip("How far the pose may ask a planted foot to move before it is lifted and stepped there (metres).")] [Range(.015f,.12f)] public float footLeash=.04f;
