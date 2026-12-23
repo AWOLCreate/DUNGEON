@@ -115,7 +115,9 @@ public static class StairsCheck
         foreach(var v in views)
         {
             var eye=room.TransformPoint(v.eye);var look=room.TransformPoint(v.look);
-            Put(room.position+Vector3.up*80);// out of the picture (its hands and weapon would fill the frame)
+            // On the Gallery's floor behind the camera: out of the picture, and near enough that the rooms round it are drawn
+            // (a body set 80 m overhead left a deep Gallery undrawn: an empty capture).
+            Put(room.TransformPoint(new Vector3(-r.width*.5f+2.5f,.05f,-r.length*.5f+2.5f)));
             cam.transform.position=eye;cam.transform.LookAt(look);
             foreach(var _ in Frames(3))yield return null;
             cam.Render();
@@ -205,8 +207,8 @@ public static class StairsCheck
                 if(p.transform.position.y<Mathf.Min(corners[c-1].y,corners[c].y)-3f){log.Add($"{label}: FELL below the way near corner {c} {corners[c]} (from {corners[c-1]}), now at {p.transform.position} after {dodges} side-steps; floor under the last corner: {Under(corners[c-1])}");done(false,walked);yield break;}
                 if((p.transform.position-last).magnitude<.02f)stall+=1f/30;else{stall=0;last=p.transform.position;}
                 // Something the mesh does not know of (a boulder resting in a passage, an altar's block): step aside and go on, as a
-                // player would (up to six tries, alternating sides, wider each time).
-                if(stall>.8f && dodges<6)
+                // player would (up to ten tries, alternating sides, wider each time).
+                if(stall>.8f && dodges<10)
                 {
                     var side=Vector3.Cross(Vector3.up,d.normalized)*((dodges%2==0)?1:-1);int len=10+dodges*6;dodges++;
                     var before=p.transform.position;
