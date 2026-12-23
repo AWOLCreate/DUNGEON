@@ -130,7 +130,7 @@ public static partial class GripArmsBuild
         // A single dagger: quick close strikes, cheap on breath, little posture.
         Moves("MovesDaggerOne",sword,"daggerone.",new[]{new S("Cut","Cut",.45f,.9f,6,.32f,.56f),new S("Stab","Stab",.42f,1,6,.3f,.55f),
             new S("Return","ReturnCut",.48f,1.05f,6,.32f,.56f)},new S("Heavy",null,0,0,0,0,0),
-            a=>{a.range=1.1f;a.radius=.06f;a.postureScale=P(a)*.6f;a.movement=Mathf.Min(1,a.movement*1.2f);a.knockback*=.6f;if(a.heavy){a.duration*=.85f;a.damageScale=1.6f;}},
+            a=>{a.range=1.3f;a.radius=.06f;a.postureScale=P(a)*.6f;a.movement=Mathf.Min(1,a.movement*1.2f);a.knockback*=.6f;if(a.heavy){a.duration*=.85f;a.damageScale=1.6f;}},
             m=>{m.mitigation=.3f;m.guardArc=80;},"DaggerSlash","DaggerHeavy");
     }
 
@@ -361,7 +361,7 @@ public static partial class GripArmsBuild
             d.id="dungeon.Dirk";d.displayName="Iron Dirk";d.handRule=HandRule.Auto;d.profilesAuthored=false;d.oneHand=new GripProfile();d.twoHand=new GripProfile();d.stow=StowPoint.Auto;
             d.description="A single long dagger for one hand, leaving the other free for a shield, a light or a Magic Conduit. Quick, cheap strikes with little reach or posture damage.";
             d.scaled=false;d.weapon=WeaponClass.Dagger;d.twoHanded=false;d.conduit=ConduitKind.None;d.arcane=d.divine=0;d.moveset=Load("MovesDaggerOne");d.equippedModel=dagger.equippedModel;
-            d.damage=10;d.speed=1.3f;d.reach=1.1f;d.weight=.8f;d.durability=110;d.value=50;d.clash=.55f;d.sweepStart=dagger.sweepStart;d.sweepEnd=dagger.sweepEnd;
+            d.damage=10;d.speed=1.3f;d.reach=1.3f;d.weight=.8f;d.durability=110;d.value=50;d.clash=.55f;d.sweepStart=dagger.sweepStart;d.sweepEnd=dagger.sweepEnd-.01f;
             d.icon=Icon(Dir+"DirkIcon.asset",d.equippedModel);
             d.worldPrefab=Pickup(Dir+"DirkPickup.prefab",d.equippedModel,d);
             EditorUtility.SetDirty(d);
