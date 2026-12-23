@@ -1,0 +1,25 @@
+newmtl VaultStone
+Kd 1 1 1
+map_Kd Textures/VaultStone.png
+map_Bump Textures/VaultStone_N.png
+
+newmtl VaultBronze
+Kd 1 1 1
+map_Kd Textures/VaultBronze.png
+map_Bump Textures/VaultBronze_N.png
+
+newmtl VaultIron
+Kd 1 1 1
+map_Kd Textures/VaultIron.png
+map_Bump Textures/VaultIron_N.png
+
+newmtl VaultBrass
+Kd 1 1 1
+map_Kd Textures/VaultBrass.png
+map_Bump Textures/VaultBrass_N.png
+
+newmtl VaultSteel
+Kd 1 1 1
+map_Kd Textures/VaultSteel.png
+map_Bump Textures/VaultSteel_N.png
+

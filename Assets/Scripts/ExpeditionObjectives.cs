@@ -136,6 +136,8 @@ public sealed class ObjectiveSite:MonoBehaviour
             var first=Enumerable.Range(1,rooms.Length-1).Where(i=>plan[i].day<=Record.startDay && i!=world.plan.boss).ToList();
             if(first.Count==0)yield break;
             int pick=first[first.Count/2+rng.Next(Mathf.Max(1,first.Count/2))%first.Count];
+            // A hall with level floor for the vault, the first such from there on.
+            if(Record.kind=="mechanism"){int from=first.IndexOf(pick);for(int k=0;k<first.Count;k++){int c=first[(from+k)%first.Count];if(Place(c,out _)>=1.5f){pick=c;break;}}}
             Record.room=plan[pick].id;
             if(Record.kind=="survey")Record.pieces.Add(new ExpeditionObjectives.Piece{room=plan[pick].id});
             ExpeditionObjectives.Save(Record);
@@ -160,17 +162,55 @@ public sealed class ObjectiveSite:MonoBehaviour
         if(Record.kind=="mechanism")
         {
             int m=Index(Record.room);
-            if(m>=0)Mechanism=Build("Sealed mechanism",Spot(m,45),Record.restored?new Color(.9f,.75f,.35f):new Color(.45f,.38f,.3f),PrimitiveType.Cylinder,new Vector3(1.6f,1.1f,1.6f));
+            if(m>=0)Mechanism=Stand(m);
         }
         foreach(var p in Record.pieces.Where(p=>!p.taken))
         {
             int i=Index(p.room);if(i<0)continue;
-            var t=Record.kind=="mechanism"?Build("Brass cog",Spot(i,200),new Color(.8f,.6f,.25f),PrimitiveType.Cylinder,new Vector3(.5f,.06f,.5f),.6f)
+            var t=Record.kind=="mechanism"?Loose(Spot(i,200))
                                          :Build("Survey marker",Spot(i,120),new Color(.7f,.7f,.62f),PrimitiveType.Cube,new Vector3(.4f,1.2f,.25f));
             Pieces.Add((p,t));
         }
         Day=world.plan.day;
         Debug.Log($"OBJECTIVE {Record.kind} day {world.plan.day}: {ExpeditionObjectives.Describe(Record)} ({Pieces.Count} here)");
+    }
+    public SealedVault Vault {get;private set;}
+    // The vault takes nearly two metres of floor: level, where the hall is widest near its middle, so it blocks no way and stands in
+    // no pillar and on no step. How good the best place is, or below 1 where there is none.
+    float Place(int i,out Vector3 best)
+    {
+        var middle=world.Rooms[i].position;float wide=Mathf.Min(world.plan.rooms[i].width,world.plan.rooms[i].length);best=middle;float room=-9;
+        for(int ring=1;ring<=6 && room<2.5f;ring++)for(int k=0;k<12;k++)
+        {
+            var at=middle+Quaternion.Euler(0,45+k*30,0)*Vector3.forward*Mathf.Min(1+ring*.8f,wide*.38f);
+            if(!UnityEngine.AI.NavMesh.SamplePosition(at,out var g,1.5f,UnityEngine.AI.NavMesh.AllAreas) || !UnityEngine.AI.NavMesh.FindClosestEdge(g.position,out var edge,UnityEngine.AI.NavMesh.AllAreas))continue;
+            float free=Mathf.Min(edge.distance,2.6f);
+            if(Physics.CheckCapsule(g.position+Vector3.up*1.2f,g.position+Vector3.up*1.5f,1.05f,~0,QueryTriggerInteraction.Ignore))free-=3;
+            float low=float.MaxValue,high=float.MinValue;
+            for(int n=0;n<17;n++)
+            {
+                var foot=g.position+(n==16?Vector3.zero:Quaternion.Euler(0,n*45,0)*Vector3.forward*(n<8?.95f:1.6f));
+                float y=Physics.Raycast(foot+Vector3.up*1.4f,Vector3.down,out var hit,3,~0,QueryTriggerInteraction.Ignore)?hit.point.y:g.position.y-9;low=Mathf.Min(low,y);high=Mathf.Max(high,y);
+            }
+            if(high-low>.12f)free-=3;
+            if(free>room+.05f){room=free;best=new Vector3(g.position.x,high-low<=.12f?high:g.position.y,g.position.z);}
+        }
+        return room;
+    }
+    // With its spindles towards the middle, where people come from.
+    Transform Stand(int i)
+    {
+        Place(i,out var best);var middle=world.Rooms[i].position;
+        var prefab=Resources.Load<GameObject>("Objectives/Vault/SealedVault");
+        var way=middle-best;way.y=0;var o=Instantiate(prefab,best,way.sqrMagnitude>.2f?Quaternion.LookRotation(way):Quaternion.identity,transform);o.name="Sealed mechanism";
+        Vault=o.GetComponent<SealedVault>();Vault.Set(Record.needed,Record.restored);return o.transform;
+    }
+    // A lost cog, turning where it hangs, with a little light of its own to be found by.
+    Transform Loose(Vector3 at)
+    {
+        var o=Instantiate(Resources.Load<GameObject>("Objectives/Vault/VaultCogModel"),at+Vector3.up*.75f,Quaternion.identity,transform);o.name="Brass cog";
+        var glow=new GameObject("Glow").AddComponent<Light>();glow.transform.SetParent(o.transform,false);glow.transform.localPosition=new Vector3(0,.45f,0);glow.color=new Color(1,.74f,.38f);glow.range=3.5f;glow.intensity=1.3f;
+        return o.transform;
     }
     void OnDestroy(){ExpeditionObjectives.Changed-=Heard;}
     void Heard(ExpeditionObjectives.Record r,string what){Said=what;RunManager.Instance?.Notify(what);}
@@ -204,7 +244,10 @@ public sealed class ObjectiveSite:MonoBehaviour
             if(Record.kind=="survey" && Record.Found>=Record.needed)ExpeditionObjectives.Reward(Record,t.position,Drop);
             Destroy(t.gameObject);
         }
-        if(Record.kind=="mechanism" && Mechanism && !Record.rewarded && (Mechanism.position-at).sqrMagnitude<3f*3f)
+        // What it kept is given when it stands open. Left half way (a night passed, the game closed), it is found open and gives it then.
+        if(Record.kind=="mechanism" && Vault && Record.restored && !Record.rewarded && Vault.Open)
+            ExpeditionObjectives.Reward(Record,Mechanism.position,Drop);
+        if(Record.kind=="mechanism" && Mechanism && !Record.restored && (Mechanism.position-at).sqrMagnitude<3f*3f)
         {
             int have=bag?bag.items.Where(x=>x.definition==ExpeditionObjectives.Cog).Sum(x=>x.quantity):0;
             if(have>=Record.needed)
@@ -212,9 +255,7 @@ public sealed class ObjectiveSite:MonoBehaviour
                 int left=Record.needed;
                 while(left>0){var it=bag.items.First(x=>x.definition==ExpeditionObjectives.Cog);int k=Mathf.Min(left,it.quantity);bag.Remove(bag.items.IndexOf(it),k);left-=k;}
                 Record.restored=true;ExpeditionObjectives.Save(Record);
-                Mechanism.GetComponent<Renderer>().sharedMaterial.color=new Color(.9f,.75f,.35f);
-                ExpeditionObjectives.Reward(Record,Mechanism.position,Drop);
-                AudioCuePlayer.UI("Fitting",.4f);
+                Vault.Restore(at+Vector3.up*1.1f);
             }
             else if(Time.frameCount%240==0)RunManager.Instance?.Notify(ExpeditionObjectives.Describe(Record));
         }
@@ -223,8 +264,16 @@ public sealed class ObjectiveSite:MonoBehaviour
     void Drop(ItemDefinition item,Vector3 at)
     {
         if(!item || !item.worldPrefab)return;
+        // Beside the open vault, never inside it.
+        if(Vault && Record.kind=="mechanism")at=Mechanism.position+Quaternion.Euler(0,(Drops%5-2)*24,0)*Mechanism.forward*1.75f+Vector3.up*.6f;
         var loot=Instantiate(item.worldPrefab,at,Quaternion.identity);
         loot.GetComponent<LootItem>().SetData(item.Create());
+        // The relic lies in the cradle that rose with it, to be taken from there.
+        if(Vault && Vault.Open && item==ExpeditionObjectives.Relic)
+        {
+            if(loot.TryGetComponent<Rigidbody>(out var body))body.isKinematic=true;
+            loot.transform.SetPositionAndRotation(Vault.seat.position-Vector3.up*.13f,Mechanism.rotation);
+        }
         Drops++;
     }
 }
