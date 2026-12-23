@@ -2,6 +2,8 @@
 #                      paint        laid out and painted (add "half" for a quick look)
 #                      move Walk,Run [n]   film strips
 #                      check        reach, timing and the floor
+#                      film         the film of its motions again, alone
+#                      blows        only the figures of its blows, into moves.json
 #                      ship [still] game files, read back; pictures and (unless still) a film for people
 import sys, os, time, importlib, subprocess
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [os.path.join(HERE, '..', 'beasts'), HERE]
@@ -32,7 +34,9 @@ def main(kind, what, *rest):
     m = importlib.import_module(kind); T = time.time(); say = lambda s: print(f'{time.time() - T:.0f}s {s}', flush=True); pk = f'/tmp/{kind}.pkl'; out = f'/tmp/{kind}.jpg'
     if what == 'clay': b = m.build(layout=False); quick(b, m.SHOTS, out, colours=getattr(m, 'TINT', None)); return say('clay')
     if what == 'paint': b = m.build(); b.paint(.5 if 'half' in rest else 1); save(b, pk); say('painted'); cv2.imwrite(out, sheet_of([view(b, *s, res=(800, 700)) for s in m.SHOTS], 3)); return say(out)
+    if what == 'blows': ship.restate(m.NAME, m.STRIKES); return say('blows restated')
     b = pickle.load(open(pk, 'rb')); R = m.rig()
+    if what == 'film': return film(kind, R, os.path.join(ship.SHOWN, kind, 'moves.mp4')) or say('film')
     if what == 'move': st = dict(m.STAGE); anim.strip(b, R, rest[0].split(','), out, n=int(rest[1]) if len(rest) > 1 else 8, clay=False, **st); return say(out)
     if what == 'check': anim.reaches(R, m.STRIKES, getattr(m, 'FRONT', .35)); low = anim.lowest(b, R); print('through the floor:', {k: v for k, v in low.items() if v[0] < -.03} or 'nothing', '| off it:', {k: v for k, v in low.items() if v[1] > .05} or 'nothing'); return say('checked')
     if what == 'ship':

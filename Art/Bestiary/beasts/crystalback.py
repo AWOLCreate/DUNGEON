@@ -163,11 +163,11 @@ STRIKES = dict(
     Headbutt=dict(socket='HornTip', damage=18, reach=2.3, time=(.55, .20, .50), cooldown=.8, advance=.4, radius=.40, weight=1.3, stagger=.8, push=1.4, note='head drawn in, then driven forward'),
     Gore=dict(socket='HornTip', damage=22, reach=2.2, time=(.62, .18, .58), cooldown=1.6, advance=.3, radius=.38, weight=1.2, stagger=1., push=1.8, note='horn scrapes the floor and rips upward'),
     Charge=dict(socket='HornTip', damage=30, minimum=3.6, reach=8.5, time=(.75, .60, .70), cooldown=6., advance=6.5, radius=.55, weight=1.3, stagger=1.4, push=3., armor=40, blockable=False, note='paws the ground, then runs through whatever is there'),
-    Tailsweep=dict(socket='ClubTip', damage=20, reach=2.9, time=(.60, .25, .55), cooldown=1.6, radius=.48, weight=1.5, stagger=1., push=2.2, flank=True, note='the club swung round at knee height'),
+    Tailsweep=dict(socket='ClubTip', damage=20, reach=2.6, time=(.60, .25, .55), cooldown=1.6, radius=.48, weight=1.5, stagger=1., push=2.2, flank=True, note='the club swung round at knee height'),
     Stomp=dict(socket='FootR', damage=17, reach=1.8, time=(.58, .12, .50), cooldown=1.4, advance=.2, radius=.46, weight=1., stagger=.7, push=.8, note='one forefoot, straight down'),
     Trample=dict(socket='FootL', damage=11, reach=1.9, time=(.55, .78, .60), cooldown=4., advance=1.1, radius=.50, weight=.8, stagger=.5, push=.8, armor=15, note='left, right, left, walking over it'),
-    Quake=dict(socket='FootL', damage=26, reach=3., time=(.95, .15, .80), cooldown=5., radius=1.6, weight=.9, stagger=1.4, push=1.6, armor=35, blockable=False, note='rears up and brings down everything it weighs'),
-    Bristle=dict(socket='Crystal2', damage=10, reach=1.8, time=(.60, .30, .55), cooldown=6., radius=1.3, weight=.8, stagger=.6, push=2., armor=60, note='sinks down and drives its crystals out'))
+    Quake=dict(socket='FootL', damage=26, reach=2.85, time=(.95, .15, .80), cooldown=5., radius=1.6, weight=.9, stagger=1.4, push=1.6, armor=35, blockable=False, note='rears up and brings down everything it weighs'),
+    Bristle=dict(socket='Crystal2', damage=10, reach=1.7, time=(.60, .30, .55), cooldown=6., radius=1.45, weight=.8, stagger=.6, push=2., armor=60, note='sinks down and drives its crystals out'))
 SPEED = 3.7
 def rig():
     M = {'L': V(1, 1, 1), 'R': V(-1, 1, 1)}; limbs = {}

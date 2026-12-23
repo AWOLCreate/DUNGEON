@@ -110,8 +110,8 @@ STRIKES = dict(
     Rake=dict(socket='ToeL', damage=6, reach=1.3, time=(.36, .20, .46), cooldown=1.2, advance=.5, radius=.28, weight=1.1, stagger=.3, push=.3, note='stands on the air and strikes with both feet'),
     Lunge=dict(socket='Fang', damage=8, minimum=1.6, reach=3.2, time=(.50, .20, .60), cooldown=2.2, advance=2.2, radius=.28, weight=1.2, stagger=.5, push=.6, note='wings shut, straight in'),
     Buffet=dict(socket='ArmL', damage=4, reach=1.2, time=(.40, .22, .48), cooldown=3., radius=.60, weight=.8, stagger=.7, push=2.4, note='both wings clapped together in front of it'),
-    Shriek=dict(socket='Snout', damage=3, minimum=.8, reach=2.6, time=(.62, .50, .60), cooldown=8., radius=.95, weight=.6, stagger=1.1, push=.4, blockable=False, note='a cry you feel in your teeth'),
-    Wheel=dict(socket='WingTipL', damage=6, reach=1.3, time=(.30, .26, .44), cooldown=1.8, radius=.34, weight=1.2, stagger=.4, push=.6, flank=True, note='banks right round on whoever is behind it'))
+    Shriek=dict(socket='Snout', damage=3, minimum=.8, reach=2.1, time=(.62, .50, .60), cooldown=8., radius=1.5, weight=.6, stagger=1.1, push=.4, blockable=False, note='a cry you feel in your teeth'),
+    Wheel=dict(socket='WingTipL', damage=6, reach=1.2, time=(.30, .26, .44), cooldown=1.8, radius=.36, weight=1.2, stagger=.4, push=.6, flank=True, note='banks right round on whoever is behind it'))
 FRONT = .28
 def rig():
     R = Rig(B, {}, [('Tail', J('Tail2'), 160, 9, .05, .5), ('Tail2', (0, .385, -.03), 120, 7, .05, .7), ('EarL', (.096, -.185, .272), 380, 15, .02, .5), ('EarR', (-.096, -.185, .272), 380, 15, .02, .5)], 'Core', {'Core': (-24, 0, 0), 'Skull': (20, 0, 0), 'Jaw': (6, 0, 0), 'LegL': (20, 0, 0), 'LegR': (20, 0, 0)}); C = R.clip; T0 = .30

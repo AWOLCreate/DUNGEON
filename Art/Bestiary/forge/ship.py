@@ -15,14 +15,20 @@ def sheets(b, name, out):
     R = b.R; w = lambda k, a, q=93: cv2.imwrite(f'{out}/{name}_{k}', a, [cv2.IMWRITE_JPEG_QUALITY, q] if k.endswith('jpg') else []); g8 = lambda a: np.clip(a * 255 + .5, 0, 255).astype(np.uint8); w('Color.jpg', g8(tosrgb(R['col']))[..., ::-1]); w('Normal.jpg', g8(R['ts'] * .5 + .5)[..., ::-1], 95); m = np.zeros((*R['ao'].shape, 4), np.uint8); m[..., 2] = g8(R['metal']); m[..., 1] = g8(R['ao']); m[..., 3] = g8(1 - R['rough']); w('Mask.png', m); glow = R['glow'].max() > .01
     if glow: k = max(1., float(R['glow'].max())); w('Glow.jpg', g8(tosrgb(R['glow'] / k))[..., ::-1]); return k
     return 0.
+def told(strikes):
+    # The blows as the game reads them, with everything unsaid said.
+    return [dict(id=k, socket=s['socket'], damage=s['damage'], minimum=s.get('minimum', 0), reach=s['reach'], startup=s['time'][0], active=s['time'][1], recovery=s['time'][2], cooldown=s.get('cooldown', 1), advance=s.get('advance', 0), radius=s['radius'], weight=s.get('weight', 1), stagger=s.get('stagger', .4), push=s.get('push', .6), armor=s.get('armor', 0), armorFrom=s.get('armorFrom', .35), clash=s.get('clash', 0), turn=s.get('turn', 35), blockable=s.get('blockable', True), flank=s.get('flank', False), side=s.get('side', 0), follow=s.get('follow', ''), chance=s.get('chance', 0), note=s.get('note', '')) for k, s in strikes.items()]
+def restate(name, strikes):
+    # The figures of the blows alone; clips and bodies stay as they are.
+    book = os.path.join(HOME, 'moves.json'); J = json.load(open(book)); J[name]['strikes'] = told(strikes); json.dump(J, open(book, 'w'), indent=1)
 def ship(b, rig, strikes, name=None, shares=(1, .5, .22), sparse=(0, 3, -3), out=None):
     name = name or b.name; out = out or GAME; os.makedirs(out, exist_ok=True); M = {}; tri = []
     for i, (s, q) in enumerate(zip(shares, sparse)): m = lighter(b, s, q) if i else dict(v=b.v, n=b.n, uv=b.t, f=b.f, w=b.w); M[f'{name}_LOD{i}'] = m; tri.append(len(m['f']))
     clips = {k: (L, R, T) for k, (L, R, T, loop) in rig.clips.items()}; size = fbx.write(f'{out}/{name}.fbx', b.B, M, clips, material=name + '_Skin'); glow = sheets(b, name + '_Skin', out); book = os.path.join(HOME, 'moves.json'); J = json.load(open(book)) if os.path.exists(book) else {}
-    J[name] = dict(triangles=tri, bones=len(b.B), glow=round(glow, 3), loops=[k for k, c in rig.clips.items() if c[3]], strikes=[dict(id=k, socket=s['socket'], damage=s['damage'], minimum=s.get('minimum', 0), reach=s['reach'], startup=s['time'][0], active=s['time'][1], recovery=s['time'][2], cooldown=s.get('cooldown', 1), advance=s.get('advance', 0), radius=s['radius'], weight=s.get('weight', 1), stagger=s.get('stagger', .4), push=s.get('push', .6), armor=s.get('armor', 0), armorFrom=s.get('armorFrom', .35), clash=s.get('clash', 0), turn=s.get('turn', 35), blockable=s.get('blockable', True), flank=s.get('flank', False), side=s.get('side', 0), follow=s.get('follow', ''), chance=s.get('chance', 0), note=s.get('note', '')) for k, s in strikes.items()]); json.dump(J, open(book, 'w'), indent=1); print(name, 'triangles', tri, f'{size / 1e6:.1f} MB,', len(clips), 'clips'); return J[name]
+    J[name] = dict(triangles=tri, bones=len(b.B), glow=round(glow, 3), loops=[k for k, c in rig.clips.items() if c[3]], strikes=told(strikes)); json.dump(J, open(book, 'w'), indent=1); print(name, 'triangles', tri, f'{size / 1e6:.1f} MB,', len(clips), 'clips'); return J[name]
 def readback(b, rig, name=None, clips=None):
     # The file read by somebody else's reader (three.js, in node): is every point where it was put, in every clip looked at?
-    name = name or b.name; tmp = '/tmp/readback'; os.makedirs(tmp, exist_ok=True); jobs = []; k = 0
+    name = name or b.name; tmp = f'/tmp/readback_{name}'; os.makedirs(tmp, exist_ok=True); jobs = []; k = 0
     for c in clips or list(rig.clips):
         L = rig.clips[c][0]; i = int((len(rig.clips[c][1]) - 1) * .45); t = L * i / (len(rig.clips[c][1]) - 1); b.bend(rig.world(c, t))[0].astype(np.float32).tofile(f'{tmp}/{k}.bin'); jobs.append((c, t, k)); k += 1
     json.dump(jobs, open(f'{tmp}/jobs.json', 'w')); r = subprocess.run(['node', os.path.join(HERE, 'readback.mjs'), f'{GAME}/{name}.fbx', name, tmp], capture_output=True, text=True); print(r.stdout[-1500:], r.stderr[-1500:]); return r.stdout

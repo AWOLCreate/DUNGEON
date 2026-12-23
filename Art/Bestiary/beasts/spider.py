@@ -203,7 +203,7 @@ STRIKES = dict(
     Lash=dict(socket='Fang', damage=11, minimum=1.3, reach=2.8, time=(.50, .20, .55), cooldown=2., advance=1.8, radius=.30, weight=1.1, stagger=.6, push=.8, note='the pounce'),
     Flurry=dict(socket='Foot0L', damage=5, reach=1.6, time=(.42, .60, .55), cooldown=2.4, advance=.2, radius=.28, weight=.9, stagger=.25, push=.3, note='four stabs, right and left'),
     Slam=dict(socket='Foot0L', damage=15, reach=1.6, time=(.74, .14, .62), cooldown=4., radius=.45, weight=.7, stagger=1., push=1.2, armor=10, note='rears to its full height and drops on both forelegs'),
-    Venom=dict(socket='Fang', damage=7, minimum=1.2, reach=2.6, time=(.70, .36, .56), cooldown=6., radius=.8, weight=.6, stagger=.2, push=.2, blockable=False, note='spits, sweeping left to right'),
+    Venom=dict(socket='Fang', damage=7, minimum=1.2, reach=2.1, time=(.70, .36, .56), cooldown=6., radius=1.2, weight=.6, stagger=.2, push=.2, blockable=False, note='spits, sweeping left to right'),
     Whirl=dict(socket='Foot3L', damage=9, reach=1.6, time=(.34, .34, .46), cooldown=2., radius=.30, weight=1.2, stagger=.5, push=.8, flank=True, note='spins on whoever is behind it'))
 def grown(d, k, r, t, **m):
     d = {**d, 'damage': k, 'reach': round(d['reach'] * r, 2), 'time': tuple(round(x * t, 3) for x in d['time']), 'radius': round(d['radius'] * 1.45, 2)}
@@ -211,6 +211,6 @@ def grown(d, k, r, t, **m):
         if q in d: d[q] = round(d[q] * r, 2)
     return {**d, **m}
 S_ = STRIKES
-MOTHER = dict(Bite=grown(S_['Bite'], 19, 1.5, 1.3), Stab=grown(S_['Stab'], 16, 1.5, 1.25), Lash=grown(S_['Lash'], 19, 1.5, 1.2, armor=16), Flurry=grown(S_['Flurry'], 8, 1.5, 1.2), Slam=grown(S_['Slam'], 28, 1.5, 1.3, armor=34, stagger=1.6, push=2., blockable=False), Venom=grown(S_['Venom'], 14, 1.6, 1.15, armor=20), Whirl=grown(S_['Whirl'], 17, 1.5, 1.4, armor=16),
-    Brood=dict(socket='Abdomen', damage=10, reach=2.6, time=(.95, .80, .75), cooldown=11., radius=1.9, weight=.5, stagger=.5, push=1.6, blockable=False, armor=40, note='shakes the hatching brood off its back over everything around it'))
+MOTHER = dict(Bite=grown(S_['Bite'], 19, 1.5, 1.3), Stab=grown(S_['Stab'], 16, 1.5, 1.25), Lash=grown(S_['Lash'], 19, 1.5, 1.2, armor=16), Flurry=grown(S_['Flurry'], 8, 1.5, 1.2), Slam=grown(S_['Slam'], 28, 1.5, 1.3, armor=34, stagger=1.6, push=2., blockable=False), Venom=grown(S_['Venom'], 14, 1.6, 1.15, armor=20, reach=3.1), Whirl=grown(S_['Whirl'], 17, 1.5, 1.4, armor=16),
+    Brood=dict(socket='Abdomen', damage=10, reach=2.4, time=(.95, .80, .75), cooldown=11., radius=2., weight=.5, stagger=.5, push=1.6, blockable=False, armor=40, note='shakes the hatching brood off its back over everything around it'))
 if __name__ != 'mats': globals().update(make('Spider', 1.))

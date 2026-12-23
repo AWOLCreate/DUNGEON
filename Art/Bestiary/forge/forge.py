@@ -243,7 +243,7 @@ class Beast:
         if isinstance(p.bone, str): w[:, s.ix[p.bone]] = 1; return w
         if callable(p.bone): 
             for k, x in p.bone(p.v).items(): w[:, s.ix[k]] += x
-            return w / np.maximum(w.sum(1, keepdims=True), 1e-6)
+            np.put_along_axis(w, np.argsort(-w, 1)[:, 4:], 0, 1); return w / np.maximum(w.sum(1, keepdims=True), 1e-6)     # four bones to a point, as the engine has it
         sk = p.bone if isinstance(p.bone, Sculpt) else skin; D = sk.owners(p.v, s.names)
         if isinstance(p.bone, list): m = np.ones(len(s.names), bool); m[[s.ix[b] for b in p.bone]] = False; D[:, m] = 1e3
         b = D.argmin(1); D = np.where(near[b], D, 1e3); w = np.exp(-(D - D.min(1, keepdims=True)) / sigma); w /= w.sum(1, keepdims=True); w = even(p.v, p.f, w, spread, .3); k = np.argsort(-w, 1)[:, 4:]; np.put_along_axis(w, k, 0, 1); w[w < .01] = 0; return w / w.sum(1, keepdims=True)

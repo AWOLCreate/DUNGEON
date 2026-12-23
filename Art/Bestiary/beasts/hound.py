@@ -210,7 +210,7 @@ STRIKES = dict(
     Lunge=dict(socket='Muzzle', damage=15, minimum=1.58, reach=2.95, time=(.50, .28, .42), cooldown=2.4, advance=1.91, radius=.30, weight=1.2, stagger=1., push=1.4, blockable=False),
     Harry=dict(socket='Muzzle', damage=10, reach=1.5, time=(.36, .20, .44), cooldown=1.4, radius=.34, weight=1.3, stagger=.4, push=.7, flank=True, side=1, note='whips round on whoever is behind it, on its left'),
     HarryR=dict(socket='Muzzle', damage=10, reach=1.5, time=(.36, .20, .44), cooldown=1.4, radius=.34, weight=1.3, stagger=.4, push=.7, flank=True, side=-1, note='and on its right'),
-    Rift=dict(socket='Muzzle', damage=16, minimum=.6, reach=2.4, time=(.86, .50, .64), cooldown=9., radius=.85, weight=.55, stagger=.9, push=1.8, blockable=False, armor=14, note='plants its feet and vomits the fire it carries'))
+    Rift=dict(socket='Muzzle', damage=16, minimum=.6, reach=2.2, time=(.86, .50, .64), cooldown=9., radius=1., weight=.55, stagger=.9, push=1.8, blockable=False, armor=14, note='plants its feet and vomits the fire it carries'))
 def dur(k): return sum(STRIKES[k]['time'])
 def rig():
     limbs = {}
