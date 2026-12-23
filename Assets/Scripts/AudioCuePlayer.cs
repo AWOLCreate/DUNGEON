@@ -142,10 +142,14 @@ public sealed class AudioCuePlayer : MonoBehaviour
         Hush=Mathf.Clamp01(amount);
         if(live)foreach(int i in new[]{(int)Bus.Ambience,(int)Bus.World,(int)Bus.Environment})live.Set(i);
     }
+    static bool Sounding=>AudioSettings.GetConfiguration().sampleRate>0;
+    readonly HashSet<int> missing=new();
     void Set(int i)
     {
         float hushed=i==(int)Bus.Ambience||i==(int)Bus.World||i==(int)Bus.Environment?1-Hush*.85f:1;
-        if(!mixer.SetFloat(labels[i],20*Mathf.Log10(Mathf.Max(.0001f,levels[i]*hushed))))Debug.LogError("Missing fader "+labels[i]);
+        // With no sound device (or audio switched off, as in most test runs) the engine runs no mixer and answers false for every
+        // fader: only a fader that is missing while there is sound is a fault, and it is reported once.
+        if(!mixer.SetFloat(labels[i],20*Mathf.Log10(Mathf.Max(.0001f,levels[i]*hushed))) && Sounding && missing.Add(i))Debug.LogError("Missing fader "+labels[i]);
     }
     void Scene(Scene previous,Scene current)
     {

@@ -345,6 +345,10 @@ public sealed class DungeonGait
     public Vector4 DriveShown {get;private set;}
     // 0-1: the limp, the guarded carriage and the deflection turn shown on the last frame.
     public float LimpShown {get;private set;}
+    // Wading (CathedralTide): metres of water over the feet as the body feels it, eased, and how much of the wade is shown.
+    public float WaterShown {get;private set;}
+    public float WadeShown {get;private set;}
+    float waterWant,armsWade,wadeBeat;int waterLook;
     public float CarriageShown {get;private set;}
     public float ParryShown {get;private set;}
     readonly int[][] arms={new int[4],new int[4]};
@@ -452,6 +456,16 @@ public sealed class DungeonGait
         var keep=c.rotation;
         WeaponHold.Reach(a,b,c,c.position+visual.rotation*ShieldGuardRaise*w,b.position-(a.position+c.position)*.5f);
         c.rotation=keep;
+    }
+    // Wading with a weapon in both hands: raised out of the water, both arms as one about the line of the shoulders, so neither
+    // hand leaves its grip. After WeaponHold has set that grip.
+    public void WadeHaft()
+    {
+        if(LegacyLean || armsWade<=.001f || !combat || !combat.Weapon || combat.Blend<=.01f || !combat.HeldTwoHanded)return;
+        var la=joints[arms[0][1]];var ra=joints[arms[1][1]];
+        float up=Mathf.Lerp(20,60,Mathf.InverseLerp(.8f,1.2f,WaterShown))*armsWade*combat.Blend-2.5f*wadeBeat*armsWade;
+        var raise=Quaternion.AngleAxis(-up,(ra.position-la.position).normalized);
+        la.rotation=raise*la.rotation;ra.rotation=raise*ra.rotation;
     }
     public void HoldSnapshot()
     {
@@ -745,6 +759,12 @@ public sealed class DungeonGait
         var side=clips[direction.x<0?"StrafeLeft":"StrafeRight"];
         float jogMix=Mathf.SmoothStep(0,1,Mathf.InverseLerp(1.65f,3.75f,speed));
         float runMix=Mathf.SmoothStep(0,1,Mathf.InverseLerp(4,6,speed));
+        // Water to the knee and over it: nobody runs in it. The step is a walk's, taken as fast as the ground really passes.
+        if(--waterLook<=0){waterLook=6;waterWant=CathedralTide.Live && CathedralTide.Live.Pools.Count>0?CathedralTide.DepthAt(controller.transform.position):0;}
+        WaterShown=Mathf.Lerp(WaterShown,waterWant,1-Mathf.Exp(-5*dt));
+        float wade=(remote?remote.grounded:controller.isGrounded)?Mathf.SmoothStep(0,1,Mathf.InverseLerp(.1f,.5f,WaterShown))*Mathf.Min(1,RigTuning.Live.wade):0;
+        WadeShown=Mathf.MoveTowards(WadeShown,wade,dt*3);
+        jogMix*=1-.75f*WadeShown;runMix*=1-WadeShown;
         float stride=Mathf.Lerp(Mathf.Lerp(walk.stride,jog.stride,jogMix),run.stride,runMix);
         bool back=direction.y<0;
         if(back)stride=clips["Back"].stride;
@@ -1111,6 +1131,18 @@ public sealed class DungeonGait
                 add.y+=hurtLeg*1.2f*bump;
             }
             LimpShown=bump;
+            // Wading: the body leans into the water and drives through it from the hips, each side in turn with its leg.
+            float deepW=Mathf.InverseLerp(.35f,1.15f,WaterShown),wading=WadeShown*leanOwn*RigTuning.Live.wade,beat=Mathf.Sin(2*Mathf.PI*phase);
+            if(wading>.001f)
+            {
+                float go=wading*move*(back?-.5f:1);
+                // With the water at the chin the body stands up tall again.
+                float chin=1-Mathf.InverseLerp(.95f,1.2f,WaterShown);add.x+=(Mathf.Lerp(2,7,deepW)*(.15f+.85f*chin)-4.5f*(1-chin))*go;add.y+=(beat>0?-1:1)*beat*beat*2.6f*wading*move;
+                hipTurn+=-beat*Mathf.Lerp(3,9,deepW)*wading*move;chestTurn+=beat*Mathf.Lerp(3,13,deepW)*wading*move;
+                sink+=(.012f+.022f*deepW)*chin*wading*move;
+                // Standing in it, the body gives a little to the swell.
+                add.y+=Mathf.Sin(Time.time*1.3f)*1.1f*deepW*wading*(1-move);add.x+=Mathf.Sin(Time.time*.9f+1)*.8f*deepW*wading*(1-move);
+            }
             // A blow: the pelvis gives away from it, the knees take some, and a blow to one side turns the body with it.
             if(hurt)
             {
@@ -1129,7 +1161,7 @@ public sealed class DungeonGait
             if(carriage>.01f && combat.HeldTwoHanded)sink+=.015f*carriage;
             DriveShown=new Vector4(add.x-(leanNow.x-(leanBase.x-leanRef.x)*leanOwn),hipTurn,chestTurn,sink);
             if(add.sqrMagnitude>1e-4f || Mathf.Abs(hipTurn)+Mathf.Abs(chestTurn)>1e-3f || Mathf.Abs(sink)>1e-4f || push.sqrMagnitude>1e-8f ||
-               tune.footHold>0 && grounded && !low && actual<.3f || footStep[0]>=0 || footStep[1]>=0 || footOff[0].sqrMagnitude+footOff[1].sqrMagnitude>1e-8f)
+               wading>.001f || tune.footHold>0 && grounded && !low && actual<.3f || footStep[0]>=0 || footStep[1]>=0 || footOff[0].sqrMagnitude+footOff[1].sqrMagnitude>1e-8f)
             {
                 var sp=joints[spine];var ch=joints[chest];var nk=joints[neck];
                 float whole=Mathf.Max(.01f,(nk.position-hips.position).magnitude);
@@ -1154,6 +1186,15 @@ public sealed class DungeonGait
                     float lk=hurtLeg>0?.6f*k:-k,rk=hurtLeg>0?-k:.6f*k;
                     lp+=way*(Vector3.Dot(lp-under,way)*lk);
                     rp+=way*(Vector3.Dot(rp-under,way)*rk);
+                }
+                // The foot on its way forward is lifted: out of the water while it is shallow enough to step over, and with the
+                // knee driven up and forward against it when it is not.
+                if(wading>.001f && move>.01f)
+                {
+                    float high=(WaterShown<.45f?Mathf.Lerp(.08f,.17f,Mathf.InverseLerp(.15f,.4f,WaterShown)):Mathf.Lerp(.17f,.10f,Mathf.InverseLerp(.45f,1.1f,WaterShown)))*wading*move;
+                    float up=beat*beat*high;
+                    if(beat>0){rp+=Vector3.up*up;rr=Quaternion.AngleAxis(14*beat*beat*wading*move,visual.right)*rr;}
+                    else {lp+=Vector3.up*up;lr=Quaternion.AngleAxis(14*beat*beat*wading*move,visual.right)*lr;}
                 }
                 // A planted foot stays planted while the body stands: through a strike, a guard, a cast, a change of
                 // stance. The ground contact is the ball of the foot:
@@ -1220,6 +1261,25 @@ public sealed class DungeonGait
                 hips.position+=visual.rotation*new Vector3(add.y*tune.leanTravel+push.x,-sink,add.x*tune.leanTravel+push.y);
                 Leg(joints[legs[0]],joints[legs[1]],lf,lp,lr,visual.forward);
                 Leg(joints[legs[3]],joints[legs[4]],rf,rp,rr,visual.forward);
+            }
+            // Wading, the arms: held out for balance in the shallows and up out of the water in the deep, sweeping with the stride.
+            armsWade=Mathf.MoveTowards(armsWade,casting || action>0?0:wading*Mathf.Lerp(.22f*move,1,Mathf.SmoothStep(0,1,Mathf.InverseLerp(.65f,1.05f,WaterShown))),dt*(engaged || casting?9:2.5f));wadeBeat=beat*move;
+            if(armsWade>.001f)
+            {
+                bool drawn=combat && combat.Weapon && combat.Blend>.01f;
+                // The nearer the water comes to the neck, the higher the hands.
+                float neck=Mathf.InverseLerp(.8f,1.2f,WaterShown);
+                // (A weapon in both hands is raised by WadeHaft, once its grip is set.)
+                if(!(drawn && combat.HeldTwoHanded))for(int hand=0;hand<2;hand++)
+                {
+                    var up=joints[arms[hand][1]];var fore=joints[arms[hand][2]];var palm=joints[arms[hand][3]];
+                    float wing=hand==0?-1:1;bool holds=drawn && freeHand[hand]<.5f;
+                    float w=armsWade*(holds?Mathf.Lerp(.5f,.95f,neck):1),sweep=wing*beat*move*(holds?.4f:1);
+                    var out_=visual.rotation*new Vector3(wing*.80f,Mathf.Lerp(-.34f,.26f,neck)+.05f*sweep,.34f+.30f*sweep).normalized;
+                    up.rotation=Quaternion.Slerp(Quaternion.identity,Quaternion.FromToRotation(fore.position-up.position,out_),w)*up.rotation;
+                    var on=visual.rotation*new Vector3(wing*(.18f-.22f*sweep),Mathf.Lerp(.26f,.95f,neck),.80f).normalized;
+                    fore.rotation=Quaternion.Slerp(Quaternion.identity,Quaternion.FromToRotation(palm.position-fore.position,on),w)*fore.rotation;
+                }
             }
             // Section 27, the arms: a hurt body carries what it holds differently when it is only travelling or resting.
             // A sword is let down on the move; a dagger or a grimoire is drawn in close; a shield droops at rest; a staff is
