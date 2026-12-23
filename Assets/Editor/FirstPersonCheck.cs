@@ -582,14 +582,14 @@ public static class FirstPersonCheck
             tries.Add(("guard",null));
             foreach(var (name,a) in tries)
             {
-                var runs=new Dictionary<int,List<(float t,float at,Vector3 l,Vector3 r)>>();
+                var runs=new Dictionary<int,List<(float t,float at,Vector3 l,Vector3 r)>>();var how=new Dictionary<int,List<string>>();
                 foreach(int fps in new[]{144,60,30})
                 {
                     Time.captureDeltaTime=1/60f;foreach(var _ in Free())yield return null;Home();foreach(var _ in Wait(1.2f))yield return null;c.RestoreStamina(1000);
                     // Bare hands would be let down by now.
                     if(!c.Weapon)Put("readyUntil",Time.time+5);
                     Time.captureDeltaTime=1f/fps;for(int i=0;i<8;i++)yield return null;
-                    float zero=Time.time;var took=new List<(float,float,Vector3,Vector3)>();void Add(float t)=>took.Add((t,Time.time-zero,view.Arms.Left.wristAt,view.Arms.Right.wristAt));
+                    float zero=Time.time;var took=new List<(float,float,Vector3,Vector3)>();var said=how[fps]=new List<string>();void Add(float t){took.Add((t,Time.time-zero,view.Arms.Left.wristAt,view.Arms.Right.wristAt));said.Add(view.Trace);}
                     if(a==null){float from=Time.time;c.SetGuardInput(true);Add(0);while(Time.time-from<.6f){yield return null;Add(Time.time-from);}c.SetGuardInput(false);}
                     else{if(!Force(a)){bad.Add(name+" refused");break;}while(c.Attack==a){yield return null;if(c.Attack==a)Add(c.Progress);}}
                     runs[fps]=took;
@@ -599,17 +599,21 @@ public static class FirstPersonCheck
                 var fine=runs[144];
                 foreach(int fps in new[]{60,30})
                 {
-                    float off=0,offT=0,strict=0;
+                    float off=0,offT=0,strict=0;int nth=-1;string side="";
                     foreach(var (t,_,l,r) in runs[fps])
                     {
+                        nth++;
                         int hi=fine.FindIndex(x=>x.t>=t);if(hi<=0)continue;var (t0,_,l0,r0)=fine[hi-1];var (t1,s1,l1,r1)=fine[hi];float m=Mathf.InverseLerp(t0,t1,t);
                         float d=Mathf.Max((Vector3.Lerp(l0,l1,m)-l).magnitude,(Vector3.Lerp(r0,r1,m)-r).magnitude);strict=Mathf.Max(strict,d);
                         // Thirty pictures a second cannot be finer than one of them: the hand must be where it is at some moment within that one frame.
                         if(fps==30)foreach(var (_,at,l2,r2) in fine)if(Mathf.Abs(at-s1)<=.0334f)d=Mathf.Min(d,Mathf.Max((l2-l).magnitude,(r2-r).magnitude));
-                        if(d>off){off=d;offT=t;}
+                        if(d>off){off=d;offT=t;side=$"left {Cm((Vector3.Lerp(l0,l1,m)-l).magnitude)} right {Cm((Vector3.Lerp(r0,r1,m)-r).magnitude)}: {how[fps][nth]} / at 144 {how[144][hi]}";}
                     }
                     if(strict>exact)exact=strict;
                     if(off>here){here=off;hereAt=$"{name} {offT:0.00} at {fps}";}
+                    if(off>RateMost)Debug.Log($"FPTRACE rates {Named(k)} {name} {offT:0.00} at {fps}: {side}");
+                    if(off>RateMost && a==null)foreach(int f in new[]{144,fps})Debug.Log($"FPTRACE path {Named(k)} {name} at {f}: "+string.Join(" | ",runs[f].Select((x,i)=>(x.t,i)).Where(x=>x.t<.3f && x.i%(f==144?2:1)==0).Select(x=>{var m=System.Text.RegularExpressions.Regex.Match(how[f][x.i],"rolled (-?\\d+) gave (\\d+).*elbows (-?\\d+) (-?\\d+)");return $"{x.t:0.00} {m.Groups[1].Value} {m.Groups[2].Value} {m.Groups[4].Value}";})));
+                    if(off>RateMost && a!=null)foreach(int f in new[]{144,fps})Debug.Log($"FPTRACE path {name} at {f}: "+string.Join(" ",runs[f].Select((x,i)=>(x.t,i)).Where(x=>x.t>offT-.13f && x.t<offT+.01f && x.i%(f==144?2:1)==0).Select(x=>"\n   "+x.t.ToString("0.000")+" "+how[f][x.i])));
                     if(off>RateMost)bad.Add($"{name} {Cm(off)} cm at {offT:0.00}, {fps} a second");
                 }
             }

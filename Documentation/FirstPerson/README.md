@@ -77,7 +77,7 @@ while the game runs: no model file is changed.
 - The halberd only thrusts: that is its moveset, not the view's choice.
 - The torch, the lantern and the pickaxes are the game's own models and are plainer than the hands beside them.
 - Only started in a built game (camp, guild and dungeon load, no errors), not fought with by hand there, and not tried with two players.
-- Results on 2026-12-23, with the wrists held to what is easy: `Moves` 136 of 145 (single frames of staff, one-handed spear, dirk and rapier just past a limit, and the claws' picture), `Grips` 49 of 50 (the longsword's left little finger 9 mm off for one frame). Before that: `Rates` 19 of 19, `Combat` 20 of 20, `Life` 22 of 22, `Scenes` 7 of 7,
+- Results on 2026-12-23, with the wrists held to what is easy: `Moves` 131 of 145 (single frames of staff, one-handed spear, dirk, sword and rapier just past a limit, the last three as a run starts, and the claws' picture), `Grips` 49 of 50 (the longsword's left little finger 9 mm off for one frame). `Rates` 7 of 10 (greatsword 8 cm apart for a moment as its heavy blow runs out, spear guard 3.5, staff 2.7). Before that: `Combat` 20 of 20, `Life` 22 of 22, `Scenes` 7 of 7,
   `GuardBowCheck` 27 of 27, `Cost` 5 of 6 (the garbage above; first use of a weapon 11 ms at most). `Moves`, `Rates` and `Grips` were run in parts.
 - Two checks were changed along the way: the edge of a blade is not judged for 0.12 s after it strikes the floor, and `Rates` leaves out the
   jolt of striking the floor, whose moment is the strike's to say. `Grips` now also measures the second hand's thumb from the middle line.

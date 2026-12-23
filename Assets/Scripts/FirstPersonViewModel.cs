@@ -412,7 +412,7 @@ public sealed partial class FirstPersonViewModel : MonoBehaviour
                 // The last few degrees, for a moment, are taken up in the hand: it tips on the handle sooner than the wrist breaks.
                 if(L.settled && !OffFree)
                 {
-                    var q=FirstPersonArms.Give(L,lw-L.elbowAt,lh,strike==null?1.05f:bears);float over=Quaternion.Angle(Quaternion.identity,q);
+                    var q=FirstPersonArms.Give(L,lw-L.elbowAt,lh,strike==null?1.05f:bears);float over=tipped=Quaternion.Angle(Quaternion.identity,q);
                     if(over>0){q=Quaternion.Slerp(Quaternion.identity,q,Mathf.Min(1,36/over));lh=q*lh;lw=at+q*(lw-at);
                         // The fingers close on the handle as it now lies in the hand.
                         var lies=Quaternion.Inverse(lh)*up;offSlant=Mathf.Atan2(Vector3.Dot(lies,L.fingers),Vector3.Dot(lies,L.thumb))*Mathf.Rad2Deg;}
@@ -595,7 +595,7 @@ public sealed partial class FirstPersonViewModel : MonoBehaviour
     // The turn of a hand on a handle: as the weapon's edge asks, eased round it by as much as makes the wrist straightest.
     Quaternion Fit(FirstPersonArms.Side a,float r,ref float slant,Vector3 grip,Vector3 up,Vector3 front,float roll,ref float eased,float free,float dt,out Vector3 wrist)
     {
-        float best=float.MaxValue,pick=0;var elbow=a.settled?a.elbowAt:new Vector3(a.s*.26f,-.42f,.12f);
+        float best=float.MaxValue,pick=0;var elbow=free==20?Hangs(a,grip):a.settled?a.elbowAt:new Vector3(a.s*.26f,-.42f,.12f);
         // The more a handle lies along the forearm, the more it runs from the forefinger to the heel of the hand: a blade is reached out with
         // in the fingers, not with a wrist bent double. (A shield's bar stays square in the fist: free is 10 for it.)
         if(free>10)slant=Laid(slant,up,grip-elbow,free>100?a.slantMost:layShown);
@@ -614,8 +614,15 @@ public sealed partial class FirstPersonViewModel : MonoBehaviour
     // where the wrist is straight: a cut carried through is seen to turn its knuckles up, and is not folded back over the hand.
     // It turns no faster than a forearm does, and is back in time for the edge to lead when the blow lands.
     float rolledTo;bool lands;
+    // Where an elbow hangs at rest.
+    static Vector3 Hangs(FirstPersonArms.Side a,Vector3 wrist)
+    {
+        var from=Shoulder(a,wrist);var u=wrist-from;float d=Mathf.Clamp(u.magnitude,.05f,(a.upperLength+a.foreLength)*.995f);u.Normalize();
+        float x=(a.upperLength*a.upperLength-a.foreLength*a.foreLength+d*d)/(2*d);
+        return from+u*x+Vector3.ProjectOnPlane(new Vector3(a.s*.55f,-1,-.25f),u).normalized*Mathf.Sqrt(Mathf.Max(0,a.upperLength*a.upperLength-x*x));
+    }
     // For the checks: how far the weapon is rolled over, how far each hand has given way, and how much the leading wrist may take.
-    public string Trace=>$"rolled {rolledTo:0} gave {Quaternion.Angle(Quaternion.identity,arms.Right.given):0} bears {bears:0.00} strain {arms.Right.strain:0.00}";
+    public string Trace=>$"rolled {rolledTo:0} gave {Quaternion.Angle(Quaternion.identity,arms.Right.given):0} bears {bears:0.00} strain {arms.Right.strain:0.00}, left round {offRollShown:0} tipped {tipped:0} yielded {Quaternion.Angle(Quaternion.identity,yielded):0} strain {arms.Left.strain:0.00} elbows {arms.Left.swivel:0} {arms.Right.swivel:0}";float tipped;
     const float RollRate=1300;
     void RollOver(FirstPersonArms.Side a,Vector3 grip,Vector3 up,ref Vector3 front,ref Quaternion hand,ref Vector3 wrist,float dt)
     {
@@ -630,11 +637,13 @@ public sealed partial class FirstPersonViewModel : MonoBehaviour
         float best=float.MaxValue,pick=0;
         // At rest and on guard the weapon keeps the way it stands, but for a little.
         bool past=strike!=null && at_>strike.active.y && move.kind==FirstPersonMove.Kind.Cut;int most=strike==null?4:move.kind==FirstPersonMove.Kind.Thrust?3:past && !Held.joined?18:12;
+        // At rest it is judged from where an elbow hangs, not from where the last blow left this one: how a weapon rests is the same every time.
+        bool rests=strike==null;var elbow=rests?Hangs(a,wrist):a.elbowAt;
         for(int i=-most;i<=most;i++)
         {
             // Once it is on its way over it goes on that way: it does not turn back half-way for the other side.
-            float w=i*10;if(strike!=null && Mathf.Abs(rolledTo)>12 && w*rolledTo<0)continue;var q=Quaternion.AngleAxis(w,up);float s=FirstPersonArms.Strain(a,grip+q*(wrist-grip)-a.elbowAt,q*hand),d=w-rolledTo;
-            float cost=(s>.75f?(s-.75f)*(s-.75f)*8:0)+w*w/8100*(past?.10f:.35f)+d*d/8100*.2f;
+            float w=i*10;if(strike!=null && Mathf.Abs(rolledTo)>12 && w*rolledTo<0)continue;var q=Quaternion.AngleAxis(w,up);float s=FirstPersonArms.Strain(a,grip+q*(wrist-grip)-elbow,q*hand),d=rests?0:w-rolledTo;
+            float cost=(s>.75f?(s-.75f)*(s-.75f)*8:0)+w*w/8100*(past?.10f:.35f)+d*d/8100*.2f+(rests && w<0?.2f:0);
             if(cost<best){best=cost;pick=w;}
         }
         float to=Mathf.Lerp(rolledTo,pick,1-Mathf.Exp(-(strike!=null?24:10)*dt));to=Mathf.Clamp(to,-most_,most_);
@@ -652,7 +661,7 @@ public sealed partial class FirstPersonViewModel : MonoBehaviour
         if(!a.settled){a.given=Quaternion.identity;return a.given;}
         var fore=wrist-a.elbowAt;var least=FirstPersonArms.Give(a,fore,hand,limit);
         // Asked for far more than it can do, the nearest way out may lie on the other side: the hand stays on the side it is on, and drifts across.
-        if(Quaternion.Angle(a.given,least)>50){var near=Quaternion.RotateTowards(a.given,least,(strike!=null && at_<strike.active.x?1000:300)*dt);least=FirstPersonArms.Give(a,fore,near*hand,limit)*near;}
+        float far=Mathf.InverseLerp(35,70,Quaternion.Angle(a.given,least));if(far>0){var near=Quaternion.RotateTowards(a.given,least,(strike!=null && at_<strike.active.x?1000:300)*dt);least=Quaternion.Slerp(least,FirstPersonArms.Give(a,fore,near*hand,limit)*near,far);}
         var q=a.given=Quaternion.RotateTowards(a.given,least,1700*dt);hand=q*hand;wrist=about+q*(wrist-about);return q;
     }
     static float Short(FirstPersonArms.Side a,Vector3 wrist)=>(wrist-Shoulder(a,wrist)).magnitude-(a.upperLength+a.foreLength)*.965f;
