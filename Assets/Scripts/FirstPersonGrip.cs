@@ -18,6 +18,12 @@ public sealed class FirstPersonGrip
     public IReadOnlyList<Vector3> Surface=>surface;
     static long Cell(Vector3 p,float per)=>((long)Mathf.RoundToInt(p.x*per)&0xFFFFF)<<40|((long)Mathf.RoundToInt(p.y*per)&0xFFFFF)<<20|((long)Mathf.RoundToInt(p.z*per)&0xFFFFF);
     public Vector3 On(float y)=>new(core.x,y,core.z);
+    // A model that leans in its own space, and is set upright in the hand by its seat (the relic): everything here is measured with it upright.
+    Quaternion lean=Quaternion.identity;Vector3 pivot;
+    Vector3 Upright(Vector3 p)=>pivot+lean*(p-pivot);
+    // From what is measured here back to the model's own space, and the turn between them.
+    public Vector3 Real(Vector3 p)=>pivot+Quaternion.Inverse(lean)*(p-pivot);
+    public Quaternion Lean=>lean;
 
     static readonly Dictionary<string,FirstPersonGrip> known=new();
     static readonly Dictionary<(Mesh,int),Mesh> slim=new();
@@ -86,8 +92,10 @@ public sealed class FirstPersonGrip
     // What only the game's own thread may read is read at once; what is returned is the rest of the work, for any thread.
     System.Action Measure(ItemDefinition item,Transform model,Vector3 front,float most)
     {
-        var seat=GripSeat.Of(item);core=seat.core;
+        var seat=GripSeat.Of(item);core=pivot=seat.core;
+        if(seat.right>0 && Vector3.Angle(seat.turn*Vector3.up,Vector3.up)>8)lean=seat.turn;
         var all=new List<Vector3>();Sample(model,all,.012f,core.y);
+        if(lean!=Quaternion.identity){for(int i=0;i<all.Count;i++)all[i]=Upright(all[i]);front=lean*front;}
         front=Vector3.ProjectOnPlane(front,Vector3.up);edge=front.sqrMagnitude>1e-4f?front.normalized:Vector3.forward;
         if(all.Count==0){lo=-.08f;hi=.08f;bottom=-.12f;top=.8f;radius=Mathf.Max(.012f,seat.right);handle=seat.right>0;Bounds(model);return ()=>{};}
         bool bow=item.weapon==WeaponClass.Bow,longbow=bow && !item.name.Contains("rossbow"),held=seat.right>0 || item.category==ItemKind.Weapon || item.light==LightKind.Torch,book=item.conduit.Equals(ConduitKind.Grimoire),orb=item.conduit.Equals(ConduitKind.Orb);
@@ -110,6 +118,12 @@ public sealed class FirstPersonGrip
             int i=(int)((p.y-bottom)/Bin);float d=new Vector2(p.x-core.x,p.z-core.z).magnitude;
             if(d>r[i])r[i]=d;
         }
+        // Crank, trigger and rope stand out of a crossbow's stock and say nothing of the stock itself: most of each slice counts, not its furthest point.
+        if(bow && !longbow)
+        {
+            var slice=new List<float>[n];foreach(var p in all)(slice[(int)((p.y-bottom)/Bin)]??=new()).Add(new Vector2(p.x-core.x,p.z-core.z).magnitude);
+            for(int i=0;i<n;i++)if(slice[i]!=null){slice[i].Sort();r[i]=slice[i][slice[i].Count*6/10];}
+        }
         for(int i=1;i<n;i++)if(r[i]==0)r[i]=r[i-1];
         int at=Mathf.Clamp((int)((core.y-bottom)/Bin),0,n-1);
         var near=new List<float>();for(int i=Mathf.Max(0,at-4);i<=Mathf.Min(n-1,at+4);i++)near.Add(r[i]);near.Sort();
@@ -123,9 +137,18 @@ public sealed class FirstPersonGrip
         near.Clear();foreach(var l in round)if(l!=null){l.Sort();near.Add(l[l.Count*3/4]);}
         near.Sort();float body=near.Count>5?near[near.Count/2]:mean;
         handle=held && mean<.075f && !book && !(orb && mean>.032f);
+        // A blade that rises straight from a slim guard is no wider than its handle, but it is flat: the handle ends where it begins.
+        var x0s=new float[n];var x1s=new float[n];var z0s=new float[n];var z1s=new float[n];for(int i=0;i<n;i++){x0s[i]=z0s[i]=9;x1s[i]=z1s[i]=-9;}
+        foreach(var p in all)
+        {
+            float x=p.x-core.x,z=p.z-core.z;if(x*x+z*z>mean*mean*4)continue;int i=(int)((p.y-bottom)/Bin);
+            x0s[i]=Mathf.Min(x0s[i],x);x1s[i]=Mathf.Max(x1s[i],x);z0s[i]=Mathf.Min(z0s[i],z);z1s[i]=Mathf.Max(z1s[i],z);
+        }
+        float Thin(int i)=>x1s[i]<x0s[i]?9:Mathf.Min(x1s[i]-x0s[i],z1s[i]-z0s[i]);
+        var thins=new List<float>();for(int i=Mathf.Max(0,at-4);i<=Mathf.Min(n-1,at+4);i++)thins.Add(Thin(i));thins.Sort();float flat=thins[thins.Count/2]*.5f;
         float cap=mean*1.42f+.004f;int low=at,high=at;
         while(low>0 && r[low-1]<cap)low--;
-        while(high<n-1 && r[high+1]<cap)high++;
+        while(high<n-1 && r[high+1]<cap && !(handle && bottom+high*Bin<core.y+.25f && Thin(high+1)<flat && Thin(Mathf.Min(n-1,high+3))<flat && Thin(Mathf.Min(n-1,high+6))<flat))high++;
         lo=bottom+low*Bin;hi=bottom+(high+1)*Bin;
         // The widest way across what is above the handle: a blade's own plane. Its edge is the side the knuckles face.
         float xx=0,xz=0,zz=0;int count=0;
@@ -151,8 +174,8 @@ public sealed class FirstPersonGrip
         var bowed=Vector2.zero;int stands=0;
         if(handle)foreach(var p in all)
         {
-            if(p.y<lo+.03f || p.y>hi-.03f)continue;float x=p.x-core.x,z=p.z-core.z,d=Mathf.Sqrt(x*x+z*z);
-            if(d>body*1.45f && d<.09f){bowed+=new Vector2(x,z)/d;stands++;}
+            if(p.y<lo+.03f || p.y>hi-.03f || Mathf.Abs(p.y-core.y)>.10f)continue;float x=p.x-core.x,z=p.z-core.z,d=Mathf.Sqrt(x*x+z*z);
+            if(d>Mathf.Max(body*1.45f,.024f) && d<.09f){bowed+=new Vector2(x,z)/d;stands++;}
         }
         if(stands>12 && bowed.magnitude>stands*.75f)
         {
@@ -205,7 +228,7 @@ public sealed class FirstPersonGrip
             {
                 var to=copy.worldToLocalMatrix*f.transform.localToWorldMatrix;var back=to.inverse;
                 var v=m.vertices;
-                for(int i=0;i<v.Length;i++)v[i]=back.MultiplyPoint3x4(Turned(to.MultiplyPoint3x4(v[i]),Factor));
+                for(int i=0;i<v.Length;i++)v[i]=back.MultiplyPoint3x4(Real(Turned(Upright(to.MultiplyPoint3x4(v[i])),Factor)));
                 made=Instantiated(m);made.vertices=v;made.RecalculateBounds();
                 slim[key]=made;
             }

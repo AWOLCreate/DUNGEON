@@ -11,6 +11,9 @@ using UnityEngine;
 // ready, on guard, the hand close up, put away (from behind) and in first person; each armour set from the front, the side and
 // behind; the drawn face close up. Pages: Logs/HoldSheet/Hold_1.png and on, Armour_1.png and on, Face.png (not committed).
 //   sp.ps1 -Method HoldSheet.Run [-Extra '-only','TowerShield,Claws']
+// With -hands: only the hands, close from four sides on guard (thumb side, front, back of the hand, palm), the second hand too where it holds:
+// Hands_1.png and on; -armour Set wears that set, -tag names the pages.
+// With -pose: also every joint of both hands on guard, the body's and the view's own, from the wrist (Logs/HoldSheet/Pose_<item>.txt).
 [InitializeOnLoad]
 public static class HoldSheet
 {
@@ -67,6 +70,45 @@ public static class HoldSheet
             foreach(var t in rows[i]){page.SetPixels(x,y,t.width,t.height,t.GetPixels());x+=t.width;UnityEngine.Object.Destroy(t);}
         }
         page.Apply();File.WriteAllBytes($"Logs/HoldSheet/{name}.png",page.EncodeToPNG());UnityEngine.Object.Destroy(page);rows.Clear();
+    }
+    // Where every joint of the hands is, from its own wrist, metres and quaternions (x y z w) in Unity's axes: now, and with the hand open at rest.
+    static void Pose(string item,Animator body)
+    {
+        var said=new System.Text.StringBuilder("who hand bone | position | rotation | rest position | rest rotation\n");
+        string V(Vector3 v)=>string.Format(System.Globalization.CultureInfo.InvariantCulture,"{0:0.00000} {1:0.00000} {2:0.00000}",v.x,v.y,v.z);
+        string Q(Quaternion q)=>string.Format(System.Globalization.CultureInfo.InvariantCulture,"{0:0.00000} {1:0.00000} {2:0.00000} {3:0.00000}",q.x,q.y,q.z,q.w);
+        void Say(string who,string hand,Transform wrist,SkinnedMeshRenderer skin,Func<Transform,bool> mine)
+        {
+            var bind=skin.sharedMesh.bindposes;int w=Array.IndexOf(skin.bones,wrist);if(w<0){said.AppendLine($"{who} {hand}: no wrist in the skin");return;}
+            for(int i=0;i<skin.bones.Length;i++)
+            {
+                var b=skin.bones[i];if(!b || !mine(b))continue;
+                // Without the lens: the skin's own root is squashed in the view.
+                var now=wrist.localToWorldMatrix.inverse*b.localToWorldMatrix;var rest=bind[w]*bind[i].inverse;
+                said.AppendLine($"{who} {hand} {b.name} | {V(now.GetColumn(3))} | {Q(now.rotation)} | {V(rest.GetColumn(3))} | {Q(rest.rotation)}");
+            }
+        }
+        foreach(bool right in new[]{false,true})
+        {
+            var wrist=body.GetBoneTransform(right?HumanBodyBones.RightHand:HumanBodyBones.LeftHand);
+            var skin=body.GetComponentsInChildren<SkinnedMeshRenderer>().FirstOrDefault(r=>r.bones.Contains(wrist));
+            if(skin)Say("body",right?"right":"left",wrist,skin,b=>b==wrist || b.IsChildOf(wrist));
+        }
+        var view=UnityEngine.Object.FindAnyObjectByType<FirstPersonViewModel>(FindObjectsInactive.Include);
+        foreach(var skin in view?view.GetComponentsInChildren<SkinnedMeshRenderer>(true).Take(1):new SkinnedMeshRenderer[0])
+            foreach(var wrist in skin.bones.Where(b=>b && b.name.EndsWith("Hand")))
+            {
+                string side=wrist.name.Substring(0,wrist.name.Length-4);
+                Say("view",side.ToLowerInvariant(),wrist,skin,b=>b==wrist || b.name.StartsWith(side) && FirstPersonArms.Digits.Any(f=>b.name.Contains(f)));
+            }
+        // What is held, from the wrist it hangs on.
+        foreach(var m in body.GetComponentsInChildren<MeshFilter>().Where(m=>m.sharedMesh && m.gameObject.activeInHierarchy))
+        {
+            var wrist=body.GetBoneTransform(HumanBodyBones.RightHand);if(!m.transform.IsChildOf(wrist))continue;
+            var now=wrist.localToWorldMatrix.inverse*m.transform.localToWorldMatrix;
+            said.AppendLine($"held right {m.name} mesh {m.sharedMesh.name} | {V(now.GetColumn(3))} | {Q(now.rotation)} | size {V(now.lossyScale)} | wrist size in metres {V(wrist.lossyScale)}");
+        }
+        File.WriteAllText($"Logs/HoldSheet/Pose_{item}.txt",said.ToString());Debug.Log($"HOLDSHEET pose {item}");
     }
     static int Give(ItemDefinition d){bag.AddItem(d.Create());return bag.items.FindLastIndex(i=>i.definition==d && !i.equipped);}
     static IEnumerable<object> Hold(ItemDefinition d,GearSlot slot)
@@ -151,6 +193,39 @@ public static class HoldSheet
             }
             yield break;
         }
+        if(Array.IndexOf(args,"-hands")>=0)
+        {
+            string Said(string n,string or){int i=Array.IndexOf(args,n);return i>=0 && i+1<args.Length?args[i+1]:or;}
+            var strips=new List<Texture2D[]>();var said=new List<string>();int sheet=1;string tag=Said("-tag","Hands"),suit=Said("-armour","");
+            void Out(){if(strips.Count==0)return;Debug.Log($"HOLDSHEET {tag}_{sheet}: {string.Join(" | ",said)}");Page($"{tag}_{sheet}",strips,1);said.Clear();sheet++;}
+            foreach(var d in all.Where(d=>d.equippedModel && (d.category==ItemKind.Weapon || d.slot==GearSlot.OffHand) && Wanted(d.name)))
+            {
+                bool left=d.slot==GearSlot.OffHand;
+                c.SetGuardInput(false);bag.ClearItems();foreach(var _ in Wait(.3f))yield return null;
+                foreach(var a in all.Where(a=>suit!="" && a.equippedModel && a.category==ItemKind.Armor && a.slot==GearSlot.Hands && a.equippedModel.name.StartsWith(suit)).Take(1))bag.Outfit(Give(a));
+                if(left)foreach(var _ in Hold(all.First(x=>x.name=="ArmoryIronSword"),GearSlot.MainHand))yield return null;
+                foreach(var _ in Hold(d,left?GearSlot.OffHand:GearSlot.MainHand))yield return null;
+                foreach(var _ in Wait(1.2f))yield return null;
+                c.SetGuardInput(true);foreach(var _ in Wait(.6f))yield return null;
+                yield return new WaitForEndOfFrame();
+                var strip=new List<Texture2D>();
+                foreach(bool right in left?new[]{false}:new[]{true,false})
+                {
+                    // Round the fist: where the knuckles and the thumb are says which way it is turned.
+                    Transform F(HumanBodyBones r,HumanBodyBones l)=>B(right?r:l);
+                    var wrist=F(HumanBodyBones.RightHand,HumanBodyBones.LeftHand).position;var first=F(HumanBodyBones.RightIndexProximal,HumanBodyBones.LeftIndexProximal).position;var last=F(HumanBodyBones.RightLittleProximal,HumanBodyBones.LeftLittleProximal).position;
+                    var along=((first+last)*.5f-wrist).normalized;var up=Vector3.ProjectOnPlane(first-last,along).normalized;var back=Vector3.Cross(along,up)*(right?1:-1);
+                    var fist=(first+last)*.5f-back*.03f;var keepNear=eye.nearClipPlane;eye.nearClipPlane=.2f;
+                    foreach(var way in new[]{up+along*.35f,along+up*.25f,back+up*.2f+along*.2f,-back+up*.2f+along*.35f})
+                    {eye.transform.position=fist+way.normalized*.62f;eye.transform.rotation=Quaternion.LookRotation(-way,Mathf.Abs(Vector3.Dot(way.normalized,up))>.8f?back:up);strip.Add(Shoot(eye,tall));}
+                    eye.nearClipPlane=keepNear;
+                }
+                while(strip.Count<8){var none=new Texture2D(H,H,TextureFormat.RGB24,false);strip.Add(none);}
+                if(Array.IndexOf(args,"-pose")>=0)Pose(d.name,body);
+                strips.Add(strip.ToArray());said.Add(d.name);if(strips.Count==5)Out();
+            }
+            Out();yield break;
+        }
         // The face.
         bag.ClearItems();foreach(var _ in Wait(1.5f))yield return null;
         if(only==null)
@@ -184,6 +259,7 @@ public static class HoldSheet
             yield return new WaitForEndOfFrame();
             row.Insert(1,From(side,mid,4.1f));
             row.Add(Shoot(own,wide));
+            if(Array.IndexOf(args,"-pose")>=0)Pose(d.name,body);
             c.SetGuardInput(false);foreach(var _ in Wait(.3f))yield return null;
             // Put away: from behind.
             foreach(var i in bag.items)if(i.equipped && (i.definition==d))i.sheathed=true;

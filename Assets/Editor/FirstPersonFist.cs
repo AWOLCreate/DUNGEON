@@ -35,7 +35,7 @@ public static class FirstPersonFist
             if(Arg("-at")!=""){var u=Arg("-at").Split('/').Select(F).ToArray();pose.grip=new Vector3(u[0],u[1],u[2]);}float half=FirstPersonArms.FistHalf;
             float y=float.IsNaN(h.seat)?Mathf.Clamp(GripSeat.Of(item).core.y,g.lo+half,g.hi-half):h.seat>=0?g.hi-Mathf.Max(h.seat,half):g.lo-h.seat;if(g.hi-g.lo<half*2)y=(g.lo+g.hi)*.5f;
             var q=Quaternion.LookRotation(Vector3.ProjectOnPlane(front,up).normalized,up)*Quaternion.Inverse(Quaternion.LookRotation(g.edge,Vector3.up));
-            model.localRotation=q;model.localPosition=pose.grip-q*g.On(y);
+            model.localRotation=q*g.Lean;model.localPosition=pose.grip-q*g.Lean*g.Real(g.On(y));
             string said="";
             for(int side=h.joined?0:1;side<2;side++)
             {
@@ -44,7 +44,7 @@ public static class FirstPersonFist
                 var hand=FirstPersonArms.Seat(a,g.radius,slant,pose.grip+up*(at-y),up,front,roll,out var wrist);
                 var shape=g.Fingers(arms,a,slant,true);FirstPersonArms.Shape(a,shape);FirstPersonArms.Ease(a,1000,1);
                 var shoulder=new Vector3(.185f*a.s,-.265f,-.07f);for(int i=0;i<40;i++)arms.Lay(a,shoulder,wrist,hand,new Vector3(a.s*.55f,-1,-.25f),new Vector2(.9f,.51f),.05f);
-                said+=$" {(side==0?"left":"right")} wrist {Vector3.Angle(wrist-a.elbowAt,hand*a.fingers):0} thumb {shape[15]:0} {shape[0]:0} {shape[25]:0} {shape[1]:0} {shape[2]:0} fingers {string.Join(" ",shape.Skip(3).Take(12).Select(x=>x.ToString("0")))};";
+                said+=$" {(side==0?"left":"right")} wrist {Vector3.Angle(wrist-a.elbowAt,hand*a.fingers):0} thumb {shape[0]:0} {shape[1]:0} {shape[2]:0} fingers {string.Join(" ",shape.Skip(3).Take(12).Select(x=>x.ToString("0")))};";
             }
             Debug.Log($"FPFIST {item.name} {h.name} half thick {g.radius*1000:0.0} factor {g.Factor:0.00} long {(g.hi-g.lo)*1000:0} blade to forearm {Vector3.Angle(up,arms.Right.wristAt-arms.Right.elbowAt):0}:{said}");
             var row=new List<Texture2D>();rows.Add(row);var r=arms.Right;var turn=r.handTurn;var fist=pose.grip;
@@ -61,6 +61,33 @@ public static class FirstPersonFist
         int cols=5;var sheet=new Texture2D(W*cols,H*rows.Count,TextureFormat.RGB24,false);
         for(int i=0;i<rows.Count;i++)for(int k=0;k<cols;k++)sheet.SetPixels32(k*W,(rows.Count-1-i)*H,W,H,rows[i][k].GetPixels32());
         File.WriteAllBytes($"{folder}/{Arg("-tag","fist")}.png",sheet.EncodeToPNG());Debug.Log("FPFIST done");EditorApplication.Exit(0);
+    }
+    // What the view measures of every model that can be held, beside what its mesh says at the point held (FPTABLE, millimetres):
+    //   FirstPersonFist.Table   -profile a,b: also each centimetre of these, across
+    public static void Table()
+    {
+        foreach(var d in AssetDatabase.FindAssets("t:ItemDefinition").Select(g=>AssetDatabase.LoadAssetAtPath<ItemDefinition>(AssetDatabase.GUIDToAssetPath(g))).Where(d=>d && d.equippedModel && (d.category==ItemKind.Weapon || d.slot==GearSlot.OffHand)).GroupBy(d=>d.equippedModel).Select(g=>g.First()).OrderBy(d=>d.equippedModel.name))
+        {
+            var model=UnityEngine.Object.Instantiate(d.equippedModel).transform;model.position=Vector3.zero;model.rotation=Quaternion.identity;
+            FirstPersonGrip.Forget();var g=FirstPersonGrip.Of(d,model,Vector3.forward,.0165f);var s=GripSeat.Of(d);
+            // The solid of the handle about that height: its middle and half its size across, of what is near the middle line.
+            var near=new List<Vector3>();
+            foreach(var f in model.GetComponentsInChildren<MeshFilter>())
+            {
+                if(f.name=="LOD1" || !f.sharedMesh.isReadable)continue;var v=f.sharedMesh.vertices.Select(f.transform.TransformPoint).ToArray();
+                foreach(var p in v)if(Mathf.Abs(p.y-s.core.y)<.03f && new Vector2(p.x-s.core.x,p.z-s.core.z).magnitude<.06f)near.Add(p);
+            }
+            string at=near.Count==0?"nothing near":$"middle {(near.Min(p=>p.x)+near.Max(p=>p.x))*500:0.0} {(near.Min(p=>p.z)+near.Max(p=>p.z))*500:0.0} half {(near.Max(p=>p.x)-near.Min(p=>p.x))*500:0.0} {(near.Max(p=>p.z)-near.Min(p=>p.z))*500:0.0}";
+            Debug.Log($"FPTABLE {d.equippedModel.name}: seat {s.core.x*1000:0} {s.core.y*1000:0} {s.core.z*1000:0} thick {s.right*1000:0.0} {s.left*1000:0.0}; mesh {at}; view core {g.core.x*1000:0} {g.core.z*1000:0} handle {g.handle} from {g.lo*1000:0} to {g.hi*1000:0} of {g.bottom*1000:0} to {g.top*1000:0}, half {g.radius*1000:0.0} factor {g.Factor:0.00} bow {g.Bow} edge {g.edge.x:0.0} {g.edge.z:0.0}");
+            if(Arg("-profile").Split(',').Any(n=>n!="" && d.equippedModel.name.Contains(n)))
+            {
+                var pts=model.GetComponentsInChildren<MeshFilter>().Where(f=>f.name!="LOD1").SelectMany(f=>f.sharedMesh.vertices.Select(f.transform.TransformPoint)).ToList();
+                foreach(var slice in pts.GroupBy(p=>Mathf.FloorToInt(p.y*100)).OrderBy(s=>s.Key))
+                {var far=slice.Select(p=>new Vector2(p.x-s.core.x,p.z-s.core.z).magnitude*1000).OrderBy(x=>x).ToList();Debug.Log($"FPTABLE   {d.equippedModel.name} at {slice.Key,4} cm: x {slice.Min(p=>p.x)*1000:0} to {slice.Max(p=>p.x)*1000:0}, z {slice.Min(p=>p.z)*1000:0} to {slice.Max(p=>p.z)*1000:0}, from the held line median {far[far.Count/2]:0} most {far[^1]:0} ({far.Count})");}
+            }
+            UnityEngine.Object.DestroyImmediate(model.gameObject);
+        }
+        Debug.Log("FPTABLE done");EditorApplication.Exit(0);
     }
     static ViewHandling Style(ItemDefinition d)
     {
