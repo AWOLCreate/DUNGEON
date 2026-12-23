@@ -618,7 +618,7 @@ public sealed partial class FirstPersonViewModel : MonoBehaviour
     static void Pin(Copy c,Vector3 grip,Vector3 up,Vector3 front,float y)
     {
         var q=Quaternion.LookRotation(Vector3.ProjectOnPlane(front,up).normalized,up)*Quaternion.Inverse(Quaternion.LookRotation(c.grip.edge,Vector3.up));
-        c.shown.localRotation=q;c.shown.localScale=Vector3.one;c.shown.localPosition=grip-q*c.grip.On(y);
+        var real=q*c.grip.Lean;c.shown.localRotation=real;c.shown.localScale=Vector3.one;c.shown.localPosition=grip-real*c.grip.Real(c.grip.On(y));
     }
     // A shield stands in front of the fist that holds the bar on its back.
     static void PinShield(Copy c,Vector3 grip,Vector3 up,Vector3 front)

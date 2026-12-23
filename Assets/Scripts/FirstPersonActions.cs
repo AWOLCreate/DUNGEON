@@ -441,7 +441,7 @@ public sealed partial class FirstPersonViewModel
         at=default;if(arms==null)return false;
         int side=castLead>0?leadSide:combat.CastGesture!=null && combat.CastGesture.Style is CastPose.Kind.Hand or CastPose.Kind.Symbol?0:1;var c=side==1?main:off;var a=arms.Of(side);
         if(!a.settled)return false;
-        at=c.shown && c.item && CastPose.Catalyst(c.item) && c.grip!=null && c.grip.handle?c.shown.localPosition+c.shown.localRotation*new Vector3(0,Mathf.Min(c.grip.top-.05f,.75f),0)
+        at=c.shown && c.item && CastPose.Catalyst(c.item) && c.grip!=null && c.grip.handle?c.shown.localPosition+c.shown.localRotation*(c.grip.Lean==Quaternion.identity?new Vector3(0,Mathf.Min(c.grip.top-.05f,.75f),0):c.grip.Real(c.grip.On(c.grip.top-.05f)))
             :a.wristAt+a.handTurn*(a.fingers*.10f-a.back*.05f);
         // Never out of the picture: what leaves the hand is seen to leave it.
         at.z=Mathf.Max(at.z,.35f);at=InWorld(at);return true;

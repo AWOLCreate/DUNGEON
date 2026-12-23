@@ -576,7 +576,60 @@ public sealed class DungeonGait
     // The last write of the frame to the body's bones. PoseFinished tells a trial that the pose is finished (RigCheck.Nine
     // compares the bones at the end of the frame with what they were here: one writer per bone, R2.11).
     public static System.Action<DungeonGait> PoseFinished;
-    public void LimitTips(){Joints?.Tips(joints);PoseFinished?.Invoke(this);}
+    public void LimitTips(){WornFists();Joints?.Tips(joints);Tuck();PoseFinished?.Invoke(this);}
+    // A weapon worn on the fist is made round the closed fist and does not bend: the hand in it is that fist, whatever it does.
+    void WornFists()
+    {
+        if(!HasPose("Hand_Fist"))return;
+        var fist=strikes.clips["Hand_Fist"].rotations;
+        for(int hand=0;hand<2;hand++)
+        {
+            if(combat==null || combat.Contact==null || !combat.Contact.WornOn(hand==0))continue;
+            for(int i=arms[hand][3]+1;i<joints.Length && fingers[i];i++)joints[i].localRotation=fist[i];
+        }
+    }
+    // The person, 2026-12-23: the little finger stood up from the closed fist. Its knuckle lies 15 mm ahead of the ring finger's as the
+    // body was modelled; as the hand closes it goes back and in beside it (metres, in the hand's own axes, right hand; mirrored in x for
+    // the left). Zero on an open hand, worked out from the pose each time, so it never creeps.
+    public static readonly Vector3 LittleTuck=new(-.002f,-.016f,-.010f);
+    // On a handle it only comes in along the handle, beside the ring finger: drawn back as well, it would not reach round it.
+    public static readonly Vector3 LittleOnHandle=new(0,-.002f,-.010f);
+    readonly float[] onHandle={-1,-1};
+    readonly int[] little={-1,-1};readonly Vector3[] littleAt=new Vector3[2];readonly Quaternion[] littleOpen=new Quaternion[4];
+    void BindTuck(SkinnedMeshRenderer skin)
+    {
+        if(!skin || !HasPose("Hand_Fist"))return;
+        var bones=skin.bones;var bp=skin.sharedMesh.bindposes;
+        for(int hand=0;hand<2;hand++)
+        {
+            string side=hand==0?"Left":"Right";
+            int h=Array.FindIndex(bones,b=>b && b.name==side+"Hand"),a=Array.FindIndex(bones,b=>b && b.name==side+"Little1"),m=Array.FindIndex(bones,b=>b && b.name==side+"Little2");
+            if(h<0 || a<0 || m<0)continue;
+            littleAt[hand]=(bp[h]*bp[a].inverse).GetColumn(3);
+            littleOpen[hand*2]=bp[h].rotation*Quaternion.Inverse(bp[a].rotation);littleOpen[hand*2+1]=bp[a].rotation*Quaternion.Inverse(bp[m].rotation);
+            little[hand]=Array.IndexOf(bank.names,side+"Little1");
+        }
+    }
+    // How far each hand's little finger is closed: 0 open, 1 the fist.
+    float LittleClosed(int hand)
+    {
+        int i=little[hand];var fist=strikes.clips["Hand_Fist"].rotations;float is_=0,full=0;
+        for(int j=0;j<2;j++){is_+=Quaternion.Angle(littleOpen[hand*2+j],joints[i+j].localRotation);full+=Quaternion.Angle(littleOpen[hand*2+j],fist[i+j]);}
+        return full<1?0:Mathf.Clamp01(is_/full);
+    }
+    public void Tuck()
+    {
+        for(int hand=0;hand<2;hand++)
+        {
+            int i=little[hand];if(i<0)continue;
+            bool holds=combat && combat.Contact!=null && combat.Contact.Grips(hand==0,combat.HeldTwoHanded);
+            onHandle[hand]=onHandle[hand]<0?holds?1:0:Mathf.MoveTowards(onHandle[hand],holds?1:0,Time.deltaTime*6);
+            float shut=LittleClosed(hand);
+            var at=Vector3.Lerp(LittleTuck*Mathf.SmoothStep(0,1,Mathf.InverseLerp(.35f,.95f,shut)),LittleOnHandle*Mathf.SmoothStep(0,1,Mathf.InverseLerp(.1f,.45f,shut)),onHandle[hand]);
+            if(hand==0)at.x=-at.x;
+            var t=joints[i];t.localPosition=littleAt[hand]+t.parent.InverseTransformVector(t.parent.rotation*at);
+        }
+    }
     Vector3 center;
     Vector2 direction=Vector2.up;
     float phase, idle, speed, air, landing, load;
@@ -621,6 +674,7 @@ public sealed class DungeonGait
         }
         for(int i=0;i<joints.Length;i++) upper[i]=joints[i].IsChildOf(joints[spine]);
         if(skin && HasPose("Hand_Fist"))Joints=new HandJoints(bank.names,joints,skin);
+        BindTuck(skin);
         hips=joints[Array.IndexOf(bank.names,"Hips")];
         bind=hips.localPosition;
         // Sole points relative to the ankle and ball in the selected FBX bind.

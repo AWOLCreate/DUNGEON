@@ -22,6 +22,7 @@ MonoBehaviour:
   slot: 1
   worldPrefab: {fileID: 4384207116366671761, guid: c974fe91e6c37534ebedc351c380f503, type: 3}
   equippedModel: {fileID: 6490995285585251277, guid: e01dcd5a5f3a1e4478b291153d032e73, type: 3}
+  equippedLeft: {fileID: 6490995285585251277, guid: cd4a34e0ea86127f99e2fe46efe90cf3, type: 3}
   weight: 1.4
   value: 65
   stackLimit: 1
