@@ -69,7 +69,7 @@ public static class CharacterSkills
     public static bool Knows(string id)=>!string.IsNullOrEmpty(id) && (record??Data).learned.Contains(id);
     public static string Slot(int index)=>index>=0 && index<Slots?Data.loadout[index]:null;
     // Loadouts change only away from the dungeon, so there is no swapping mid-fight.
-    public static bool CanChangeLoadout=>SceneManager.GetActiveScene().name!="DungeonScene";
+    public static bool CanChangeLoadout=>SceneManager.GetActiveScene().name!="DungeonScene" || Cheats.On;
 
     // Once per character: a second choice is refused, so presets cannot be farmed for gear or abilities.
     public static bool ChoosePreset(StartingPreset preset,Inventory bag,out string message)

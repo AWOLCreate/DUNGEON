@@ -25,6 +25,7 @@ public static class SaveMigration
     static void OnLaunch()
     {
         if(Application.isEditor || Application.platform!=RuntimePlatform.WindowsPlayer)return;
+        if(Cheats.On)return;   // the test build starts with nothing of the person's
         if(Application.companyName==OldCompany && Application.productName==OldProduct)return;
         try{Run(Application.persistentDataPath,Path.Combine(Directory.GetParent(Application.persistentDataPath).Parent.FullName,OldCompany,OldProduct),
             $@"HKCU\Software\{OldCompany}\{OldProduct}",$@"HKCU\Software\{Application.companyName}\{Application.productName}");}

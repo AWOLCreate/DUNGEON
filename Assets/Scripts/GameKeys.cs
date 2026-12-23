@@ -10,7 +10,7 @@ public static class GameKeys
 {
     static int closedFrame=-1;
     public static void SettingsClosed()=>closedFrame=Time.frameCount;
-    public static bool Blocked=>SettingsMenu.Live && SettingsMenu.Live.Open || Time.frameCount==closedFrame;
+    public static bool Blocked=>SettingsMenu.Live && SettingsMenu.Live.Open || Time.frameCount==closedFrame || Cheats.Blocking;
     public static bool Down(KeyCode k)=>!Blocked && Input.GetKeyDown(k);
     public static bool Held(KeyCode k)=>!Blocked && Input.GetKey(k);
     public static bool Up(KeyCode k)=>!Blocked && Input.GetKeyUp(k);

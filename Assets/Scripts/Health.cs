@@ -99,7 +99,8 @@ public class Health : MonoBehaviour
     public bool Invulnerable;
     public void TakeDamage(int amount)
     {
-        if (isDead || Invulnerable) return;
+        if (isDead || Invulnerable || Cheats.Guards(this)) return;
+        amount = Cheats.Blow(this, amount);
 
         int before = currentHealth;
         currentHealth -= amount;

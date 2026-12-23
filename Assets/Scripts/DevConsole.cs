@@ -10,7 +10,7 @@ using UnityEngine.SceneManagement;
 // Nothing here changes an ordinary game: the boss-generation override is read only where DevConsole.Allowed.
 public sealed class DevConsole : MonoBehaviour
 {
-    public static bool Allowed=>Debug.isDebugBuild;
+    public static bool Allowed=>Debug.isDebugBuild || Cheats.On;
     // -1 natural odds, 0 never, 1..3 on that day.
     public static int ForceBoss=-1;
     public static DevConsole Live {get;private set;}
@@ -22,7 +22,7 @@ public sealed class DevConsole : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Install()
     {
-        if(!Allowed || Live)return;
+        if(!Debug.isDebugBuild || Live)return;   // the test build with cheats has a menu of its own (CheatMenu)
         var o=new GameObject("Developer Console");
         DontDestroyOnLoad(o);
         Live=o.AddComponent<DevConsole>();

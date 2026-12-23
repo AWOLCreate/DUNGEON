@@ -86,6 +86,8 @@ public static class ExpeditionSave
         catch(Exception){return null;}
     }
     public static void Clear(){PlayerPrefs.DeleteKey(StorageKey);}
+    // The expedition under way is thrown away for another, with no camp between (the test build's cheats).
+    internal static void Discard(){gone.Clear();Clear();CreatureSave.Clear();}
 
     // Called as the save file is gathered.
     public static void Store()

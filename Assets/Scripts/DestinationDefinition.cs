@@ -63,7 +63,7 @@ public sealed class DestinationDefinition:ScriptableObject
         why=null;
         if(!Built)why="Uncharted";
         else if(!unlocked)why="Locked";
-        else if(Standing()<requiredRank && !(IgnoreRank && Debug.isDebugBuild) && !(unlockContract!="" && unlockContract!=null && ContractDone(unlockContract)))
+        else if(Standing()<requiredRank && !(IgnoreRank && Debug.isDebugBuild) && !Cheats.AllOpen && !(unlockContract!="" && unlockContract!=null && ContractDone(unlockContract)))
             why="Requires guild rank "+requiredRank;
         else if(travelCost!=0)why="Fare not payable";
         return why==null;
