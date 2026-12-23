@@ -42,7 +42,8 @@ public sealed class FxBeasts : MonoBehaviour
 public sealed class FxBeast : MonoBehaviour
 {
     MonsterBrain brain;Tribe tribe;
-    readonly List<(Material m,Color own)> eyes=new();
+    // whole: a body painted in one piece, whose own glow map already says where its eyes are and what colour they burn.
+    readonly List<(Material m,Color own,bool whole)> eyes=new();
     Color eye,blood;float eyeGain,level,mass,breathAt,dripAt,moteAt,sawAt=-9,blockSeen=-1;
     Transform head,mouth,vent;
     string kin,lies,mark;float corpseUntil;   // the names of its own effects in the book: die_hound, spot_hound; how it lies; what variant it is
@@ -98,11 +99,13 @@ public sealed class FxBeast : MonoBehaviour
                 {
                     // Each creature already has its own copies (Health keeps them for the hit flush): the shared asset is never touched.
                     if(!m || !m.name.Contains("(Instance)") || !m.HasProperty(Emission))continue;
-                    foreach(var s in skins)if(m.name.StartsWith(s)){eyes.Add((m,m.IsKeywordEnabled("_EMISSION")?m.GetColor(Emission):Color.black));break;}
+                    if(m.name.Contains("_Skin") || m.name.EndsWith("_Far")){if(m.IsKeywordEnabled("_EMISSION"))eyes.Add((m,m.GetColor(Emission),true));continue;}
+                    foreach(var s in skins)if(m.name.StartsWith(s)){eyes.Add((m,m.IsKeywordEnabled("_EMISSION")?m.GetColor(Emission):Color.black,false));break;}
                 }
         TryGetComponent(out digger);TryGetComponent(out crawler);TryGetComponent(out mimic);TryGetComponent(out sentinel);
         if(digger)dug=digger.Now;if(crawler)landed=crawler.LandedAt;if(mimic)hid=mimic.Disguised;if(sentinel)slept=sentinel.Dormant;
         dead=b.Life.IsDead;enraged=b.Enraged;
+        BeastFire.Kindle(b);
     }
     void OnDestroy(){Fx.Forget(this);Fx.Forget(eyes);}
     bool Hunting=>brain.enabled && brain.Target && brain.State is not (HuntState.Stalk or HuntState.Ambush or HuntState.Flee);
@@ -111,7 +114,7 @@ public sealed class FxBeast : MonoBehaviour
     void LateUpdate()
     {
         if(!brain || !Fx.On)return;
-        if(brain.Life.IsDead){if(!dead){dead=true;Die();}Look(0);Lie();return;}
+        if(brain.Life.IsDead){if(!dead){dead=true;level=Mathf.Max(level,.5f);Die();}Look(0);Lie();return;}
         dead=false;down=false;
         Emerge();
         var cam=Camera.main;
@@ -132,9 +135,11 @@ public sealed class FxBeast : MonoBehaviour
         float before=level;level=Mathf.MoveTowards(level,want,Time.deltaTime*(want>level?5:1.6f));
         if(level==before && (level==0 || level==1 && !enraged) || eyes.Count==0)return;
         var c=(enraged?C(1,.16f,.05f):eye).linear*(eyeGain*(enraged?1.5f+.35f*Mathf.Sin(Time.time*9):1));
-        foreach(var (m,own) in eyes)
+        foreach(var (m,own,whole) in eyes)
         {
             if(!m)continue;
+            // Hunting, the light is up; in a rage it flares red; dead, it goes out.
+            if(whole){m.SetColor(Emission,own*(brain.Life.IsDead?level:Mathf.Lerp(1,enraged?1.9f:1.3f,level))*(enraged?C(1,.55f,.5f):Color.white));continue;}
             if(level>0)m.EnableKeyword("_EMISSION");
             m.SetColor(Emission,Color.LerpUnclamped(own,c,level));
         }

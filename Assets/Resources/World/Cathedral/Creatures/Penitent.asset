@@ -17,6 +17,7 @@ MonoBehaviour:
   frame: 0
   aloft: 0
   motion: 
+  flesh: []
   pitch: 1
   voice: Penitent
   title: Drowned Penitent
@@ -126,6 +127,8 @@ MonoBehaviour:
     defense: 0
     blockable: 1
     flank: 0
+    side: 0
+    way: []
     cue: {fileID: 0}
     effect: {fileID: 0}
   - id: PenitentStaff
@@ -153,8 +156,47 @@ MonoBehaviour:
     defense: 0
     blockable: 1
     flank: 0
+    side: 0
+    way: []
     cue: {fileID: 0}
     effect: {fileID: 0}
+  links:
+  - after: PenitentClutch
+    on: 0
+    next: PenitentStaff
+    at: 1.06
+    beat: 0.9
+    weight: 1
+    clip: 
+  - after: PenitentClutch
+    on: 2
+    next: PenitentStaff
+    at: 1.06
+    beat: 0.8
+    weight: 0.6
+    clip: 
+  - after: PenitentStaff
+    on: 0
+    next: PenitentClutch
+    at: 1.25
+    beat: 0.66
+    weight: 1
+    clip: 
+  - after: PenitentStaff
+    on: 3
+    next: PenitentClutch
+    at: 1.142
+    beat: 0.6
+    weight: 1.5
+    clip: 
+  longest: 2
+  restraint: 0.7
+  breath: 1
+  antics: []
+  weave: 0
+  sidePace: 0
+  backPace: 0
+  tread: 1
   harvest:
   - item: {fileID: 11400000, guid: e858562bf383e064da93ffb590747afa, type: 2}
     min: 1

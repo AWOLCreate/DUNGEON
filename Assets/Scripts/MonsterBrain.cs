@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.AI;
 using Random=UnityEngine.Random;
 
-public enum HuntState { Idle, Patrol, Alert, Pursue, Investigate, Position, Prepare, Active, Recovery, Flinch, Stagger, Retreat, Return, Dead, Listen, Search, Forage, Carry, Flee, Stalk, Warn, Migrate, Ambush }
+public enum HuntState { Idle, Patrol, Alert, Pursue, Investigate, Position, Prepare, Active, Recovery, Flinch, Stagger, Retreat, Return, Dead, Listen, Search, Forage, Carry, Flee, Stalk, Warn, Migrate, Ambush, Caper }
 
 [RequireComponent(typeof(Health),typeof(CapsuleCollider),typeof(Carvable))]
 public sealed partial class MonsterBrain : MonoBehaviour
@@ -25,7 +25,7 @@ public sealed partial class MonsterBrain : MonoBehaviour
     public int Clashes {get;private set;}
     public int Shrugged {get;private set;}
     // Committed blows that carry armour shrug off anything lighter than the armour once the wind-up is under way.
-    public bool Armored=>Strike!=null && Strike.armor>0 && State!=HuntState.Recovery && AttackTime>=Strike.startup*Strike.armorFrom;
+    public bool Armored=>Strike!=null && Strike.armor>0 && State!=HuntState.Recovery && (Joined!=null?1-(Strike.startup-AttackTime)/Joined.beat>=Strike.armorFrom:AttackTime>=Strike.startup*Strike.armorFrom);
     public Vector3 StrikeFrom=>previous;
     public Vector3 StrikeAt=>Strike!=null?motion.Point(Strike.socket):previous;
     public bool Struck(Health who)=>resolved.Contains(who);
@@ -188,7 +188,7 @@ public sealed partial class MonsterBrain : MonoBehaviour
         if(Application.isPlaying)Fx.After(.55f,"fall",transform.position+Vector3.up*.08f,new Color(.60f,.56f,.50f),Mathf.Clamp(Size*1.6f,.6f,2.4f));
     }
     // How far the blow being thrown is drawn back, 0 to 1; -1 when none is. The bar over the creature shows it.
-    public float WindUp=>Strike!=null && (State==HuntState.Prepare || State==HuntState.Active)?Mathf.Clamp01(AttackTime/Mathf.Max(.01f,Strike.startup)):-1;
+    public float WindUp=>Strike==null || State!=HuntState.Prepare && State!=HuntState.Active?-1:Joined!=null?Mathf.Clamp01(1-(Strike.startup-AttackTime)/Joined.beat):Mathf.Clamp01(AttackTime/Mathf.Max(.01f,Strike.startup));
     public void Parried(MonsterStrike move)
     {
         if(move!=Strike || State!=HuntState.Active)return;
@@ -196,7 +196,7 @@ public sealed partial class MonsterBrain : MonoBehaviour
         // An owner may say that this blow is only slowed by a perfect guard, or that one is worth more.
         var answer=Answer!=null?Answer(move):(stops:true,worth:1f);
         bool broke=posture.Press(posture.parry*answer.worth,Eye);
-        if(!broke && !answer.stops)return;
+        if(!broke && (!answer.stops || Recoil()))return;
         parried=true;
         if(broke)BrokeBy(BreakCause.Parry);
         resume=broke?posture.Until:Time.time+move.opening;
@@ -218,7 +218,7 @@ public sealed partial class MonsterBrain : MonoBehaviour
             if(Time.time-reactedAt<.8f){Fooled++;reactedAt=float.NegativeInfinity;}
             seenFeints=foe.Feints;
         }
-        if(State==HuntState.Retreat || foe.Sequence==watched || foe.Attack==null ||
+        if(State==HuntState.Retreat || State==HuntState.Caper || foe.Sequence==watched || foe.Attack==null ||
             foe.Phase!=CombatPhase.Startup && foe.Phase!=CombatPhase.Charging)return false;
         watched=foe.Sequence;
         if(Time.time<steadyUntil || range>Size+2.4f || Vector3.Angle(foe.transform.forward,-dir)>45 || Random.value>=data.caution/(1+Fooled))return false;
@@ -226,7 +226,7 @@ public sealed partial class MonsterBrain : MonoBehaviour
         reactedAt=Time.time;
         steadyUntil=Time.time+data.nerve;
         delay=Mathf.Max(delay,Time.time+.5f);
-        Enter(HuntState.Retreat);
+        if(!Dodge(range))Enter(HuntState.Retreat);
         return true;
     }
     float threatUntil, nextWeigh;
@@ -511,19 +511,21 @@ public sealed partial class MonsterBrain : MonoBehaviour
     }
     void Launch(MonsterStrike attack)
     {
-        Enter(HuntState.Prepare);Strike=priorMove=attack;attempts++;
-        began=Time.time;resolved.Clear();reuse[attack]=began+attack.Duration+attack.cooldown*RageCooldownFactor;
+        Enter(HuntState.Prepare);Fresh();Strike=priorMove=attack;attempts++;
+        began=Time.time;resolved.Clear();SetOut(attack,0);reuse[attack]=began+attack.Duration+attack.cooldown*RageCooldownFactor;
         warning=AudioCuePlayer.Play(attack.id,Eye,Bus.Attacks,.64f,false,25,attack.cue);
         if(attack.defense==Defense.None)AudioCuePlayer.Play("Warning",Eye,Bus.Attacks,.41f,false,27);
     }
-    MonsterStrike Pick(float range,bool flanks=false)
+    // hand: which side of it they stand on (1 its left, -1 its right), for the blows that reach only one of them.
+    MonsterStrike Pick(float range,bool flanks=false,int hand=0)
     {
         MonsterStrike choice=null;
         float total=0;
         foreach(var move in data.attacks)
         {
-            if(move.flank!=flanks || range<move.minimum || range>move.reach || reuse.TryGetValue(move,out float until) && until>Time.time)continue;
+            if(move.flank!=flanks || hand!=0 && move.side!=0 && move.side!=hand || range<move.minimum || range>move.reach || reuse.TryGetValue(move,out float until) && until>Time.time)continue;
             if(move.advance>0 && !Free(transform.forward,Mathf.Min(move.advance,Mathf.Max(0,range-Size-.6f))))continue;
+            if(!Uncluttered(move))continue;
             float w=move.weight*(move==priorMove?.14f:1);
             if(w>0 && Random.value*(total+=w)<w)choice=move;
         }
@@ -568,6 +570,8 @@ public sealed partial class MonsterBrain : MonoBehaviour
             }
             Mark(13,h0);return;
         }
+        // Once begun, an antic is finished, whether or not it still sees them.
+        if(State==HuntState.Caper){var off=Flat(Target.transform.position-Pos);Caper(off.magnitude,off.normalized);return;}
         if(Lurk())return;
         // A blow that sweeps its flanks (a tail, a turning body) is for someone beside or behind it, never thrown at someone in front.
         // It needs no sight of them: what stands against its flank is felt.
@@ -576,7 +580,7 @@ public sealed partial class MonsterBrain : MonoBehaviour
             var side0=Flat(Target.transform.position-Pos);
             if(side0.magnitude<=Size+2.2f && Vector3.Angle(transform.forward,side0)>60 && Clear(Target.transform.position+Vector3.up*.84f,Target.transform))
             {
-                var flank=Pick(side0.magnitude,true);
+                var flank=Pick(side0.magnitude,true,Vector3.Dot(transform.right,side0)<0?1:-1);
                 if(flank!=null){Launch(flank);return;}
             }
         }
@@ -596,7 +600,7 @@ public sealed partial class MonsterBrain : MonoBehaviour
         if(Stalk(diff,range))return;
         if(Ambush(diff,range))return;
         Watch(range,dir);
-        if(Punish(range,dir))return;
+        if(Punish(range,dir) || Caper(range,dir))return;
         if(State==HuntState.Retreat && Age<(hound?.67f:.38f))
         {
             Turn(dir,data.turnSpeed);Go(Pos+transform.right*side-dir*1.4f,data.speed*.57f,false);return;
@@ -608,7 +612,8 @@ public sealed partial class MonsterBrain : MonoBehaviour
                 available=Mathf.Max(available,candidate.reach);
         if(range>preferred+.23f || available>0 && range>available && Token() && State!=HuntState.Position)
         {
-            Enter(HuntState.Pursue);Go(Target.transform.position,data.speed);return;
+            if(Charge(range,dir))return;
+            Enter(HuntState.Pursue);Go(Target.transform.position+Weave(range,preferred,dir),data.speed);return;
         }
         Turn(dir,data.turnSpeed);
         Enter(HuntState.Position);
@@ -631,8 +636,9 @@ public sealed partial class MonsterBrain : MonoBehaviour
     }
     void Attack()
     {
+        if(Continue())return;
         var m=Strike;
-        float t=AttackTime;
+        float t=AttackTime,lead=Lead(m);
         if(!armorShown && Armored)
         {
             // The moment the blow can no longer be flinched out of is announced, not hidden.
@@ -640,21 +646,29 @@ public sealed partial class MonsterBrain : MonoBehaviour
             AudioCuePlayer.Play("Armor",Eye,Bus.Attacks,.46f,false,26);
             HuntCue.Burst(Eye,new Color(.72f,.76f,.84f),12,Vector3.up*.3f);
         }
+        bool travels=m.Travels;
+        if(travels)
+        {
+            bool turns=t<m.startup && Target && !m.flank && (Joined==null || t<m.startup-.14f);
+            Travel(m.way,WayTime(m,t),t<=m.startup+m.active+Time.deltaTime,!turns?0:Joined==null?m.turn:Mathf.Max(m.turn,data.turnSpeed*.5f));
+        }
         if(t<m.startup)
         {
-            if(Target && !m.flank)Turn(Flat(Target.transform.position-Pos),m.turn);
-            if(t>m.startup*.57f)Step(transform.forward*m.advance/(m.startup*.43f+m.active));
+            if(travels)return;
+            // In a string it comes round after them faster, until the blow is all but thrown.
+            if(Target && !m.flank && (Joined==null || t<m.startup-.14f))Turn(Flat(Target.transform.position-Pos),Joined==null?m.turn:Mathf.Max(m.turn,data.turnSpeed*.5f));
+            if(t>m.startup-lead)Step(transform.forward*m.advance/(lead+m.active));
         }
         else if(t<=m.startup+m.active || State==HuntState.Prepare)
         {
             Enter(HuntState.Active);
-            Step(transform.forward*m.advance/(m.startup*.43f+m.active));
+            if(!travels)Step(transform.forward*m.advance/(lead+m.active));
         }
         else if(t<m.Duration)Enter(HuntState.Recovery);
         else
         {
             bool retreat=data.Body==Tribe.Hound || data.Body==Tribe.Scavenger && attempts%2==0;
-            delay=Time.time+(retreat?.71f:data.Body==Tribe.Brute?.58f:.1f);
+            delay=Time.time+(retreat?.71f:data.Body==Tribe.Brute?.58f:.1f)+(Blow-1)*data.breath;
             Enter(retreat?HuntState.Retreat:HuntState.Position);
         }
     }
@@ -686,7 +700,7 @@ public sealed partial class MonsterBrain : MonoBehaviour
             if(Committed)Attack();
             else if(State==HuntState.Flinch || State==HuntState.Stagger)
             {
-                if(Time.time>=resume)
+                if(Time.time>=resume && !Return())
                 {
                     // Getting up from a break, it gathers itself before it strikes again.
                     if(posture.Until>0)delay=Mathf.Max(delay,Time.time+posture.respite);
@@ -705,7 +719,7 @@ public sealed partial class MonsterBrain : MonoBehaviour
         if(Owned && State!=HuntState.Dead)return;
         if(Committed)
         {
-            motion.Play(Strike.id,AttackTime/Strike.Duration);
+            if(Joined!=null)PoseLinked();else motion.Play(Strike.id,AttackTime/Strike.Duration);
             var at=motion.Point(Strike.socket);
             if(State==HuntState.Active && Target && Target.TryGetComponent<CombatController>(out var foe))
             {
@@ -738,6 +752,7 @@ public sealed partial class MonsterBrain : MonoBehaviour
             else motion.Play("Stunned");
             return;
         }
+        if(State==HuntState.Caper){motion.Play(Antic.id,Age/Antic.seconds);return;}
         bool moving=Velocity.magnitude>.1f;
         if(walking!=moving){stop=Time.time;walking=moving;}
         if(State==HuntState.Alert || State==HuntState.Listen || State==HuntState.Warn && !moving)motion.Play("Alert");
@@ -745,7 +760,8 @@ public sealed partial class MonsterBrain : MonoBehaviour
         else if(moving)
         {
             float ratio=Velocity.magnitude/data.speed;
-            motion.Play(ratio>.58f?"Run":"Walk",-1,Mathf.Clamp(ratio>.58f?ratio*1.25f:ratio*2.75f,.65f,1.65f));
+            string gait=Gait(ratio,out float pace);
+            motion.Play(gait,-1,Mathf.Clamp(pace>0?Velocity.magnitude/pace:Footfall(ratio),.65f,1.9f));
         }
         else if(Target && Vector3.Angle(transform.forward,Flat(last-Pos))>38)
             motion.Play(Vector3.Dot(transform.right,last-Pos)>0?"TurnRight":"TurnLeft");
@@ -812,6 +828,7 @@ public sealed partial class MonsterBrain : MonoBehaviour
             // A blow taken on a raised guard can chip, but only one that gets past the guard opens a wound (bleeding, poison).
             bool guarded=h.TryGetComponent<CombatController>(out var guard) && guard.Guarding;
             h.ReceiveHit(new CombatImpact(transform,p,m.id,data.tribe.ToString(),weight,m.stagger,m.push,m,end-previous));
+            Touched(h,h.CurrentHealth<whole,guard && guard.BlockedAt==Time.time);
             if(h.CurrentHealth<whole && !guarded && !h.TryGetComponent<MonsterBrain>(out _))StatusBearer.Bitten(this,h);
         }
     }

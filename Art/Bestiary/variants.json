@@ -1,0 +1,1267 @@
+{
+ "trickster": {
+  "base": "Scavenger",
+  "model": "Trickster",
+  "triangles": {
+   "TrickHood__Head": [
+    6502,
+    4368,
+    700
+   ],
+   "TrickMantle__Chest": [
+    12110,
+    6020,
+    1032
+   ],
+   "TrickCapeL__ArmL": [
+    5452,
+    2740,
+    490
+   ],
+   "TrickCapeR__ArmR": [
+    5452,
+    2692,
+    630
+   ]
+  },
+  "glow": 0.0,
+  "sway": [
+   {
+    "piece": "TrickHood__Head",
+    "chains": [
+     {
+      "kind": "H",
+      "root": "TrickHood__Head_Root",
+      "bones": [
+       "SvH11_0",
+       "SvH11_1",
+       "SvH11_2"
+      ],
+      "firm": 1.3,
+      "beside": -1,
+      "hard": [],
+      "clear": []
+     },
+     {
+      "kind": "K",
+      "root": "TrickHood__Head_Root",
+      "bones": [
+       "SvK0_0",
+       "SvK0_1"
+      ],
+      "firm": 1.0,
+      "beside": -1,
+      "hard": [],
+      "clear": []
+     }
+    ]
+   },
+   {
+    "piece": "TrickMantle__Chest",
+    "chains": [
+     {
+      "kind": "H",
+      "root": "TrickMantle__Chest_Root",
+      "bones": [
+       "SvH0_0",
+       "SvH0_1",
+       "SvH0_2"
+      ],
+      "firm": 1.3,
+      "beside": -1,
+      "hard": [],
+      "clear": []
+     },
+     {
+      "kind": "H",
+      "root": "TrickMantle__Chest_Root",
+      "bones": [
+       "SvH1_0",
+       "SvH1_1",
+       "SvH1_2"
+      ],
+      "firm": 1.3,
+      "beside": -1,
+      "hard": [],
+      "clear": []
+     },
+     {
+      "kind": "H",
+      "root": "TrickMantle__Chest_Root",
+      "bones": [
+       "SvH2_0",
+       "SvH2_1",
+       "SvH2_2"
+      ],
+      "firm": 1.3,
+      "beside": -1,
+      "hard": [],
+      "clear": []
+     },
+     {
+      "kind": "H",
+      "root": "TrickMantle__Chest_Root",
+      "bones": [
+       "SvH3_0",
+       "SvH3_1",
+       "SvH3_2"
+      ],
+      "firm": 1.3,
+      "beside": -1,
+      "hard": [],
+      "clear": []
+     },
+     {
+      "kind": "H",
+      "root": "TrickMantle__Chest_Root",
+      "bones": [
+       "SvH4_0",
+       "SvH4_1",
+       "SvH4_2"
+      ],
+      "firm": 1.3,
+      "beside": -1,
+      "hard": [],
+      "clear": []
+     },
+     {
+      "kind": "H",
+      "root": "TrickMantle__Chest_Root",
+      "bones": [
+       "SvH5_0",
+       "SvH5_1",
+       "SvH5_2"
+      ],
+      "firm": 1.3,
+      "beside": -1,
+      "hard": [],
+      "clear": []
+     },
+     {
+      "kind": "H",
+      "root": "TrickMantle__Chest_Root",
+      "bones": [
+       "SvH6_0",
+       "SvH6_1",
+       "SvH6_2"
+      ],
+      "firm": 1.3,
+      "beside": -1,
+      "hard": [],
+      "clear": []
+     },
+     {
+      "kind": "H",
+      "root": "TrickMantle__Chest_Root",
+      "bones": [
+       "SvH7_0",
+       "SvH7_1",
+       "SvH7_2"
+      ],
+      "firm": 1.3,
+      "beside": -1,
+      "hard": [],
+      "clear": []
+     },
+     {
+      "kind": "H",
+      "root": "TrickMantle__Chest_Root",
+      "bones": [
+       "SvH8_0",
+       "SvH8_1",
+       "SvH8_2"
+      ],
+      "firm": 1.3,
+      "beside": -1,
+      "hard": [],
+      "clear": []
+     },
+     {
+      "kind": "H",
+      "root": "TrickMantle__Chest_Root",
+      "bones": [
+       "SvH9_0",
+       "SvH9_1",
+       "SvH9_2"
+      ],
+      "firm": 1.3,
+      "beside": -1,
+      "hard": [],
+      "clear": []
+     },
+     {
+      "kind": "H",
+      "root": "TrickMantle__Chest_Root",
+      "bones": [
+       "SvH10_0",
+       "SvH10_1",
+       "SvH10_2"
+      ],
+      "firm": 1.3,
+      "beside": -1,
+      "hard": [],
+      "clear": []
+     },
+     {
+      "kind": "K",
+      "root": "TrickMantle__Chest_Root",
+      "bones": [
+       "SvK1_0",
+       "SvK1_1",
+       "SvK1_2"
+      ],
+      "firm": 1.0,
+      "beside": -1,
+      "hard": [],
+      "clear": []
+     },
+     {
+      "kind": "K",
+      "root": "TrickMantle__Chest_Root",
+      "bones": [
+       "SvK2_0",
+       "SvK2_1"
+      ],
+      "firm": 1.0,
+      "beside": -1,
+      "hard": [],
+      "clear": []
+     },
+     {
+      "kind": "K",
+      "root": "TrickMantle__Chest_Root",
+      "bones": [
+       "SvK3_0",
+       "SvK3_1"
+      ],
+      "firm": 1.0,
+      "beside": -1,
+      "hard": [],
+      "clear": []
+     }
+    ]
+   },
+   {
+    "piece": "TrickCapeL__ArmL",
+    "chains": [
+     {
+      "kind": "H",
+      "root": "TrickCapeL__ArmL_Root",
+      "bones": [
+       "SvH12_0",
+       "SvH12_1",
+       "SvH12_2"
+      ],
+      "firm": 1.3,
+      "beside": -1,
+      "hard": [],
+      "clear": []
+     },
+     {
+      "kind": "H",
+      "root": "TrickCapeL__ArmL_Root",
+      "bones": [
+       "SvH13_0",
+       "SvH13_1",
+       "SvH13_2"
+      ],
+      "firm": 1.3,
+      "beside": -1,
+      "hard": [],
+      "clear": []
+     },
+     {
+      "kind": "H",
+      "root": "TrickCapeL__ArmL_Root",
+      "bones": [
+       "SvH14_0",
+       "SvH14_1",
+       "SvH14_2"
+      ],
+      "firm": 1.3,
+      "beside": -1,
+      "hard": [],
+      "clear": []
+     },
+     {
+      "kind": "H",
+      "root": "TrickCapeL__ArmL_Root",
+      "bones": [
+       "SvH15_0",
+       "SvH15_1",
+       "SvH15_2"
+      ],
+      "firm": 1.3,
+      "beside": -1,
+      "hard": [],
+      "clear": []
+     },
+     {
+      "kind": "H",
+      "root": "TrickCapeL__ArmL_Root",
+      "bones": [
+       "SvH16_0",
+       "SvH16_1",
+       "SvH16_2"
+      ],
+      "firm": 1.3,
+      "beside": -1,
+      "hard": [],
+      "clear": []
+     },
+     {
+      "kind": "H",
+      "root": "TrickCapeL__ArmL_Root",
+      "bones": [
+       "SvH17_0",
+       "SvH17_1",
+       "SvH17_2"
+      ],
+      "firm": 1.3,
+      "beside": -1,
+      "hard": [],
+      "clear": []
+     },
+     {
+      "kind": "H",
+      "root": "TrickCapeL__ArmL_Root",
+      "bones": [
+       "SvH18_0",
+       "SvH18_1",
+       "SvH18_2"
+      ],
+      "firm": 1.3,
+      "beside": -1,
+      "hard": [],
+      "clear": []
+     }
+    ]
+   },
+   {
+    "piece": "TrickCapeR__ArmR",
+    "chains": [
+     {
+      "kind": "H",
+      "root": "TrickCapeR__ArmR_Root",
+      "bones": [
+       "SvH19_0",
+       "SvH19_1",
+       "SvH19_2"
+      ],
+      "firm": 1.3,
+      "beside": -1,
+      "hard": [],
+      "clear": []
+     },
+     {
+      "kind": "H",
+      "root": "TrickCapeR__ArmR_Root",
+      "bones": [
+       "SvH20_0",
+       "SvH20_1",
+       "SvH20_2"
+      ],
+      "firm": 1.3,
+      "beside": -1,
+      "hard": [],
+      "clear": []
+     },
+     {
+      "kind": "H",
+      "root": "TrickCapeR__ArmR_Root",
+      "bones": [
+       "SvH21_0",
+       "SvH21_1",
+       "SvH21_2"
+      ],
+      "firm": 1.3,
+      "beside": -1,
+      "hard": [],
+      "clear": []
+     },
+     {
+      "kind": "H",
+      "root": "TrickCapeR__ArmR_Root",
+      "bones": [
+       "SvH22_0",
+       "SvH22_1",
+       "SvH22_2"
+      ],
+      "firm": 1.3,
+      "beside": -1,
+      "hard": [],
+      "clear": []
+     },
+     {
+      "kind": "H",
+      "root": "TrickCapeR__ArmR_Root",
+      "bones": [
+       "SvH23_0",
+       "SvH23_1",
+       "SvH23_2"
+      ],
+      "firm": 1.3,
+      "beside": -1,
+      "hard": [],
+      "clear": []
+     },
+     {
+      "kind": "H",
+      "root": "TrickCapeR__ArmR_Root",
+      "bones": [
+       "SvH24_0",
+       "SvH24_1",
+       "SvH24_2"
+      ],
+      "firm": 1.3,
+      "beside": -1,
+      "hard": [],
+      "clear": []
+     }
+    ]
+   }
+  ]
+ },
+ "armored": {
+  "base": "Scavenger",
+  "model": "Armored",
+  "triangles": {
+   "ScavHelm__Head": [
+    6408,
+    5174,
+    786
+   ],
+   "ScavPlate__Chest": [
+    12240,
+    5946,
+    1149
+   ],
+   "ScavPauldronL__ArmL": [
+    7914,
+    4608,
+    907
+   ],
+   "ScavPauldronR__ArmR": [
+    6614,
+    3680,
+    752
+   ]
+  },
+  "glow": 0.0,
+  "sway": []
+ },
+ "ancient": {
+  "base": "Brute",
+  "model": "Ancient",
+  "triangles": {
+   "AncientCairnL__ArmL": [
+    8484,
+    4508,
+    868
+   ],
+   "AncientCairnR__ArmR": [
+    7724,
+    3990,
+    644
+   ],
+   "AncientCrown__Head": [
+    6706,
+    3090,
+    526
+   ],
+   "AncientSpine__Chest": [
+    9870,
+    4848,
+    846
+   ]
+  },
+  "glow": 0.0,
+  "sway": [
+   {
+    "piece": "AncientCairnL__ArmL",
+    "chains": [
+     {
+      "kind": "H",
+      "root": "AncientCairnL__ArmL_Root",
+      "bones": [
+       "SvH14_0",
+       "SvH14_1",
+       "SvH14_2",
+       "SvH14_3"
+      ],
+      "firm": 1.8,
+      "beside": -1,
+      "hard": [],
+      "clear": []
+     },
+     {
+      "kind": "H",
+      "root": "AncientCairnL__ArmL_Root",
+      "bones": [
+       "SvH15_0",
+       "SvH15_1",
+       "SvH15_2",
+       "SvH15_3"
+      ],
+      "firm": 1.8,
+      "beside": -1,
+      "hard": [],
+      "clear": []
+     },
+     {
+      "kind": "H",
+      "root": "AncientCairnL__ArmL_Root",
+      "bones": [
+       "SvH16_0",
+       "SvH16_1",
+       "SvH16_2"
+      ],
+      "firm": 1.8,
+      "beside": -1,
+      "hard": [],
+      "clear": []
+     },
+     {
+      "kind": "H",
+      "root": "AncientCairnL__ArmL_Root",
+      "bones": [
+       "SvH17_0",
+       "SvH17_1",
+       "SvH17_2"
+      ],
+      "firm": 1.8,
+      "beside": -1,
+      "hard": [],
+      "clear": []
+     },
+     {
+      "kind": "H",
+      "root": "AncientCairnL__ArmL_Root",
+      "bones": [
+       "SvH18_0",
+       "SvH18_1",
+       "SvH18_2"
+      ],
+      "firm": 1.8,
+      "beside": -1,
+      "hard": [],
+      "clear": []
+     },
+     {
+      "kind": "H",
+      "root": "AncientCairnL__ArmL_Root",
+      "bones": [
+       "SvH19_0",
+       "SvH19_1",
+       "SvH19_2"
+      ],
+      "firm": 1.8,
+      "beside": -1,
+      "hard": [],
+      "clear": []
+     }
+    ]
+   },
+   {
+    "piece": "AncientCairnR__ArmR",
+    "chains": [
+     {
+      "kind": "H",
+      "root": "AncientCairnR__ArmR_Root",
+      "bones": [
+       "SvH8_0",
+       "SvH8_1",
+       "SvH8_2"
+      ],
+      "firm": 1.8,
+      "beside": -1,
+      "hard": [],
+      "clear": []
+     },
+     {
+      "kind": "H",
+      "root": "AncientCairnR__ArmR_Root",
+      "bones": [
+       "SvH9_0",
+       "SvH9_1",
+       "SvH9_2",
+       "SvH9_3"
+      ],
+      "firm": 1.8,
+      "beside": -1,
+      "hard": [],
+      "clear": []
+     },
+     {
+      "kind": "H",
+      "root": "AncientCairnR__ArmR_Root",
+      "bones": [
+       "SvH10_0",
+       "SvH10_1",
+       "SvH10_2"
+      ],
+      "firm": 1.8,
+      "beside": -1,
+      "hard": [],
+      "clear": []
+     },
+     {
+      "kind": "H",
+      "root": "AncientCairnR__ArmR_Root",
+      "bones": [
+       "SvH11_0",
+       "SvH11_1",
+       "SvH11_2",
+       "SvH11_3"
+      ],
+      "firm": 1.8,
+      "beside": -1,
+      "hard": [],
+      "clear": []
+     },
+     {
+      "kind": "H",
+      "root": "AncientCairnR__ArmR_Root",
+      "bones": [
+       "SvH12_0",
+       "SvH12_1",
+       "SvH12_2"
+      ],
+      "firm": 1.8,
+      "beside": -1,
+      "hard": [],
+      "clear": []
+     },
+     {
+      "kind": "H",
+      "root": "AncientCairnR__ArmR_Root",
+      "bones": [
+       "SvH13_0",
+       "SvH13_1",
+       "SvH13_2"
+      ],
+      "firm": 1.8,
+      "beside": -1,
+      "hard": [],
+      "clear": []
+     }
+    ]
+   },
+   {
+    "piece": "AncientSpine__Chest",
+    "chains": [
+     {
+      "kind": "H",
+      "root": "AncientSpine__Chest_Root",
+      "bones": [
+       "SvH0_0",
+       "SvH0_1",
+       "SvH0_2",
+       "SvH0_3"
+      ],
+      "firm": 1.8,
+      "beside": -1,
+      "hard": [],
+      "clear": []
+     },
+     {
+      "kind": "H",
+      "root": "AncientSpine__Chest_Root",
+      "bones": [
+       "SvH1_0",
+       "SvH1_1",
+       "SvH1_2",
+       "SvH1_3"
+      ],
+      "firm": 1.8,
+      "beside": -1,
+      "hard": [],
+      "clear": []
+     },
+     {
+      "kind": "H",
+      "root": "AncientSpine__Chest_Root",
+      "bones": [
+       "SvH2_0",
+       "SvH2_1",
+       "SvH2_2"
+      ],
+      "firm": 1.8,
+      "beside": -1,
+      "hard": [],
+      "clear": []
+     },
+     {
+      "kind": "H",
+      "root": "AncientSpine__Chest_Root",
+      "bones": [
+       "SvH3_0",
+       "SvH3_1",
+       "SvH3_2"
+      ],
+      "firm": 1.8,
+      "beside": -1,
+      "hard": [],
+      "clear": []
+     },
+     {
+      "kind": "H",
+      "root": "AncientSpine__Chest_Root",
+      "bones": [
+       "SvH4_0",
+       "SvH4_1",
+       "SvH4_2",
+       "SvH4_3"
+      ],
+      "firm": 1.8,
+      "beside": -1,
+      "hard": [],
+      "clear": []
+     },
+     {
+      "kind": "H",
+      "root": "AncientSpine__Chest_Root",
+      "bones": [
+       "SvH5_0",
+       "SvH5_1",
+       "SvH5_2",
+       "SvH5_3"
+      ],
+      "firm": 1.8,
+      "beside": -1,
+      "hard": [],
+      "clear": []
+     },
+     {
+      "kind": "H",
+      "root": "AncientSpine__Chest_Root",
+      "bones": [
+       "SvH6_0",
+       "SvH6_1",
+       "SvH6_2"
+      ],
+      "firm": 1.8,
+      "beside": -1,
+      "hard": [],
+      "clear": []
+     },
+     {
+      "kind": "H",
+      "root": "AncientSpine__Chest_Root",
+      "bones": [
+       "SvH7_0",
+       "SvH7_1",
+       "SvH7_2"
+      ],
+      "firm": 1.8,
+      "beside": -1,
+      "hard": [],
+      "clear": []
+     }
+    ]
+   }
+  ]
+ },
+ "alpha": {
+  "base": "Hound",
+  "model": "Alpha",
+  "triangles": {
+   "AlphaMane__Withers": [
+    29760,
+    14578,
+    2566
+   ],
+   "AlphaRidge__Spine": [
+    4612,
+    2498,
+    866
+   ],
+   "AlphaCrest__Skull": [
+    3410,
+    1814,
+    302
+   ]
+  },
+  "glow": 0.0,
+  "sway": [
+   {
+    "piece": "AlphaMane__Withers",
+    "chains": [
+     {
+      "kind": "H",
+      "root": "AlphaMane__Withers_Root",
+      "bones": [
+       "SvH0_0",
+       "SvH0_1",
+       "SvH0_2"
+      ],
+      "firm": 1.1,
+      "beside": -1,
+      "hard": [],
+      "clear": []
+     },
+     {
+      "kind": "H",
+      "root": "AlphaMane__Withers_Root",
+      "bones": [
+       "SvH1_0",
+       "SvH1_1",
+       "SvH1_2"
+      ],
+      "firm": 1.1,
+      "beside": -1,
+      "hard": [],
+      "clear": []
+     },
+     {
+      "kind": "H",
+      "root": "AlphaMane__Withers_Root",
+      "bones": [
+       "SvH2_0",
+       "SvH2_1",
+       "SvH2_2"
+      ],
+      "firm": 1.1,
+      "beside": -1,
+      "hard": [],
+      "clear": []
+     },
+     {
+      "kind": "H",
+      "root": "AlphaMane__Withers_Root",
+      "bones": [
+       "SvH3_0",
+       "SvH3_1",
+       "SvH3_2"
+      ],
+      "firm": 1.1,
+      "beside": -1,
+      "hard": [],
+      "clear": []
+     },
+     {
+      "kind": "H",
+      "root": "AlphaMane__Withers_Root",
+      "bones": [
+       "SvH4_0",
+       "SvH4_1",
+       "SvH4_2"
+      ],
+      "firm": 1.1,
+      "beside": -1,
+      "hard": [],
+      "clear": []
+     },
+     {
+      "kind": "H",
+      "root": "AlphaMane__Withers_Root",
+      "bones": [
+       "SvH5_0",
+       "SvH5_1",
+       "SvH5_2"
+      ],
+      "firm": 1.1,
+      "beside": -1,
+      "hard": [],
+      "clear": []
+     },
+     {
+      "kind": "H",
+      "root": "AlphaMane__Withers_Root",
+      "bones": [
+       "SvH6_0",
+       "SvH6_1",
+       "SvH6_2"
+      ],
+      "firm": 1.1,
+      "beside": -1,
+      "hard": [],
+      "clear": []
+     },
+     {
+      "kind": "H",
+      "root": "AlphaMane__Withers_Root",
+      "bones": [
+       "SvH7_0",
+       "SvH7_1",
+       "SvH7_2"
+      ],
+      "firm": 1.1,
+      "beside": -1,
+      "hard": [],
+      "clear": []
+     },
+     {
+      "kind": "H",
+      "root": "AlphaMane__Withers_Root",
+      "bones": [
+       "SvH8_0",
+       "SvH8_1",
+       "SvH8_2"
+      ],
+      "firm": 1.1,
+      "beside": -1,
+      "hard": [],
+      "clear": []
+     },
+     {
+      "kind": "H",
+      "root": "AlphaMane__Withers_Root",
+      "bones": [
+       "SvH9_0",
+       "SvH9_1",
+       "SvH9_2"
+      ],
+      "firm": 1.1,
+      "beside": -1,
+      "hard": [],
+      "clear": []
+     },
+     {
+      "kind": "H",
+      "root": "AlphaMane__Withers_Root",
+      "bones": [
+       "SvH10_0",
+       "SvH10_1",
+       "SvH10_2"
+      ],
+      "firm": 1.1,
+      "beside": -1,
+      "hard": [],
+      "clear": []
+     },
+     {
+      "kind": "H",
+      "root": "AlphaMane__Withers_Root",
+      "bones": [
+       "SvH11_0",
+       "SvH11_1",
+       "SvH11_2"
+      ],
+      "firm": 1.1,
+      "beside": -1,
+      "hard": [],
+      "clear": []
+     },
+     {
+      "kind": "H",
+      "root": "AlphaMane__Withers_Root",
+      "bones": [
+       "SvH12_0",
+       "SvH12_1",
+       "SvH12_2"
+      ],
+      "firm": 1.1,
+      "beside": -1,
+      "hard": [],
+      "clear": []
+     }
+    ]
+   },
+   {
+    "piece": "AlphaRidge__Spine",
+    "chains": [
+     {
+      "kind": "H",
+      "root": "AlphaRidge__Spine_Root",
+      "bones": [
+       "SvH13_0",
+       "SvH13_1",
+       "SvH13_2"
+      ],
+      "firm": 2.0,
+      "beside": -1,
+      "hard": [],
+      "clear": []
+     },
+     {
+      "kind": "H",
+      "root": "AlphaRidge__Spine_Root",
+      "bones": [
+       "SvH14_0",
+       "SvH14_1",
+       "SvH14_2"
+      ],
+      "firm": 2.0,
+      "beside": -1,
+      "hard": [],
+      "clear": []
+     },
+     {
+      "kind": "H",
+      "root": "AlphaRidge__Spine_Root",
+      "bones": [
+       "SvH15_0",
+       "SvH15_1",
+       "SvH15_2"
+      ],
+      "firm": 2.0,
+      "beside": -1,
+      "hard": [],
+      "clear": []
+     }
+    ]
+   }
+  ]
+ },
+ "shadow": {
+  "base": "Hound",
+  "model": "Shadow",
+  "triangles": {
+   "ShadowEyes__Skull": [
+    1288,
+    532,
+    182
+   ],
+   "ShadowMane__Withers": [
+    13800,
+    7214,
+    2044
+   ],
+   "ShadowRags__Croup": [
+    6000,
+    2860,
+    894
+   ],
+   "ShadowTail__Plume": [
+    2700,
+    1624,
+    502
+   ],
+   "ShadowHeelL__HockL": [
+    1050,
+    386,
+    142
+   ],
+   "ShadowHeelR__HockR": [
+    1050,
+    392,
+    136
+   ]
+  },
+  "glow": 3.354,
+  "sway": [
+   {
+    "piece": "ShadowMane__Withers",
+    "chains": [
+     {
+      "kind": "S",
+      "root": "ShadowMane__Withers_Root",
+      "bones": [
+       "SvS5_0",
+       "SvS5_1",
+       "SvS5_2",
+       "SvS5_3"
+      ],
+      "firm": 1.0,
+      "beside": -1,
+      "hard": [],
+      "clear": []
+     },
+     {
+      "kind": "S",
+      "root": "ShadowMane__Withers_Root",
+      "bones": [
+       "SvS6_0",
+       "SvS6_1",
+       "SvS6_2",
+       "SvS6_3"
+      ],
+      "firm": 1.0,
+      "beside": -1,
+      "hard": [],
+      "clear": []
+     },
+     {
+      "kind": "S",
+      "root": "ShadowMane__Withers_Root",
+      "bones": [
+       "SvS7_0",
+       "SvS7_1",
+       "SvS7_2"
+      ],
+      "firm": 1.0,
+      "beside": -1,
+      "hard": [],
+      "clear": []
+     },
+     {
+      "kind": "S",
+      "root": "ShadowMane__Withers_Root",
+      "bones": [
+       "SvS8_0",
+       "SvS8_1",
+       "SvS8_2",
+       "SvS8_3"
+      ],
+      "firm": 1.0,
+      "beside": -1,
+      "hard": [],
+      "clear": []
+     }
+    ]
+   },
+   {
+    "piece": "ShadowRags__Croup",
+    "chains": [
+     {
+      "kind": "S",
+      "root": "ShadowRags__Croup_Root",
+      "bones": [
+       "SvS0_0",
+       "SvS0_1",
+       "SvS0_2",
+       "SvS0_3"
+      ],
+      "firm": 1.0,
+      "beside": -1,
+      "hard": [],
+      "clear": []
+     },
+     {
+      "kind": "S",
+      "root": "ShadowRags__Croup_Root",
+      "bones": [
+       "SvS1_0",
+       "SvS1_1",
+       "SvS1_2",
+       "SvS1_3"
+      ],
+      "firm": 1.0,
+      "beside": -1,
+      "hard": [],
+      "clear": []
+     },
+     {
+      "kind": "S",
+      "root": "ShadowRags__Croup_Root",
+      "bones": [
+       "SvS2_0",
+       "SvS2_1",
+       "SvS2_2",
+       "SvS2_3"
+      ],
+      "firm": 1.0,
+      "beside": -1,
+      "hard": [],
+      "clear": []
+     },
+     {
+      "kind": "S",
+      "root": "ShadowRags__Croup_Root",
+      "bones": [
+       "SvS3_0",
+       "SvS3_1",
+       "SvS3_2",
+       "SvS3_3"
+      ],
+      "firm": 1.0,
+      "beside": -1,
+      "hard": [],
+      "clear": []
+     },
+     {
+      "kind": "S",
+      "root": "ShadowRags__Croup_Root",
+      "bones": [
+       "SvS4_0",
+       "SvS4_1",
+       "SvS4_2",
+       "SvS4_3"
+      ],
+      "firm": 1.0,
+      "beside": -1,
+      "hard": [],
+      "clear": []
+     }
+    ]
+   },
+   {
+    "piece": "ShadowTail__Plume",
+    "chains": [
+     {
+      "kind": "S",
+      "root": "ShadowTail__Plume_Root",
+      "bones": [
+       "SvS12_0",
+       "SvS12_1",
+       "SvS12_2",
+       "SvS12_3"
+      ],
+      "firm": 1.0,
+      "beside": -1,
+      "hard": [],
+      "clear": []
+     }
+    ]
+   },
+   {
+    "piece": "ShadowHeelL__HockL",
+    "chains": [
+     {
+      "kind": "S",
+      "root": "ShadowHeelL__HockL_Root",
+      "bones": [
+       "SvS9_0",
+       "SvS9_1",
+       "SvS9_2"
+      ],
+      "firm": 1.0,
+      "beside": -1,
+      "hard": [],
+      "clear": []
+     },
+     {
+      "kind": "S",
+      "root": "ShadowHeelL__HockL_Root",
+      "bones": [
+       "SvS10_0",
+       "SvS10_1",
+       "SvS10_2"
+      ],
+      "firm": 1.0,
+      "beside": -1,
+      "hard": [],
+      "clear": []
+     }
+    ]
+   },
+   {
+    "piece": "ShadowHeelR__HockR",
+    "chains": [
+     {
+      "kind": "S",
+      "root": "ShadowHeelR__HockR_Root",
+      "bones": [
+       "SvS11_0",
+       "SvS11_1",
+       "SvS11_2"
+      ],
+      "firm": 1.0,
+      "beside": -1,
+      "hard": [],
+      "clear": []
+     }
+    ]
+   }
+  ]
+ },
+ "cursed": {
+  "base": "Brute",
+  "model": "Cursed",
+  "triangles": {
+   "CursedShards__Chest": [
+    8276,
+    6290,
+    2572
+   ],
+   "CursedBrand__Head": [
+    1774,
+    1150,
+    364
+   ]
+  },
+  "glow": 2.0,
+  "sway": []
+ }
+}

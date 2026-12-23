@@ -17,6 +17,7 @@ MonoBehaviour:
   frame: 0
   aloft: 0
   motion: 
+  flesh: []
   pitch: 1
   voice: Relicback
   title: Relicback
@@ -132,6 +133,8 @@ MonoBehaviour:
     defense: 0
     blockable: 1
     flank: 0
+    side: 0
+    way: []
     cue: {fileID: 0}
     effect: {fileID: 0}
   - id: RelicRush
@@ -159,8 +162,40 @@ MonoBehaviour:
     defense: 0
     blockable: 1
     flank: 0
+    side: 0
+    way: []
     cue: {fileID: 0}
     effect: {fileID: 0}
+  links:
+  - after: RelicPinch
+    on: 1
+    next: RelicRush
+    at: 0.67
+    beat: 0.56
+    weight: 1
+    clip: 
+  - after: RelicPinch
+    on: 2
+    next: RelicRush
+    at: 0.67
+    beat: 0.62
+    weight: 0.4
+    clip: 
+  - after: RelicRush
+    on: 0
+    next: RelicPinch
+    at: 1.1
+    beat: 0.42
+    weight: 1.5
+    clip: 
+  longest: 3
+  restraint: 0.6
+  breath: 0.7
+  antics: []
+  weave: 0
+  sidePace: 0
+  backPace: 0
+  tread: 1
   harvest:
   - item: {fileID: 11400000, guid: 57d7ab2b65c114c439455adbdf5aec6d, type: 2}
     min: 1

@@ -17,6 +17,7 @@ MonoBehaviour:
   frame: 0
   aloft: 0
   motion: 
+  flesh: []
   pitch: 1
   voice: SluiceEel
   title: Sluice Eel
@@ -128,6 +129,8 @@ MonoBehaviour:
     defense: 0
     blockable: 1
     flank: 0
+    side: 0
+    way: []
     cue: {fileID: 0}
     effect: {fileID: 0}
   - id: EelLash
@@ -155,8 +158,47 @@ MonoBehaviour:
     defense: 0
     blockable: 1
     flank: 0
+    side: 0
+    way: []
     cue: {fileID: 0}
     effect: {fileID: 0}
+  links:
+  - after: EelBite
+    on: 0
+    next: EelLash
+    at: 0.74
+    beat: 0.56
+    weight: 1.2
+    clip: 
+  - after: EelBite
+    on: 3
+    next: EelLash
+    at: 0.644
+    beat: 0.5
+    weight: 1
+    clip: 
+  - after: EelLash
+    on: 0
+    next: EelBite
+    at: 1
+    beat: 0.46
+    weight: 1
+    clip: 
+  - after: EelLash
+    on: 2
+    next: EelBite
+    at: 1
+    beat: 0.42
+    weight: 1.4
+    clip: 
+  longest: 3
+  restraint: 0.6
+  breath: 0.8
+  antics: []
+  weave: 0
+  sidePace: 0
+  backPace: 0
+  tread: 1
   harvest:
   - item: {fileID: 11400000, guid: 36f244344afc3014c9cdf9c0177ca9e9, type: 2}
     min: 1

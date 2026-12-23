@@ -120,18 +120,29 @@ public sealed class Mimic : MonoBehaviour
     // It wears whatever chest the dungeon has (DungeonFixtures.Chest), with a lock of its own. Put on while it lies shut, when its
     // box and its lid are where a chest's are.
     bool dressed;int lain;
+    readonly List<GameObject> worn=new();Renderer[] own;
+    // Shut it is the chest and nothing else; roused it is its own flesh, whose box and lid are part of it, and the chest it wore is gone.
+    void Seem(bool chest)
+    {
+        if(worn.Count==0)return;
+        foreach(var w in worn)if(w)w.SetActive(chest);
+        foreach(var r in own)if(r)r.enabled=!chest;
+    }
     void Dress()
     {
         if(dressed || !Disguised || waking>=0 || ++lain<3)return;dressed=true;
         var body=brain.Motion.Joint("Body");var lid=brain.Motion.Joint("Lid");if(!body || !lid)return;
-        void Wear(string key,Transform to,Vector3 off){var o=DungeonFixtures.Made(key,transform,Vector3.zero);if(!o)return;o.transform.position=body.position+transform.rotation*off;o.transform.rotation=transform.rotation;o.transform.SetParent(to,true);}
+        own=brain.visual.GetComponentsInChildren<Renderer>();
+        void Wear(string key,Transform to,Vector3 off){var o=DungeonFixtures.Made(key,transform,Vector3.zero);if(!o)return;o.transform.position=body.position+transform.rotation*off;o.transform.rotation=transform.rotation;o.transform.SetParent(to,true);worn.Add(o);}
         Wear("ChestBody",body,Vector3.zero);Wear("ChestLid",lid,new Vector3(0,.6f,-.385f));Wear("MimicLock",lid,new Vector3(0,.6f,-.385f));
+        Seem(true);
     }
     void Hide(bool first=false)
     {
         Disguised=true;waking=settling=-1;noticed=false;near=0;
         brain.enabled=false;
         if(shell)shell.enabled=true;
+        Seem(true);
         if(volumes)volumes.GapsOpen=false;
         if(!first){Rests++;transform.SetPositionAndRotation(Post,facing);}
     }
@@ -144,6 +155,7 @@ public sealed class Mimic : MonoBehaviour
         var t=MimicTuning.Live;
         wakeFor=ambush?t.ambushSeconds:t.wakeSeconds;
         if(shell)shell.enabled=false;
+        Seem(false);
         AudioCuePlayer.Play("MimicReveal",transform.position+Vector3.up*.6f,Bus.World,.7f,false,40);
         HuntCue.Burst(transform.position+Vector3.up*.7f,new Color(.48f,.12f,.17f),12,Vector3.up);
         Stimulus.Emit(transform.position,transform,NoiseKind.Mechanism);
@@ -160,6 +172,7 @@ public sealed class Mimic : MonoBehaviour
         if(spilled)return;
         spilled=true;Disguised=false;waking=settling=-1;
         if(shell)shell.enabled=false;
+        Seem(false);
         if(volumes)volumes.GapsOpen=true;
         // What it had swallowed lies where it fell, to be picked up like anything else.
         for(int i=0;i<loot.Count;i++)
@@ -296,8 +309,8 @@ public sealed partial class MonsterBrain
         Choose(prey,3);Seen=true;
         var dir=Vector3.ProjectOnPlane(prey.transform.position-transform.position,Vector3.up);
         if(dir.sqrMagnitude>.01f)transform.rotation=Quaternion.LookRotation(dir);
-        Enter(HuntState.Prepare);Strike=priorMove=attack;attempts++;
-        began=Time.time;resolved.Clear();reuse[attack]=began+attack.Duration+attack.cooldown;
+        Enter(HuntState.Prepare);Fresh();Strike=priorMove=attack;attempts++;
+        began=Time.time;resolved.Clear();SetOut(attack,0);reuse[attack]=began+attack.Duration+attack.cooldown;
         warning=AudioCuePlayer.Play(attack.id,Eye,Bus.Attacks,.64f,false,25,attack.cue);
         return true;
     }

@@ -23,10 +23,31 @@ public class MonsterStrike
     public bool blockable=true;
     // Sweeps its flanks (a tail, a turning body): thrown only at someone beside or behind it, without turning to face them.
     public bool flank;
+    // Which flank it can reach: 1 only its left, -1 only its right, 0 either.
+    [Range(-1,1)] public int side;
+    // The way it goes while it strikes, from the wind-up to the end: metres to its left and ahead, degrees turned to its left, every fifteenth of
+    // a second (MonsterLively). None: straight on, by its advance.
+    public Vector3[] way={};
+    public bool Travels=>way!=null && way.Length>1;
     public AudioClip cue;
     public GameObject effect;
     public float Duration=>startup+active+recovery;
     public bool Eligible(bool armed)=>defense==Defense.Either || defense==(armed?Defense.WeaponOnly:Defense.UnarmedOnly);
+}
+
+// What became of a blow: nobody was touched by it, it hurt, a raised guard took it, or it was turned aside.
+public enum BlowOutcome { Any, Missed, Struck, Blocked, Parried }
+// How one blow grows out of another (Art/Bestiary/beasts/strings.py). What follows starts from where the last one has left the body.
+[System.Serializable]
+public sealed class MonsterLink
+{
+    [Tooltip("The blow it grows out of, or Parried: thrown back by a perfect guard, it comes again from there.")] public string after="";
+    public BlowOutcome on;
+    public string next="";
+    [Tooltip("Seconds into the blow (or after the parry) at which it may take over.")] [Min(0)] public float at;
+    [Tooltip("Seconds from there until the next one lands.")] [Min(.1f)] public float beat=.4f;
+    [Min(0)] public float weight=1;
+    [Tooltip("The clip that leads the body over. Empty: it is led over as it moves.")] public string clip="";
 }
 
 [System.Serializable]
@@ -37,6 +58,16 @@ public class Harvest
     [Range(0,1)] public float chance=1;
     public int firstCycle;
     public bool guaranteed;
+}
+
+// A ball of a creature's flesh that a blade can find: on a bone, so far from it to the creature's right, up and ahead as it stands at rest.
+[System.Serializable]
+public struct Flesh
+{
+    public string bone;
+    public Vector3 at;
+    public float radius;
+    public BodyPart part;
 }
 
 [CreateAssetMenu(menuName="Dungeon/Monster")]
@@ -51,6 +82,8 @@ public sealed class MonsterDefinition : ScriptableObject
     [Min(0)] public float aloft;
     // Whose baked poses it moves by, when not its own name's: a variant is a copy with a name of its own and its origin's body.
     [HideInInspector] public string motion="";
+    // What the regions MonsterVolumes knows by name leave uncovered of this body (Art/Bestiary/forge/hits.py).
+    public Flesh[] flesh={};
     // Its voice, as a multiple of the pitch of the body it wears.
     [Min(.1f)] public float pitch=1;
     // Whose voice and footfall it has, when not its body's own (a cue prefix: "Burrower").
@@ -122,6 +155,17 @@ public sealed class MonsterDefinition : ScriptableObject
     // Seconds a beast holds its nerve after giving ground once, so pressure is never answered by endless retreat.
     [Min(0)] public float nerve=3;
     public MonsterStrike[] attacks;
+    // From one blow into the next: which may follow which, how many in one string, the weight of leaving it there against the weights of
+    // the links, and how much longer it rests for every blow of a string after the first. No links: one blow at a time.
+    public MonsterLink[] links={};
+    [Min(1)] public int longest=1;
+    [Min(0)] public float restraint=1,breath=.4f;
+    // What it does between blows, how far it strays from the straight line as it comes on (metres), and how fast its sideways and backward
+    // steps carry it when they are played at their own speed (nought: it has none, and turns to walk).
+    public MonsterAntic[] antics={};
+    [Min(0)] public float weave,sidePace,backPace;
+    // How many times as fast as its clips were made for it goes over the ground: a variant is quicker than its origin, or larger.
+    [Min(.1f)] public float tread=1;
     public Harvest[] harvest;
 }
 

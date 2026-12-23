@@ -16,6 +16,8 @@ public sealed class GuardWarning:MonoBehaviour
     readonly Dictionary<MonsterBrain,(MonsterStrike strike,float began)> told=new();
     Vector3 from;
     float shownUntil;
+    MonsterBrain source;
+    MonsterStrike shown;
     // Where the worst current wind-up comes from (secondary cues such as audio may read it).
     public static Vector3 Source=>live?live.from:default;
 
@@ -41,7 +43,7 @@ public sealed class GuardWarning:MonoBehaviour
                 if(!brain || brain.Target!=life || brain.Strike==null || brain.State!=HuntState.Prepare && brain.State!=HuntState.Active)continue;
                 var kind=Classify(brain.Strike,combat.Weapon,combat.Style && combat.Style.allowParry);
                 if(kind==Kind.None)continue;
-                if(kind>worst){worst=kind;from=brain.transform.position;}
+                if(kind>worst){worst=kind;from=brain.transform.position;source=brain;shown=brain.Strike;}
                 // Once for each wind-up.
                 float began=Time.time-brain.AttackTime;
                 if(told.TryGetValue(brain,out var last) && last.strike==brain.Strike && Mathf.Abs(last.began-began)<.05f)continue;
@@ -51,7 +53,8 @@ public sealed class GuardWarning:MonoBehaviour
                 else{Cautioned++;AudioCuePlayer.Play("Warning",brain.transform.position+Vector3.up,Bus.Attacks,.3f);}
             }
         if(worst!=Kind.None){Current=worst;shownUntil=Time.time+.25f;}
-        else if(Time.time>=shownUntil)Current=Kind.None;
+        // It lingers a moment, but not into the next blow of the same creature: one that grows out of the last leaves no pause between.
+        else if(Time.time>=shownUntil || source && source.Strike!=null && source.Strike!=shown)Current=Kind.None;
         if(told.Count>64)told.Clear();
     }
 }

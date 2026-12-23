@@ -17,6 +17,7 @@ MonoBehaviour:
   frame: 0
   aloft: 0
   motion: 
+  flesh: []
   pitch: 1
   voice: Immured
   title: The Immured
@@ -139,6 +140,8 @@ MonoBehaviour:
     defense: 0
     blockable: 1
     flank: 0
+    side: 0
+    way: []
     cue: {fileID: 0}
     effect: {fileID: 0}
   - id: ImmuredRend
@@ -166,6 +169,8 @@ MonoBehaviour:
     defense: 3
     blockable: 0
     flank: 0
+    side: 0
+    way: []
     cue: {fileID: 0}
     effect: {fileID: 0}
   - id: ImmuredPounce
@@ -193,6 +198,8 @@ MonoBehaviour:
     defense: 0
     blockable: 1
     flank: 0
+    side: 0
+    way: []
     cue: {fileID: 0}
     effect: {fileID: 0}
   - id: ImmuredHalo
@@ -220,8 +227,68 @@ MonoBehaviour:
     defense: 0
     blockable: 1
     flank: 0
+    side: 0
+    way: []
     cue: {fileID: 0}
     effect: {fileID: 0}
+  links:
+  - after: ImmuredRake
+    on: 0
+    next: ImmuredRend
+    at: 0.68
+    beat: 0.62
+    weight: 1.4
+    clip: 
+  - after: ImmuredRake
+    on: 1
+    next: ImmuredPounce
+    at: 0.68
+    beat: 0.62
+    weight: 1
+    clip: 
+  - after: ImmuredRend
+    on: 0
+    next: ImmuredRake
+    at: 0.94
+    beat: 0.4
+    weight: 1.4
+    clip: 
+  - after: ImmuredRend
+    on: 1
+    next: ImmuredPounce
+    at: 0.94
+    beat: 0.64
+    weight: 1
+    clip: 
+  - after: ImmuredPounce
+    on: 0
+    next: ImmuredRake
+    at: 1.14
+    beat: 0.4
+    weight: 1.6
+    clip: 
+  - after: ImmuredPounce
+    on: 2
+    next: ImmuredRend
+    at: 1.14
+    beat: 0.6
+    weight: 1
+    clip: 
+  - after: ImmuredHalo
+    on: 0
+    next: ImmuredPounce
+    at: 1.25
+    beat: 0.7
+    weight: 1
+    clip: 
+  longest: 4
+  restraint: 0.45
+  breath: 0.95
+  antics: []
+  weave: 0
+  sidePace: 0
+  backPace: 0
+  tread: 1
   harvest:
   - item: {fileID: 11400000, guid: 6982eb7379c0b05418d57086670a5f56, type: 2}
     min: 1

@@ -13,31 +13,118 @@ MonoBehaviour:
   m_Name: Crystalback
   m_EditorClassIdentifier: Assembly-CSharp::MonsterDefinition
   tribe: 3
+  borrowed: 0
+  frame: 0
+  aloft: 0
+  motion: Crystalback
+  flesh:
+  - bone: FootL
+    at: {x: -0.1126, y: 0.1788, z: 0.7179}
+    radius: 0.714
+    part: 2
+  - bone: HeelL
+    at: {x: 0.1366, y: -0.8612, z: 0.4057}
+    radius: 0.892
+    part: 2
+  - bone: Skull
+    at: {x: 0.9092, y: 0.0024, z: 0.3963}
+    radius: 0.892
+    part: 1
+  - bone: HeelR
+    at: {x: 0.6664, y: -0.3238, z: 0.6917}
+    radius: 0.892
+    part: 2
+  - bone: FootR
+    at: {x: -0.0131, y: -0.8799, z: -0.0045}
+    radius: 0.892
+    part: 2
+  - bone: ShoulderL
+    at: {x: -0.4092, y: 0.5008, z: 0.8403}
+    radius: 0.892
+    part: 2
+  - bone: ShoulderR
+    at: {x: 0.5147, y: -0.5614, z: -0.5332}
+    radius: 0.572
+    part: 2
+  - bone: ShoulderL
+    at: {x: -0.8253, y: -0.7155, z: -0.4644}
+    radius: 0.892
+    part: 2
+  pitch: 1
+  voice: 
   title: Crystalback
   prefab: {fileID: 7226642221959193742, guid: 793faf4257c514b46a214bc448bc2303, type: 3}
   clips:
-  - {fileID: -9090699793748994662, guid: 8c161b82de825a24090992ffd677c82e, type: 3}
-  - {fileID: -7322089339177721069, guid: 8c161b82de825a24090992ffd677c82e, type: 3}
-  - {fileID: -7264356326966739861, guid: 8c161b82de825a24090992ffd677c82e, type: 3}
-  - {fileID: -5181486892397411127, guid: 8c161b82de825a24090992ffd677c82e, type: 3}
-  - {fileID: -2624270502482168616, guid: 8c161b82de825a24090992ffd677c82e, type: 3}
-  - {fileID: -717810754512203155, guid: 8c161b82de825a24090992ffd677c82e, type: 3}
-  - {fileID: -429512112410174799, guid: 8c161b82de825a24090992ffd677c82e, type: 3}
-  - {fileID: -315209460805757711, guid: 8c161b82de825a24090992ffd677c82e, type: 3}
-  - {fileID: -192858967908568869, guid: 8c161b82de825a24090992ffd677c82e, type: 3}
-  - {fileID: 396258668712229603, guid: 8c161b82de825a24090992ffd677c82e, type: 3}
-  - {fileID: 532234448478737171, guid: 8c161b82de825a24090992ffd677c82e, type: 3}
-  - {fileID: 577985762338180775, guid: 8c161b82de825a24090992ffd677c82e, type: 3}
-  - {fileID: 2145848154102467858, guid: 8c161b82de825a24090992ffd677c82e, type: 3}
-  - {fileID: 3070409317834707196, guid: 8c161b82de825a24090992ffd677c82e, type: 3}
-  - {fileID: 3395866510972944893, guid: 8c161b82de825a24090992ffd677c82e, type: 3}
-  - {fileID: 4066770695162203370, guid: 8c161b82de825a24090992ffd677c82e, type: 3}
-  - {fileID: 5240965303524659051, guid: 8c161b82de825a24090992ffd677c82e, type: 3}
-  - {fileID: 5853113653780947187, guid: 8c161b82de825a24090992ffd677c82e, type: 3}
-  - {fileID: 6950691446687060724, guid: 8c161b82de825a24090992ffd677c82e, type: 3}
-  - {fileID: 7456477738032007237, guid: 8c161b82de825a24090992ffd677c82e, type: 3}
-  - {fileID: 8258680117737976322, guid: 8c161b82de825a24090992ffd677c82e, type: 3}
-  - {fileID: 8742703584131956117, guid: 8c161b82de825a24090992ffd677c82e, type: 3}
+  - {fileID: -3745917278484660868, guid: e8509b38e06d3004ea5710f174bfb092, type: 3}
+  - {fileID: 3253936337251633953, guid: e8509b38e06d3004ea5710f174bfb092, type: 3}
+  - {fileID: -3117055483693658879, guid: e8509b38e06d3004ea5710f174bfb092, type: 3}
+  - {fileID: 7752898986788080022, guid: e8509b38e06d3004ea5710f174bfb092, type: 3}
+  - {fileID: 842011099488704110, guid: e8509b38e06d3004ea5710f174bfb092, type: 3}
+  - {fileID: 8273325049105940540, guid: e8509b38e06d3004ea5710f174bfb092, type: 3}
+  - {fileID: 4348485665485846014, guid: e8509b38e06d3004ea5710f174bfb092, type: 3}
+  - {fileID: 5993308063426513253, guid: e8509b38e06d3004ea5710f174bfb092, type: 3}
+  - {fileID: -3554469013500874231, guid: e8509b38e06d3004ea5710f174bfb092, type: 3}
+  - {fileID: -5424829963916120418, guid: e8509b38e06d3004ea5710f174bfb092, type: 3}
+  - {fileID: -3260646018562980696, guid: e8509b38e06d3004ea5710f174bfb092, type: 3}
+  - {fileID: -668778807720490446, guid: e8509b38e06d3004ea5710f174bfb092, type: 3}
+  - {fileID: 3172992707906096022, guid: e8509b38e06d3004ea5710f174bfb092, type: 3}
+  - {fileID: -3100369314251171874, guid: e8509b38e06d3004ea5710f174bfb092, type: 3}
+  - {fileID: 4167440573242207864, guid: e8509b38e06d3004ea5710f174bfb092, type: 3}
+  - {fileID: -7178093017289304993, guid: e8509b38e06d3004ea5710f174bfb092, type: 3}
+  - {fileID: -4785443346200941656, guid: e8509b38e06d3004ea5710f174bfb092, type: 3}
+  - {fileID: 2634836679918781961, guid: e8509b38e06d3004ea5710f174bfb092, type: 3}
+  - {fileID: -4738741598103020670, guid: e8509b38e06d3004ea5710f174bfb092, type: 3}
+  - {fileID: 5522812681064789136, guid: e8509b38e06d3004ea5710f174bfb092, type: 3}
+  - {fileID: 4588269383145304513, guid: e8509b38e06d3004ea5710f174bfb092, type: 3}
+  - {fileID: -6486851174009567721, guid: e8509b38e06d3004ea5710f174bfb092, type: 3}
+  - {fileID: -7251055699838741195, guid: e8509b38e06d3004ea5710f174bfb092, type: 3}
+  - {fileID: 6354363470459485732, guid: e8509b38e06d3004ea5710f174bfb092, type: 3}
+  - {fileID: -559546640952028562, guid: e8509b38e06d3004ea5710f174bfb092, type: 3}
+  - {fileID: -7804147198158147145, guid: e8509b38e06d3004ea5710f174bfb092, type: 3}
+  - {fileID: 2548471325339952274, guid: e8509b38e06d3004ea5710f174bfb092, type: 3}
+  - {fileID: -2861340925227477554, guid: e8509b38e06d3004ea5710f174bfb092, type: 3}
+  - {fileID: -1962127601414269335, guid: e8509b38e06d3004ea5710f174bfb092, type: 3}
+  - {fileID: 2511265442961998668, guid: e8509b38e06d3004ea5710f174bfb092, type: 3}
+  - {fileID: -5685451915528310024, guid: e8509b38e06d3004ea5710f174bfb092, type: 3}
+  - {fileID: -4049585584969071195, guid: e8509b38e06d3004ea5710f174bfb092, type: 3}
+  - {fileID: 1628252986623654205, guid: e8509b38e06d3004ea5710f174bfb092, type: 3}
+  - {fileID: 2667949614841947897, guid: e8509b38e06d3004ea5710f174bfb092, type: 3}
+  - {fileID: -2332530647513438249, guid: 03b3494412a000443bb5fac6ba39bed5, type: 3}
+  - {fileID: -9190716283960910041, guid: 03b3494412a000443bb5fac6ba39bed5, type: 3}
+  - {fileID: -7389730118181286225, guid: 03b3494412a000443bb5fac6ba39bed5, type: 3}
+  - {fileID: -7810779708873675285, guid: 03b3494412a000443bb5fac6ba39bed5, type: 3}
+  - {fileID: -9057900386988634976, guid: 03b3494412a000443bb5fac6ba39bed5, type: 3}
+  - {fileID: 8177644054922174077, guid: 03b3494412a000443bb5fac6ba39bed5, type: 3}
+  - {fileID: 2228217888766021725, guid: 03b3494412a000443bb5fac6ba39bed5, type: 3}
+  - {fileID: -2484061514531868428, guid: 03b3494412a000443bb5fac6ba39bed5, type: 3}
+  - {fileID: -3076906298866450755, guid: 03b3494412a000443bb5fac6ba39bed5, type: 3}
+  - {fileID: 1420382607022744717, guid: 03b3494412a000443bb5fac6ba39bed5, type: 3}
+  - {fileID: 3579466425554973218, guid: 03b3494412a000443bb5fac6ba39bed5, type: 3}
+  - {fileID: 6238428819748138466, guid: 03b3494412a000443bb5fac6ba39bed5, type: 3}
+  - {fileID: -2272088894524224136, guid: 03b3494412a000443bb5fac6ba39bed5, type: 3}
+  - {fileID: -2697361032055257216, guid: 03b3494412a000443bb5fac6ba39bed5, type: 3}
+  - {fileID: -7786322120555012758, guid: 03b3494412a000443bb5fac6ba39bed5, type: 3}
+  - {fileID: -7293214591476811079, guid: 03b3494412a000443bb5fac6ba39bed5, type: 3}
+  - {fileID: -8520650187426425942, guid: 03b3494412a000443bb5fac6ba39bed5, type: 3}
+  - {fileID: 5296538612870848131, guid: 03b3494412a000443bb5fac6ba39bed5, type: 3}
+  - {fileID: 3207877010452727830, guid: 03b3494412a000443bb5fac6ba39bed5, type: 3}
+  - {fileID: 8826406037791111852, guid: 03b3494412a000443bb5fac6ba39bed5, type: 3}
+  - {fileID: -7130630873767195588, guid: 03b3494412a000443bb5fac6ba39bed5, type: 3}
+  - {fileID: 252300478236201479, guid: 03b3494412a000443bb5fac6ba39bed5, type: 3}
+  - {fileID: 8159896227412568768, guid: 03b3494412a000443bb5fac6ba39bed5, type: 3}
+  - {fileID: 1232364683880562119, guid: 03b3494412a000443bb5fac6ba39bed5, type: 3}
+  - {fileID: -3875033528201838957, guid: 03b3494412a000443bb5fac6ba39bed5, type: 3}
+  - {fileID: 6900535841643149239, guid: 03b3494412a000443bb5fac6ba39bed5, type: 3}
+  - {fileID: 6226404807424995881, guid: 03b3494412a000443bb5fac6ba39bed5, type: 3}
+  - {fileID: 4610024140267059886, guid: 03b3494412a000443bb5fac6ba39bed5, type: 3}
+  - {fileID: 7799563098516342731, guid: 03b3494412a000443bb5fac6ba39bed5, type: 3}
+  - {fileID: 1967565586552803393, guid: 03b3494412a000443bb5fac6ba39bed5, type: 3}
+  - {fileID: -7492728310854760196, guid: 03b3494412a000443bb5fac6ba39bed5, type: 3}
+  - {fileID: 8080277601362733921, guid: 03b3494412a000443bb5fac6ba39bed5, type: 3}
+  - {fileID: -453371564639118634, guid: 03b3494412a000443bb5fac6ba39bed5, type: 3}
+  - {fileID: 1716294539290822615, guid: 03b3494412a000443bb5fac6ba39bed5, type: 3}
+  - {fileID: -5753032787046747984, guid: 03b3494412a000443bb5fac6ba39bed5, type: 3}
+  - {fileID: 663634432339998660, guid: 03b3494412a000443bb5fac6ba39bed5, type: 3}
   hp: 280
   concurrent: 1
   height: 1.9
@@ -68,6 +155,7 @@ MonoBehaviour:
   territory: 7.5
   warnSeconds: 2.5
   warnRange: 6
+  standoff: 0
   ambush: 0
   ambushSeconds: 10
   opensDoors: 0
@@ -115,15 +203,15 @@ MonoBehaviour:
     startup: 0.55
     active: 0.2
     recovery: 0.5
-    cooldown: 0.9
-    advance: 0
+    cooldown: 0.8
+    advance: 0.5
     turn: 35
-    radius: 0.36
-    stagger: 1
-    push: 1.26
+    radius: 0.4
+    stagger: 0.8
+    push: 1.4
     opening: 1.2
-    weight: 1.4
-    clash: 1.4
+    weight: 1.3
+    clash: 0
     armor: 0
     armorFrom: 0.35
     targets:
@@ -131,7 +219,81 @@ MonoBehaviour:
       m_Bits: 4294967295
     defense: 0
     blockable: 1
+    flank: 0
+    side: 0
+    way:
+    - {x: 0, y: 0, z: 0}
+    - {x: 0, y: -0.026, z: 0}
+    - {x: 0, y: -0.038, z: 0}
+    - {x: 0, y: -0.042, z: 0}
+    - {x: 0, y: -0.039, z: 0}
+    - {x: 0, y: 0.021, z: 0}
+    - {x: 0, y: 0.132, z: 0}
+    - {x: 0, y: 0.265, z: 0}
+    - {x: 0, y: 0.39, z: 0}
+    - {x: 0, y: 0.477, z: 0}
+    - {x: 0, y: 0.5, z: 0}
+    - {x: 0, y: 0.5, z: 0}
+    - {x: 0, y: 0.5, z: 0}
+    - {x: 0, y: 0.5, z: 0}
+    - {x: 0, y: 0.5, z: 0}
+    - {x: 0.015, y: 0.495, z: 0}
+    - {x: 0.086, y: 0.469, z: 0}
+    - {x: 0.171, y: 0.438, z: 0}
+    - {x: 0.219, y: 0.42, z: 0}
+    - {x: 0.22, y: 0.42, z: 0}
     cue: {fileID: 0}
+    effect: {fileID: 0}
+  - id: Gore
+    socket: HornTip
+    damage: 22
+    minimum: 0
+    reach: 2.2
+    startup: 0.62
+    active: 0.18
+    recovery: 0.58
+    cooldown: 1.6
+    advance: 0.5
+    turn: 35
+    radius: 0.38
+    stagger: 1
+    push: 1.8
+    opening: 1.2
+    weight: 1.2
+    clash: 0
+    armor: 0
+    armorFrom: 0.35
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    defense: 0
+    blockable: 1
+    flank: 0
+    side: 0
+    way:
+    - {x: 0, y: 0, z: 0}
+    - {x: 0, y: -0.024, z: 0}
+    - {x: 0, y: -0.036, z: 0}
+    - {x: 0, y: -0.042, z: 0}
+    - {x: 0, y: -0.042, z: 0}
+    - {x: 0, y: -0.019, z: 0}
+    - {x: 0, y: 0.062, z: 0}
+    - {x: 0, y: 0.176, z: 0}
+    - {x: 0, y: 0.301, z: 0}
+    - {x: 0, y: 0.412, z: 0}
+    - {x: 0, y: 0.485, z: 0}
+    - {x: 0, y: 0.5, z: 0}
+    - {x: 0, y: 0.5, z: 0}
+    - {x: 0, y: 0.5, z: 0}
+    - {x: 0, y: 0.5, z: 0}
+    - {x: 0, y: 0.5, z: 0}
+    - {x: -0.004, y: 0.499, z: 0}
+    - {x: -0.048, y: 0.482, z: 0}
+    - {x: -0.119, y: 0.457, z: 0}
+    - {x: -0.186, y: 0.432, z: 0}
+    - {x: -0.22, y: 0.42, z: 0}
+    - {x: -0.22, y: 0.42, z: 0}
+    cue: {fileID: 8300000, guid: 0d20c00140d7b174289c05198b7b39f8, type: 3}
     effect: {fileID: 0}
   - id: Charge
     socket: HornTip
@@ -144,11 +306,11 @@ MonoBehaviour:
     cooldown: 6
     advance: 6.5
     turn: 35
-    radius: 0.5
-    stagger: 1
-    push: 2.1
+    radius: 0.55
+    stagger: 1.4
+    push: 3
     opening: 1.2
-    weight: 1
+    weight: 1.3
     clash: 0
     armor: 40
     armorFrom: 0.35
@@ -157,25 +319,28 @@ MonoBehaviour:
       m_Bits: 4294967295
     defense: 3
     blockable: 0
+    flank: 0
+    side: 0
+    way: []
     cue: {fileID: 0}
     effect: {fileID: 0}
   - id: Tailsweep
     socket: ClubTip
     damage: 20
     minimum: 0
-    reach: 2.9
+    reach: 2.6
     startup: 0.6
     active: 0.25
     recovery: 0.55
-    cooldown: 0.95000005
+    cooldown: 1.6
     advance: 0
     turn: 35
-    radius: 0.45
+    radius: 0.48
     stagger: 1
-    push: 1.4
+    push: 2.2
     opening: 1.2
-    weight: 1.2
-    clash: 1.4
+    weight: 1.5
+    clash: 0
     armor: 0
     armorFrom: 0.35
     targets:
@@ -184,13 +349,122 @@ MonoBehaviour:
     defense: 0
     blockable: 1
     flank: 1
+    side: 0
+    way: []
     cue: {fileID: 0}
+    effect: {fileID: 0}
+  - id: Stomp
+    socket: FootR
+    damage: 17
+    minimum: 0
+    reach: 1.8
+    startup: 0.58
+    active: 0.12
+    recovery: 0.5
+    cooldown: 1.4
+    advance: 0.5
+    turn: 35
+    radius: 0.46
+    stagger: 0.7
+    push: 0.8
+    opening: 1.2
+    weight: 1
+    clash: 0
+    armor: 0
+    armorFrom: 0.35
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    defense: 0
+    blockable: 1
+    flank: 0
+    side: 0
+    way:
+    - {x: 0, y: 0, z: 0}
+    - {x: 0, y: -0.025, z: 0}
+    - {x: 0, y: -0.038, z: 0}
+    - {x: 0, y: -0.042, z: 0}
+    - {x: 0, y: -0.042, z: 0}
+    - {x: 0, y: 0.009, z: 0}
+    - {x: 0, y: 0.123, z: 0}
+    - {x: 0, y: 0.263, z: 0}
+    - {x: 0, y: 0.395, z: 0}
+    - {x: 0, y: 0.483, z: 0}
+    - {x: 0, y: 0.5, z: 0}
+    - {x: 0, y: 0.5, z: 0}
+    - {x: 0, y: 0.5, z: 0}
+    - {x: 0, y: 0.5, z: 0}
+    - {x: 0.005, y: 0.498, z: 0}
+    - {x: 0.065, y: 0.476, z: 0}
+    - {x: 0.151, y: 0.445, z: 0}
+    - {x: 0.213, y: 0.423, z: 0}
+    - {x: 0.22, y: 0.42, z: 0}
+    cue: {fileID: 8300000, guid: e0b069be580af2c44b982c8a54eb5168, type: 3}
+    effect: {fileID: 0}
+  - id: Trample
+    socket: FootL
+    damage: 11
+    minimum: 0
+    reach: 1.9
+    startup: 0.55
+    active: 0.78
+    recovery: 0.6
+    cooldown: 4
+    advance: 1.1
+    turn: 35
+    radius: 0.5
+    stagger: 0.5
+    push: 0.8
+    opening: 1.2
+    weight: 0.8
+    clash: 0
+    armor: 15
+    armorFrom: 0.35
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    defense: 0
+    blockable: 1
+    flank: 0
+    side: 0
+    way:
+    - {x: 0, y: 0, z: 0}
+    - {x: 0, y: -0.026, z: 0}
+    - {x: 0, y: -0.038, z: 0}
+    - {x: 0, y: -0.042, z: 0}
+    - {x: 0, y: -0.04, z: 0}
+    - {x: 0, y: 0.006, z: 0}
+    - {x: 0, y: 0.099, z: 0}
+    - {x: 0, y: 0.228, z: 0}
+    - {x: 0, y: 0.381, z: 0}
+    - {x: 0, y: 0.544, z: 0}
+    - {x: 0, y: 0.707, z: 0}
+    - {x: 0, y: 0.855, z: 0}
+    - {x: 0, y: 0.979, z: 0}
+    - {x: 0, y: 1.064, z: 0}
+    - {x: 0, y: 1.1, z: 0}
+    - {x: 0, y: 1.1, z: 0}
+    - {x: 0, y: 1.1, z: 0}
+    - {x: 0, y: 1.1, z: 0}
+    - {x: 0, y: 1.1, z: 0}
+    - {x: 0, y: 1.1, z: 0}
+    - {x: 0, y: 1.1, z: 0}
+    - {x: 0, y: 1.1, z: 0}
+    - {x: 0, y: 1.1, z: 0}
+    - {x: 0, y: 1.1, z: 0}
+    - {x: -0.002, y: 1.099, z: 0}
+    - {x: -0.041, y: 1.085, z: 0}
+    - {x: -0.107, y: 1.061, z: 0}
+    - {x: -0.175, y: 1.037, z: 0}
+    - {x: -0.216, y: 1.021, z: 0}
+    - {x: -0.22, y: 1.02, z: 0}
+    cue: {fileID: 8300000, guid: e0b069be580af2c44b982c8a54eb5168, type: 3}
     effect: {fileID: 0}
   - id: Quake
     socket: FootL
     damage: 26
     minimum: 0
-    reach: 3
+    reach: 2.85
     startup: 0.95
     active: 0.15
     recovery: 0.8
@@ -198,8 +472,8 @@ MonoBehaviour:
     advance: 0
     turn: 35
     radius: 1.6
-    stagger: 1
-    push: 1.82
+    stagger: 1.4
+    push: 1.6
     opening: 1.2
     weight: 0.9
     clash: 0
@@ -210,34 +484,567 @@ MonoBehaviour:
       m_Bits: 4294967295
     defense: 3
     blockable: 0
+    flank: 0
+    side: 0
+    way:
+    - {x: 0, y: 0, z: 0}
+    - {x: 0, y: 0, z: 0}
+    - {x: 0, y: 0, z: 0}
+    - {x: 0, y: 0, z: 0}
+    - {x: 0, y: 0, z: 0}
+    - {x: 0, y: 0, z: 0}
+    - {x: 0, y: 0, z: 0}
+    - {x: 0, y: 0, z: 0}
+    - {x: 0, y: 0, z: 0}
+    - {x: 0, y: 0, z: 0}
+    - {x: 0, y: 0, z: 0}
+    - {x: 0, y: 0, z: 0}
+    - {x: 0, y: 0, z: 0}
+    - {x: 0, y: 0, z: 0}
+    - {x: 0, y: 0, z: 0}
+    - {x: 0, y: 0, z: 0}
+    - {x: 0, y: 0, z: 0}
+    - {x: 0, y: 0, z: 0}
+    - {x: 0, y: 0, z: 0}
+    - {x: 0, y: 0, z: 0}
+    - {x: 0, y: 0, z: 0}
+    - {x: 0, y: 0, z: 0}
+    - {x: 0.003, y: -0.001, z: 0}
+    - {x: 0.029, y: -0.011, z: 0}
+    - {x: 0.073, y: -0.027, z: 0}
+    - {x: 0.124, y: -0.045, z: 0}
+    - {x: 0.173, y: -0.063, z: 0}
+    - {x: 0.208, y: -0.076, z: 0}
+    - {x: 0.22, y: -0.08, z: 0}
+    - {x: 0.22, y: -0.08, z: 0}
     cue: {fileID: 0}
     effect: {fileID: 0}
   - id: Bristle
     socket: Crystal2
     damage: 10
     minimum: 0
-    reach: 1.8
+    reach: 1.7
     startup: 0.6
     active: 0.3
     recovery: 0.55
     cooldown: 6
     advance: 0
     turn: 35
-    radius: 1.3
-    stagger: 0.4
-    push: 0.7
+    radius: 1.45
+    stagger: 0.6
+    push: 2
     opening: 1.2
-    weight: 0.6
-    clash: 1.4
+    weight: 0.8
+    clash: 0
     armor: 60
-    armorFrom: 0
+    armorFrom: 0.35
     targets:
       serializedVersion: 2
       m_Bits: 4294967295
     defense: 0
     blockable: 1
+    flank: 0
+    side: 0
+    way: []
     cue: {fileID: 0}
     effect: {fileID: 0}
+  - id: Swerve
+    socket: HornTip
+    damage: 25
+    minimum: 2.8
+    reach: 5.7
+    startup: 1.192
+    active: 0.18
+    recovery: 0.58
+    cooldown: 6
+    advance: 3.74
+    turn: 90
+    radius: 0.38
+    stagger: 1.3
+    push: 2.4
+    opening: 1.2
+    weight: 1
+    clash: 0
+    armor: 20
+    armorFrom: 0.35
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    defense: 0
+    blockable: 1
+    flank: 0
+    side: 0
+    way:
+    - {x: 0, y: 0, z: 0}
+    - {x: 0, y: -0.031, z: 0}
+    - {x: 0.004, y: -0.032, z: -0}
+    - {x: 0.128, y: 0.041, z: -0.9}
+    - {x: 0.367, y: 0.194, z: -2.6}
+    - {x: 0.644, y: 0.397, z: -4.9}
+    - {x: 0.88, y: 0.62, z: -7.3}
+    - {x: 0.997, y: 0.833, z: -9.7}
+    - {x: 0.991, y: 1.03, z: -12}
+    - {x: 0.961, y: 1.242, z: -14.9}
+    - {x: 0.914, y: 1.465, z: -17.8}
+    - {x: 0.855, y: 1.696, z: -20.3}
+    - {x: 0.787, y: 1.932, z: -21.8}
+    - {x: 0.703, y: 2.169, z: -21.4}
+    - {x: 0.542, y: 2.414, z: -17.5}
+    - {x: 0.34, y: 2.665, z: -11.3}
+    - {x: 0.15, y: 2.921, z: -5.1}
+    - {x: 0.023, y: 3.181, z: -0.8}
+    - {x: 0, y: 3.461, z: 0}
+    - {x: 0, y: 3.702, z: 0}
+    - {x: 0, y: 3.753, z: 0}
+    - {x: 0, y: 3.786, z: 0}
+    - {x: 0, y: 3.801, z: 0}
+    - {x: 0, y: 3.792, z: 0}
+    - {x: 0, y: 3.742, z: 0}
+    - {x: 0, y: 3.672, z: 0}
+    - {x: 0, y: 3.603, z: 0}
+    - {x: 0, y: 3.558, z: 0}
+    - {x: 0, y: 3.552, z: 0}
+    - {x: 0, y: 3.552, z: 0}
+    - {x: 0, y: 3.552, z: 0}
+    cue: {fileID: 8300000, guid: 0d20c00140d7b174289c05198b7b39f8, type: 3}
+    effect: {fileID: 0}
+  - id: Pounce
+    socket: FootL
+    damage: 27
+    minimum: 1.9
+    reach: 4.77
+    startup: 0.68
+    active: 0.15
+    recovery: 0.8
+    cooldown: 8
+    advance: 1.92
+    turn: 35
+    radius: 1.6
+    stagger: 1.4
+    push: 1.6
+    opening: 1.2
+    weight: 0.7
+    clash: 0
+    armor: 35
+    armorFrom: 0.35
+    targets:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    defense: 3
+    blockable: 0
+    flank: 0
+    side: 0
+    way:
+    - {x: 0, y: 0, z: 0}
+    - {x: 0, y: -0.03, z: 0}
+    - {x: 0, y: -0.045, z: 0}
+    - {x: 0, y: -0.05, z: 0}
+    - {x: 0, y: -0.05, z: 0}
+    - {x: 0, y: 0.09, z: 0}
+    - {x: 0, y: 0.406, z: 0}
+    - {x: 0, y: 0.819, z: 0}
+    - {x: 0, y: 1.252, z: 0}
+    - {x: 0, y: 1.624, z: 0}
+    - {x: 0, y: 1.859, z: 0}
+    - {x: 0, y: 1.91, z: 0}
+    - {x: 0, y: 1.928, z: 0}
+    - {x: 0, y: 1.941, z: 0}
+    - {x: 0, y: 1.948, z: 0}
+    - {x: 0, y: 1.949, z: 0}
+    - {x: 0, y: 1.937, z: 0}
+    - {x: 0, y: 1.912, z: 0}
+    - {x: 0, y: 1.88, z: 0}
+    - {x: 0, y: 1.844, z: 0}
+    - {x: 0, y: 1.808, z: 0}
+    - {x: 0, y: 1.778, z: 0}
+    - {x: 0, y: 1.757, z: 0}
+    - {x: 0, y: 1.75, z: 0}
+    - {x: 0, y: 1.75, z: 0}
+    - {x: 0, y: 1.75, z: 0}
+    cue: {fileID: 8300000, guid: e1d88a18bcb30e64485111d45082d99f, type: 3}
+    effect: {fileID: 0}
+  links:
+  - after: Headbutt
+    on: 0
+    next: Gore
+    at: 0.757
+    beat: 0.64
+    weight: 1
+    clip: Headbutt_Gore
+  - after: Headbutt
+    on: 0
+    next: Gore
+    at: 0.757
+    beat: 0.98
+    weight: 0.5
+    clip: Headbutt_held_Gore
+  - after: Headbutt
+    on: 0
+    next: Tailsweep
+    at: 0.757
+    beat: 0.58
+    weight: 1
+    clip: Headbutt_Tailsweep
+  - after: Headbutt
+    on: 2
+    next: Stomp
+    at: 0.757
+    beat: 0.58
+    weight: 1
+    clip: Headbutt_hit_Stomp
+  - after: Headbutt
+    on: 3
+    next: Trample
+    at: 0.71
+    beat: 0.54
+    weight: 1.3
+    clip: Headbutt_block_Trample
+  - after: Gore
+    on: 0
+    next: Stomp
+    at: 0.808
+    beat: 0.58
+    weight: 1
+    clip: Gore_Stomp
+  - after: Gore
+    on: 0
+    next: Tailsweep
+    at: 0.808
+    beat: 0.58
+    weight: 1
+    clip: Gore_Tailsweep
+  - after: Gore
+    on: 1
+    next: Headbutt
+    at: 0.808
+    beat: 0.58
+    weight: 1
+    clip: Gore_miss_Headbutt
+  - after: Gore
+    on: 2
+    next: Trample
+    at: 0.808
+    beat: 0.54
+    weight: 1
+    clip: Gore_hit_Trample
+  - after: Gore
+    on: 3
+    next: Headbutt
+    at: 0.764
+    beat: 0.56
+    weight: 1
+    clip: Gore_block_Headbutt
+  - after: Charge
+    on: 0
+    next: Tailsweep
+    at: 1.445
+    beat: 0.58
+    weight: 1
+    clip: Charge_Tailsweep
+  - after: Charge
+    on: 1
+    next: Headbutt
+    at: 1.445
+    beat: 0.6
+    weight: 1
+    clip: Charge_miss_Headbutt
+  - after: Charge
+    on: 2
+    next: Trample
+    at: 1.445
+    beat: 0.54
+    weight: 1
+    clip: Charge_hit_Trample
+  - after: Tailsweep
+    on: 0
+    next: Headbutt
+    at: 0.867
+    beat: 0.56
+    weight: 1
+    clip: Tailsweep_Headbutt
+  - after: Tailsweep
+    on: 1
+    next: Trample
+    at: 0.867
+    beat: 0.56
+    weight: 1
+    clip: Tailsweep_miss_Trample
+  - after: Tailsweep
+    on: 2
+    next: Stomp
+    at: 0.867
+    beat: 0.58
+    weight: 1
+    clip: Tailsweep_hit_Stomp
+  - after: Stomp
+    on: 0
+    next: Headbutt
+    at: 0.7
+    beat: 0.56
+    weight: 1
+    clip: Stomp_Headbutt
+  - after: Stomp
+    on: 0
+    next: Tailsweep
+    at: 0.7
+    beat: 0.58
+    weight: 1
+    clip: Stomp_Tailsweep
+  - after: Stomp
+    on: 2
+    next: Quake
+    at: 0.7
+    beat: 1
+    weight: 0.7
+    clip: Stomp_hit_Quake
+  - after: Stomp
+    on: 3
+    next: Bristle
+    at: 0.676
+    beat: 0.58
+    weight: 1
+    clip: Stomp_block_Bristle
+  - after: Trample
+    on: 0
+    next: Gore
+    at: 1.331
+    beat: 0.62
+    weight: 1
+    clip: Trample_Gore
+  - after: Trample
+    on: 0
+    next: Tailsweep
+    at: 1.331
+    beat: 0.58
+    weight: 1
+    clip: Trample_Tailsweep
+  - after: Trample
+    on: 3
+    next: Bristle
+    at: 1.174
+    beat: 0.58
+    weight: 1
+    clip: Trample_block_Bristle
+  - after: Bristle
+    on: 0
+    next: Headbutt
+    at: 0.923
+    beat: 0.54
+    weight: 1
+    clip: Bristle_Headbutt
+  - after: Bristle
+    on: 0
+    next: Tailsweep
+    at: 0.923
+    beat: 0.58
+    weight: 1
+    clip: Bristle_Tailsweep
+  - after: Bristle
+    on: 2
+    next: Trample
+    at: 0.923
+    beat: 0.54
+    weight: 1
+    clip: Bristle_hit_Trample
+  - after: Parried
+    on: 4
+    next: Gore
+    at: 0.22
+    beat: 0.76
+    weight: 0.16
+    clip: Parried_parry_Gore
+  - after: Parried
+    on: 4
+    next: Bristle
+    at: 0.22
+    beat: 0.64
+    weight: 0.13
+    clip: Parried_parry_Bristle
+  - after: Headbutt
+    on: 1
+    next: Pounce
+    at: 0.757
+    beat: 0.74
+    weight: 0.8
+    clip: Headbutt_miss_Pounce
+  - after: Gore
+    on: 1
+    next: Swerve
+    at: 0.808
+    beat: 0.84
+    weight: 0.7
+    clip: Gore_miss_Swerve
+  - after: Swerve
+    on: 0
+    next: Stomp
+    at: 1.39
+    beat: 0.6
+    weight: 1
+    clip: Swerve_Stomp
+  - after: Swerve
+    on: 0
+    next: Tailsweep
+    at: 1.39
+    beat: 0.6
+    weight: 1
+    clip: Swerve_Tailsweep
+  - after: Swerve
+    on: 2
+    next: Trample
+    at: 1.39
+    beat: 0.56
+    weight: 1
+    clip: Swerve_hit_Trample
+  - after: Swerve
+    on: 3
+    next: Headbutt
+    at: 1.336
+    beat: 0.58
+    weight: 1
+    clip: Swerve_block_Headbutt
+  - after: Pounce
+    on: 0
+    next: Headbutt
+    at: 0.832
+    beat: 0.58
+    weight: 1
+    clip: Pounce_Headbutt
+  - after: Pounce
+    on: 0
+    next: Tailsweep
+    at: 0.832
+    beat: 0.6
+    weight: 1
+    clip: Pounce_Tailsweep
+  longest: 3
+  restraint: 0.6
+  breath: 0.85
+  antics:
+  - id: Paw
+    seconds: 1.3
+    minimum: 3
+    maximum: 9
+    cooldown: 12
+    weight: 1
+    near: 0
+    dodge: 0
+    into:
+    - Charge
+    - Swerve
+    way:
+    - {x: 0, y: 0, z: 0}
+    - {x: 0, y: 0, z: 0}
+    - {x: 0, y: 0, z: 0}
+    - {x: 0, y: 0, z: 0}
+    - {x: 0, y: 0, z: 0}
+    - {x: 0, y: 0, z: 0}
+    - {x: 0, y: 0, z: 0}
+    - {x: 0, y: 0, z: 0}
+    - {x: 0, y: 0, z: 0}
+    - {x: 0, y: 0, z: 0}
+    - {x: 0, y: 0, z: 0}
+    - {x: 0, y: 0, z: 0}
+    - {x: 0, y: 0, z: 0}
+    - {x: 0, y: 0, z: 0}
+    - {x: 0, y: 0, z: 0}
+    - {x: 0, y: 0, z: 0}
+    - {x: 0, y: 0, z: 0}
+    - {x: 0, y: 0, z: 0}
+    - {x: 0, y: 0, z: 0}
+    - {x: 0, y: 0, z: 0}
+    - {x: 0, y: 0, z: 0}
+  - id: SideL
+    seconds: 1.02
+    minimum: 1.6
+    maximum: 5
+    cooldown: 3.6
+    weight: 1.2
+    near: 0
+    dodge: 1
+    into:
+    - Headbutt
+    - Gore
+    way:
+    - {x: 0, y: 0, z: 0}
+    - {x: 0, y: 0, z: 0}
+    - {x: 0.05, y: 0.007, z: -0.4}
+    - {x: 0.216, y: 0.032, z: -1.9}
+    - {x: 0.434, y: 0.062, z: -3.7}
+    - {x: 0.635, y: 0.089, z: -5.3}
+    - {x: 0.75, y: 0.1, z: -6}
+    - {x: 0.782, y: 0.1, z: -6}
+    - {x: 0.837, y: 0.105, z: -6.3}
+    - {x: 0.976, y: 0.14, z: -8}
+    - {x: 1.158, y: 0.193, z: -10.8}
+    - {x: 1.337, y: 0.248, z: -13.9}
+    - {x: 1.466, y: 0.289, z: -16.7}
+    - {x: 1.5, y: 0.3, z: -18.3}
+    - {x: 1.5, y: 0.3, z: -19.5}
+    - {x: 1.5, y: 0.3, z: -20}
+    - {x: 1.5, y: 0.3, z: -20}
+  - id: SideR
+    seconds: 1.02
+    minimum: 1.6
+    maximum: 5
+    cooldown: 3.6
+    weight: 1.2
+    near: 0
+    dodge: 1
+    into:
+    - Headbutt
+    - Gore
+    way:
+    - {x: 0, y: 0, z: 0}
+    - {x: 0, y: 0, z: 0}
+    - {x: -0.05, y: 0.007, z: 0.4}
+    - {x: -0.216, y: 0.032, z: 1.9}
+    - {x: -0.434, y: 0.062, z: 3.7}
+    - {x: -0.635, y: 0.089, z: 5.3}
+    - {x: -0.75, y: 0.1, z: 6}
+    - {x: -0.782, y: 0.1, z: 6}
+    - {x: -0.837, y: 0.105, z: 6.3}
+    - {x: -0.976, y: 0.14, z: 8}
+    - {x: -1.158, y: 0.193, z: 10.8}
+    - {x: -1.337, y: 0.248, z: 13.9}
+    - {x: -1.466, y: 0.289, z: 16.7}
+    - {x: -1.5, y: 0.3, z: 18.3}
+    - {x: -1.5, y: 0.3, z: 19.5}
+    - {x: -1.5, y: 0.3, z: 20}
+    - {x: -1.5, y: 0.3, z: 20}
+  - id: Buck
+    seconds: 1.1
+    minimum: 0
+    maximum: 2.4
+    cooldown: 6
+    weight: 1
+    near: 1
+    dodge: 0
+    into:
+    - Charge
+    - Headbutt
+    way:
+    - {x: 0, y: 0, z: 0}
+    - {x: 0, y: 0, z: 0}
+    - {x: 0, y: 0, z: 0}
+    - {x: 0.038, y: -0.049, z: 0}
+    - {x: 0.143, y: -0.183, z: 0}
+    - {x: 0.261, y: -0.335, z: 0}
+    - {x: 0.341, y: -0.438, z: 0}
+    - {x: 0.35, y: -0.45, z: 0}
+    - {x: 0.35, y: -0.45, z: 0}
+    - {x: 0.29, y: -0.494, z: 0}
+    - {x: 0.126, y: -0.613, z: 0}
+    - {x: -0.06, y: -0.748, z: 0}
+    - {x: -0.185, y: -0.839, z: 0}
+    - {x: -0.2, y: -0.85, z: 0}
+    - {x: -0.2, y: -0.85, z: 0}
+    - {x: -0.2, y: -0.85, z: 0}
+    - {x: -0.2, y: -0.85, z: 0}
+    - {x: -0.2, y: -0.85, z: 0}
+  weave: 0.3
+  sidePace: 1.5
+  backPace: 1.4
+  tread: 1
   harvest:
   - item: {fileID: 11400000, guid: 87183bfe5abaabd40828115d2aea943a, type: 2}
     min: 1

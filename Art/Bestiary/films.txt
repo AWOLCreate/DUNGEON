@@ -1,0 +1,17 @@
+knight|-4.6 Onslaught>Boot CircleL Feint Tempest>Thrust
+hound|-4.4 Zigzag>Snap>Harry HopR @.6,.2:Pounce>Bite Prance
+sentinel|-6 Haul>Piston SideL Advance>ArmSweep
+skeleton|-4.2 Reel>Reverse>Whirl ReelL Dervish>Thrust
+shadow|-4.4 RoundL @.6,.2:Pounce>Bite HopL SpringR>Snap
+brute|-6.5 Stampede>Hook>Backhand Beat
+crystalback|-6 Swerve>Stomp Buck Charge>Tailsweep
+scavenger|-4.2 Rush>Reverse>Whirl RollL Leap
+trickster|-4.2 HitAndRun Jig Tumble>Swing
+mimic|-4.6 Bounding>Gnash HopL Chomp>SpringL
+alpha|-4.4 Zigzag>Snap Prance Pounce>Bite
+cursed|-6.5 Beat Crush>Haymaker
+burrower|-5 Weave>Creep>Bite DartL Rake>SpringL>Rake
+bat|-4.2 Swoop>Bite DartR Loop
+deepcrawler|-5.2 Sidewind>Flurry SnakeL
+broodmother|-5.2 Skitter>Stab RoundL Drop>Bite
+spider|-4.4 Skitter>Stab SkitL Drop>Bite

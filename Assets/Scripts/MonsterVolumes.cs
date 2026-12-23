@@ -38,6 +38,17 @@ public sealed class MonsterVolumes : MonoBehaviour
     public void Bind(MonsterBrain brain,MonsterMotion motion)
     {
         Life=brain.Life;pose=motion;Brain=brain;
+        Named(brain,motion);
+        // The rest of the body. A piece that has been broken off is drawn down to nothing, and what covered it goes with it.
+        if(brain.data.flesh!=null)foreach(var f in brain.data.flesh)
+        {
+            var bone=motion.Joint(f.bone);if(!bone)continue;
+            Track(f.bone,()=>bone.localScale.x<.1f?Nowhere:bone.position+bone.rotation*f.at*brain.transform.lossyScale.y,f.radius,f.part);
+        }
+    }
+    static readonly Vector3 Nowhere=Vector3.down*10000;
+    void Named(MonsterBrain brain,MonsterMotion motion)
+    {
         void Add(string a,string b,float t,float radius,BodyPart part=BodyPart.Body)=>regions.Add(new Region{from=a,to=b,t=t,r=radius,part=part});
         // Phase X: the Hollowdeep creatures lay out their own anatomy.
         if(CreatureAnatomy.Bind(this,brain,motion))return;

@@ -143,7 +143,7 @@ public sealed partial class MonsterBrain
         if(attack==null || !enabled || Life==null || Life.IsDead || !Target || Committed || !Ready(attack))return false;
         if(State is not (HuntState.Pursue or HuntState.Position or HuntState.Alert or HuntState.Investigate))return false;
         Enter(HuntState.Prepare);Strike=priorMove=attack;attempts++;
-        began=Time.time;resolved.Clear();reuse[attack]=began+attack.Duration+attack.cooldown;
+        began=Time.time;resolved.Clear();SetOut(attack,0);reuse[attack]=began+attack.Duration+attack.cooldown;
         warning=AudioCuePlayer.Play(attack.id,Eye,Bus.Attacks,.64f,false,25,attack.cue);
         if(attack.defense==Defense.None)AudioCuePlayer.Play("Warning",Eye,Bus.Attacks,.41f,false,27);
         return true;
