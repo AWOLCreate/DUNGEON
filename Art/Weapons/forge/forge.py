@@ -118,6 +118,12 @@ class Weapon:
                 else: sky.append(q)
         return rects
 
+    def grow(s, k):
+        """The finished weapon, k times as large."""
+        for m in [s.full] + list(s.lod): m['v'] = m['v'] * k
+        for p in s.parts: p.P = p.P * k
+        s.scale /= k
+
     # ---- meshes ----------------------------------------------------------------------------------------------------------------
     def mesh(s, tol=None, drop=0.):
         """tol: how far the thinned surface may stray (metres); None keeps every row and column. Normals always come from the full surface."""

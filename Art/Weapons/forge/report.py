@@ -32,7 +32,7 @@ open(os.path.join(make.HERE, '..', 'WEAPONS.md'), 'w').write(f'''# Every weapon,
 
 ## Look at these first in Unity
 1. Pale steel: in the gray studio some edges and axe sides burn out or melt into the ground. If it shows in the dungeon, lower `tone` in `forge/arms/`.
-2. The first-person fist weapons over every glove. They were fitted around the gloves of branch `claude/first-person-arms`. Flared plate cuffs hang over the winding on purpose.
+2. The gauntlet, cestus and claws on the body. They are built round the body's own closed fist (`bodyfist.py`, the game's Hand_Fist pose), with room for gloves; under a plate glove small bits of the finger plates still show through. Their marks below were given before this rebuild. The first-person fist weapons over every glove. They were fitted around the gloves of branch `claude/first-person-arms`. Flared plate cuffs hang over the winding on purpose.
 3. Fingers on the relic's new stem, and where the relic and grimoire hang when stowed.
 4. The halberd: its blade faces the way the old one did in the hand.
 

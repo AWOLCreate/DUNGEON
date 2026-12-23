@@ -11,7 +11,7 @@ def every():
 
 
 def forge(name, size=2048, rays=40, res=None):
-    m = every()[name]; w = Weapon(name, m.get('size', size) if size == 2048 else size); t = time.time(); m['build'](w); w.unfold(); w.bake(m['mats'], res=res, rays=rays); w.levels(**m.get('levels', {})); print(name, len(w.parts), 'parts', f"{w.scale:.0f} texels/m fill {w.maps['hit'].mean():.2f} LOD0 {len(w.lod[0]['f'])} LOD1 {len(w.lod[1]['f'])} box {w.full['v'].min(0).round(3)} {w.full['v'].max(0).round(3)} {time.time() - t:.1f}s", flush=True); return w
+    m = every()[name]; w = Weapon(name, m.get('size', size) if size == 2048 else size); t = time.time(); m['build'](w); w.unfold(); w.bake(m['mats'], res=res, rays=rays); w.levels(**m.get('levels', {})); k = m.get('scale', lambda: 1.)(); k == 1 or w.grow(k); print(name, len(w.parts), 'parts', f"{w.scale:.0f} texels/m fill {w.maps['hit'].mean():.2f} LOD0 {len(w.lod[0]['f'])} LOD1 {len(w.lod[1]['f'])} box {w.full['v'].min(0).round(3)} {w.full['v'].max(0).round(3)} {time.time() - t:.1f}s", flush=True); return w
 
 
 def sheet(w, near=None, spp=40, tex=None):

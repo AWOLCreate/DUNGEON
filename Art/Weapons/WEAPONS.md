@@ -12,7 +12,7 @@
 
 ## Look at these first in Unity
 1. Pale steel: in the gray studio some edges and axe sides burn out or melt into the ground. If it shows in the dungeon, lower `tone` in `forge/arms/`.
-2. The first-person fist weapons over every glove. They were fitted around the gloves of branch `claude/first-person-arms`. Flared plate cuffs hang over the winding on purpose.
+2. The gauntlet, cestus and claws on the body. They are built round the body's own closed fist (`bodyfist.py`, the game's Hand_Fist pose), with room for gloves; under a plate glove small bits of the finger plates still show through. Their marks below were given before this rebuild. The first-person fist weapons over every glove. They were fitted around the gloves of branch `claude/first-person-arms`. Flared plate cuffs hang over the winding on purpose.
 3. Fingers on the relic's new stem, and where the relic and grimoire hang when stowed.
 4. The halberd: its blade faces the way the old one did in the hand.
 
@@ -49,9 +49,9 @@ The gauntlet's finger plates and the claws' palm and cuff were corrected after t
 | IronDagger | 6,714 / 415 | 1024 | 9 x 35 x 2 cm | 81 |  |
 | IronDirk | 10,329 / 467 | 1024 | 5 x 35 x 5 cm | 78 |  |
 | Dagger | 13,307 / 1,178 | 1024 | 11 x 45 x 3 cm | 84 |  |
-| Gauntlet | 20,604 / 3,658 | 2048 | 12 x 21 x 14 cm | 78 | changed since |
-| Cestus | 22,848 / 2,816 | 2048 | 9 x 22 x 17 cm | 80 |  |
-| Claws | 24,367 / 3,632 | 2048 | 10 x 37 x 13 cm | 84 |  |
+| Gauntlet | 23,642 / 3,348 | 2048 | 23 x 27 x 24 cm | 78 | changed since |
+| Cestus | 25,198 / 3,440 | 2048 | 17 x 31 x 23 cm | 80 |  |
+| Claws | 25,019 / 3,212 | 2048 | 19 x 42 x 20 cm | 84 |  |
 | IronGreatsword | 22,208 / 2,008 | 2048 | 37 x 162 x 5 cm | 84 |  |
 | Greatsword | 23,080 / 3,727 | 2048 | 37 x 167 x 6 cm | 83 |  |
 | ColossalBlade | 25,056 / 3,667 | 2048 | 43 x 216 x 9 cm | 84 |  |
@@ -223,7 +223,7 @@ Twin Fangs: a matched pair shaped as a serpent's teeth. Deep-rooted blades sweep
 ### Gauntlet
 A conduit worn, not held: a war gauntlet of dark iron, plate lapping plate from cuff to knuckle. Six runes are cut across the back of the hand, and they are lit.
 - Made by: `forge/arms/fists.py`. In the project: `Assets/WeaponArt/Gauntlet/`, prefab `Assets/Resources/Loadout/Conduits/GauntletModel.prefab`, inventory picture `Assets/Resources/Loadout/Conduits/ConduitGauntletIcon.asset`.
-- Triangles 20,604 near and 3,658 far, 81 parts, one material (edge, iron, leather, lining, runed, silver, stone painted in one 2048 texture, with light), 32 texels a centimetre, 12 x 21 x 14 cm.
+- Triangles 23,642 near and 3,348 far, 81 parts, one material (edge, iron, leather, lining, runed, silver, stone painted in one 2048 texture, with light), 22 texels a centimetre, 23 x 27 x 24 cm.
 - Reviewer: silhouette 8, construction 7.5, detail 8, materials 8, close to the eye 7.5: **78 of 100**. Runes now sit calmly on the steel; finger plates are separate but still crumpled.
 - Changed after that mark: finger plates laid flatter. Looked at by its maker only.
 - Note: Weakest spot: the plate over the first finger still curls when seen from the thumb side.
@@ -231,13 +231,13 @@ A conduit worn, not held: a war gauntlet of dark iron, plate lapping plate from 
 ### Cestus
 A pit fighter's hand: yards of greasy ox hide wound from wrist to knuckle, a rolled pad across the fist, and over it a bar of iron set with four studs.
 - Made by: `forge/arms/fists.py`. In the project: `Assets/WeaponArt/Cestus/`, prefab `Assets/Resources/Loadout/Fist/CestusModel.prefab`, inventory picture `Assets/Resources/Loadout/Fist/CestusIcon.asset`.
-- Triangles 22,848 near and 2,816 far, 26 parts, one material (blood, hide, iron, pad, steel, thread painted in one 2048 texture), 32 texels a centimetre, 9 x 22 x 17 cm.
+- Triangles 25,198 near and 3,440 far, 26 parts, one material (blood, hide, iron, pad, steel, thread painted in one 2048 texture), 22 texels a centimetre, 17 x 31 x 23 cm.
 - Reviewer: silhouette 8, construction 8, detail 8, materials 8, close to the eye 8: **80 of 100**. Clear studs and wraps; dark open thumb hole.
 
 ### Claws
 Three hooked blades riveted to a plate over the back of the hand, strapped at palm and wrist. They go where the knuckles go.
 - Made by: `forge/arms/fists.py`. In the project: `Assets/WeaponArt/Claws/`, prefab `Assets/Resources/Loadout/Fist/ClawsModel.prefab`, inventory picture `Assets/Resources/Loadout/Fist/ClawsIcon.asset`.
-- Triangles 24,367 near and 3,632 far, 35 parts, one material (brass, iron, leather, steel, strap, thread painted in one 2048 texture), 33 texels a centimetre, 10 x 37 x 13 cm.
+- Triangles 25,019 near and 3,212 far, 35 parts, one material (brass, iron, leather, steel, strap, thread painted in one 2048 texture), 22 texels a centimetre, 19 x 42 x 20 cm.
 - Reviewer: silhouette 8.5, construction 8.5, detail 8.5, materials 8, close to the eye 8: **84 of 100**. Believable; near blade ghosts into the gray.
 
 ### IronGreatsword
