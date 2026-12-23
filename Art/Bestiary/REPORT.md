@@ -181,6 +181,20 @@ Each wears separate pieces fixed to the base creature's bones, so it keeps every
 | Ancient Brute | Mossed cairns on both shoulders and a broken stone crown. | 4 | 28,420 / 14,206 / 6,248 |
 | Cursed Brute | Rune-glass growing out of its back and a branded brow. | 2 | 10,048 / 6,826 / 6,326 |
 
+## One attack into the next
+
+An enemy no longer returns to its guard between attacks. The place one attack leaves the body in is where the next one starts, and what follows depends on whether you dodged, blocked, parried or were hit.
+
+- 350 links across the 13 creatures, each with its own joining movement, and 18 more for the Relicback, Penitent, Sluice Eel and Immured of the Drowned Cathedral. The Vigil Saint and the Votive have a single attack each, so there is nothing to link.
+- Up to 2 attacks in a string for the Bat and Penitent, 3 for most, 4 for the Grave Knight, Broodmother, Burrower, Deepcrawler and Immured. No attack repeats within a string.
+- Dodge: it follows you with something longer, or turns on you if you went round it. Block: it goes at the guard, with a boot, a shoulder or a heavy blow. Hit: it presses with something bigger. Parry: usually the full opening you have now; sometimes it reels back and comes again, slow and wide.
+- Some links have a quick and a held version, so a block raised too early is punished.
+- The last attack of a string always plays its whole recovery, and the creature rests longer after a string. Most of the heaviest attacks end a string if they miss.
+- In a simulated fight (100 minutes a creature, 55% dodged, 25% blocked, 20% hit), about half of attacks became strings. Damage a minute stayed within about 11% of before for the 13, and rose by up to about a fifth for the Cathedral four.
+- The Cathedral four have no joining movements of their own: the game leads one attack over into the other as it runs. That has not been seen moving yet.
+
+The links are in `beasts/strings.py`, the joining movements are made by `forge/flow.py`, and the rules are in `Assets/Scripts/MonsterStrings.cs`. `forge/fair.py` repeats the simulated fight.
+
 ## Changes to the game's scripts
 
 - A blow can be given a side, so that a creature snaps left at someone on its left (`MonsterDefinition`, `MonsterBrain`).

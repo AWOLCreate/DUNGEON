@@ -12,7 +12,7 @@ using UnityEngine;
 // Every blow comes from Art/Bestiary/moves.json, which the clips were made from too.
 public static class BestiaryImport
 {
-    const string Dir="Assets/Resources/World/Bestiary/",Book="Art/Bestiary/moves.json",Worn="Art/Bestiary/variants.json",Hits="Art/Bestiary/flesh.json";
+    const string Dir="Assets/Resources/World/Bestiary/",Book="Art/Bestiary/moves.json",Worn="Art/Bestiary/variants.json",Hits="Art/Bestiary/flesh.json",Flow="Art/Bestiary/flow.json",Sea="World/Cathedral/Creatures/";
     const string Hunt="Hunt/",Deep="World/Hollowdeep/Creatures/";
     static int count,errors;
     static void Ok(bool pass,string what){count++;if(!pass)errors++;Debug.Log((pass?"BESTIARY PASS ":"BESTIARY FAIL ")+what);}
@@ -43,6 +43,8 @@ public static class BestiaryImport
 
     [System.Serializable] sealed class Blow{public string id,socket;public int damage,side;public float minimum,reach,startup,active,recovery,cooldown,advance,radius,weight=1,stagger,push,armor,armorFrom=.35f,clash,turn=35;public bool blockable=true,flank;}
     [System.Serializable] sealed class Creature{public int[] triangles;public float glow;public Blow[] strikes;}
+    [System.Serializable] sealed class Join{public string after,on,next,clip;public float at,beat,weight;}
+    [System.Serializable] sealed class Strings{public int most;public float restraint,breath;public Join[] links;}
     [System.Serializable] sealed class Hide{public Flesh[] flesh;}
     [System.Serializable] sealed class Outfit{public string @base,model;public float glow;}
 
@@ -59,6 +61,7 @@ public static class BestiaryImport
                 if(!book.TryGetValue(k.name,out var text)){Ok(false,k.name+" is not in "+Book);continue;}
                 Body(k,JsonUtility.FromJson<Creature>(text),hits.TryGetValue(k.name,out var h)?JsonUtility.FromJson<Hide>(h).flesh:new Flesh[0]);
             }
+            foreach(var (name,text) in Entries(File.ReadAllText(Flow)))Joins(name,(kinds.FirstOrDefault(k=>k.name==name)?.home??Sea)+name,JsonUtility.FromJson<Strings>(text));
             foreach(var (_,text) in Entries(File.ReadAllText(Worn)))Outfits(JsonUtility.FromJson<Outfit>(text));
             AssetDatabase.SaveAssets();
             foreach(var k in kinds)MonsterPoseBake.Bake(k.home+k.name);
@@ -199,6 +202,35 @@ public static class BestiaryImport
         s.radius=b.radius;s.weight=b.weight;s.stagger=b.stagger;s.push=b.push;s.armor=b.armor;s.armorFrom=b.armorFrom;s.clash=b.clash;s.turn=b.turn;s.blockable=b.blockable;s.flank=b.flank;s.side=b.side;
         if(had==null && sound!=null){s.cue=Sound(sound);Ok(s.cue,$"{b.id} has a sound ({sound})");}
         return s;
+    }
+
+    // ---- From one blow into the next: the links, and the clips that lead the body over (Flow/<name>_Flow.fbx: bones and movement, no body).
+    static void Joins(string name,string at,Strings made)
+    {
+        var d=Resources.Load<MonsterDefinition>(at);if(!d){Ok(false,"no creature at "+at);return;}
+        var path=Dir+"Flow/"+name+"_Flow.fbx";var wanted=made.links.Where(l=>!string.IsNullOrEmpty(l.clip)).ToArray();
+        if(wanted.Length>0)
+        {
+            var i=AssetImporter.GetAtPath(path) as ModelImporter;if(!i){Ok(false,"no "+path);return;}
+            // The root is kept, so that every curve speaks of the same bone, by the same path, as in the body's own file.
+            i.materialImportMode=ModelImporterMaterialImportMode.None;i.importCameras=i.importLights=i.importBlendShapes=false;i.globalScale=1;i.useFileScale=true;i.preserveHierarchy=true;i.optimizeGameObjects=false;
+            i.animationType=ModelImporterAnimationType.Generic;i.avatarSetup=ModelImporterAvatarSetup.NoAvatar;i.importAnimation=true;i.resampleCurves=true;
+            i.animationCompression=ModelImporterAnimationCompression.KeyframeReduction;i.animationRotationError=.1f;i.animationPositionError=.1f;i.animationScaleError=.5f;i.SaveAndReimport();
+            var joins=AssetDatabase.LoadAllAssetsAtPath(path).OfType<AnimationClip>().Where(c=>!c.name.StartsWith("__")).ToArray();
+            var body=d.prefab.GetComponent<MonsterBrain>().visual.transform;
+            var astray=joins.SelectMany(c=>AnimationUtility.GetCurveBindings(c)).Select(b=>b.path).Distinct().Where(p=>p!="" && p!="Flow" && !body.Find(p)).ToArray();
+            Ok(astray.Length==0,$"{d.title}'s joining clips move its own bones"+(astray.Length>0?" (not "+string.Join(", ",astray.Take(4))+")":""));
+            var names=joins.Select(c=>c.name.Split('|')[^1]).ToHashSet();var gone=wanted.Where(l=>!names.Contains(l.clip)).Select(l=>l.clip).ToArray();
+            Ok(gone.Length==0,$"{d.title} has a clip for each of its {wanted.Length} joins"+(gone.Length>0?" (missing "+string.Join(", ",gone)+")":""));
+            d.clips=d.clips.Where(c=>c && !names.Contains(c.name.Split('|')[^1])).Concat(joins).ToArray();
+        }
+        BlowOutcome On(string w)=>w switch{"miss"=>BlowOutcome.Missed,"hit"=>BlowOutcome.Struck,"block"=>BlowOutcome.Blocked,"parry"=>BlowOutcome.Parried,_=>BlowOutcome.Any};
+        d.links=made.links.Select(l=>new MonsterLink{after=l.after,on=On(l.on),next=l.next,at=l.at,beat=l.beat,weight=l.weight,clip=l.clip??""}).ToArray();
+        d.longest=made.most;d.restraint=made.restraint;d.breath=made.breath;EditorUtility.SetDirty(d);
+        bool Known(string id)=>d.attacks.Any(a=>a.id==id);
+        Ok(d.links.All(l=>Known(l.next) && (l.after=="Parried" || Known(l.after))),$"{d.title} joins {d.links.Length} pairs of blows, up to {d.longest} in a string");
+        var late=d.links.Where(l=>l.after!="Parried" && l.at>=d.attacks.First(a=>a.id==l.after).Duration).Select(l=>l.after+" to "+l.next).ToArray();
+        Ok(late.Length==0,$"{d.title}'s blows are taken over before they are done"+(late.Length>0?" ("+string.Join(", ",late)+")":""));
     }
 
     // ---- What the variants wear: one prefab to a piece, under the name CreatureVariants asks for, in the creature's own space.

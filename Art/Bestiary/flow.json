@@ -1,0 +1,3433 @@
+{
+ "Skeleton": {
+  "most": 3,
+  "restraint": 0.7,
+  "breath": 0.7,
+  "links": [
+   {
+    "after": "Swing",
+    "on": "any",
+    "next": "Reverse",
+    "at": 0.758,
+    "beat": 0.42,
+    "weight": 1.4,
+    "clip": "Swing_Reverse"
+   },
+   {
+    "after": "Swing",
+    "on": "any",
+    "next": "Reverse",
+    "at": 0.758,
+    "beat": 0.78,
+    "weight": 0.7,
+    "clip": "Swing_held_Reverse"
+   },
+   {
+    "after": "Swing",
+    "on": "any",
+    "next": "Whirl",
+    "at": 0.758,
+    "beat": 0.42,
+    "weight": 1.0,
+    "clip": "Swing_Whirl"
+   },
+   {
+    "after": "Swing",
+    "on": "miss",
+    "next": "Reap",
+    "at": 0.758,
+    "beat": 0.62,
+    "weight": 1.0,
+    "clip": "Swing_miss_Reap"
+   },
+   {
+    "after": "Swing",
+    "on": "block",
+    "next": "Thrust",
+    "at": 0.656,
+    "beat": 0.54,
+    "weight": 1.0,
+    "clip": "Swing_block_Thrust"
+   },
+   {
+    "after": "Reverse",
+    "on": "any",
+    "next": "Swing",
+    "at": 0.671,
+    "beat": 0.52,
+    "weight": 1.0,
+    "clip": "Reverse_Swing"
+   },
+   {
+    "after": "Reverse",
+    "on": "any",
+    "next": "Whirl",
+    "at": 0.671,
+    "beat": 0.38,
+    "weight": 1.0,
+    "clip": "Reverse_Whirl"
+   },
+   {
+    "after": "Reverse",
+    "on": "miss",
+    "next": "Lurch",
+    "at": 0.671,
+    "beat": 0.7,
+    "weight": 1.0,
+    "clip": "Reverse_miss_Lurch"
+   },
+   {
+    "after": "Reverse",
+    "on": "hit",
+    "next": "Thrust",
+    "at": 0.671,
+    "beat": 0.5,
+    "weight": 1.0,
+    "clip": "Reverse_hit_Thrust"
+   },
+   {
+    "after": "Reverse",
+    "on": "block",
+    "next": "Reap",
+    "at": 0.584,
+    "beat": 0.6,
+    "weight": 1.0,
+    "clip": "Reverse_block_Reap"
+   },
+   {
+    "after": "Reap",
+    "on": "any",
+    "next": "Reverse",
+    "at": 0.896,
+    "beat": 0.46,
+    "weight": 1.0,
+    "clip": "Reap_Reverse"
+   },
+   {
+    "after": "Reap",
+    "on": "any",
+    "next": "Reverse",
+    "at": 0.896,
+    "beat": 0.8,
+    "weight": 0.5,
+    "clip": "Reap_held_Reverse"
+   },
+   {
+    "after": "Reap",
+    "on": "hit",
+    "next": "Overhead",
+    "at": 0.896,
+    "beat": 0.84,
+    "weight": 1.0,
+    "clip": "Reap_hit_Overhead"
+   },
+   {
+    "after": "Thrust",
+    "on": "miss",
+    "next": "Reverse",
+    "at": 0.692,
+    "beat": 0.52,
+    "weight": 1.0,
+    "clip": "Thrust_miss_Reverse"
+   },
+   {
+    "after": "Thrust",
+    "on": "miss",
+    "next": "Whirl",
+    "at": 0.692,
+    "beat": 0.44,
+    "weight": 1.0,
+    "clip": "Thrust_miss_Whirl"
+   },
+   {
+    "after": "Thrust",
+    "on": "hit",
+    "next": "Reap",
+    "at": 0.692,
+    "beat": 0.62,
+    "weight": 1.0,
+    "clip": "Thrust_hit_Reap"
+   },
+   {
+    "after": "Whirl",
+    "on": "any",
+    "next": "Thrust",
+    "at": 0.838,
+    "beat": 0.54,
+    "weight": 1.0,
+    "clip": "Whirl_Thrust"
+   },
+   {
+    "after": "Whirl",
+    "on": "miss",
+    "next": "Lurch",
+    "at": 0.838,
+    "beat": 0.68,
+    "weight": 1.0,
+    "clip": "Whirl_miss_Lurch"
+   },
+   {
+    "after": "Parried",
+    "on": "parry",
+    "next": "Swing",
+    "at": 0.22,
+    "beat": 0.66,
+    "weight": 0.16,
+    "clip": "Parried_parry_Swing"
+   },
+   {
+    "after": "Parried",
+    "on": "parry",
+    "next": "Overhead",
+    "at": 0.22,
+    "beat": 0.95,
+    "weight": 0.098,
+    "clip": "Parried_parry_Overhead"
+   }
+  ]
+ },
+ "Hound": {
+  "most": 3,
+  "restraint": 0.6,
+  "breath": 0.75,
+  "links": [
+   {
+    "after": "Bite",
+    "on": "any",
+    "next": "Snap",
+    "at": 0.5,
+    "beat": 0.34,
+    "weight": 1.0,
+    "clip": "Bite_Snap"
+   },
+   {
+    "after": "Bite",
+    "on": "any",
+    "next": "Swipe",
+    "at": 0.5,
+    "beat": 0.38,
+    "weight": 1.0,
+    "clip": "Bite_Swipe"
+   },
+   {
+    "after": "Bite",
+    "on": "any",
+    "next": "Swipe",
+    "at": 0.5,
+    "beat": 0.64,
+    "weight": 0.5,
+    "clip": "Bite_held_Swipe"
+   },
+   {
+    "after": "Bite",
+    "on": "any",
+    "next": "Harry",
+    "at": 0.5,
+    "beat": 0.36,
+    "weight": 1.0,
+    "clip": "Bite_Harry"
+   },
+   {
+    "after": "Bite",
+    "on": "any",
+    "next": "HarryR",
+    "at": 0.5,
+    "beat": 0.36,
+    "weight": 1.0,
+    "clip": "Bite_HarryR"
+   },
+   {
+    "after": "Bite",
+    "on": "miss",
+    "next": "Lunge",
+    "at": 0.5,
+    "beat": 0.46,
+    "weight": 1.0,
+    "clip": "Bite_miss_Lunge"
+   },
+   {
+    "after": "Bite",
+    "on": "hit",
+    "next": "Rake",
+    "at": 0.5,
+    "beat": 0.56,
+    "weight": 1.0,
+    "clip": "Bite_hit_Rake"
+   },
+   {
+    "after": "Bite",
+    "on": "block",
+    "next": "Swipe",
+    "at": 0.456,
+    "beat": 0.36,
+    "weight": 1.0,
+    "clip": "Bite_block_Swipe"
+   },
+   {
+    "after": "Snap",
+    "on": "any",
+    "next": "Swipe",
+    "at": 0.829,
+    "beat": 0.38,
+    "weight": 1.0,
+    "clip": "Snap_Swipe"
+   },
+   {
+    "after": "Snap",
+    "on": "any",
+    "next": "Harry",
+    "at": 0.829,
+    "beat": 0.36,
+    "weight": 1.0,
+    "clip": "Snap_Harry"
+   },
+   {
+    "after": "Snap",
+    "on": "any",
+    "next": "HarryR",
+    "at": 0.829,
+    "beat": 0.36,
+    "weight": 1.0,
+    "clip": "Snap_HarryR"
+   },
+   {
+    "after": "Snap",
+    "on": "miss",
+    "next": "Lunge",
+    "at": 0.829,
+    "beat": 0.46,
+    "weight": 1.0,
+    "clip": "Snap_miss_Lunge"
+   },
+   {
+    "after": "Snap",
+    "on": "hit",
+    "next": "Rake",
+    "at": 0.829,
+    "beat": 0.56,
+    "weight": 1.0,
+    "clip": "Snap_hit_Rake"
+   },
+   {
+    "after": "Swipe",
+    "on": "any",
+    "next": "Bite",
+    "at": 0.702,
+    "beat": 0.32,
+    "weight": 1.2,
+    "clip": "Swipe_Bite"
+   },
+   {
+    "after": "Swipe",
+    "on": "any",
+    "next": "Harry",
+    "at": 0.702,
+    "beat": 0.38,
+    "weight": 1.0,
+    "clip": "Swipe_Harry"
+   },
+   {
+    "after": "Swipe",
+    "on": "any",
+    "next": "HarryR",
+    "at": 0.702,
+    "beat": 0.36,
+    "weight": 1.0,
+    "clip": "Swipe_HarryR"
+   },
+   {
+    "after": "Swipe",
+    "on": "miss",
+    "next": "Lunge",
+    "at": 0.702,
+    "beat": 0.46,
+    "weight": 1.0,
+    "clip": "Swipe_miss_Lunge"
+   },
+   {
+    "after": "Swipe",
+    "on": "block",
+    "next": "Snap",
+    "at": 0.576,
+    "beat": 0.34,
+    "weight": 1.0,
+    "clip": "Swipe_block_Snap"
+   },
+   {
+    "after": "Rake",
+    "on": "any",
+    "next": "Harry",
+    "at": 0.775,
+    "beat": 0.38,
+    "weight": 1.0,
+    "clip": "Rake_Harry"
+   },
+   {
+    "after": "Rake",
+    "on": "any",
+    "next": "HarryR",
+    "at": 0.775,
+    "beat": 0.38,
+    "weight": 1.0,
+    "clip": "Rake_HarryR"
+   },
+   {
+    "after": "Rake",
+    "on": "hit",
+    "next": "Snap",
+    "at": 0.775,
+    "beat": 0.34,
+    "weight": 1.0,
+    "clip": "Rake_hit_Snap"
+   },
+   {
+    "after": "Rake",
+    "on": "hit",
+    "next": "Bite",
+    "at": 0.775,
+    "beat": 0.32,
+    "weight": 1.0,
+    "clip": "Rake_hit_Bite"
+   },
+   {
+    "after": "Lunge",
+    "on": "any",
+    "next": "Harry",
+    "at": 0.8,
+    "beat": 0.36,
+    "weight": 1.0,
+    "clip": "Lunge_Harry"
+   },
+   {
+    "after": "Lunge",
+    "on": "any",
+    "next": "HarryR",
+    "at": 0.8,
+    "beat": 0.36,
+    "weight": 1.0,
+    "clip": "Lunge_HarryR"
+   },
+   {
+    "after": "Lunge",
+    "on": "miss",
+    "next": "Swipe",
+    "at": 0.8,
+    "beat": 0.42,
+    "weight": 1.0,
+    "clip": "Lunge_miss_Swipe"
+   },
+   {
+    "after": "Lunge",
+    "on": "hit",
+    "next": "Snap",
+    "at": 0.8,
+    "beat": 0.32,
+    "weight": 1.6,
+    "clip": "Lunge_hit_Snap"
+   },
+   {
+    "after": "Harry",
+    "on": "any",
+    "next": "Swipe",
+    "at": 0.567,
+    "beat": 0.44,
+    "weight": 1.0,
+    "clip": "Harry_Swipe"
+   },
+   {
+    "after": "Harry",
+    "on": "hit",
+    "next": "Rake",
+    "at": 0.567,
+    "beat": 0.6,
+    "weight": 1.0,
+    "clip": "Harry_hit_Rake"
+   },
+   {
+    "after": "HarryR",
+    "on": "any",
+    "next": "Swipe",
+    "at": 0.567,
+    "beat": 0.44,
+    "weight": 1.0,
+    "clip": "HarryR_Swipe"
+   },
+   {
+    "after": "HarryR",
+    "on": "hit",
+    "next": "Rake",
+    "at": 0.567,
+    "beat": 0.6,
+    "weight": 1.0,
+    "clip": "HarryR_hit_Rake"
+   },
+   {
+    "after": "Parried",
+    "on": "parry",
+    "next": "Rake",
+    "at": 0.22,
+    "beat": 0.64,
+    "weight": 0.2,
+    "clip": "Parried_parry_Rake"
+   }
+  ]
+ },
+ "Mimic": {
+  "most": 3,
+  "restraint": 0.6,
+  "breath": 0.7,
+  "links": [
+   {
+    "after": "Chomp",
+    "on": "any",
+    "next": "Rake",
+    "at": 0.676,
+    "beat": 0.46,
+    "weight": 1.0,
+    "clip": "Chomp_Rake"
+   },
+   {
+    "after": "Chomp",
+    "on": "any",
+    "next": "Buck",
+    "at": 0.676,
+    "beat": 0.46,
+    "weight": 1.0,
+    "clip": "Chomp_Buck"
+   },
+   {
+    "after": "Chomp",
+    "on": "miss",
+    "next": "Lash",
+    "at": 0.676,
+    "beat": 0.64,
+    "weight": 1.0,
+    "clip": "Chomp_miss_Lash"
+   },
+   {
+    "after": "Chomp",
+    "on": "hit",
+    "next": "Gnash",
+    "at": 0.676,
+    "beat": 0.46,
+    "weight": 1.3,
+    "clip": "Chomp_hit_Gnash"
+   },
+   {
+    "after": "Chomp",
+    "on": "block",
+    "next": "Slam",
+    "at": 0.634,
+    "beat": 0.78,
+    "weight": 1.0,
+    "clip": "Chomp_block_Slam"
+   },
+   {
+    "after": "Gnash",
+    "on": "any",
+    "next": "Rake",
+    "at": 1.167,
+    "beat": 0.46,
+    "weight": 1.0,
+    "clip": "Gnash_Rake"
+   },
+   {
+    "after": "Gnash",
+    "on": "any",
+    "next": "Buck",
+    "at": 1.167,
+    "beat": 0.46,
+    "weight": 1.0,
+    "clip": "Gnash_Buck"
+   },
+   {
+    "after": "Gnash",
+    "on": "miss",
+    "next": "Lash",
+    "at": 1.167,
+    "beat": 0.64,
+    "weight": 1.0,
+    "clip": "Gnash_miss_Lash"
+   },
+   {
+    "after": "Gnash",
+    "on": "hit",
+    "next": "Gulp",
+    "at": 1.167,
+    "beat": 0.9,
+    "weight": 1.0,
+    "clip": "Gnash_hit_Gulp"
+   },
+   {
+    "after": "Rake",
+    "on": "any",
+    "next": "Gnash",
+    "at": 0.641,
+    "beat": 0.46,
+    "weight": 1.0,
+    "clip": "Rake_Gnash"
+   },
+   {
+    "after": "Rake",
+    "on": "any",
+    "next": "Buck",
+    "at": 0.641,
+    "beat": 0.46,
+    "weight": 1.0,
+    "clip": "Rake_Buck"
+   },
+   {
+    "after": "Rake",
+    "on": "miss",
+    "next": "Crash",
+    "at": 0.641,
+    "beat": 0.78,
+    "weight": 1.0,
+    "clip": "Rake_miss_Crash"
+   },
+   {
+    "after": "Rake",
+    "on": "hit",
+    "next": "Chomp",
+    "at": 0.641,
+    "beat": 0.56,
+    "weight": 1.0,
+    "clip": "Rake_hit_Chomp"
+   },
+   {
+    "after": "Rake",
+    "on": "hit",
+    "next": "Chomp",
+    "at": 0.641,
+    "beat": 0.86,
+    "weight": 0.5,
+    "clip": "Rake_hit_held_Chomp"
+   },
+   {
+    "after": "Rake",
+    "on": "block",
+    "next": "Thrash",
+    "at": 0.588,
+    "beat": 0.6,
+    "weight": 1.0,
+    "clip": "Rake_block_Thrash"
+   },
+   {
+    "after": "Lash",
+    "on": "any",
+    "next": "Gnash",
+    "at": 0.733,
+    "beat": 0.46,
+    "weight": 1.0,
+    "clip": "Lash_Gnash"
+   },
+   {
+    "after": "Lash",
+    "on": "any",
+    "next": "Buck",
+    "at": 0.733,
+    "beat": 0.46,
+    "weight": 1.0,
+    "clip": "Lash_Buck"
+   },
+   {
+    "after": "Lash",
+    "on": "hit",
+    "next": "Chomp",
+    "at": 0.733,
+    "beat": 0.5,
+    "weight": 2.0,
+    "clip": "Lash_hit_Chomp"
+   },
+   {
+    "after": "Lash",
+    "on": "hit",
+    "next": "Gulp",
+    "at": 0.733,
+    "beat": 0.86,
+    "weight": 1.0,
+    "clip": "Lash_hit_Gulp"
+   },
+   {
+    "after": "Lash",
+    "on": "block",
+    "next": "Rake",
+    "at": 0.688,
+    "beat": 0.48,
+    "weight": 1.0,
+    "clip": "Lash_block_Rake"
+   },
+   {
+    "after": "Thrash",
+    "on": "any",
+    "next": "Gnash",
+    "at": 0.971,
+    "beat": 0.46,
+    "weight": 1.0,
+    "clip": "Thrash_Gnash"
+   },
+   {
+    "after": "Thrash",
+    "on": "any",
+    "next": "Buck",
+    "at": 0.971,
+    "beat": 0.46,
+    "weight": 1.0,
+    "clip": "Thrash_Buck"
+   },
+   {
+    "after": "Thrash",
+    "on": "miss",
+    "next": "Crash",
+    "at": 0.971,
+    "beat": 0.78,
+    "weight": 1.0,
+    "clip": "Thrash_miss_Crash"
+   },
+   {
+    "after": "Thrash",
+    "on": "hit",
+    "next": "Chomp",
+    "at": 0.971,
+    "beat": 0.56,
+    "weight": 1.0,
+    "clip": "Thrash_hit_Chomp"
+   },
+   {
+    "after": "Slam",
+    "on": "any",
+    "next": "Buck",
+    "at": 0.941,
+    "beat": 0.46,
+    "weight": 1.0,
+    "clip": "Slam_Buck"
+   },
+   {
+    "after": "Slam",
+    "on": "miss",
+    "next": "Lash",
+    "at": 0.941,
+    "beat": 0.64,
+    "weight": 1.0,
+    "clip": "Slam_miss_Lash"
+   },
+   {
+    "after": "Slam",
+    "on": "hit",
+    "next": "Chomp",
+    "at": 0.941,
+    "beat": 0.58,
+    "weight": 1.0,
+    "clip": "Slam_hit_Chomp"
+   },
+   {
+    "after": "Buck",
+    "on": "any",
+    "next": "Rake",
+    "at": 0.67,
+    "beat": 0.5,
+    "weight": 1.0,
+    "clip": "Buck_Rake"
+   },
+   {
+    "after": "Buck",
+    "on": "miss",
+    "next": "Crash",
+    "at": 0.67,
+    "beat": 0.78,
+    "weight": 1.0,
+    "clip": "Buck_miss_Crash"
+   },
+   {
+    "after": "Crash",
+    "on": "any",
+    "next": "Buck",
+    "at": 1.0,
+    "beat": 0.46,
+    "weight": 1.0,
+    "clip": "Crash_Buck"
+   },
+   {
+    "after": "Crash",
+    "on": "hit",
+    "next": "Gnash",
+    "at": 1.0,
+    "beat": 0.48,
+    "weight": 1.0,
+    "clip": "Crash_hit_Gnash"
+   },
+   {
+    "after": "Parried",
+    "on": "parry",
+    "next": "Thrash",
+    "at": 0.22,
+    "beat": 0.66,
+    "weight": 0.16,
+    "clip": "Parried_parry_Thrash"
+   },
+   {
+    "after": "Parried",
+    "on": "parry",
+    "next": "Gulp",
+    "at": 0.22,
+    "beat": 1.0,
+    "weight": 0.098,
+    "clip": "Parried_parry_Gulp"
+   }
+  ]
+ },
+ "Scavenger": {
+  "most": 3,
+  "restraint": 0.65,
+  "breath": 0.75,
+  "links": [
+   {
+    "after": "Swing",
+    "on": "any",
+    "next": "Reverse",
+    "at": 0.699,
+    "beat": 0.34,
+    "weight": 1.4,
+    "clip": "Swing_Reverse"
+   },
+   {
+    "after": "Swing",
+    "on": "any",
+    "next": "Reverse",
+    "at": 0.699,
+    "beat": 0.62,
+    "weight": 0.7,
+    "clip": "Swing_held_Reverse"
+   },
+   {
+    "after": "Swing",
+    "on": "any",
+    "next": "Whirl",
+    "at": 0.699,
+    "beat": 0.38,
+    "weight": 1.0,
+    "clip": "Swing_Whirl"
+   },
+   {
+    "after": "Swing",
+    "on": "miss",
+    "next": "Ankles",
+    "at": 0.699,
+    "beat": 0.52,
+    "weight": 1.0,
+    "clip": "Swing_miss_Ankles"
+   },
+   {
+    "after": "Swing",
+    "on": "hit",
+    "next": "Jab",
+    "at": 0.699,
+    "beat": 0.4,
+    "weight": 1.0,
+    "clip": "Swing_hit_Jab"
+   },
+   {
+    "after": "Swing",
+    "on": "block",
+    "next": "Kick",
+    "at": 0.621,
+    "beat": 0.32,
+    "weight": 1.5,
+    "clip": "Swing_block_Kick"
+   },
+   {
+    "after": "Reverse",
+    "on": "any",
+    "next": "Swing",
+    "at": 0.667,
+    "beat": 0.44,
+    "weight": 1.0,
+    "clip": "Reverse_Swing"
+   },
+   {
+    "after": "Reverse",
+    "on": "any",
+    "next": "Whirl",
+    "at": 0.667,
+    "beat": 0.34,
+    "weight": 1.0,
+    "clip": "Reverse_Whirl"
+   },
+   {
+    "after": "Reverse",
+    "on": "miss",
+    "next": "Leap",
+    "at": 0.667,
+    "beat": 0.6,
+    "weight": 1.0,
+    "clip": "Reverse_miss_Leap"
+   },
+   {
+    "after": "Reverse",
+    "on": "hit",
+    "next": "Overhead",
+    "at": 0.667,
+    "beat": 0.74,
+    "weight": 0.8,
+    "clip": "Reverse_hit_Overhead"
+   },
+   {
+    "after": "Reverse",
+    "on": "block",
+    "next": "Kick",
+    "at": 0.564,
+    "beat": 0.32,
+    "weight": 1.5,
+    "clip": "Reverse_block_Kick"
+   },
+   {
+    "after": "Jab",
+    "on": "any",
+    "next": "Swing",
+    "at": 0.43,
+    "beat": 0.42,
+    "weight": 1.2,
+    "clip": "Jab_Swing"
+   },
+   {
+    "after": "Jab",
+    "on": "any",
+    "next": "Kick",
+    "at": 0.43,
+    "beat": 0.32,
+    "weight": 0.6,
+    "clip": "Jab_Kick"
+   },
+   {
+    "after": "Jab",
+    "on": "miss",
+    "next": "Leap",
+    "at": 0.43,
+    "beat": 0.58,
+    "weight": 1.0,
+    "clip": "Jab_miss_Leap"
+   },
+   {
+    "after": "Jab",
+    "on": "block",
+    "next": "Ankles",
+    "at": 0.392,
+    "beat": 0.52,
+    "weight": 1.0,
+    "clip": "Jab_block_Ankles"
+   },
+   {
+    "after": "Ankles",
+    "on": "any",
+    "next": "Reverse",
+    "at": 0.8,
+    "beat": 0.38,
+    "weight": 1.0,
+    "clip": "Ankles_Reverse"
+   },
+   {
+    "after": "Ankles",
+    "on": "any",
+    "next": "Whirl",
+    "at": 0.8,
+    "beat": 0.38,
+    "weight": 1.0,
+    "clip": "Ankles_Whirl"
+   },
+   {
+    "after": "Ankles",
+    "on": "hit",
+    "next": "Overhead",
+    "at": 0.8,
+    "beat": 0.7,
+    "weight": 1.0,
+    "clip": "Ankles_hit_Overhead"
+   },
+   {
+    "after": "Kick",
+    "on": "any",
+    "next": "Jab",
+    "at": 0.582,
+    "beat": 0.32,
+    "weight": 1.0,
+    "clip": "Kick_Jab"
+   },
+   {
+    "after": "Kick",
+    "on": "hit",
+    "next": "Overhead",
+    "at": 0.582,
+    "beat": 0.66,
+    "weight": 1.3,
+    "clip": "Kick_hit_Overhead"
+   },
+   {
+    "after": "Kick",
+    "on": "hit",
+    "next": "Swing",
+    "at": 0.582,
+    "beat": 0.44,
+    "weight": 1.0,
+    "clip": "Kick_hit_Swing"
+   },
+   {
+    "after": "Whirl",
+    "on": "any",
+    "next": "Jab",
+    "at": 0.771,
+    "beat": 0.38,
+    "weight": 1.0,
+    "clip": "Whirl_Jab"
+   },
+   {
+    "after": "Whirl",
+    "on": "miss",
+    "next": "Leap",
+    "at": 0.771,
+    "beat": 0.56,
+    "weight": 1.0,
+    "clip": "Whirl_miss_Leap"
+   },
+   {
+    "after": "Overhead",
+    "on": "block",
+    "next": "Kick",
+    "at": 0.994,
+    "beat": 0.44,
+    "weight": 1.0,
+    "clip": "Overhead_block_Kick"
+   },
+   {
+    "after": "Parried",
+    "on": "parry",
+    "next": "Ankles",
+    "at": 0.22,
+    "beat": 0.62,
+    "weight": 0.23,
+    "clip": "Parried_parry_Ankles"
+   }
+  ]
+ },
+ "Sentinel": {
+  "most": 3,
+  "restraint": 0.7,
+  "breath": 0.9,
+  "links": [
+   {
+    "after": "Piston",
+    "on": "any",
+    "next": "ArmSweep",
+    "at": 0.626,
+    "beat": 0.74,
+    "weight": 1.0,
+    "clip": "Piston_ArmSweep"
+   },
+   {
+    "after": "Piston",
+    "on": "any",
+    "next": "Turnabout",
+    "at": 0.626,
+    "beat": 0.58,
+    "weight": 1.0,
+    "clip": "Piston_Turnabout"
+   },
+   {
+    "after": "Piston",
+    "on": "miss",
+    "next": "Advance",
+    "at": 0.626,
+    "beat": 0.66,
+    "weight": 1.0,
+    "clip": "Piston_miss_Advance"
+   },
+   {
+    "after": "Piston",
+    "on": "hit",
+    "next": "Hammerfall",
+    "at": 0.626,
+    "beat": 1.0,
+    "weight": 1.0,
+    "clip": "Piston_hit_Hammerfall"
+   },
+   {
+    "after": "Piston",
+    "on": "block",
+    "next": "Bulwark",
+    "at": 0.592,
+    "beat": 0.46,
+    "weight": 1.4,
+    "clip": "Piston_block_Bulwark"
+   },
+   {
+    "after": "Hammerfall",
+    "on": "any",
+    "next": "Turnabout",
+    "at": 1.131,
+    "beat": 0.58,
+    "weight": 1.0,
+    "clip": "Hammerfall_Turnabout"
+   },
+   {
+    "after": "Hammerfall",
+    "on": "block",
+    "next": "Piston",
+    "at": 1.11,
+    "beat": 0.54,
+    "weight": 1.0,
+    "clip": "Hammerfall_block_Piston"
+   },
+   {
+    "after": "ArmSweep",
+    "on": "any",
+    "next": "Piston",
+    "at": 0.967,
+    "beat": 0.54,
+    "weight": 1.0,
+    "clip": "ArmSweep_Piston"
+   },
+   {
+    "after": "ArmSweep",
+    "on": "any",
+    "next": "Piston",
+    "at": 0.967,
+    "beat": 0.9,
+    "weight": 0.5,
+    "clip": "ArmSweep_held_Piston"
+   },
+   {
+    "after": "ArmSweep",
+    "on": "any",
+    "next": "Turnabout",
+    "at": 0.967,
+    "beat": 0.58,
+    "weight": 1.0,
+    "clip": "ArmSweep_Turnabout"
+   },
+   {
+    "after": "ArmSweep",
+    "on": "miss",
+    "next": "Advance",
+    "at": 0.967,
+    "beat": 0.66,
+    "weight": 1.0,
+    "clip": "ArmSweep_miss_Advance"
+   },
+   {
+    "after": "ArmSweep",
+    "on": "hit",
+    "next": "Vent",
+    "at": 0.967,
+    "beat": 0.74,
+    "weight": 1.0,
+    "clip": "ArmSweep_hit_Vent"
+   },
+   {
+    "after": "ArmSweep",
+    "on": "block",
+    "next": "Bulwark",
+    "at": 0.9,
+    "beat": 0.46,
+    "weight": 1.4,
+    "clip": "ArmSweep_block_Bulwark"
+   },
+   {
+    "after": "Bulwark",
+    "on": "any",
+    "next": "ArmSweep",
+    "at": 1.3,
+    "beat": 0.7,
+    "weight": 1.0,
+    "clip": "Bulwark_ArmSweep"
+   },
+   {
+    "after": "Bulwark",
+    "on": "any",
+    "next": "Turnabout",
+    "at": 1.3,
+    "beat": 0.58,
+    "weight": 1.0,
+    "clip": "Bulwark_Turnabout"
+   },
+   {
+    "after": "Bulwark",
+    "on": "hit",
+    "next": "Piston",
+    "at": 1.3,
+    "beat": 0.5,
+    "weight": 1.4,
+    "clip": "Bulwark_hit_Piston"
+   },
+   {
+    "after": "Slam",
+    "on": "any",
+    "next": "Turnabout",
+    "at": 1.109,
+    "beat": 0.6,
+    "weight": 1.0,
+    "clip": "Slam_Turnabout"
+   },
+   {
+    "after": "Vent",
+    "on": "any",
+    "next": "ArmSweep",
+    "at": 1.433,
+    "beat": 0.72,
+    "weight": 1.0,
+    "clip": "Vent_ArmSweep"
+   },
+   {
+    "after": "Vent",
+    "on": "any",
+    "next": "Turnabout",
+    "at": 1.433,
+    "beat": 0.58,
+    "weight": 1.0,
+    "clip": "Vent_Turnabout"
+   },
+   {
+    "after": "Vent",
+    "on": "hit",
+    "next": "Piston",
+    "at": 1.433,
+    "beat": 0.52,
+    "weight": 1.0,
+    "clip": "Vent_hit_Piston"
+   },
+   {
+    "after": "Advance",
+    "on": "any",
+    "next": "Turnabout",
+    "at": 1.833,
+    "beat": 0.58,
+    "weight": 1.0,
+    "clip": "Advance_Turnabout"
+   },
+   {
+    "after": "Advance",
+    "on": "miss",
+    "next": "Piston",
+    "at": 1.833,
+    "beat": 0.56,
+    "weight": 1.0,
+    "clip": "Advance_miss_Piston"
+   },
+   {
+    "after": "Advance",
+    "on": "hit",
+    "next": "ArmSweep",
+    "at": 1.833,
+    "beat": 0.74,
+    "weight": 1.0,
+    "clip": "Advance_hit_ArmSweep"
+   },
+   {
+    "after": "Turnabout",
+    "on": "any",
+    "next": "Piston",
+    "at": 0.867,
+    "beat": 0.6,
+    "weight": 1.0,
+    "clip": "Turnabout_Piston"
+   },
+   {
+    "after": "Turnabout",
+    "on": "hit",
+    "next": "ArmSweep",
+    "at": 0.867,
+    "beat": 0.76,
+    "weight": 1.0,
+    "clip": "Turnabout_hit_ArmSweep"
+   },
+   {
+    "after": "Parried",
+    "on": "parry",
+    "next": "Hammerfall",
+    "at": 0.22,
+    "beat": 1.15,
+    "weight": 0.16,
+    "clip": "Parried_parry_Hammerfall"
+   },
+   {
+    "after": "Parried",
+    "on": "parry",
+    "next": "Bulwark",
+    "at": 0.22,
+    "beat": 0.62,
+    "weight": 0.16,
+    "clip": "Parried_parry_Bulwark"
+   }
+  ]
+ },
+ "Crystalback": {
+  "most": 3,
+  "restraint": 0.6,
+  "breath": 0.85,
+  "links": [
+   {
+    "after": "Headbutt",
+    "on": "any",
+    "next": "Gore",
+    "at": 0.757,
+    "beat": 0.64,
+    "weight": 1.0,
+    "clip": "Headbutt_Gore"
+   },
+   {
+    "after": "Headbutt",
+    "on": "any",
+    "next": "Gore",
+    "at": 0.757,
+    "beat": 0.98,
+    "weight": 0.5,
+    "clip": "Headbutt_held_Gore"
+   },
+   {
+    "after": "Headbutt",
+    "on": "any",
+    "next": "Tailsweep",
+    "at": 0.757,
+    "beat": 0.58,
+    "weight": 1.0,
+    "clip": "Headbutt_Tailsweep"
+   },
+   {
+    "after": "Headbutt",
+    "on": "hit",
+    "next": "Stomp",
+    "at": 0.757,
+    "beat": 0.58,
+    "weight": 1.0,
+    "clip": "Headbutt_hit_Stomp"
+   },
+   {
+    "after": "Headbutt",
+    "on": "block",
+    "next": "Trample",
+    "at": 0.71,
+    "beat": 0.54,
+    "weight": 1.3,
+    "clip": "Headbutt_block_Trample"
+   },
+   {
+    "after": "Gore",
+    "on": "any",
+    "next": "Stomp",
+    "at": 0.808,
+    "beat": 0.58,
+    "weight": 1.0,
+    "clip": "Gore_Stomp"
+   },
+   {
+    "after": "Gore",
+    "on": "any",
+    "next": "Tailsweep",
+    "at": 0.808,
+    "beat": 0.58,
+    "weight": 1.0,
+    "clip": "Gore_Tailsweep"
+   },
+   {
+    "after": "Gore",
+    "on": "miss",
+    "next": "Headbutt",
+    "at": 0.808,
+    "beat": 0.58,
+    "weight": 1.0,
+    "clip": "Gore_miss_Headbutt"
+   },
+   {
+    "after": "Gore",
+    "on": "hit",
+    "next": "Trample",
+    "at": 0.808,
+    "beat": 0.54,
+    "weight": 1.0,
+    "clip": "Gore_hit_Trample"
+   },
+   {
+    "after": "Gore",
+    "on": "block",
+    "next": "Headbutt",
+    "at": 0.764,
+    "beat": 0.56,
+    "weight": 1.0,
+    "clip": "Gore_block_Headbutt"
+   },
+   {
+    "after": "Charge",
+    "on": "any",
+    "next": "Tailsweep",
+    "at": 1.445,
+    "beat": 0.58,
+    "weight": 1.0,
+    "clip": "Charge_Tailsweep"
+   },
+   {
+    "after": "Charge",
+    "on": "miss",
+    "next": "Headbutt",
+    "at": 1.445,
+    "beat": 0.6,
+    "weight": 1.0,
+    "clip": "Charge_miss_Headbutt"
+   },
+   {
+    "after": "Charge",
+    "on": "hit",
+    "next": "Trample",
+    "at": 1.445,
+    "beat": 0.54,
+    "weight": 1.0,
+    "clip": "Charge_hit_Trample"
+   },
+   {
+    "after": "Tailsweep",
+    "on": "any",
+    "next": "Headbutt",
+    "at": 0.867,
+    "beat": 0.56,
+    "weight": 1.0,
+    "clip": "Tailsweep_Headbutt"
+   },
+   {
+    "after": "Tailsweep",
+    "on": "miss",
+    "next": "Trample",
+    "at": 0.867,
+    "beat": 0.56,
+    "weight": 1.0,
+    "clip": "Tailsweep_miss_Trample"
+   },
+   {
+    "after": "Tailsweep",
+    "on": "hit",
+    "next": "Stomp",
+    "at": 0.867,
+    "beat": 0.58,
+    "weight": 1.0,
+    "clip": "Tailsweep_hit_Stomp"
+   },
+   {
+    "after": "Stomp",
+    "on": "any",
+    "next": "Headbutt",
+    "at": 0.7,
+    "beat": 0.56,
+    "weight": 1.0,
+    "clip": "Stomp_Headbutt"
+   },
+   {
+    "after": "Stomp",
+    "on": "any",
+    "next": "Tailsweep",
+    "at": 0.7,
+    "beat": 0.58,
+    "weight": 1.0,
+    "clip": "Stomp_Tailsweep"
+   },
+   {
+    "after": "Stomp",
+    "on": "hit",
+    "next": "Quake",
+    "at": 0.7,
+    "beat": 1.0,
+    "weight": 0.7,
+    "clip": "Stomp_hit_Quake"
+   },
+   {
+    "after": "Stomp",
+    "on": "block",
+    "next": "Bristle",
+    "at": 0.676,
+    "beat": 0.58,
+    "weight": 1.0,
+    "clip": "Stomp_block_Bristle"
+   },
+   {
+    "after": "Trample",
+    "on": "any",
+    "next": "Gore",
+    "at": 1.331,
+    "beat": 0.62,
+    "weight": 1.0,
+    "clip": "Trample_Gore"
+   },
+   {
+    "after": "Trample",
+    "on": "any",
+    "next": "Tailsweep",
+    "at": 1.331,
+    "beat": 0.58,
+    "weight": 1.0,
+    "clip": "Trample_Tailsweep"
+   },
+   {
+    "after": "Trample",
+    "on": "block",
+    "next": "Bristle",
+    "at": 1.174,
+    "beat": 0.58,
+    "weight": 1.0,
+    "clip": "Trample_block_Bristle"
+   },
+   {
+    "after": "Bristle",
+    "on": "any",
+    "next": "Headbutt",
+    "at": 0.923,
+    "beat": 0.54,
+    "weight": 1.0,
+    "clip": "Bristle_Headbutt"
+   },
+   {
+    "after": "Bristle",
+    "on": "any",
+    "next": "Tailsweep",
+    "at": 0.923,
+    "beat": 0.58,
+    "weight": 1.0,
+    "clip": "Bristle_Tailsweep"
+   },
+   {
+    "after": "Bristle",
+    "on": "hit",
+    "next": "Trample",
+    "at": 0.923,
+    "beat": 0.54,
+    "weight": 1.0,
+    "clip": "Bristle_hit_Trample"
+   },
+   {
+    "after": "Parried",
+    "on": "parry",
+    "next": "Gore",
+    "at": 0.22,
+    "beat": 0.76,
+    "weight": 0.16,
+    "clip": "Parried_parry_Gore"
+   },
+   {
+    "after": "Parried",
+    "on": "parry",
+    "next": "Bristle",
+    "at": 0.22,
+    "beat": 0.64,
+    "weight": 0.13,
+    "clip": "Parried_parry_Bristle"
+   }
+  ]
+ },
+ "Knight": {
+  "most": 4,
+  "restraint": 0.4,
+  "breath": 0.75,
+  "links": [
+   {
+    "after": "Swing",
+    "on": "any",
+    "next": "Reverse",
+    "at": 0.833,
+    "beat": 0.42,
+    "weight": 1.5,
+    "clip": "Swing_Reverse"
+   },
+   {
+    "after": "Swing",
+    "on": "any",
+    "next": "Reverse",
+    "at": 0.833,
+    "beat": 0.8,
+    "weight": 0.75,
+    "clip": "Swing_held_Reverse"
+   },
+   {
+    "after": "Swing",
+    "on": "any",
+    "next": "Whirl",
+    "at": 0.833,
+    "beat": 0.44,
+    "weight": 1.0,
+    "clip": "Swing_Whirl"
+   },
+   {
+    "after": "Swing",
+    "on": "miss",
+    "next": "Thrust",
+    "at": 0.833,
+    "beat": 0.6,
+    "weight": 1.0,
+    "clip": "Swing_miss_Thrust"
+   },
+   {
+    "after": "Swing",
+    "on": "hit",
+    "next": "Reap",
+    "at": 0.833,
+    "beat": 0.62,
+    "weight": 1.0,
+    "clip": "Swing_hit_Reap"
+   },
+   {
+    "after": "Swing",
+    "on": "block",
+    "next": "Boot",
+    "at": 0.752,
+    "beat": 0.38,
+    "weight": 1.6,
+    "clip": "Swing_block_Boot"
+   },
+   {
+    "after": "Reverse",
+    "on": "any",
+    "next": "Swing",
+    "at": 0.773,
+    "beat": 0.54,
+    "weight": 1.0,
+    "clip": "Reverse_Swing"
+   },
+   {
+    "after": "Reverse",
+    "on": "any",
+    "next": "Whirl",
+    "at": 0.773,
+    "beat": 0.42,
+    "weight": 1.0,
+    "clip": "Reverse_Whirl"
+   },
+   {
+    "after": "Reverse",
+    "on": "miss",
+    "next": "Judgement",
+    "at": 0.773,
+    "beat": 0.82,
+    "weight": 1.0,
+    "clip": "Reverse_miss_Judgement"
+   },
+   {
+    "after": "Reverse",
+    "on": "hit",
+    "next": "Overhead",
+    "at": 0.773,
+    "beat": 0.9,
+    "weight": 1.0,
+    "clip": "Reverse_hit_Overhead"
+   },
+   {
+    "after": "Reverse",
+    "on": "hit",
+    "next": "Thrust",
+    "at": 0.773,
+    "beat": 0.56,
+    "weight": 1.0,
+    "clip": "Reverse_hit_Thrust"
+   },
+   {
+    "after": "Reverse",
+    "on": "block",
+    "next": "Boot",
+    "at": 0.68,
+    "beat": 0.38,
+    "weight": 1.6,
+    "clip": "Reverse_block_Boot"
+   },
+   {
+    "after": "Reap",
+    "on": "any",
+    "next": "Reverse",
+    "at": 1.009,
+    "beat": 0.48,
+    "weight": 1.0,
+    "clip": "Reap_Reverse"
+   },
+   {
+    "after": "Reap",
+    "on": "any",
+    "next": "Whirl",
+    "at": 1.009,
+    "beat": 0.46,
+    "weight": 1.0,
+    "clip": "Reap_Whirl"
+   },
+   {
+    "after": "Reap",
+    "on": "hit",
+    "next": "Overhead",
+    "at": 1.009,
+    "beat": 0.86,
+    "weight": 1.0,
+    "clip": "Reap_hit_Overhead"
+   },
+   {
+    "after": "Reap",
+    "on": "block",
+    "next": "Thrust",
+    "at": 0.908,
+    "beat": 0.6,
+    "weight": 1.0,
+    "clip": "Reap_block_Thrust"
+   },
+   {
+    "after": "Thrust",
+    "on": "miss",
+    "next": "Reverse",
+    "at": 0.804,
+    "beat": 0.54,
+    "weight": 1.0,
+    "clip": "Thrust_miss_Reverse"
+   },
+   {
+    "after": "Thrust",
+    "on": "miss",
+    "next": "Whirl",
+    "at": 0.804,
+    "beat": 0.46,
+    "weight": 1.0,
+    "clip": "Thrust_miss_Whirl"
+   },
+   {
+    "after": "Thrust",
+    "on": "hit",
+    "next": "Swing",
+    "at": 0.804,
+    "beat": 0.62,
+    "weight": 1.0,
+    "clip": "Thrust_hit_Swing"
+   },
+   {
+    "after": "Thrust",
+    "on": "block",
+    "next": "Boot",
+    "at": 0.748,
+    "beat": 0.42,
+    "weight": 1.4,
+    "clip": "Thrust_block_Boot"
+   },
+   {
+    "after": "Boot",
+    "on": "any",
+    "next": "Swing",
+    "at": 0.698,
+    "beat": 0.5,
+    "weight": 1.0,
+    "clip": "Boot_Swing"
+   },
+   {
+    "after": "Boot",
+    "on": "hit",
+    "next": "Overhead",
+    "at": 0.698,
+    "beat": 0.82,
+    "weight": 1.0,
+    "clip": "Boot_hit_Overhead"
+   },
+   {
+    "after": "Boot",
+    "on": "hit",
+    "next": "Overhead",
+    "at": 0.698,
+    "beat": 1.1,
+    "weight": 0.5,
+    "clip": "Boot_hit_held_Overhead"
+   },
+   {
+    "after": "Boot",
+    "on": "hit",
+    "next": "Thrust",
+    "at": 0.698,
+    "beat": 0.56,
+    "weight": 1.0,
+    "clip": "Boot_hit_Thrust"
+   },
+   {
+    "after": "Whirl",
+    "on": "any",
+    "next": "Thrust",
+    "at": 0.962,
+    "beat": 0.6,
+    "weight": 1.0,
+    "clip": "Whirl_Thrust"
+   },
+   {
+    "after": "Whirl",
+    "on": "miss",
+    "next": "Judgement",
+    "at": 0.962,
+    "beat": 0.8,
+    "weight": 1.0,
+    "clip": "Whirl_miss_Judgement"
+   },
+   {
+    "after": "Overhead",
+    "on": "block",
+    "next": "Boot",
+    "at": 1.08,
+    "beat": 0.5,
+    "weight": 1.0,
+    "clip": "Overhead_block_Boot"
+   },
+   {
+    "after": "Parried",
+    "on": "parry",
+    "next": "Swing",
+    "at": 0.22,
+    "beat": 0.7,
+    "weight": 0.2,
+    "clip": "Parried_parry_Swing"
+   },
+   {
+    "after": "Parried",
+    "on": "parry",
+    "next": "Overhead",
+    "at": 0.22,
+    "beat": 1.0,
+    "weight": 0.13,
+    "clip": "Parried_parry_Overhead"
+   }
+  ]
+ },
+ "Burrower": {
+  "most": 4,
+  "restraint": 0.6,
+  "breath": 0.65,
+  "links": [
+   {
+    "after": "Rake",
+    "on": "any",
+    "next": "Creep",
+    "at": 0.625,
+    "beat": 0.4,
+    "weight": 1.3,
+    "clip": "Rake_Creep"
+   },
+   {
+    "after": "Rake",
+    "on": "any",
+    "next": "Tailwhip",
+    "at": 0.625,
+    "beat": 0.44,
+    "weight": 1.0,
+    "clip": "Rake_Tailwhip"
+   },
+   {
+    "after": "Rake",
+    "on": "miss",
+    "next": "Spring",
+    "at": 0.625,
+    "beat": 0.66,
+    "weight": 1.0,
+    "clip": "Rake_miss_Spring"
+   },
+   {
+    "after": "Rake",
+    "on": "hit",
+    "next": "Maul",
+    "at": 0.625,
+    "beat": 0.76,
+    "weight": 1.0,
+    "clip": "Rake_hit_Maul"
+   },
+   {
+    "after": "Rake",
+    "on": "block",
+    "next": "Bite",
+    "at": 0.564,
+    "beat": 0.42,
+    "weight": 1.0,
+    "clip": "Rake_block_Bite"
+   },
+   {
+    "after": "Creep",
+    "on": "any",
+    "next": "Bite",
+    "at": 0.878,
+    "beat": 0.42,
+    "weight": 1.0,
+    "clip": "Creep_Bite"
+   },
+   {
+    "after": "Creep",
+    "on": "any",
+    "next": "Bite",
+    "at": 0.878,
+    "beat": 0.7,
+    "weight": 0.5,
+    "clip": "Creep_held_Bite"
+   },
+   {
+    "after": "Creep",
+    "on": "any",
+    "next": "Tailwhip",
+    "at": 0.878,
+    "beat": 0.44,
+    "weight": 1.0,
+    "clip": "Creep_Tailwhip"
+   },
+   {
+    "after": "Creep",
+    "on": "miss",
+    "next": "Spring",
+    "at": 0.878,
+    "beat": 0.66,
+    "weight": 1.0,
+    "clip": "Creep_miss_Spring"
+   },
+   {
+    "after": "Creep",
+    "on": "hit",
+    "next": "Scythe",
+    "at": 0.878,
+    "beat": 0.66,
+    "weight": 1.0,
+    "clip": "Creep_hit_Scythe"
+   },
+   {
+    "after": "Bite",
+    "on": "any",
+    "next": "Creep",
+    "at": 0.567,
+    "beat": 0.4,
+    "weight": 1.0,
+    "clip": "Bite_Creep"
+   },
+   {
+    "after": "Bite",
+    "on": "any",
+    "next": "Tailwhip",
+    "at": 0.567,
+    "beat": 0.44,
+    "weight": 1.0,
+    "clip": "Bite_Tailwhip"
+   },
+   {
+    "after": "Bite",
+    "on": "miss",
+    "next": "Spring",
+    "at": 0.567,
+    "beat": 0.66,
+    "weight": 1.0,
+    "clip": "Bite_miss_Spring"
+   },
+   {
+    "after": "Bite",
+    "on": "hit",
+    "next": "Rake",
+    "at": 0.567,
+    "beat": 0.42,
+    "weight": 1.0,
+    "clip": "Bite_hit_Rake"
+   },
+   {
+    "after": "Bite",
+    "on": "block",
+    "next": "Scythe",
+    "at": 0.536,
+    "beat": 0.66,
+    "weight": 1.0,
+    "clip": "Bite_block_Scythe"
+   },
+   {
+    "after": "Scythe",
+    "on": "any",
+    "next": "Bite",
+    "at": 0.871,
+    "beat": 0.44,
+    "weight": 1.0,
+    "clip": "Scythe_Bite"
+   },
+   {
+    "after": "Scythe",
+    "on": "any",
+    "next": "Tailwhip",
+    "at": 0.871,
+    "beat": 0.44,
+    "weight": 1.0,
+    "clip": "Scythe_Tailwhip"
+   },
+   {
+    "after": "Scythe",
+    "on": "hit",
+    "next": "Rake",
+    "at": 0.871,
+    "beat": 0.44,
+    "weight": 1.0,
+    "clip": "Scythe_hit_Rake"
+   },
+   {
+    "after": "Spring",
+    "on": "any",
+    "next": "Tailwhip",
+    "at": 1.023,
+    "beat": 0.44,
+    "weight": 1.0,
+    "clip": "Spring_Tailwhip"
+   },
+   {
+    "after": "Spring",
+    "on": "miss",
+    "next": "Rake",
+    "at": 1.023,
+    "beat": 0.46,
+    "weight": 1.0,
+    "clip": "Spring_miss_Rake"
+   },
+   {
+    "after": "Spring",
+    "on": "hit",
+    "next": "Creep",
+    "at": 1.023,
+    "beat": 0.42,
+    "weight": 1.4,
+    "clip": "Spring_hit_Creep"
+   },
+   {
+    "after": "Maul",
+    "on": "any",
+    "next": "Tailwhip",
+    "at": 0.957,
+    "beat": 0.46,
+    "weight": 1.0,
+    "clip": "Maul_Tailwhip"
+   },
+   {
+    "after": "Maul",
+    "on": "hit",
+    "next": "Bite",
+    "at": 0.957,
+    "beat": 0.46,
+    "weight": 1.0,
+    "clip": "Maul_hit_Bite"
+   },
+   {
+    "after": "Tailwhip",
+    "on": "any",
+    "next": "Creep",
+    "at": 0.692,
+    "beat": 0.42,
+    "weight": 1.0,
+    "clip": "Tailwhip_Creep"
+   },
+   {
+    "after": "Tailwhip",
+    "on": "any",
+    "next": "Bite",
+    "at": 0.692,
+    "beat": 0.44,
+    "weight": 1.0,
+    "clip": "Tailwhip_Bite"
+   },
+   {
+    "after": "Tailwhip",
+    "on": "miss",
+    "next": "Spring",
+    "at": 0.692,
+    "beat": 0.66,
+    "weight": 1.0,
+    "clip": "Tailwhip_miss_Spring"
+   },
+   {
+    "after": "Erupt",
+    "on": "hit",
+    "next": "Rake",
+    "at": 0.567,
+    "beat": 0.46,
+    "weight": 1.0,
+    "clip": "Erupt_hit_Rake"
+   },
+   {
+    "after": "Parried",
+    "on": "parry",
+    "next": "Scythe",
+    "at": 0.22,
+    "beat": 0.7,
+    "weight": 0.23,
+    "clip": "Parried_parry_Scythe"
+   }
+  ]
+ },
+ "Brute": {
+  "most": 3,
+  "restraint": 0.6,
+  "breath": 1.2,
+  "links": [
+   {
+    "after": "Crush",
+    "on": "any",
+    "next": "Hook",
+    "at": 0.927,
+    "beat": 0.52,
+    "weight": 1.3,
+    "clip": "Crush_Hook"
+   },
+   {
+    "after": "Crush",
+    "on": "any",
+    "next": "Sweep",
+    "at": 0.927,
+    "beat": 0.56,
+    "weight": 1.0,
+    "clip": "Crush_Sweep"
+   },
+   {
+    "after": "Crush",
+    "on": "miss",
+    "next": "Gore",
+    "at": 0.927,
+    "beat": 0.78,
+    "weight": 1.0,
+    "clip": "Crush_miss_Gore"
+   },
+   {
+    "after": "Crush",
+    "on": "hit",
+    "next": "Stomp",
+    "at": 0.927,
+    "beat": 0.66,
+    "weight": 1.0,
+    "clip": "Crush_hit_Stomp"
+   },
+   {
+    "after": "Crush",
+    "on": "block",
+    "next": "Hook",
+    "at": 0.874,
+    "beat": 0.46,
+    "weight": 1.0,
+    "clip": "Crush_block_Hook"
+   },
+   {
+    "after": "Backhand",
+    "on": "any",
+    "next": "Hook",
+    "at": 1.011,
+    "beat": 0.46,
+    "weight": 1.3,
+    "clip": "Backhand_Hook"
+   },
+   {
+    "after": "Backhand",
+    "on": "any",
+    "next": "Hook",
+    "at": 1.011,
+    "beat": 0.84,
+    "weight": 0.65,
+    "clip": "Backhand_held_Hook"
+   },
+   {
+    "after": "Backhand",
+    "on": "any",
+    "next": "Sweep",
+    "at": 1.011,
+    "beat": 0.52,
+    "weight": 1.0,
+    "clip": "Backhand_Sweep"
+   },
+   {
+    "after": "Backhand",
+    "on": "miss",
+    "next": "Gore",
+    "at": 1.011,
+    "beat": 0.78,
+    "weight": 1.0,
+    "clip": "Backhand_miss_Gore"
+   },
+   {
+    "after": "Backhand",
+    "on": "hit",
+    "next": "Smash",
+    "at": 1.011,
+    "beat": 1.15,
+    "weight": 0.7,
+    "clip": "Backhand_hit_Smash"
+   },
+   {
+    "after": "Hook",
+    "on": "any",
+    "next": "Backhand",
+    "at": 0.844,
+    "beat": 0.52,
+    "weight": 1.3,
+    "clip": "Hook_Backhand"
+   },
+   {
+    "after": "Hook",
+    "on": "any",
+    "next": "Sweep",
+    "at": 0.844,
+    "beat": 0.5,
+    "weight": 1.0,
+    "clip": "Hook_Sweep"
+   },
+   {
+    "after": "Hook",
+    "on": "hit",
+    "next": "Drive",
+    "at": 0.844,
+    "beat": 0.66,
+    "weight": 1.0,
+    "clip": "Hook_hit_Drive"
+   },
+   {
+    "after": "Hook",
+    "on": "hit",
+    "next": "Crush",
+    "at": 0.844,
+    "beat": 0.7,
+    "weight": 1.0,
+    "clip": "Hook_hit_Crush"
+   },
+   {
+    "after": "Hook",
+    "on": "block",
+    "next": "Drive",
+    "at": 0.756,
+    "beat": 0.62,
+    "weight": 1.4,
+    "clip": "Hook_block_Drive"
+   },
+   {
+    "after": "Drive",
+    "on": "any",
+    "next": "Sweep",
+    "at": 1.031,
+    "beat": 0.56,
+    "weight": 1.0,
+    "clip": "Drive_Sweep"
+   },
+   {
+    "after": "Drive",
+    "on": "miss",
+    "next": "Hook",
+    "at": 1.031,
+    "beat": 0.56,
+    "weight": 1.0,
+    "clip": "Drive_miss_Hook"
+   },
+   {
+    "after": "Drive",
+    "on": "block",
+    "next": "Hook",
+    "at": 0.966,
+    "beat": 0.54,
+    "weight": 1.0,
+    "clip": "Drive_block_Hook"
+   },
+   {
+    "after": "Gore",
+    "on": "any",
+    "next": "Sweep",
+    "at": 1.163,
+    "beat": 0.54,
+    "weight": 1.0,
+    "clip": "Gore_Sweep"
+   },
+   {
+    "after": "Gore",
+    "on": "miss",
+    "next": "Stomp",
+    "at": 1.163,
+    "beat": 0.6,
+    "weight": 1.0,
+    "clip": "Gore_miss_Stomp"
+   },
+   {
+    "after": "Gore",
+    "on": "hit",
+    "next": "Crush",
+    "at": 1.163,
+    "beat": 0.74,
+    "weight": 1.0,
+    "clip": "Gore_hit_Crush"
+   },
+   {
+    "after": "Stomp",
+    "on": "any",
+    "next": "Sweep",
+    "at": 0.863,
+    "beat": 0.54,
+    "weight": 1.0,
+    "clip": "Stomp_Sweep"
+   },
+   {
+    "after": "Stomp",
+    "on": "any",
+    "next": "Gore",
+    "at": 0.863,
+    "beat": 0.74,
+    "weight": 1.0,
+    "clip": "Stomp_Gore"
+   },
+   {
+    "after": "Stomp",
+    "on": "hit",
+    "next": "Crush",
+    "at": 0.863,
+    "beat": 0.72,
+    "weight": 1.0,
+    "clip": "Stomp_hit_Crush"
+   },
+   {
+    "after": "Sweep",
+    "on": "any",
+    "next": "Stomp",
+    "at": 1.171,
+    "beat": 0.6,
+    "weight": 0.7,
+    "clip": "Sweep_Stomp"
+   },
+   {
+    "after": "Sweep",
+    "on": "any",
+    "next": "Gore",
+    "at": 1.171,
+    "beat": 0.72,
+    "weight": 1.0,
+    "clip": "Sweep_Gore"
+   },
+   {
+    "after": "Sweep",
+    "on": "hit",
+    "next": "Crush",
+    "at": 1.171,
+    "beat": 0.74,
+    "weight": 1.0,
+    "clip": "Sweep_hit_Crush"
+   },
+   {
+    "after": "Parried",
+    "on": "parry",
+    "next": "Hook",
+    "at": 0.22,
+    "beat": 0.72,
+    "weight": 0.2,
+    "clip": "Parried_parry_Hook"
+   },
+   {
+    "after": "Parried",
+    "on": "parry",
+    "next": "Smash",
+    "at": 0.22,
+    "beat": 1.25,
+    "weight": 0.098,
+    "clip": "Parried_parry_Smash"
+   }
+  ]
+ },
+ "Spider": {
+  "most": 3,
+  "restraint": 0.6,
+  "breath": 0.7,
+  "links": [
+   {
+    "after": "Stab",
+    "on": "any",
+    "next": "Bite",
+    "at": 0.571,
+    "beat": 0.36,
+    "weight": 1.2,
+    "clip": "Stab_Bite"
+   },
+   {
+    "after": "Stab",
+    "on": "any",
+    "next": "Bite",
+    "at": 0.571,
+    "beat": 0.62,
+    "weight": 0.6,
+    "clip": "Stab_held_Bite"
+   },
+   {
+    "after": "Stab",
+    "on": "any",
+    "next": "Whirl",
+    "at": 0.571,
+    "beat": 0.34,
+    "weight": 1.0,
+    "clip": "Stab_Whirl"
+   },
+   {
+    "after": "Stab",
+    "on": "miss",
+    "next": "Lash",
+    "at": 0.571,
+    "beat": 0.48,
+    "weight": 1.0,
+    "clip": "Stab_miss_Lash"
+   },
+   {
+    "after": "Stab",
+    "on": "hit",
+    "next": "Flurry",
+    "at": 0.571,
+    "beat": 0.44,
+    "weight": 1.0,
+    "clip": "Stab_hit_Flurry"
+   },
+   {
+    "after": "Stab",
+    "on": "block",
+    "next": "Slam",
+    "at": 0.508,
+    "beat": 0.7,
+    "weight": 1.0,
+    "clip": "Stab_block_Slam"
+   },
+   {
+    "after": "Bite",
+    "on": "any",
+    "next": "Stab",
+    "at": 0.526,
+    "beat": 0.4,
+    "weight": 1.0,
+    "clip": "Bite_Stab"
+   },
+   {
+    "after": "Bite",
+    "on": "any",
+    "next": "Whirl",
+    "at": 0.526,
+    "beat": 0.34,
+    "weight": 1.0,
+    "clip": "Bite_Whirl"
+   },
+   {
+    "after": "Bite",
+    "on": "miss",
+    "next": "Lash",
+    "at": 0.526,
+    "beat": 0.48,
+    "weight": 1.0,
+    "clip": "Bite_miss_Lash"
+   },
+   {
+    "after": "Bite",
+    "on": "hit",
+    "next": "Flurry",
+    "at": 0.526,
+    "beat": 0.44,
+    "weight": 1.0,
+    "clip": "Bite_hit_Flurry"
+   },
+   {
+    "after": "Lash",
+    "on": "any",
+    "next": "Whirl",
+    "at": 0.724,
+    "beat": 0.34,
+    "weight": 1.0,
+    "clip": "Lash_Whirl"
+   },
+   {
+    "after": "Lash",
+    "on": "miss",
+    "next": "Stab",
+    "at": 0.724,
+    "beat": 0.42,
+    "weight": 1.0,
+    "clip": "Lash_miss_Stab"
+   },
+   {
+    "after": "Lash",
+    "on": "hit",
+    "next": "Bite",
+    "at": 0.724,
+    "beat": 0.36,
+    "weight": 1.5,
+    "clip": "Lash_hit_Bite"
+   },
+   {
+    "after": "Flurry",
+    "on": "any",
+    "next": "Bite",
+    "at": 1.036,
+    "beat": 0.36,
+    "weight": 1.0,
+    "clip": "Flurry_Bite"
+   },
+   {
+    "after": "Flurry",
+    "on": "any",
+    "next": "Whirl",
+    "at": 1.036,
+    "beat": 0.36,
+    "weight": 1.0,
+    "clip": "Flurry_Whirl"
+   },
+   {
+    "after": "Flurry",
+    "on": "hit",
+    "next": "Slam",
+    "at": 1.036,
+    "beat": 0.7,
+    "weight": 1.0,
+    "clip": "Flurry_hit_Slam"
+   },
+   {
+    "after": "Slam",
+    "on": "any",
+    "next": "Whirl",
+    "at": 0.9,
+    "beat": 0.38,
+    "weight": 1.0,
+    "clip": "Slam_Whirl"
+   },
+   {
+    "after": "Slam",
+    "on": "hit",
+    "next": "Bite",
+    "at": 0.9,
+    "beat": 0.42,
+    "weight": 1.0,
+    "clip": "Slam_hit_Bite"
+   },
+   {
+    "after": "Venom",
+    "on": "any",
+    "next": "Lash",
+    "at": 1.091,
+    "beat": 0.48,
+    "weight": 1.0,
+    "clip": "Venom_Lash"
+   },
+   {
+    "after": "Venom",
+    "on": "any",
+    "next": "Stab",
+    "at": 1.091,
+    "beat": 0.42,
+    "weight": 1.0,
+    "clip": "Venom_Stab"
+   },
+   {
+    "after": "Venom",
+    "on": "any",
+    "next": "Whirl",
+    "at": 1.091,
+    "beat": 0.36,
+    "weight": 1.0,
+    "clip": "Venom_Whirl"
+   },
+   {
+    "after": "Whirl",
+    "on": "any",
+    "next": "Bite",
+    "at": 0.704,
+    "beat": 0.46,
+    "weight": 1.0,
+    "clip": "Whirl_Bite"
+   },
+   {
+    "after": "Whirl",
+    "on": "miss",
+    "next": "Lash",
+    "at": 0.704,
+    "beat": 0.52,
+    "weight": 1.0,
+    "clip": "Whirl_miss_Lash"
+   },
+   {
+    "after": "Parried",
+    "on": "parry",
+    "next": "Slam",
+    "at": 0.22,
+    "beat": 0.78,
+    "weight": 0.2,
+    "clip": "Parried_parry_Slam"
+   }
+  ]
+ },
+ "Deepcrawler": {
+  "most": 4,
+  "restraint": 0.55,
+  "breath": 0.7,
+  "links": [
+   {
+    "after": "Snip",
+    "on": "any",
+    "next": "Flurry",
+    "at": 0.537,
+    "beat": 0.44,
+    "weight": 1.0,
+    "clip": "Snip_Flurry"
+   },
+   {
+    "after": "Snip",
+    "on": "any",
+    "next": "BodySweep",
+    "at": 0.537,
+    "beat": 0.54,
+    "weight": 1.0,
+    "clip": "Snip_BodySweep"
+   },
+   {
+    "after": "Snip",
+    "on": "miss",
+    "next": "Lash",
+    "at": 0.537,
+    "beat": 0.5,
+    "weight": 1.0,
+    "clip": "Snip_miss_Lash"
+   },
+   {
+    "after": "Snip",
+    "on": "hit",
+    "next": "Scythe",
+    "at": 0.537,
+    "beat": 0.58,
+    "weight": 1.0,
+    "clip": "Snip_hit_Scythe"
+   },
+   {
+    "after": "Snip",
+    "on": "block",
+    "next": "Impale",
+    "at": 0.492,
+    "beat": 0.78,
+    "weight": 1.0,
+    "clip": "Snip_block_Impale"
+   },
+   {
+    "after": "Flurry",
+    "on": "any",
+    "next": "Snip",
+    "at": 1.2,
+    "beat": 0.38,
+    "weight": 1.0,
+    "clip": "Flurry_Snip"
+   },
+   {
+    "after": "Flurry",
+    "on": "any",
+    "next": "BodySweep",
+    "at": 1.2,
+    "beat": 0.54,
+    "weight": 1.0,
+    "clip": "Flurry_BodySweep"
+   },
+   {
+    "after": "Flurry",
+    "on": "miss",
+    "next": "Scuttle",
+    "at": 1.2,
+    "beat": 0.58,
+    "weight": 1.0,
+    "clip": "Flurry_miss_Scuttle"
+   },
+   {
+    "after": "Flurry",
+    "on": "hit",
+    "next": "Impale",
+    "at": 1.2,
+    "beat": 0.78,
+    "weight": 1.0,
+    "clip": "Flurry_hit_Impale"
+   },
+   {
+    "after": "Lash",
+    "on": "any",
+    "next": "BodySweep",
+    "at": 0.724,
+    "beat": 0.54,
+    "weight": 1.0,
+    "clip": "Lash_BodySweep"
+   },
+   {
+    "after": "Lash",
+    "on": "miss",
+    "next": "Snip",
+    "at": 0.724,
+    "beat": 0.4,
+    "weight": 1.0,
+    "clip": "Lash_miss_Snip"
+   },
+   {
+    "after": "Lash",
+    "on": "hit",
+    "next": "Flurry",
+    "at": 0.724,
+    "beat": 0.46,
+    "weight": 1.3,
+    "clip": "Lash_hit_Flurry"
+   },
+   {
+    "after": "Scythe",
+    "on": "any",
+    "next": "Snip",
+    "at": 0.841,
+    "beat": 0.42,
+    "weight": 1.0,
+    "clip": "Scythe_Snip"
+   },
+   {
+    "after": "Scythe",
+    "on": "any",
+    "next": "Snip",
+    "at": 0.841,
+    "beat": 0.72,
+    "weight": 0.5,
+    "clip": "Scythe_held_Snip"
+   },
+   {
+    "after": "Scythe",
+    "on": "any",
+    "next": "BodySweep",
+    "at": 0.841,
+    "beat": 0.54,
+    "weight": 1.0,
+    "clip": "Scythe_BodySweep"
+   },
+   {
+    "after": "Scythe",
+    "on": "miss",
+    "next": "Lash",
+    "at": 0.841,
+    "beat": 0.52,
+    "weight": 1.0,
+    "clip": "Scythe_miss_Lash"
+   },
+   {
+    "after": "Scythe",
+    "on": "hit",
+    "next": "Flurry",
+    "at": 0.841,
+    "beat": 0.48,
+    "weight": 1.0,
+    "clip": "Scythe_hit_Flurry"
+   },
+   {
+    "after": "Scuttle",
+    "on": "any",
+    "next": "BodySweep",
+    "at": 1.387,
+    "beat": 0.54,
+    "weight": 1.0,
+    "clip": "Scuttle_BodySweep"
+   },
+   {
+    "after": "Scuttle",
+    "on": "miss",
+    "next": "Snip",
+    "at": 1.387,
+    "beat": 0.42,
+    "weight": 1.0,
+    "clip": "Scuttle_miss_Snip"
+   },
+   {
+    "after": "Scuttle",
+    "on": "hit",
+    "next": "Flurry",
+    "at": 1.387,
+    "beat": 0.46,
+    "weight": 1.0,
+    "clip": "Scuttle_hit_Flurry"
+   },
+   {
+    "after": "BodySweep",
+    "on": "any",
+    "next": "Snip",
+    "at": 0.833,
+    "beat": 0.44,
+    "weight": 1.0,
+    "clip": "BodySweep_Snip"
+   },
+   {
+    "after": "BodySweep",
+    "on": "any",
+    "next": "Flurry",
+    "at": 0.833,
+    "beat": 0.48,
+    "weight": 1.0,
+    "clip": "BodySweep_Flurry"
+   },
+   {
+    "after": "BodySweep",
+    "on": "miss",
+    "next": "Scuttle",
+    "at": 0.833,
+    "beat": 0.6,
+    "weight": 1.0,
+    "clip": "BodySweep_miss_Scuttle"
+   },
+   {
+    "after": "Impale",
+    "on": "any",
+    "next": "BodySweep",
+    "at": 0.959,
+    "beat": 0.56,
+    "weight": 1.0,
+    "clip": "Impale_BodySweep"
+   },
+   {
+    "after": "Impale",
+    "on": "hit",
+    "next": "Snip",
+    "at": 0.959,
+    "beat": 0.46,
+    "weight": 1.0,
+    "clip": "Impale_hit_Snip"
+   },
+   {
+    "after": "Descend",
+    "on": "hit",
+    "next": "Flurry",
+    "at": 0.406,
+    "beat": 0.5,
+    "weight": 1.0,
+    "clip": "Descend_hit_Flurry"
+   },
+   {
+    "after": "Parried",
+    "on": "parry",
+    "next": "Scythe",
+    "at": 0.22,
+    "beat": 0.7,
+    "weight": 0.13,
+    "clip": "Parried_parry_Scythe"
+   },
+   {
+    "after": "Parried",
+    "on": "parry",
+    "next": "Curl",
+    "at": 0.22,
+    "beat": 0.46,
+    "weight": 0.098,
+    "clip": "Parried_parry_Curl"
+   }
+  ]
+ },
+ "Broodmother": {
+  "most": 4,
+  "restraint": 0.5,
+  "breath": 1,
+  "links": [
+   {
+    "after": "Stab",
+    "on": "any",
+    "next": "Bite",
+    "at": 0.705,
+    "beat": 0.46,
+    "weight": 1.2,
+    "clip": "Stab_Bite"
+   },
+   {
+    "after": "Stab",
+    "on": "any",
+    "next": "Bite",
+    "at": 0.705,
+    "beat": 0.8,
+    "weight": 0.6,
+    "clip": "Stab_held_Bite"
+   },
+   {
+    "after": "Stab",
+    "on": "any",
+    "next": "Whirl",
+    "at": 0.705,
+    "beat": 0.44,
+    "weight": 1.0,
+    "clip": "Stab_Whirl"
+   },
+   {
+    "after": "Stab",
+    "on": "miss",
+    "next": "Lash",
+    "at": 0.705,
+    "beat": 0.6,
+    "weight": 1.0,
+    "clip": "Stab_miss_Lash"
+   },
+   {
+    "after": "Stab",
+    "on": "hit",
+    "next": "Flurry",
+    "at": 0.705,
+    "beat": 0.54,
+    "weight": 1.0,
+    "clip": "Stab_hit_Flurry"
+   },
+   {
+    "after": "Stab",
+    "on": "block",
+    "next": "Slam",
+    "at": 0.635,
+    "beat": 0.9,
+    "weight": 1.0,
+    "clip": "Stab_block_Slam"
+   },
+   {
+    "after": "Bite",
+    "on": "any",
+    "next": "Stab",
+    "at": 0.664,
+    "beat": 0.5,
+    "weight": 1.0,
+    "clip": "Bite_Stab"
+   },
+   {
+    "after": "Bite",
+    "on": "any",
+    "next": "Whirl",
+    "at": 0.664,
+    "beat": 0.44,
+    "weight": 1.0,
+    "clip": "Bite_Whirl"
+   },
+   {
+    "after": "Bite",
+    "on": "miss",
+    "next": "Lash",
+    "at": 0.664,
+    "beat": 0.6,
+    "weight": 1.0,
+    "clip": "Bite_miss_Lash"
+   },
+   {
+    "after": "Bite",
+    "on": "hit",
+    "next": "Flurry",
+    "at": 0.664,
+    "beat": 0.54,
+    "weight": 1.0,
+    "clip": "Bite_hit_Flurry"
+   },
+   {
+    "after": "Bite",
+    "on": "block",
+    "next": "Brood",
+    "at": 0.608,
+    "beat": 0.95,
+    "weight": 0.7,
+    "clip": "Bite_block_Brood"
+   },
+   {
+    "after": "Lash",
+    "on": "any",
+    "next": "Whirl",
+    "at": 0.867,
+    "beat": 0.44,
+    "weight": 1.0,
+    "clip": "Lash_Whirl"
+   },
+   {
+    "after": "Lash",
+    "on": "miss",
+    "next": "Stab",
+    "at": 0.867,
+    "beat": 0.52,
+    "weight": 1.0,
+    "clip": "Lash_miss_Stab"
+   },
+   {
+    "after": "Lash",
+    "on": "hit",
+    "next": "Bite",
+    "at": 0.867,
+    "beat": 0.46,
+    "weight": 1.5,
+    "clip": "Lash_hit_Bite"
+   },
+   {
+    "after": "Flurry",
+    "on": "any",
+    "next": "Bite",
+    "at": 1.256,
+    "beat": 0.46,
+    "weight": 1.0,
+    "clip": "Flurry_Bite"
+   },
+   {
+    "after": "Flurry",
+    "on": "any",
+    "next": "Whirl",
+    "at": 1.256,
+    "beat": 0.46,
+    "weight": 1.0,
+    "clip": "Flurry_Whirl"
+   },
+   {
+    "after": "Flurry",
+    "on": "hit",
+    "next": "Slam",
+    "at": 1.256,
+    "beat": 0.9,
+    "weight": 1.0,
+    "clip": "Flurry_hit_Slam"
+   },
+   {
+    "after": "Slam",
+    "on": "any",
+    "next": "Whirl",
+    "at": 1.177,
+    "beat": 0.48,
+    "weight": 1.0,
+    "clip": "Slam_Whirl"
+   },
+   {
+    "after": "Slam",
+    "on": "hit",
+    "next": "Bite",
+    "at": 1.177,
+    "beat": 0.52,
+    "weight": 1.0,
+    "clip": "Slam_hit_Bite"
+   },
+   {
+    "after": "Slam",
+    "on": "block",
+    "next": "Brood",
+    "at": 1.108,
+    "beat": 0.95,
+    "weight": 1.0,
+    "clip": "Slam_block_Brood"
+   },
+   {
+    "after": "Venom",
+    "on": "any",
+    "next": "Lash",
+    "at": 1.231,
+    "beat": 0.6,
+    "weight": 1.0,
+    "clip": "Venom_Lash"
+   },
+   {
+    "after": "Venom",
+    "on": "any",
+    "next": "Stab",
+    "at": 1.231,
+    "beat": 0.52,
+    "weight": 1.0,
+    "clip": "Venom_Stab"
+   },
+   {
+    "after": "Venom",
+    "on": "any",
+    "next": "Whirl",
+    "at": 1.231,
+    "beat": 0.46,
+    "weight": 1.0,
+    "clip": "Venom_Whirl"
+   },
+   {
+    "after": "Whirl",
+    "on": "any",
+    "next": "Bite",
+    "at": 0.964,
+    "beat": 0.58,
+    "weight": 1.0,
+    "clip": "Whirl_Bite"
+   },
+   {
+    "after": "Whirl",
+    "on": "miss",
+    "next": "Lash",
+    "at": 0.964,
+    "beat": 0.64,
+    "weight": 1.0,
+    "clip": "Whirl_miss_Lash"
+   },
+   {
+    "after": "Brood",
+    "on": "any",
+    "next": "Lash",
+    "at": 1.767,
+    "beat": 0.62,
+    "weight": 1.0,
+    "clip": "Brood_Lash"
+   },
+   {
+    "after": "Brood",
+    "on": "any",
+    "next": "Bite",
+    "at": 1.767,
+    "beat": 0.52,
+    "weight": 1.0,
+    "clip": "Brood_Bite"
+   },
+   {
+    "after": "Parried",
+    "on": "parry",
+    "next": "Slam",
+    "at": 0.22,
+    "beat": 0.98,
+    "weight": 0.26,
+    "clip": "Parried_parry_Slam"
+   }
+  ]
+ },
+ "Bat": {
+  "most": 2,
+  "restraint": 0.6,
+  "breath": 0.5,
+  "links": [
+   {
+    "after": "Bite",
+    "on": "any",
+    "next": "Rake",
+    "at": 0.507,
+    "beat": 0.42,
+    "weight": 1.0,
+    "clip": "Bite_Rake"
+   },
+   {
+    "after": "Bite",
+    "on": "any",
+    "next": "Wheel",
+    "at": 0.507,
+    "beat": 0.32,
+    "weight": 1.0,
+    "clip": "Bite_Wheel"
+   },
+   {
+    "after": "Bite",
+    "on": "hit",
+    "next": "Buffet",
+    "at": 0.507,
+    "beat": 0.44,
+    "weight": 1.0,
+    "clip": "Bite_hit_Buffet"
+   },
+   {
+    "after": "Bite",
+    "on": "block",
+    "next": "Buffet",
+    "at": 0.448,
+    "beat": 0.4,
+    "weight": 1.0,
+    "clip": "Bite_block_Buffet"
+   },
+   {
+    "after": "Rake",
+    "on": "any",
+    "next": "Bite",
+    "at": 0.724,
+    "beat": 0.34,
+    "weight": 1.0,
+    "clip": "Rake_Bite"
+   },
+   {
+    "after": "Rake",
+    "on": "any",
+    "next": "Bite",
+    "at": 0.724,
+    "beat": 0.6,
+    "weight": 0.5,
+    "clip": "Rake_held_Bite"
+   },
+   {
+    "after": "Rake",
+    "on": "any",
+    "next": "Wheel",
+    "at": 0.724,
+    "beat": 0.32,
+    "weight": 1.0,
+    "clip": "Rake_Wheel"
+   },
+   {
+    "after": "Rake",
+    "on": "hit",
+    "next": "Buffet",
+    "at": 0.724,
+    "beat": 0.42,
+    "weight": 1.0,
+    "clip": "Rake_hit_Buffet"
+   },
+   {
+    "after": "Rake",
+    "on": "block",
+    "next": "Buffet",
+    "at": 0.52,
+    "beat": 0.4,
+    "weight": 1.0,
+    "clip": "Rake_block_Buffet"
+   },
+   {
+    "after": "Lunge",
+    "on": "any",
+    "next": "Wheel",
+    "at": 0.9,
+    "beat": 0.34,
+    "weight": 1.0,
+    "clip": "Lunge_Wheel"
+   },
+   {
+    "after": "Lunge",
+    "on": "miss",
+    "next": "Shriek",
+    "at": 0.9,
+    "beat": 0.6,
+    "weight": 1.0,
+    "clip": "Lunge_miss_Shriek"
+   },
+   {
+    "after": "Lunge",
+    "on": "hit",
+    "next": "Rake",
+    "at": 0.9,
+    "beat": 0.42,
+    "weight": 1.4,
+    "clip": "Lunge_hit_Rake"
+   },
+   {
+    "after": "Buffet",
+    "on": "any",
+    "next": "Bite",
+    "at": 0.633,
+    "beat": 0.38,
+    "weight": 1.0,
+    "clip": "Buffet_Bite"
+   },
+   {
+    "after": "Buffet",
+    "on": "miss",
+    "next": "Shriek",
+    "at": 0.633,
+    "beat": 0.6,
+    "weight": 1.0,
+    "clip": "Buffet_miss_Shriek"
+   },
+   {
+    "after": "Buffet",
+    "on": "hit",
+    "next": "Lunge",
+    "at": 0.633,
+    "beat": 0.5,
+    "weight": 1.3,
+    "clip": "Buffet_hit_Lunge"
+   },
+   {
+    "after": "Shriek",
+    "on": "hit",
+    "next": "Lunge",
+    "at": 1.125,
+    "beat": 0.5,
+    "weight": 1.0,
+    "clip": "Shriek_hit_Lunge"
+   },
+   {
+    "after": "Shriek",
+    "on": "hit",
+    "next": "Bite",
+    "at": 1.125,
+    "beat": 0.4,
+    "weight": 1.0,
+    "clip": "Shriek_hit_Bite"
+   },
+   {
+    "after": "Wheel",
+    "on": "any",
+    "next": "Rake",
+    "at": 0.7,
+    "beat": 0.42,
+    "weight": 1.0,
+    "clip": "Wheel_Rake"
+   },
+   {
+    "after": "Wheel",
+    "on": "hit",
+    "next": "Bite",
+    "at": 0.7,
+    "beat": 0.4,
+    "weight": 1.0,
+    "clip": "Wheel_hit_Bite"
+   },
+   {
+    "after": "Parried",
+    "on": "parry",
+    "next": "Buffet",
+    "at": 0.22,
+    "beat": 0.52,
+    "weight": 0.2,
+    "clip": "Parried_parry_Buffet"
+   }
+  ]
+ },
+ "Relicback": {
+  "most": 3,
+  "restraint": 0.6,
+  "breath": 0.7,
+  "links": [
+   {
+    "after": "RelicPinch",
+    "on": "miss",
+    "next": "RelicRush",
+    "at": 0.67,
+    "beat": 0.56,
+    "weight": 1.0,
+    "clip": ""
+   },
+   {
+    "after": "RelicPinch",
+    "on": "hit",
+    "next": "RelicRush",
+    "at": 0.67,
+    "beat": 0.62,
+    "weight": 0.4,
+    "clip": ""
+   },
+   {
+    "after": "RelicRush",
+    "on": "any",
+    "next": "RelicPinch",
+    "at": 1.1,
+    "beat": 0.42,
+    "weight": 1.5,
+    "clip": ""
+   }
+  ]
+ },
+ "Penitent": {
+  "most": 2,
+  "restraint": 0.7,
+  "breath": 1,
+  "links": [
+   {
+    "after": "PenitentClutch",
+    "on": "any",
+    "next": "PenitentStaff",
+    "at": 1.06,
+    "beat": 0.9,
+    "weight": 1.0,
+    "clip": ""
+   },
+   {
+    "after": "PenitentClutch",
+    "on": "hit",
+    "next": "PenitentStaff",
+    "at": 1.06,
+    "beat": 0.8,
+    "weight": 0.6,
+    "clip": ""
+   },
+   {
+    "after": "PenitentStaff",
+    "on": "any",
+    "next": "PenitentClutch",
+    "at": 1.25,
+    "beat": 0.66,
+    "weight": 1.0,
+    "clip": ""
+   },
+   {
+    "after": "PenitentStaff",
+    "on": "block",
+    "next": "PenitentClutch",
+    "at": 1.142,
+    "beat": 0.6,
+    "weight": 1.5,
+    "clip": ""
+   }
+  ]
+ },
+ "SluiceEel": {
+  "most": 3,
+  "restraint": 0.6,
+  "breath": 0.8,
+  "links": [
+   {
+    "after": "EelBite",
+    "on": "any",
+    "next": "EelLash",
+    "at": 0.74,
+    "beat": 0.56,
+    "weight": 1.2,
+    "clip": ""
+   },
+   {
+    "after": "EelBite",
+    "on": "block",
+    "next": "EelLash",
+    "at": 0.644,
+    "beat": 0.5,
+    "weight": 1.0,
+    "clip": ""
+   },
+   {
+    "after": "EelLash",
+    "on": "any",
+    "next": "EelBite",
+    "at": 1.0,
+    "beat": 0.46,
+    "weight": 1.0,
+    "clip": ""
+   },
+   {
+    "after": "EelLash",
+    "on": "hit",
+    "next": "EelBite",
+    "at": 1.0,
+    "beat": 0.42,
+    "weight": 1.4,
+    "clip": ""
+   }
+  ]
+ },
+ "Immured": {
+  "most": 4,
+  "restraint": 0.45,
+  "breath": 0.95,
+  "links": [
+   {
+    "after": "ImmuredRake",
+    "on": "any",
+    "next": "ImmuredRend",
+    "at": 0.68,
+    "beat": 0.62,
+    "weight": 1.4,
+    "clip": ""
+   },
+   {
+    "after": "ImmuredRake",
+    "on": "miss",
+    "next": "ImmuredPounce",
+    "at": 0.68,
+    "beat": 0.62,
+    "weight": 1.0,
+    "clip": ""
+   },
+   {
+    "after": "ImmuredRend",
+    "on": "any",
+    "next": "ImmuredRake",
+    "at": 0.94,
+    "beat": 0.4,
+    "weight": 1.4,
+    "clip": ""
+   },
+   {
+    "after": "ImmuredRend",
+    "on": "miss",
+    "next": "ImmuredPounce",
+    "at": 0.94,
+    "beat": 0.64,
+    "weight": 1.0,
+    "clip": ""
+   },
+   {
+    "after": "ImmuredPounce",
+    "on": "any",
+    "next": "ImmuredRake",
+    "at": 1.14,
+    "beat": 0.4,
+    "weight": 1.6,
+    "clip": ""
+   },
+   {
+    "after": "ImmuredPounce",
+    "on": "hit",
+    "next": "ImmuredRend",
+    "at": 1.14,
+    "beat": 0.6,
+    "weight": 1.0,
+    "clip": ""
+   },
+   {
+    "after": "ImmuredHalo",
+    "on": "any",
+    "next": "ImmuredPounce",
+    "at": 1.25,
+    "beat": 0.7,
+    "weight": 1.0,
+    "clip": ""
+   }
+  ]
+ }
+}

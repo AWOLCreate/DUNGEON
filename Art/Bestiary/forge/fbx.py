@@ -35,7 +35,7 @@ def euler(R):
     for i in range(1, len(e)):
         a = e[i]; b = np.array([a[0] + pi, pi - a[1], a[2] + pi]); w = lambda q: q + 2 * pi * np.round((o[i - 1] - q) / (2 * pi)); a, b = w(a), w(b); o[i] = a if np.abs(a - o[i - 1]).sum() <= np.abs(b - o[i - 1]).sum() else b
     return np.degrees(o)
-def write(path, bones, meshes, clips=None, fps=30, material='Skin'):
+def write(path, bones, meshes, clips=None, fps=30, material='Skin', still_=.01):
     # bones: name -> (place, parent). meshes: name -> dict(v, n, uv, f, w, names[, mat]). clips: name -> (length, R[frame, bone], T[frame, bone]), bones in order.
     ids = iter(range(1000000, 9000000)); nid = lambda: L(next(ids)); O = N('Objects'); C = N('Connections'); names = list(bones); ix = {k: i for i, k in enumerate(names)}; W = {k: M @ np.asarray(a, float) * 100 for k, (a, u) in bones.items()}; counts = {}
     def obj(kind, name, cls, sub, **k): i = nid(); n = O.add(kind, i, name + '\0\x01' + cls, sub); counts[kind] = counts.get(kind, 0) + 1; return i, n
@@ -63,7 +63,7 @@ def write(path, bones, meshes, clips=None, fps=30, material='Skin'):
             if not u: continue
             i, j = ix[k], ix[u]; E = euler(np.einsum('nji,njk->nik', Q[:, j], Q[:, i])); t = np.einsum('nji,nj->ni', Q[:, j], (Ts[:, i] - Ts[:, j]) @ M.T * 100)
             for what, val, short, still in (('Lcl Rotation', E, 'R', np.zeros(3)), ('Lcl Translation', t, 'T', W[k] - W[u])):
-                if short == 'T' and np.abs(val - still).max() < .01: continue
+                if short == 'T' and np.abs(val - still).max() < still_: continue
                 ni, q = obj('AnimationCurveNode', short, 'AnimCurveNode', ''); q.add('Properties70', kids=[P('d|' + c, 'Number', '', 'A', float(val[0, h])) for h, c in enumerate('XYZ')]); oo(ni, li); op(ni, bid[k], what)
                 for h, c in enumerate('XYZ'):
                     v = val[:, h]; tm = time

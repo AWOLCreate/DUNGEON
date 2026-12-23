@@ -245,7 +245,7 @@ public sealed partial class MonsterBrain
     // Abandons a strike it has only wound up.
     public bool Feint()
     {
-        if(State!=HuntState.Prepare || Strike==null)return false;
+        if(State!=HuntState.Prepare || Strike==null || Joined!=null)return false;
         side=-side;
         Enter(HuntState.Position);
         return true;

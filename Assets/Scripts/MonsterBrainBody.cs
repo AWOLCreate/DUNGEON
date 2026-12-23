@@ -8,7 +8,7 @@ public sealed partial class MonsterBrain
     public int Bodies {get;private set;}
     public void Become(MonsterDefinition next,GameObject body)
     {
-        StopWarning();Strike=null;priorMove=null;overpowered=null;carry=1;reuse.Clear();resolved.Clear();
+        StopWarning();Strike=null;priorMove=null;overpowered=null;carry=1;reuse.Clear();resolved.Clear();Fresh();
         data=next;visual=body;Bodies++;
         motion=new MonsterMotion(body,next);
         feet=Feet(next,motion);

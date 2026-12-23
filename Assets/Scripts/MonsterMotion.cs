@@ -61,6 +61,7 @@ public sealed class MonsterMotion
     {
         // One that only ever stands (a Vigil Saint) has no motion for this.
         if(!clips.TryGetValue(id,out var clip))return;
+        carried=null;
         if(playing!=id)
         {
             for(int i=0;i<joints.Length;i++)
@@ -70,7 +71,8 @@ public sealed class MonsterMotion
             }
             // Walk and run share the footfall: the new gait picks up where the feet are instead of from its first frame.
             cycle=playing!=null && Gait(playing) && Gait(id) && progress<0?Sample*clip.length:0;
-            fade=0;blend=settle>0?settle:Blend(id);playing=id;
+            // A clip that leads into a blow (Swing_Reverse) ends exactly in it: nothing to smooth, and the blade must not lag.
+            fade=0;blend=playing!=null && playing.IndexOf('_')>0 && playing.EndsWith(id)?.0001f:settle>0?settle:Blend(id);playing=id;
         }
         cycle+=Time.deltaTime*speed;
         Sample=progress<0?cycle%clip.length/clip.length:Mathf.Clamp01(progress);
@@ -86,6 +88,64 @@ public sealed class MonsterMotion
             j.localRotation=Quaternion.Slerp(from[i],j.localRotation,w);
             j.localPosition=Vector3.Lerp(start[i],j.localPosition,w);
         }
+    }
+    // Leads the body over from one clip into the middle of another without stopping it: every joint keeps the speed it had and loses, within
+    // `over` seconds, what still parts it from where the new clip wants it. pace: how much of the clip passes in a second.
+    Vector3[] turned,turning,moved,moving;
+    Quaternion[] priorTurn;
+    float gone,span;
+    string carried;
+    public void Carry(string id,float progress,float pace,float over)
+    {
+        if(!clips.TryGetValue(id,out var clip))return;
+        progress=Mathf.Clamp01(progress);
+        if(playing!=id || carried!=id)
+        {
+            const float h=1/60f;int n=joints.Length;
+            turned??=new Vector3[n];turning??=new Vector3[n];moved??=new Vector3[n];moving??=new Vector3[n];priorTurn??=new Quaternion[n];
+            for(int i=0;i<n;i++){from[i]=joints[i].localRotation;start[i]=joints[i].localPosition;turning[i]=moving[i]=Vector3.zero;}
+            if(playing!=null && playing!=id && clips.TryGetValue(playing,out var was) && Sample*was.length>h)
+            {
+                Apply(was,Sample-h/was.length);
+                for(int i=0;i<n;i++){turning[i]=Turned(from[i],joints[i].localRotation)/h;moving[i]=(start[i]-joints[i].localPosition)/h;}
+            }
+            Apply(clip,Mathf.Max(0,progress-pace*h));
+            for(int i=0;i<n;i++){turned[i]=joints[i].localPosition;priorTurn[i]=joints[i].localRotation;}
+            Apply(clip,progress);
+            for(int i=0;i<n;i++)
+            {
+                // Its speed against the new clip's own, held to what the way it has to go can take up.
+                turning[i]-=Turned(joints[i].localRotation,priorTurn[i])/h;moving[i]-=(joints[i].localPosition-turned[i])/h;
+                moved[i]=start[i]-joints[i].localPosition;turned[i]=Turned(from[i],joints[i].localRotation);
+                turning[i]=Vector3.ClampMagnitude(turning[i],(1.4f*turned[i].magnitude+.5f)/over);moving[i]=Vector3.ClampMagnitude(moving[i],(1.4f*moved[i].magnitude+.02f)/over);
+            }
+            playing=carried=id;gone=0;span=over;fade=1;
+        }
+        else gone+=Time.deltaTime;
+        Sample=progress;
+        Apply(clip,progress);
+        if(gone>=span)return;
+        for(int i=0;i<joints.Length;i++)
+        {
+            var j=joints[i];
+            if(j==model.transform)continue;
+            var a=Left(turned[i],turning[i],span,gone);float angle=a.magnitude;
+            if(angle>1e-5f)j.localRotation=Quaternion.AngleAxis(angle*Mathf.Rad2Deg,a/angle)*j.localRotation;
+            j.localPosition+=Left(moved[i],moving[i],span,gone);
+        }
+    }
+    // The turn that takes b to a, as an axis times an angle.
+    static Vector3 Turned(Quaternion a,Quaternion b)
+    {
+        var q=a*Quaternion.Inverse(b);if(q.w<0)q=new Quaternion(-q.x,-q.y,-q.z,-q.w);
+        var v=new Vector3(q.x,q.y,q.z);float s=v.magnitude;
+        return s<1e-6f?v*2:v*(2*Mathf.Atan2(s,q.w)/s);
+    }
+    // What is left after t seconds of an offset that starts moving at `speed` and is gone, and still, at `over`.
+    internal static Vector3 Left(Vector3 offset,Vector3 speed,float over,float t)
+    {
+        float u=Mathf.Clamp01(t/over),u3=u*u*u,u4=u3*u,u5=u4*u;
+        return offset*(1-10*u3+15*u4-6*u5)+speed*(over*(u-6*u3+8*u4-3*u5));
     }
 }
 

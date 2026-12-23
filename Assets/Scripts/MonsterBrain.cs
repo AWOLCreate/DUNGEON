@@ -25,7 +25,7 @@ public sealed partial class MonsterBrain : MonoBehaviour
     public int Clashes {get;private set;}
     public int Shrugged {get;private set;}
     // Committed blows that carry armour shrug off anything lighter than the armour once the wind-up is under way.
-    public bool Armored=>Strike!=null && Strike.armor>0 && State!=HuntState.Recovery && AttackTime>=Strike.startup*Strike.armorFrom;
+    public bool Armored=>Strike!=null && Strike.armor>0 && State!=HuntState.Recovery && (Joined!=null?1-(Strike.startup-AttackTime)/Joined.beat>=Strike.armorFrom:AttackTime>=Strike.startup*Strike.armorFrom);
     public Vector3 StrikeFrom=>previous;
     public Vector3 StrikeAt=>Strike!=null?motion.Point(Strike.socket):previous;
     public bool Struck(Health who)=>resolved.Contains(who);
@@ -188,7 +188,7 @@ public sealed partial class MonsterBrain : MonoBehaviour
         if(Application.isPlaying)Fx.After(.55f,"fall",transform.position+Vector3.up*.08f,new Color(.60f,.56f,.50f),Mathf.Clamp(Size*1.6f,.6f,2.4f));
     }
     // How far the blow being thrown is drawn back, 0 to 1; -1 when none is. The bar over the creature shows it.
-    public float WindUp=>Strike!=null && (State==HuntState.Prepare || State==HuntState.Active)?Mathf.Clamp01(AttackTime/Mathf.Max(.01f,Strike.startup)):-1;
+    public float WindUp=>Strike==null || State!=HuntState.Prepare && State!=HuntState.Active?-1:Joined!=null?Mathf.Clamp01(1-(Strike.startup-AttackTime)/Joined.beat):Mathf.Clamp01(AttackTime/Mathf.Max(.01f,Strike.startup));
     public void Parried(MonsterStrike move)
     {
         if(move!=Strike || State!=HuntState.Active)return;
@@ -196,7 +196,7 @@ public sealed partial class MonsterBrain : MonoBehaviour
         // An owner may say that this blow is only slowed by a perfect guard, or that one is worth more.
         var answer=Answer!=null?Answer(move):(stops:true,worth:1f);
         bool broke=posture.Press(posture.parry*answer.worth,Eye);
-        if(!broke && !answer.stops)return;
+        if(!broke && (!answer.stops || Recoil()))return;
         parried=true;
         if(broke)BrokeBy(BreakCause.Parry);
         resume=broke?posture.Until:Time.time+move.opening;
@@ -511,7 +511,7 @@ public sealed partial class MonsterBrain : MonoBehaviour
     }
     void Launch(MonsterStrike attack)
     {
-        Enter(HuntState.Prepare);Strike=priorMove=attack;attempts++;
+        Enter(HuntState.Prepare);Fresh();Strike=priorMove=attack;attempts++;
         began=Time.time;resolved.Clear();reuse[attack]=began+attack.Duration+attack.cooldown*RageCooldownFactor;
         warning=AudioCuePlayer.Play(attack.id,Eye,Bus.Attacks,.64f,false,25,attack.cue);
         if(attack.defense==Defense.None)AudioCuePlayer.Play("Warning",Eye,Bus.Attacks,.41f,false,27);
@@ -632,8 +632,9 @@ public sealed partial class MonsterBrain : MonoBehaviour
     }
     void Attack()
     {
+        if(Continue())return;
         var m=Strike;
-        float t=AttackTime;
+        float t=AttackTime,lead=Lead(m);
         if(!armorShown && Armored)
         {
             // The moment the blow can no longer be flinched out of is announced, not hidden.
@@ -643,19 +644,20 @@ public sealed partial class MonsterBrain : MonoBehaviour
         }
         if(t<m.startup)
         {
-            if(Target && !m.flank)Turn(Flat(Target.transform.position-Pos),m.turn);
-            if(t>m.startup*.57f)Step(transform.forward*m.advance/(m.startup*.43f+m.active));
+            // In a string it comes round after them faster, until the blow is all but thrown.
+            if(Target && !m.flank && (Joined==null || t<m.startup-.14f))Turn(Flat(Target.transform.position-Pos),Joined==null?m.turn:Mathf.Max(m.turn,data.turnSpeed*.5f));
+            if(t>m.startup-lead)Step(transform.forward*m.advance/(lead+m.active));
         }
         else if(t<=m.startup+m.active || State==HuntState.Prepare)
         {
             Enter(HuntState.Active);
-            Step(transform.forward*m.advance/(m.startup*.43f+m.active));
+            Step(transform.forward*m.advance/(lead+m.active));
         }
         else if(t<m.Duration)Enter(HuntState.Recovery);
         else
         {
             bool retreat=data.Body==Tribe.Hound || data.Body==Tribe.Scavenger && attempts%2==0;
-            delay=Time.time+(retreat?.71f:data.Body==Tribe.Brute?.58f:.1f);
+            delay=Time.time+(retreat?.71f:data.Body==Tribe.Brute?.58f:.1f)+(Blow-1)*data.breath;
             Enter(retreat?HuntState.Retreat:HuntState.Position);
         }
     }
@@ -687,7 +689,7 @@ public sealed partial class MonsterBrain : MonoBehaviour
             if(Committed)Attack();
             else if(State==HuntState.Flinch || State==HuntState.Stagger)
             {
-                if(Time.time>=resume)
+                if(Time.time>=resume && !Return())
                 {
                     // Getting up from a break, it gathers itself before it strikes again.
                     if(posture.Until>0)delay=Mathf.Max(delay,Time.time+posture.respite);
@@ -706,7 +708,7 @@ public sealed partial class MonsterBrain : MonoBehaviour
         if(Owned && State!=HuntState.Dead)return;
         if(Committed)
         {
-            motion.Play(Strike.id,AttackTime/Strike.Duration);
+            if(Joined!=null)PoseLinked();else motion.Play(Strike.id,AttackTime/Strike.Duration);
             var at=motion.Point(Strike.socket);
             if(State==HuntState.Active && Target && Target.TryGetComponent<CombatController>(out var foe))
             {
@@ -813,6 +815,7 @@ public sealed partial class MonsterBrain : MonoBehaviour
             // A blow taken on a raised guard can chip, but only one that gets past the guard opens a wound (bleeding, poison).
             bool guarded=h.TryGetComponent<CombatController>(out var guard) && guard.Guarding;
             h.ReceiveHit(new CombatImpact(transform,p,m.id,data.tribe.ToString(),weight,m.stagger,m.push,m,end-previous));
+            Touched(h,h.CurrentHealth<whole,guard && guard.BlockedAt==Time.time);
             if(h.CurrentHealth<whole && !guarded && !h.TryGetComponent<MonsterBrain>(out _))StatusBearer.Bitten(this,h);
         }
     }
