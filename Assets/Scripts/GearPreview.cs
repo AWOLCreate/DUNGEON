@@ -140,8 +140,10 @@ public sealed class GearPreview : MonoBehaviour
             GripSeat.Sit(m,d,offHand,offHand?GripSeat.Left(d):GripSeat.Right(d));
             SetLayer(m.gameObject);
         }
+        var fists=kit.FirstOrDefault(d=>d.slot==GearSlot.MainHand && d.equippedLeft);
         Hold(f.right,kit.FirstOrDefault(d=>d.slot==GearSlot.MainHand),false);
         Hold(f.left,kit.FirstOrDefault(d=>d.slot==GearSlot.OffHand),true);
+        if(fists && f.left && !kit.Any(d=>d.slot==GearSlot.OffHand)){var m=Instantiate(fists.equippedLeft,f.left,false);Strip(m);SetLayer(m);}
         var offItem=kit.FirstOrDefault(d=>d.slot==GearSlot.OffHand);
         f.shield=offItem && offItem.light==LightKind.None && offItem.category==ItemKind.Armor?offItem:null;
         foreach(var r in f.clone.GetComponentsInChildren<Renderer>(true))r.gameObject.layer=Layer;

@@ -14,6 +14,8 @@ public class ItemDefinition : ScriptableObject
     public ItemKind category;
     public GearSlot slot;
     public GameObject worldPrefab, equippedModel;
+    // What is worn on the fist is worn on both: its left-hand model, or none.
+    public GameObject equippedLeft;
     [Min(0)] public float weight;
     [Min(0)] public int value;
     [Min(1)] public int stackLimit=1;

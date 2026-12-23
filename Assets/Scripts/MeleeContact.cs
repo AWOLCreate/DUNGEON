@@ -218,6 +218,7 @@ public sealed class MeleeContact
     {
         if(StowedModel && stowedItem)Place(StowedModel,stowedItem,false);
         if(Model && stowed && equipped)Place(Model,equipped,true);
+        Fists();
     }
     public static string StowName(ItemDefinition item)=>Stows.Point(item) switch{StowPoint.Back=>"back",StowPoint.Belt=>"belt",_=>"hip"};
     void Place(Transform m,ItemDefinition item,bool mainSide)
@@ -235,11 +236,32 @@ public sealed class MeleeContact
             equipped=item;
             Model=item?UnityEngine.Object.Instantiate(item.equippedModel,right,false).transform:null;
             renderers=Model?Model.GetComponentsInChildren<Renderer>():null;
+            if(OtherFist){OtherFist.gameObject.SetActive(false);UnityEngine.Object.Destroy(OtherFist.gameObject);OtherFist=null;}
+            if(item && item.equippedLeft)
+            {
+                OtherFist=UnityEngine.Object.Instantiate(item.equippedLeft,left,false).transform;
+                foreach(var r in OtherFist.GetComponentsInChildren<Renderer>(true))Draws(r);
+            }
         }
         if(!Model)return;
-        if(sheathed){Place(Model,item,true);return;}
+        if(sheathed){Place(Model,item,true);Fists();return;}
         Model.SetParent(right,false);
         GripSeat.Sit(Model,item,false,GripSeat.Right(item));
+        Fists();
+    }
+    // What is worn on the fist is worn on the other one too, for as long as that hand holds nothing of its own. Put away, the two
+    // hang one at each side of the belt.
+    public Transform OtherFist {get;private set;}
+    // Which hands a weapon is worn on now: these are closed into the fist it was made round (DungeonGait).
+    public bool WornOn(bool leftHand)=>equipped && equipped.equippedLeft && !stowed && (leftHand?OtherFist && !off:Model);
+    void Fists()
+    {
+        if(!OtherFist || !equipped)return;
+        bool shown=!off && !(stowed && StowedModel);
+        if(OtherFist.gameObject.activeSelf!=shown)OtherFist.gameObject.SetActive(shown);
+        if(!shown)return;
+        if(stowed){Place(OtherFist,equipped,false);return;}
+        if(OtherFist.parent!=left){OtherFist.SetParent(left,false);OtherFist.SetLocalPositionAndRotation(Vector3.zero,Quaternion.identity);}
     }
     public void Reset(){EndTrail();surface=false;Reason="No overlap";victims.Clear();tracking=false;samples=pathCount=0;}
     public void Sample(AttackDefinition move,ItemDefinition weapon,bool active,Action<Health,Vector3> hit)

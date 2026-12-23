@@ -9,10 +9,12 @@ public sealed partial class FirstPersonViewModel
 {
     public const string Gear="FirstPerson/Gear/";
     sealed class Layer{public string name="";public SkinnedMeshRenderer skin;public Color tint;}
-    readonly Layer gloves=new(),sleeves=new(),fist=new();
+    readonly Layer gloves=new(),sleeves=new(),fist=new(),fistL=new();
     // A weapon worn on the fist is a piece of the arm here, not a thing held: its name, or nothing.
     static readonly Dictionary<ItemDefinition,string> fists=new();
     static string FistPiece(ItemDefinition d){if(!d)return "";if(!fists.TryGetValue(d,out var n)){n="Fist_"+Named(d)+"_Right";fists[d]=n=Piece(n)?n:"";}return n;}
+    // The same on the other fist, while that hand holds nothing.
+    static string OtherPiece(string right)=>right==""?"":right[..^"Right".Length]+"Left";
     WornArmor armour;WornLook dressed;int dressedAt=-1;
     static readonly Dictionary<string,GameObject> gear=new();
     static GameObject Piece(string name)
@@ -33,12 +35,13 @@ public sealed partial class FirstPersonViewModel
         string n=d.equippedModel?d.equippedModel.name:d.name;
         return n.EndsWith("Model")?n[..^5]:n;
     }
-    void HideGear(){if(gloves.skin)gloves.skin.enabled=false;if(sleeves.skin)sleeves.skin.enabled=false;if(fist.skin)fist.skin.enabled=false;}
+    void HideGear(){if(gloves.skin)gloves.skin.enabled=false;if(sleeves.skin)sleeves.skin.enabled=false;if(fist.skin)fist.skin.enabled=false;if(fistL.skin)fistL.skin.enabled=false;}
     partial void HideWorn(bool hide)
     {
         if(gloves.skin)gloves.skin.forceRenderingOff=hide;
         if(sleeves.skin)sleeves.skin.forceRenderingOff=hide;
         if(fist.skin)fist.skin.forceRenderingOff=hide;
+        if(fistL.skin)fistL.skin.forceRenderingOff=hide;
     }
     partial void Dress()
     {
@@ -52,6 +55,7 @@ public sealed partial class FirstPersonViewModel
         Wear(sleeves,sleeve);
         if(gloves.name!=coveredFor){coveredFor=gloves.name;Cover(gloves.skin && (!gloves.skin.sharedMesh.isReadable || Fingered(gloves.skin)));}
         Wear(fist,main.source && !main.shown?FistPiece(main.item):"");if(fist.skin)fist.skin.enabled=true;
+        Wear(fistL,off.source?"":OtherPiece(fist.name));if(fistL.skin)fistL.skin.enabled=true;
         if(gloves.skin)gloves.skin.enabled=true;if(sleeves.skin)sleeves.skin.enabled=true;
         if(sleeves.skin && dressed && dressedAt!=dressed.Dressed){dressedAt=dressed.Dressed;Colour(sleeves.skin);}
     }
