@@ -31,12 +31,12 @@ Every ordinary enemy of the game remade: 13 creatures and 6 variants, {n} attack
 - **Completed:** models, textures, skeletons, animations, three levels of detail each, variant gear, attack data, hit areas, and the Unity import step.
 - **Visually verified:** each creature was rendered and looked at from the front, side, back, above or below, close up and at game distance, in clay, wireframe, full texture and torchlight, plus an all-black silhouette and frame strips of its attacks. The renders come from this project's own renderer, not from Unity.
 - **Checked by measurement:** every exported file was read back with a second, independent FBX reader and matched the source to 0.00 mm. Each clip is as long as its attack. Reach and floor contact were measured frame by frame.
-- **Untested:** nothing has been opened in Unity. The import step and the changed game scripts were checked against Unity's reference assemblies for compile errors only. Look in the game's lighting, feel, difficulty and frame rate are all unproven.
+- **Untested:** nothing has been opened in Unity. The import step and the changed game scripts were only checked for coding errors against older Unity reference assemblies. Look in the game's lighting, feel, difficulty and frame rate are all unproven.
 - **Not approved:** waiting for your review.
 
 ## Scores
 
-Scored out of ten in each of your categories and weighted your way. The totals run from {lo:.0f} to {hi:.0f}. **By your own rule none of them passes outright**, because topology scores 7 and your floor is 8. The surfaces come from an automatic triangle reducer, so they bend well in every pose I looked at, but they do not have hand-laid edge loops. The Knight and Mimic also fall below 8 on optimization.
+Scored out of ten in each of your categories and weighted your way. The totals run from {lo:.0f} to {hi:.0f}. **By your own rule none of them passes outright**, because topology scores 7 and your floor is 8. The surfaces come from an automatic triangle reducer, so they bend well in every pose I looked at, but they do not have hand-laid edge loops. The Skeleton, Knight, both spiders and the Mimic also fall below 8 on optimization.
 
 | Creature | ''' + ' | '.join(f'{a} ({b})' for a, b in zip(WHAT, OF)) + ' | Total |\n|---|' + '---|' * 9]
     o += [f'| {x[0]} | ' + ' | '.join(f'{s:g}' for s in x[1]) + f' | **{total(x[1]):.0f}** |' for x in [*K.values(), *V.values()]]
