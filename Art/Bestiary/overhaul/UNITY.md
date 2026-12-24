@@ -49,3 +49,8 @@ All 19 written, read back within 0.1 mm in every clip; `proof.py`: all in order.
 - In Vault the Sentinel's smoke was not measured again.
 
 Taken away on 24 December, used by nothing: `{Bat,Broodmother,Burrower,Mimic,Scavenger,Spider}_{Skin,Far}_Glow.jpg` and `Variants/{Alpha,Ancient,Cursed,Shadow}_Body_*`. Their `.meta` files in the project on the PC go too.
+
+## Seen in Unity and merged (24 December, local master 387c694c)
+
+Import 341 checks, none failed; eight enemies add 1.6 ms a frame. Changed there: the Shadow Hound's smoke (`_Thin` 1, `_Turn` .03, .12), `BestiaryImport.Holds` (leaves out loose cloth, hair and left with right), a `Close` trial in BestiaryTrial.
+Left: joints that leap for one frame in play (FootR of Burrower, Crystalback, Armored, Trickster 40 to 51 degrees; the Shadow's haunches and hock in Retreat; the Deepcrawler's feelers 46; the Hound's left ear in Bite 40); hair of Alpha and Shadow 18 and 26 cm under the floor when dead; Sentinel: Turnabout never lands, smoke 1.27 m from the bones in Vault; dark straight rays where the smoke ribbon on the Shadow's back bends.

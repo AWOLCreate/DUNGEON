@@ -127,7 +127,7 @@ public static class BestiaryImport
             ["Crystalback_Skin"]=Crystal(new(.42f,.74f,.66f),new(.16f,.95f,.70f),.55f),["Cursed_Skin"]=Crystal(new(.62f,.46f,.88f),new(.55f,.22f,1),.55f),
             // Wing and ear: blood-warm. The frills: paler, and thinner still between their ribs.
             ["Bat_Skin"]=Thin(new(1,.34f,.13f),1.7f),["Burrower_Skin"]=Thin(new(1,.36f,.24f),1.3f),
-            ["Shadow_Hair"]=new(){word="_BEAST_SMOKE",tune=m=>{m.SetFloat("_Cutoff",CreatureVariant.HairCut);m.SetColor("_SmokeColor",new Color(.022f,.092f,.19f));m.SetFloat("_Thin",.12f);}},
+            ["Shadow_Hair"]=new(){word="_BEAST_SMOKE",tune=m=>{m.SetFloat("_Cutoff",CreatureVariant.HairCut);m.SetColor("_SmokeColor",new Color(.022f,.092f,.19f));m.SetFloat("_Thin",1f);m.SetVector("_Turn",new Vector4(.03f,.12f,0,0));}},
         };
         static Look Crystal(Color edge,Color through,float much)=>new(){word="_BEAST_CRYSTAL",tune=m=>{m.SetFloat("_Gloss",.85f);m.SetFloat("_Shine",.05f);m.SetColor("_EdgeColor",edge);m.SetFloat("_Edge",.55f);m.SetFloat("_EdgePower",1.8f);m.SetColor("_ThroughColor",through);m.SetFloat("_Through",much);}};
         static Look Thin(Color through,float much)=>new(){word="_BEAST_THIN",tune=m=>{m.SetColor("_ThroughColor",through);m.SetFloat("_Through",much);}};
