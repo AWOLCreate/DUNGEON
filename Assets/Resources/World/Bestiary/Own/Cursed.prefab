@@ -184,7 +184,8 @@ MonoBehaviour:
     - a: ShinR
       b: FootR
     chains:
-    - kind: C
+    - far: []
+      kind: C
       root: ClothF
       bones:
       - SwC0_0
@@ -199,7 +200,8 @@ MonoBehaviour:
       - 0.2583
       - 0.2576
       - 0.2511
-    - kind: C
+    - far: []
+      kind: C
       root: ClothF
       bones:
       - SwC1_0
@@ -214,7 +216,8 @@ MonoBehaviour:
       - 0.2583
       - 0.2576
       - 0.2511
-    - kind: C
+    - far: []
+      kind: C
       root: ClothF
       bones:
       - SwC2_0
@@ -229,7 +232,8 @@ MonoBehaviour:
       - 0.2583
       - 0.2576
       - 0.2511
-    - kind: C
+    - far: []
+      kind: C
       root: ClothF
       bones:
       - SwC3_0
@@ -244,7 +248,8 @@ MonoBehaviour:
       - 0.2583
       - 0.2576
       - 0.2511
-    - kind: C
+    - far: []
+      kind: C
       root: ClothF
       bones:
       - SwC4_0
@@ -259,7 +264,8 @@ MonoBehaviour:
       - 0.2583
       - 0.2576
       - 0.2511
-    - kind: C
+    - far: []
+      kind: C
       root: ClothB
       bones:
       - SwC5_0
@@ -274,7 +280,8 @@ MonoBehaviour:
       - 0.2583
       - 0.2576
       - 0.2511
-    - kind: C
+    - far: []
+      kind: C
       root: ClothB
       bones:
       - SwC6_0
@@ -289,7 +296,8 @@ MonoBehaviour:
       - 0.2583
       - 0.2576
       - 0.2511
-    - kind: C
+    - far: []
+      kind: C
       root: ClothB
       bones:
       - SwC7_0
@@ -304,7 +312,8 @@ MonoBehaviour:
       - 0.2583
       - 0.2576
       - 0.2511
-    - kind: C
+    - far: []
+      kind: C
       root: ClothB
       bones:
       - SwC8_0
@@ -319,7 +328,8 @@ MonoBehaviour:
       - 0.2583
       - 0.2576
       - 0.2511
-    - kind: C
+    - far: []
+      kind: C
       root: ClothB
       bones:
       - SwC9_0
@@ -334,7 +344,8 @@ MonoBehaviour:
       - 0.2583
       - 0.2576
       - 0.2511
-    - kind: C
+    - far: []
+      kind: C
       root: ClothB
       bones:
       - SwC10_0
@@ -349,7 +360,8 @@ MonoBehaviour:
       - 0.2583
       - 0.2576
       - 0.2511
-    - kind: K
+    - far: []
+      kind: K
       root: ElbowR
       bones:
       - SwK0_0
@@ -360,7 +372,8 @@ MonoBehaviour:
       beside: -1
       hard: 
       clear: []
-    - kind: K
+    - far: []
+      kind: K
       root: ElbowL
       bones:
       - SwK1_0

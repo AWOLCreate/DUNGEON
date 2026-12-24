@@ -84,7 +84,8 @@ MonoBehaviour:
   book:
     hard: []
     chains:
-    - kind: S
+    - far: []
+      kind: S
       root: ShadowHeelR__HockR_Root
       bones:
       - SvS11_0

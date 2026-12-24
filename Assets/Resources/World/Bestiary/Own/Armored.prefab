@@ -745,7 +745,8 @@ MonoBehaviour:
     - a: ShinR
       b: FootR
     chains:
-    - kind: C
+    - far: []
+      kind: C
       root: ThighL
       bones:
       - SwC0_0
@@ -759,7 +760,8 @@ MonoBehaviour:
       - 0.075
       - 0.0857
       - 0.0656
-    - kind: C
+    - far: []
+      kind: C
       root: ThighL
       bones:
       - SwC1_0
@@ -773,7 +775,8 @@ MonoBehaviour:
       - 0.0609
       - 0.0857
       - 0.0656
-    - kind: C
+    - far: []
+      kind: C
       root: ThighL
       bones:
       - SwC2_0
@@ -787,7 +790,8 @@ MonoBehaviour:
       - 0.075
       - 0.0857
       - 0.0656
-    - kind: C
+    - far: []
+      kind: C
       root: ThighR
       bones:
       - SwC3_0
@@ -801,7 +805,8 @@ MonoBehaviour:
       - 0.075
       - 0.0789
       - 0.0656
-    - kind: C
+    - far: []
+      kind: C
       root: ThighR
       bones:
       - SwC4_0
@@ -815,7 +820,8 @@ MonoBehaviour:
       - 0.075
       - 0.0273
       - 0.0483
-    - kind: C
+    - far: []
+      kind: C
       root: ThighR
       bones:
       - SwC5_0
@@ -829,7 +835,8 @@ MonoBehaviour:
       - 0.075
       - 0.0625
       - 0.0656
-    - kind: C
+    - far: []
+      kind: C
       root: ClothB
       bones:
       - SwC6_0
@@ -843,7 +850,8 @@ MonoBehaviour:
       - 0.075
       - 0.0857
       - 0.0656
-    - kind: C
+    - far: []
+      kind: C
       root: ClothB
       bones:
       - SwC7_0
@@ -857,7 +865,8 @@ MonoBehaviour:
       - 0.075
       - 0.0857
       - 0.0656
-    - kind: C
+    - far: []
+      kind: C
       root: ClothB
       bones:
       - SwC8_0
@@ -871,7 +880,8 @@ MonoBehaviour:
       - 0.075
       - 0.0857
       - 0.0656
-    - kind: C
+    - far: []
+      kind: C
       root: ClothB
       bones:
       - SwC9_0
@@ -885,7 +895,8 @@ MonoBehaviour:
       - 0.075
       - 0.0857
       - 0.0656
-    - kind: C
+    - far: []
+      kind: C
       root: ClothB
       bones:
       - SwC10_0
@@ -899,7 +910,8 @@ MonoBehaviour:
       - 0.075
       - 0.0857
       - 0.0656
-    - kind: C
+    - far: []
+      kind: C
       root: ClothB
       bones:
       - SwC11_0
@@ -913,7 +925,8 @@ MonoBehaviour:
       - 0.075
       - 0.0857
       - 0.0656
-    - kind: K
+    - far: []
+      kind: K
       root: PalmR
       bones:
       - SwK0_0

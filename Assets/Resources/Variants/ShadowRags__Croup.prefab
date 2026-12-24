@@ -52,7 +52,8 @@ MonoBehaviour:
   book:
     hard: []
     chains:
-    - kind: S
+    - far: []
+      kind: S
       root: ShadowRags__Croup_Root
       bones:
       - SvS0_0
@@ -63,7 +64,8 @@ MonoBehaviour:
       beside: -1
       hard: 
       clear: []
-    - kind: S
+    - far: []
+      kind: S
       root: ShadowRags__Croup_Root
       bones:
       - SvS1_0
@@ -74,7 +76,8 @@ MonoBehaviour:
       beside: -1
       hard: 
       clear: []
-    - kind: S
+    - far: []
+      kind: S
       root: ShadowRags__Croup_Root
       bones:
       - SvS2_0
@@ -85,7 +88,8 @@ MonoBehaviour:
       beside: -1
       hard: 
       clear: []
-    - kind: S
+    - far: []
+      kind: S
       root: ShadowRags__Croup_Root
       bones:
       - SvS3_0
@@ -96,7 +100,8 @@ MonoBehaviour:
       beside: -1
       hard: 
       clear: []
-    - kind: S
+    - far: []
+      kind: S
       root: ShadowRags__Croup_Root
       bones:
       - SvS4_0

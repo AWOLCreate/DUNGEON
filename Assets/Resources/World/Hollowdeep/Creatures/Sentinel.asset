@@ -835,7 +835,7 @@ MonoBehaviour:
     defense: 0
     blockable: 1
     flank: 1
-    side: 0
+    side: 1
     way: []
     cue: {fileID: 8300000, guid: deee483f9b9600340ae2e6776cd46e04, type: 3}
     effect: {fileID: 0}

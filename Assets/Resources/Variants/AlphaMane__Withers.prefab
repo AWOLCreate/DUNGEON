@@ -209,7 +209,8 @@ MonoBehaviour:
   book:
     hard: []
     chains:
-    - kind: H
+    - far: []
+      kind: H
       root: AlphaMane__Withers_Root
       bones:
       - SvH0_0
@@ -219,7 +220,8 @@ MonoBehaviour:
       beside: -1
       hard: 
       clear: []
-    - kind: H
+    - far: []
+      kind: H
       root: AlphaMane__Withers_Root
       bones:
       - SvH1_0
@@ -229,7 +231,8 @@ MonoBehaviour:
       beside: -1
       hard: 
       clear: []
-    - kind: H
+    - far: []
+      kind: H
       root: AlphaMane__Withers_Root
       bones:
       - SvH2_0
@@ -239,7 +242,8 @@ MonoBehaviour:
       beside: -1
       hard: 
       clear: []
-    - kind: H
+    - far: []
+      kind: H
       root: AlphaMane__Withers_Root
       bones:
       - SvH3_0
@@ -249,7 +253,8 @@ MonoBehaviour:
       beside: -1
       hard: 
       clear: []
-    - kind: H
+    - far: []
+      kind: H
       root: AlphaMane__Withers_Root
       bones:
       - SvH4_0
@@ -259,7 +264,8 @@ MonoBehaviour:
       beside: -1
       hard: 
       clear: []
-    - kind: H
+    - far: []
+      kind: H
       root: AlphaMane__Withers_Root
       bones:
       - SvH5_0
@@ -269,7 +275,8 @@ MonoBehaviour:
       beside: -1
       hard: 
       clear: []
-    - kind: H
+    - far: []
+      kind: H
       root: AlphaMane__Withers_Root
       bones:
       - SvH6_0
@@ -279,7 +286,8 @@ MonoBehaviour:
       beside: -1
       hard: 
       clear: []
-    - kind: H
+    - far: []
+      kind: H
       root: AlphaMane__Withers_Root
       bones:
       - SvH7_0
@@ -289,7 +297,8 @@ MonoBehaviour:
       beside: -1
       hard: 
       clear: []
-    - kind: H
+    - far: []
+      kind: H
       root: AlphaMane__Withers_Root
       bones:
       - SvH8_0
@@ -299,7 +308,8 @@ MonoBehaviour:
       beside: -1
       hard: 
       clear: []
-    - kind: H
+    - far: []
+      kind: H
       root: AlphaMane__Withers_Root
       bones:
       - SvH9_0
@@ -309,7 +319,8 @@ MonoBehaviour:
       beside: -1
       hard: 
       clear: []
-    - kind: H
+    - far: []
+      kind: H
       root: AlphaMane__Withers_Root
       bones:
       - SvH10_0
@@ -319,7 +330,8 @@ MonoBehaviour:
       beside: -1
       hard: 
       clear: []
-    - kind: H
+    - far: []
+      kind: H
       root: AlphaMane__Withers_Root
       bones:
       - SvH11_0
@@ -329,7 +341,8 @@ MonoBehaviour:
       beside: -1
       hard: 
       clear: []
-    - kind: H
+    - far: []
+      kind: H
       root: AlphaMane__Withers_Root
       bones:
       - SvH12_0

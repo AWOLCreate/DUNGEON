@@ -244,7 +244,8 @@ MonoBehaviour:
   book:
     hard: []
     chains:
-    - kind: H
+    - far: []
+      kind: H
       root: AncientSpine__Chest_Root
       bones:
       - SvH0_0
@@ -255,7 +256,8 @@ MonoBehaviour:
       beside: -1
       hard: 
       clear: []
-    - kind: H
+    - far: []
+      kind: H
       root: AncientSpine__Chest_Root
       bones:
       - SvH1_0
@@ -266,7 +268,8 @@ MonoBehaviour:
       beside: -1
       hard: 
       clear: []
-    - kind: H
+    - far: []
+      kind: H
       root: AncientSpine__Chest_Root
       bones:
       - SvH2_0
@@ -276,7 +279,8 @@ MonoBehaviour:
       beside: -1
       hard: 
       clear: []
-    - kind: H
+    - far: []
+      kind: H
       root: AncientSpine__Chest_Root
       bones:
       - SvH3_0
@@ -286,7 +290,8 @@ MonoBehaviour:
       beside: -1
       hard: 
       clear: []
-    - kind: H
+    - far: []
+      kind: H
       root: AncientSpine__Chest_Root
       bones:
       - SvH4_0
@@ -297,7 +302,8 @@ MonoBehaviour:
       beside: -1
       hard: 
       clear: []
-    - kind: H
+    - far: []
+      kind: H
       root: AncientSpine__Chest_Root
       bones:
       - SvH5_0
@@ -308,7 +314,8 @@ MonoBehaviour:
       beside: -1
       hard: 
       clear: []
-    - kind: H
+    - far: []
+      kind: H
       root: AncientSpine__Chest_Root
       bones:
       - SvH6_0
@@ -318,7 +325,8 @@ MonoBehaviour:
       beside: -1
       hard: 
       clear: []
-    - kind: H
+    - far: []
+      kind: H
       root: AncientSpine__Chest_Root
       bones:
       - SvH7_0

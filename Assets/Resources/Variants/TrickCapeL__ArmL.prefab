@@ -912,7 +912,8 @@ MonoBehaviour:
   book:
     hard: []
     chains:
-    - kind: H
+    - far: []
+      kind: H
       root: TrickCapeL__ArmL_Root
       bones:
       - SvH12_0
@@ -922,7 +923,8 @@ MonoBehaviour:
       beside: -1
       hard: 
       clear: []
-    - kind: H
+    - far: []
+      kind: H
       root: TrickCapeL__ArmL_Root
       bones:
       - SvH13_0
@@ -932,7 +934,8 @@ MonoBehaviour:
       beside: -1
       hard: 
       clear: []
-    - kind: H
+    - far: []
+      kind: H
       root: TrickCapeL__ArmL_Root
       bones:
       - SvH14_0
@@ -942,7 +945,8 @@ MonoBehaviour:
       beside: -1
       hard: 
       clear: []
-    - kind: H
+    - far: []
+      kind: H
       root: TrickCapeL__ArmL_Root
       bones:
       - SvH15_0
@@ -952,7 +956,8 @@ MonoBehaviour:
       beside: -1
       hard: 
       clear: []
-    - kind: H
+    - far: []
+      kind: H
       root: TrickCapeL__ArmL_Root
       bones:
       - SvH16_0
@@ -962,7 +967,8 @@ MonoBehaviour:
       beside: -1
       hard: 
       clear: []
-    - kind: H
+    - far: []
+      kind: H
       root: TrickCapeL__ArmL_Root
       bones:
       - SvH17_0
@@ -972,7 +978,8 @@ MonoBehaviour:
       beside: -1
       hard: 
       clear: []
-    - kind: H
+    - far: []
+      kind: H
       root: TrickCapeL__ArmL_Root
       bones:
       - SvH18_0

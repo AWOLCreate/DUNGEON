@@ -452,7 +452,8 @@ MonoBehaviour:
   book:
     hard: []
     chains:
-    - kind: H
+    - far: []
+      kind: H
       root: TrickCapeR__ArmR_Root
       bones:
       - SvH19_0
@@ -462,7 +463,8 @@ MonoBehaviour:
       beside: -1
       hard: 
       clear: []
-    - kind: H
+    - far: []
+      kind: H
       root: TrickCapeR__ArmR_Root
       bones:
       - SvH20_0
@@ -472,7 +474,8 @@ MonoBehaviour:
       beside: -1
       hard: 
       clear: []
-    - kind: H
+    - far: []
+      kind: H
       root: TrickCapeR__ArmR_Root
       bones:
       - SvH21_0
@@ -482,7 +485,8 @@ MonoBehaviour:
       beside: -1
       hard: 
       clear: []
-    - kind: H
+    - far: []
+      kind: H
       root: TrickCapeR__ArmR_Root
       bones:
       - SvH22_0
@@ -492,7 +496,8 @@ MonoBehaviour:
       beside: -1
       hard: 
       clear: []
-    - kind: H
+    - far: []
+      kind: H
       root: TrickCapeR__ArmR_Root
       bones:
       - SvH23_0
@@ -502,7 +507,8 @@ MonoBehaviour:
       beside: -1
       hard: 
       clear: []
-    - kind: H
+    - far: []
+      kind: H
       root: TrickCapeR__ArmR_Root
       bones:
       - SvH24_0

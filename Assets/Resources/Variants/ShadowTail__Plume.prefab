@@ -211,7 +211,8 @@ MonoBehaviour:
   book:
     hard: []
     chains:
-    - kind: S
+    - far: []
+      kind: S
       root: ShadowTail__Plume_Root
       bones:
       - SvS12_0

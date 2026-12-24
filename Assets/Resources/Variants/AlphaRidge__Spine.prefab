@@ -249,7 +249,8 @@ MonoBehaviour:
   book:
     hard: []
     chains:
-    - kind: H
+    - far: []
+      kind: H
       root: AlphaRidge__Spine_Root
       bones:
       - SvH13_0
@@ -259,7 +260,8 @@ MonoBehaviour:
       beside: -1
       hard: 
       clear: []
-    - kind: H
+    - far: []
+      kind: H
       root: AlphaRidge__Spine_Root
       bones:
       - SvH14_0
@@ -269,7 +271,8 @@ MonoBehaviour:
       beside: -1
       hard: 
       clear: []
-    - kind: H
+    - far: []
+      kind: H
       root: AlphaRidge__Spine_Root
       bones:
       - SvH15_0

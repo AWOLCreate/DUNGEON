@@ -402,7 +402,8 @@ MonoBehaviour:
   book:
     hard: []
     chains:
-    - kind: H
+    - far: []
+      kind: H
       root: TrickHood__Head_Root
       bones:
       - SvH11_0
@@ -412,7 +413,8 @@ MonoBehaviour:
       beside: -1
       hard: 
       clear: []
-    - kind: K
+    - far: []
+      kind: K
       root: TrickHood__Head_Root
       bones:
       - SvK0_0

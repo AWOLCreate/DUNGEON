@@ -2690,7 +2690,8 @@ MonoBehaviour:
     - a: ShinR
       b: FootR
     chains:
-    - kind: H
+    - far: []
+      kind: H
       root: Hip
       bones:
       - SwH0_0
@@ -2701,7 +2702,8 @@ MonoBehaviour:
       beside: -1
       hard: 
       clear: []
-    - kind: H
+    - far: []
+      kind: H
       root: Hip
       bones:
       - SwH1_0
@@ -2712,7 +2714,8 @@ MonoBehaviour:
       beside: -1
       hard: 
       clear: []
-    - kind: H
+    - far: []
+      kind: H
       root: Hip
       bones:
       - SwH2_0
@@ -2723,7 +2726,8 @@ MonoBehaviour:
       beside: -1
       hard: 
       clear: []
-    - kind: H
+    - far: []
+      kind: H
       root: Hip
       bones:
       - SwH3_0
@@ -2734,7 +2738,8 @@ MonoBehaviour:
       beside: -1
       hard: 
       clear: []
-    - kind: H
+    - far: []
+      kind: H
       root: Chest
       bones:
       - SwH4_0
@@ -2745,7 +2750,8 @@ MonoBehaviour:
       beside: -1
       hard: 
       clear: []
-    - kind: H
+    - far: []
+      kind: H
       root: Chest
       bones:
       - SwH5_0
@@ -2756,7 +2762,8 @@ MonoBehaviour:
       beside: -1
       hard: 
       clear: []
-    - kind: H
+    - far: []
+      kind: H
       root: Chest
       bones:
       - SwH6_0
@@ -2767,7 +2774,8 @@ MonoBehaviour:
       beside: -1
       hard: 
       clear: []
-    - kind: H
+    - far: []
+      kind: H
       root: Chest
       bones:
       - SwH7_0
@@ -2778,7 +2786,8 @@ MonoBehaviour:
       beside: -1
       hard: 
       clear: []
-    - kind: H
+    - far: []
+      kind: H
       root: Chest
       bones:
       - SwH8_0
@@ -2788,7 +2797,8 @@ MonoBehaviour:
       beside: -1
       hard: 
       clear: []
-    - kind: H
+    - far: []
+      kind: H
       root: Chest
       bones:
       - SwH9_0
@@ -2798,7 +2808,8 @@ MonoBehaviour:
       beside: -1
       hard: 
       clear: []
-    - kind: H
+    - far: []
+      kind: H
       root: ArmL
       bones:
       - SwH10_0
@@ -2809,7 +2820,8 @@ MonoBehaviour:
       beside: -1
       hard: 
       clear: []
-    - kind: K
+    - far: []
+      kind: K
       root: ElbowL
       bones:
       - SwK0_0

@@ -379,7 +379,8 @@ MonoBehaviour:
   book:
     hard: []
     chains:
-    - kind: S
+    - far: []
+      kind: S
       root: ShadowMane__Withers_Root
       bones:
       - SvS5_0
@@ -390,7 +391,8 @@ MonoBehaviour:
       beside: -1
       hard: 
       clear: []
-    - kind: S
+    - far: []
+      kind: S
       root: ShadowMane__Withers_Root
       bones:
       - SvS6_0
@@ -401,7 +403,8 @@ MonoBehaviour:
       beside: -1
       hard: 
       clear: []
-    - kind: S
+    - far: []
+      kind: S
       root: ShadowMane__Withers_Root
       bones:
       - SvS7_0
@@ -411,7 +414,8 @@ MonoBehaviour:
       beside: -1
       hard: 
       clear: []
-    - kind: S
+    - far: []
+      kind: S
       root: ShadowMane__Withers_Root
       bones:
       - SvS8_0

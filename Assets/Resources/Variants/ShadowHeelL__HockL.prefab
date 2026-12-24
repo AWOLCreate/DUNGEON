@@ -405,7 +405,8 @@ MonoBehaviour:
   book:
     hard: []
     chains:
-    - kind: S
+    - far: []
+      kind: S
       root: ShadowHeelL__HockL_Root
       bones:
       - SvS9_0
@@ -415,7 +416,8 @@ MonoBehaviour:
       beside: -1
       hard: 
       clear: []
-    - kind: S
+    - far: []
+      kind: S
       root: ShadowHeelL__HockL_Root
       bones:
       - SvS10_0
