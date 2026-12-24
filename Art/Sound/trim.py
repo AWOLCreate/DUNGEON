@@ -1,8 +1,9 @@
 """Even out the takes of every cue as the game actually plays them (audio pass 2, mix levels).
 
-Unity imports every bank clip with 'normalize' on: each take is raised to full peak, so in game a take's level is
-set by its crest factor, not by the loudness the generators matched. Takes of one cue could differ by up to 8 dB
-(a latch, a sword draw, a hound's alert), so the same action came out loud one time and quiet the next.
+CORRECTION (Dec 24 2026, measured in Unity): this was written believing that the import setting 'normalize' raises each
+take to full peak. It does nothing here: it only acts together with force to mono, which is off, so a take plays at the
+level it has in its file. played() below still raises each take to full peak first, so its trims are only right for
+takes with the same peak. Measure the files as they are before running this again.
 This measures each take after peak normalisation (100 ms windowed loudness) and writes a trim that brings it to the
 median of its cue's takes: at most 3 dB up, 6 dB down, and only where it is 1 dB or more. The cue's own level, and
 so the balance between cues, is unchanged. AudioCuePlayer applies the trim when it plays the take.
