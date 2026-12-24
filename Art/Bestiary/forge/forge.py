@@ -237,10 +237,13 @@ def tangents(v, f, uv):
 # What is larger than a man has a sheet to match: at arm's length it should be as sharp as the rest.
 BIG = {'Sentinel', 'Brute', 'Ancient', 'Cursed', 'Crystalback', 'Deepcrawler', 'Broodmother'}
 class Beast:
-    def __init__(s, name, bones, pieces, size=2048, skin=None, sigma=.016, spread=8):
+    def __init__(s, name, bones, pieces, size=2048, skin=None, sigma=.016, spread=8, tame=None):
         # bones: name -> (place, parent). skin: the sculpt whose shapes say which bone owns what.
+        # tame: name of a piece -> f(points, weights, names of the bones) -> weights, where the nearest shape is the wrong one to follow (parts.belted).
         size = 4096 if name in BIG and size == 2048 else size; s.name, s.B, s.size = name, {k: (np.asarray(a, float), u) for k, (a, u) in bones.items()}, size; s.names = list(s.B); s.ix = {k: i for i, k in enumerate(s.names)}; s.pieces = pieces; near = s._near()
         for p in pieces: p.w = s._weigh(p, skin, sigma, spread, near)
+        for p in pieces:
+            if tame and p.name in tame: p.w = tame[p.name](p.v, p.w, s.names)
         s._lay()
     def _near(s, far=2):
         n = len(s.names); A = np.eye(n, dtype=bool)

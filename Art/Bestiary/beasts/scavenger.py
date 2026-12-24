@@ -149,7 +149,7 @@ def club():
     for z0 in (.245, .335): add('rawhide', joined(*[swept([(*(q[0][0] + q[1][0] * .0012), .0050, .0018) for q in [s.on([at(z0 + .0085 * k + .004 * sin(a), a, .03)]) for a in np.linspace(0, 2 * pi, 12)[:-1]]], 4, x, closed=True) for k in range(4)]), 'hide')
     return out
 def build(size=2048, fine=.0036, layout=True):
-    bd = G.body(); ps = lean(buried(G.pieces(bd, MAT['skin'], MAT['tooth'], MAT['nail'], MAT['eye'], faces=(6800, 6300, 1400)) + clothes(bd) + club(), ('skin', 'shirt', 'breeches', 'scarf', 'jerkin')), .49, spare=('eye', 'clothF', 'clothB', 'scarftail', 'blanket')); return Beast(NAME, B, ps, size, bd, .012, 6) if layout else ps
+    bd = G.body(); ps = lean(buried(G.pieces(bd, MAT['skin'], MAT['tooth'], MAT['nail'], MAT['eye'], faces=(6800, 6300, 1400)) + clothes(bd) + club(), ('skin', 'shirt', 'breeches', 'scarf', 'jerkin')), .49, spare=('eye', 'clothF', 'clothB', 'scarftail', 'blanket')); return Beast(NAME, B, ps, size, bd, .012, 6, tame=dict(jerkin=belted(.53))) if layout else ps
 SOFT = [(('clothF', 'clothB', 'scarftail'), 'C', {})]
 
 
