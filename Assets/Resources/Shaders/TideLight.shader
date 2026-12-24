@@ -54,7 +54,7 @@ Shader "Dungeon/TideLight"
                     raw=lerp(UNITY_NEAR_CLIP_VALUE,1,raw);
                 #endif
                 float3 at=ComputeWorldSpacePosition(uv,raw,UNITY_MATRIX_I_VP),mine=TransformWorldToObject(at);
-                float3 n=normalize(cross(ddy(at),ddx(at)));   // before the clip: neighbours are needed
+                float3 n=cross(ddy(at),ddx(at));n=dot(n,n)>1e-20?normalize(n):float3(0,1,0);   // before the clip: neighbours are needed
                 clip(.5-max(abs(mine.x),max(abs(mine.y),abs(mine.z))));
                 float3 toEye=GetCameraPositionWS()-at;float eye=length(toEye);if(dot(n,toEye)<0)n=-n;
                 float far=saturate((40-eye)*.08);
@@ -64,7 +64,9 @@ Shader "Dungeon/TideLight"
                 float2 span=float2(length(unity_ObjectToWorld._m00_m10_m20),length(unity_ObjectToWorld._m02_m12_m22)),in_=(.5-abs(mine.xz))*span;float wall=1-smoothstep(.62,.95,min(in_.x,in_.y));
                 // How far along the wall. Measured from the room's own middle, by the nearest of sixteen directions: a normal read from depth is
                 // never quite steady, and at hundreds of metres from the origin its least tremor threw each pixel somewhere else in the pattern.
-                float2 from=at.xz-TransformObjectToWorld(float3(0,0,0)).xz;float turn=round(atan2(n.z,n.x)*2.5464791)*.39269908;
+                float2 from=at.xz-TransformObjectToWorld(float3(0,0,0)).xz;
+                // A level floor faces no way at all: the angle of nothing is not a number, and bloom spreads one such pixel over the whole view.
+                float turn=abs(n.x)+abs(n.z)>1e-3?round(atan2(n.z,n.x)*2.5464791)*.39269908:0;
                 float2 along=float2(dot(from,float2(-sin(turn),cos(turn))),at.y);
                 float rag=Noise(at.xz*2.3+at.y*.7)*.6+Noise(at.xz*7.1)*.4;
                 // Wet.
@@ -73,7 +75,7 @@ Shader "Dungeon/TideLight"
                 // The flood's own mark on anything upright, weed below it; and over the dry floor the line of the worst storm there has been.
                 float weed=upright*smoothstep(_High-.36,_High-.02,h)*(1-smoothstep(_High+.0,_High+.05+rag*.05,h));dark*=1-.42*weed*(.4+rag*.6);
                 float storm=.92+(Noise(along*float2(.7,.2))-.5)*.16;float damp=wall*upright*(1-smoothstep(storm-.02,storm+.03,h))*step(-.02,h);dark*=1-.24*damp*(.55+.45*rag);
-                float salt=wall*upright*exp(-pow((h-storm)/.022,2))*smoothstep(.35,.7,Noise(along*float2(3.1,9)+3));
+                float salt=wall*upright*exp(-(h-storm)*(h-storm)*2066)*smoothstep(.35,.7,Noise(along*float2(3.1,9)+3));
                 // The ripples.
                 float over=h-_Surface;float seen;
                 if(over<0)seen=.95*saturate(n.y*1.4)*exp(over*.55);
