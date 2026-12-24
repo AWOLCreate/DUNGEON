@@ -359,7 +359,7 @@ STRIKES = dict(
     Slam=dict(socket='FistTipL', damage=26, reach=3.4, time=(.95, .15, .85), cooldown=6., advance=.4, radius=1.8, weight=.9, stagger=1.8, push=2., armor=40, blockable=False, note='both fists together; the floor carries it'),
     Vent=dict(socket='Vent', damage=14, reach=2.4, time=(.70, .70, .70), cooldown=7., radius=1.6, weight=.9, stagger=.3, push=.8, armor=30, blockable=False, note='plants itself and breathes the furnace out through the breast plate'),
     Advance=dict(socket='FistTipL', damage=20, minimum=2.5, reach=6.5, time=(.60, 1.20, .80), cooldown=8., advance=4.5, radius=.60, weight=1., stagger=1.4, push=3., armor=50, note='comes on in three great driving strides, fist first'),
-    Turnabout=dict(socket='FistTipL', damage=20, reach=2.3, time=(.55, .30, .65), cooldown=2., radius=.50, weight=1.5, stagger=1.1, push=2.6, flank=True, armor=20, note='for whoever has got behind it: the whole body wrenched round, arm out'))
+    Turnabout=dict(socket='FistTipL', damage=20, reach=2.3, time=(.55, .30, .65), cooldown=2., radius=.50, weight=1.5, stagger=1.1, push=2.6, flank=True, side=1, armor=20, note='for whoever has got behind it: the whole body wrenched round, arm out'))
 SPEED = 3.1
 def rig():
     M = {'L': V(1, 1, 1), 'R': V(-1, 1, 1)}; limbs = {}

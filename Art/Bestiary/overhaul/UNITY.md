@@ -43,10 +43,9 @@ All 19 written, read back within 0.1 mm in every clip; `proof.py`: all in order.
 
 ## Open
 
-- Sentinel's Turnabout misses a man on its right (needs its figure `side` = 1). Knight's Tempest now walks in later (`by=.95`, its old reach and advance kept) and lands, though not at every distance.
+- Knight's Tempest now walks in later (`by=.95`, its old reach and advance kept) and lands, though not at every distance.
 - The red warning shell (`UnblockableGlow`) leaves out `*_Hair_LOD*`, so that cards of hair and smoke are not painted red.
 - Far copies are 9 to 14 thousand triangles, not a tenth; small dark patches remain on them close to.
-- In Vault the Sentinel's smoke was not measured again.
 
 Taken away on 24 December, used by nothing: `{Bat,Broodmother,Burrower,Mimic,Scavenger,Spider}_{Skin,Far}_Glow.jpg` and `Variants/{Alpha,Ancient,Cursed,Shadow}_Body_*`. Their `.meta` files in the project on the PC go too.
 
@@ -54,3 +53,10 @@ Taken away on 24 December, used by nothing: `{Bat,Broodmother,Burrower,Mimic,Sca
 
 Import 341 checks, none failed; eight enemies add 1.6 ms a frame. Changed there: the Shadow Hound's smoke (`_Thin` 1, `_Turn` .03, .12), `BestiaryImport.Holds` (leaves out loose cloth, hair and left with right), a `Close` trial in BestiaryTrial.
 Left: joints that leap for one frame in play (FootR of Burrower, Crystalback, Armored, Trickster 40 to 51 degrees; the Shadow's haunches and hock in Retreat; the Deepcrawler's feelers 46; the Hound's left ear in Bite 40); hair of Alpha and Shadow 18 and 26 cm under the floor when dead; Sentinel: Turnabout never lands, smoke 1.27 m from the bones in Vault; dark straight rays where the smoke ribbon on the Shadow's back bends.
+
+## Leftovers repaired (24 December, after the merge; to be seen in Unity)
+
+- Joints: `forge/played.py` measures what turns too far in one picture as the game plays it (its pace, its squeezed starts and stops) and spreads the turn over the frames beside it, without dragging a foot that stands. Last step of `whole.body`. Everything listed above is cured. Still quick, not flagged by the trial so far: Spider StrafeL/R (second left leg), Burrower Walk (left foreleg), Deepcrawler Run (a back leg), Knight Parried (arms).
+- Hair in the floor: `BeastSway.Press` lifts a lock whose outermost hairs (`far` in the sway data, written by `sway.reach`) would lie in the floor, `Over` gives the floor the last word over how far a lock may bend. Dead, measured here: Shadow 27 to 5 cm, Alpha 14 to 8 (neck fur that does not swing).
+- Sentinel's Turnabout: `side` = 1, only for whoever is behind it on its left, where the arm goes. The trial had put its man on the right. Damage, reach and times as before.
+- Smoke (`BeastFire`): a ribbon bends and turns by no more than its breadth allows, so its edge never runs back over itself (the dark rays); it is no longer drawn out longer than it is, which takes 7 cm off the Sentinel's.

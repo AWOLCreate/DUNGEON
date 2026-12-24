@@ -4770,7 +4770,7 @@
     "turn": 35,
     "blockable": true,
     "flank": true,
-    "side": 0,
+    "side": 1,
     "follow": "",
     "chance": 0,
     "note": "for whoever has got behind it: the whole body wrenched round, arm out",

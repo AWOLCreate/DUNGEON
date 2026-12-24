@@ -13,7 +13,7 @@ OUT = os.environ.get('BESTIARY_OUT'); WORK = os.environ.get('BESTIARY_WORK', '/t
 def sort_of(kind):
     # What an export is made from: the painted body, its files and motions, and the workshop.
     import whole
-    f = [os.path.join(HERE, k + '.py') for k in 'ship afar fbx flow hits sway whole steady ground travel anim'.split()] + whole.made_of(kind) + [os.path.join(HERE, '..', 'beasts', 'strings.py')]
+    f = [os.path.join(HERE, k + '.py') for k in 'ship afar fbx flow hits sway whole steady played ground travel anim'.split()] + whole.made_of(kind) + [os.path.join(HERE, '..', 'beasts', 'strings.py')]
     skin = f'{WORK}/{kind}.pkl'; return hashlib.md5((''.join(open(x).read() for x in f) + f'{os.path.getmtime(skin)} {os.path.getsize(skin)}').encode()).hexdigest()
 def done(kind):
     try: J = json.load(open(f'{DONE}/{kind}.json'))
@@ -24,7 +24,7 @@ def one(kind):
     with turn.take(2 if kind in BIG else 1):
         t = time.time(); of = sort_of(kind); m = importlib.import_module(kind); forge.WEB.update(bones=m.B, rings=getattr(m, 'RINGS', ())); say = lambda s: print(f'{time.time() - t:.0f}s {s}', flush=True)
         b = pickle.load(open(f'{WORK}/{kind}.pkl', 'rb')); R, m = whole.body(kind, m, b, say=True); say('moves'); name = m.NAME
-        run.sway_book(name, sway.told(b)); ship.ship(b, R, m.STRIKES, name); say('shipped'); back = ship.readback(b, R, name); ok = 'all in place' in back; say('read back')
+        run.sway_book(name, sway.told(sway.reach(b))); ship.ship(b, R, m.STRIKES, name); say('shipped'); back = ship.readback(b, R, name); ok = 'all in place' in back; say('read back')
         flow.FLOW = os.path.join(ship.GAME, 'Flow'); flow.BOOK = os.path.join(ship.HOME, 'flow.json'); flow.make(name); say('joining clips')
         J = hits.fill(name, b=b); book = os.path.join(ship.HOME, 'flesh.json')
         with open('/tmp/moves.lock', 'w') as lk:
