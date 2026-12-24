@@ -5,10 +5,11 @@ using UnityEngine;
 // The Vigil Saint: two of them, one inside the other.
 //   The statue is a gaoler. It was cast shut on something, sealed with gold, and set to keep it. It has only the strength it is given: while
 //   anybody living has their eyes on it, it holds, and is marble. When nobody has, what is in it walks it - after whoever is nearest, through any
-//   door and any water, however far, without a sound - and each time you look it stands nearer, and no longer as it stood. When it has stood behind
-//   you long enough unseen, you are struck, once, and there is a statue there.
+//   door and any water, however far, without a sound - and each time you look it stands nearer, and no longer as it stood. It comes right up to your
+//   back. The eyes that hold it are your own: over your shoulder you may watch it do so, one stance to the next, and it is not held by that.
+//   And where it can touch you, what is in it is near enough to smell you, and breaks out by itself. By then it is too late to turn round.
 //   There is one way to be rid of it: a candle, lit at its feet, keeps watch in your place (SaintCandle.cs). While that burns it cannot move.
-//   Strike it, and you have broken a cage. It puts both arms round its own breast to keep it shut; something pounds from within; an arm comes out
+//   Strike it, and you have broken the cage for him. Either way it puts both arms round its own breast to keep it shut; something pounds from within; an arm comes out
 //   between its hands; and then all of it above the waist is gone, and the rest of it breaks as the thing in it climbs out over the front
 //   (Immured.cs). From there on it hunts you like anything else that hunts, but faster, and it does not care who is looking.
 // Close to the stone, and quiet, one can hear it breathing in there. The statues that are only statues are silent (SaintFigure.cs).
@@ -23,7 +24,9 @@ public sealed class VigilSaint : MonoBehaviour
     [Tooltip("How many of them follow at once.")] public int company=2;
     [Tooltip("The furthest an eye on it counts, and half the angle of an eye that is not this machine's own.")] public float seenFrom=60,seenWithin=62;
     [Tooltip("What wading costs it, in water over its knees.")] [Range(.1f,1)] public float wading=.72f;
-    [Tooltip("Seconds behind somebody before it strikes, and seconds it is only a statue after that.")] public float patience=4.4f,penance=5;
+    [Tooltip("How near it comes: from its middle to the middle of whoever it follows.")] public float reach=1.2f;
+    [Tooltip("Seconds it stands there before what is in it breaks out, and how far whoever it is has to get away in that time to be spared it.")] public float beat=.9f,slips=2.4f;
+    [Tooltip("Where only the view over the shoulder has it: metres from one stance to the next, and seconds it stands in each.")] public float jolt=.8f,holds=.34f;
     [Header("The cage")]
     public SaintFigure figure;
     [Tooltip("Seconds: what pounds from within, the arm, the last of the seal, all of it above the waist, the rest of it.")] public float[] knocks={.50f,.95f,1.30f};
@@ -35,14 +38,17 @@ public sealed class VigilSaint : MonoBehaviour
     public bool Roused {get;private set;}
     public bool Follows {get;private set;}
     public int Steps {get;private set;}
-    public int Blows {get;private set;}
+    // Broken open from within, with nobody having struck it.
+    public bool ByItself {get;private set;}
+    // It is on the screen, behind the back of whoever the screen belongs to.
+    public bool Behind {get;private set;}
     public int Glimpses {get;private set;}
     public string Pose {get;private set;}="Idle";
     public Health Prey=>prey;
     // Held where it is by a candle that somebody lit.
     public bool Kept=>candle && candle.Lit;
     public SaintCandle Candle=>candle;
-    MonsterBrain brain;readonly SleepWalk feet=new();Vector3 home;Quaternion stood;Health prey,breaker;float rest,unseen,behind,travelled,listened,clock,was,alone;bool ready,breathed;int seed;MonsterStrike blow;SaintCandle candle;
+    MonsterBrain brain;readonly SleepWalk feet=new();Vector3 home;Quaternion stood;Health prey,breaker;float pace,unseen,behind,came=Travel,travelled,listened,clock,was,alone;bool ready,breathed;int seed;SaintCandle candle;
     GameObject prisoner,relic;MonsterMotion inner;Renderer[] skins={};MonsterDefinition immured;TideSway sway;Vector3 set;
     static float stungAt=-99,hush,castAt;static readonly RaycastHit[] between=new RaycastHit[12];static readonly Plane[] planes=new Plane[6];
     static readonly string[] far={"Idle","StanceRest"},mid={"StancePoint","StanceReach","StanceHush"};
@@ -57,28 +63,40 @@ public sealed class VigilSaint : MonoBehaviour
         if(transform.parent && transform.parent.GetComponent<HuntSpawner>())transform.rotation=transform.parent.rotation;
         ready=true;home=transform.position;stood=transform.rotation;brain.enabled=false;seed=Mathf.Abs(Mathf.RoundToInt(home.x*7+home.z*13));
         // Stone is not worn down, it is broken: the first blow does it.
-        brain.Life.Invulnerable=true;brain.Life.Impact+=Struck;blow=brain.data.attacks.FirstOrDefault(a=>a.id=="SaintSmite");immured=Resources.Load<MonsterDefinition>(SeaBishop.Folder+"Immured");
+        brain.Life.Invulnerable=true;brain.Life.Impact+=Struck;immured=Resources.Load<MonsterDefinition>(SeaBishop.Folder+"Immured");
         foreach(var r in brain.visual.GetComponentsInChildren<Renderer>(true))if(!figure || !r.transform.IsChildOf(figure.transform))r.enabled=false;      // the bones are for the blows to find; what is seen is the figure
         Stand(far[seed%2]);
     }
 
     // ---- Eyes ----------------------------------------------------------------------------------------------------------------------------
-    // Whether anybody living could see any of it now. For the eyes behind this screen that is a question of the very picture on it.
+    // Whether anybody living could see any of it now. For the eyes behind this screen that is a question of the very picture on it, but for what the
+    // view over the shoulder shows of the place behind one's own back: that camera is nobody's eye.
     bool Seen()
     {
-        var at=transform.position;var box=new Bounds(at+Vector3.up*1.25f,new Vector3(2.1f,2.8f,2.1f));
+        var at=transform.position;var box=new Bounds(at+Vector3.up*1.25f,new Vector3(2.1f,2.8f,2.1f));Behind=false;
         foreach(var h in RoyalHazard.Party())
         {
             Vector3 eye=h.transform.position+Vector3.up*1.55f;Camera cam=null;
             if(h.TryGetComponent<PlayerAttack>(out var p) && p.playerCamera && p.playerCamera.isActiveAndEnabled){cam=p.playerCamera;eye=cam.transform.position;}
             float d=(at-eye).magnitude;if(d>seenFrom)continue;
             if(cam){GeometryUtility.CalculateFrustumPlanes(cam,planes);if(!GeometryUtility.TestPlanesAABB(planes,box))continue;}
-            else if(Vector3.Angle(h.transform.forward,at+Vector3.up*1.2f-eye)>seenWithin && d>1.2f)continue;
+            else if(Vector3.Angle(h.transform.forward,at+Vector3.up*1.2f-eye)>seenWithin)continue;
             // In the pitch dark nobody sees it who stands further than a few steps off.
             if(d>16 && Dark())continue;
-            foreach(var m in marks)if(Clear(eye,transform.TransformPoint(m),h.transform))return true;
+            bool back=cam && h.TryGetComponent<ThirdPersonAnimationTest>(out var view) && view.IsThirdPerson && Vector3.Dot(h.transform.forward,at-h.transform.position)<0;
+            foreach(var m in marks)
+            {
+                var spot=transform.TransformPoint(m);if(cam && !Shown(cam,spot) || !Clear(eye,spot,h.transform))continue;
+                if(!back)return true;Behind=true;break;
+            }
         }
         return false;
+    }
+    // On the picture, or no more than an arm's width beside it. (The box alone is far too kind to what stands at one's elbow.)
+    static bool Shown(Camera cam,Vector3 at)
+    {
+        var v=cam.WorldToViewportPoint(at);if(v.z<=.05f)return false;
+        float up=.35f/(v.z*Mathf.Tan(cam.fieldOfView*.5f*Mathf.Deg2Rad)*2),side=up/cam.aspect;return v.x>-side && v.x<1+side && v.y>-up && v.y<1+up;
     }
     bool dark;float darkAt;
     bool Dark(){if(Time.time>=darkAt){darkAt=Time.time+.5f;dark=LightProbe.At(transform.position+Vector3.up*1.5f)<.02f;}return dark;}
@@ -100,10 +118,17 @@ public sealed class VigilSaint : MonoBehaviour
         // Somebody else is keeping the vigil: a flame.
         if(Kept){Watched=true;unseen=behind=0;Listen();return;}
         bool before=Watched;Watched=Seen();
+        // It has got to somebody. Turning round is no help any more; running is.
+        if(behind>0)
+        {
+            float gap=prey?Flat(prey.transform.position-transform.position).magnitude:99;behind=gap<slips?behind+Time.deltaTime:0;
+            if(behind>beat*.25f && !breathed){breathed=true;AudioCuePlayer.Play("VigilSaintIdle",transform.position+Vector3.up*1.6f,Bus.Voices,.7f,false,60);}
+            if(behind>beat && Alone()){ByItself=true;Open(prey,transform);return;}
+        }
         if(Watched)
         {
             if(!before){Glimpses++;Found();unseen=0;}
-            behind=Mathf.Max(0,behind-Time.deltaTime*2);breathed=false;Listen();return;
+            if(behind<=0)breathed=false;Listen();return;
         }
         unseen+=Time.deltaTime;
         if(!Follows || !prey)
@@ -114,17 +139,29 @@ public sealed class VigilSaint : MonoBehaviour
         }
         alone=0;
         // It gives whoever looked away a breath, and then it comes.
-        if(unseen<.22f || Time.time<rest)return;
-        var to=prey.transform.position-transform.position;to.y=0;float d=to.magnitude;
-        if(d<1.7f)
+        if(unseen<.22f)return;
+        var to=Flat(prey.transform.position-transform.position);float d=to.magnitude;
+        if(d<=reach+.05f)
         {
-            // Behind you. It does not hurry.
-            transform.rotation=Quaternion.LookRotation(d>.05f?to:transform.forward);Stand(Steps%2==0?"StanceStoop":"StanceGrasp");Face();behind+=Time.deltaTime;
-            if(behind>1.3f && !breathed){breathed=true;AudioCuePlayer.Play("VigilSaintIdle",transform.position+Vector3.up*1.6f,Bus.Voices,.55f,false,60);}
-            if(behind>patience)Smite();
+            // At your back.
+            if(behind<=0){behind=.001f;breathed=false;transform.rotation=Quaternion.LookRotation(d>.05f?to:transform.forward);Stand(Steps%2==0?"StanceStoop":"StanceGrasp");Face();}
             return;
         }
-        behind=Mathf.Max(0,behind-Time.deltaTime*.4f);Go(prey.transform.position,unseen>1.6f?hurry:stride);
+        float speed=unseen>1.6f?hurry:stride;
+        if(!Behind){Go(prey.transform.position,speed);return;}
+        // Marble does not glide: where it can be watched it stands, and stands nearer.
+        if(Time.time<pace)return;
+        pace=Time.time+holds;float step=Mathf.Min(jolt,d-reach);for(int i=0;i<8;i++)Go(prey.transform.position,step/8/Mathf.Max(.0001f,Time.deltaTime));
+        travelled=0;Steps++;Stand(Chosen(Flat(prey.transform.position-transform.position).magnitude));Face();
+        AudioCuePlayer.Play("VigilSaintStep",transform.position+Vector3.up*.1f,Bus.Footfalls,.5f,false,120);
+    }
+    static Vector3 Flat(Vector3 v){v.y=0;return v;}
+    // One at a time. While something that came out of one of them is alive near by, the next only stands there.
+    bool Alone()
+    {
+        foreach(var s in All)if(s && s!=this && s.Now==Phase.Breaking)return false;
+        foreach(var i in Immured.All)if(i && (i.transform.position-transform.position).sqrMagnitude<900 && i.TryGetComponent<Health>(out var h) && !h.IsDead)return false;
+        return true;
     }
     // Of all of them, the few nearest to somebody follow; the rest wait their turn where they are.
     void Muster()
@@ -148,7 +185,7 @@ public sealed class VigilSaint : MonoBehaviour
     static void Still(float k){if(Mathf.Approximately(k,hush))return;hush=k;AudioCuePlayer.Quiet(k);}
     void Go(Vector3 at,float speed)
     {
-        var before=transform.position;feet.Go(transform,at,CathedralEcology.Depth(before)>.45f?speed*wading:speed,2000,.5f);
+        var before=transform.position;feet.Go(transform,at,CathedralEcology.Depth(before)>.45f?speed*wading:speed,2000,reach);
         // Not before the altar: who is kept there is not its prisoner.
         if(SeaBishop.Live && SeaBishop.Live.World && SeaBishop.Live.World.InHall(transform.position,.5f)){transform.position=before;return;}
         float moved=(transform.position-before).magnitude;travelled+=moved;
@@ -172,14 +209,6 @@ public sealed class VigilSaint : MonoBehaviour
         var cam=Camera.main;if(!cam || (cam.transform.position-transform.position-Vector3.up*1.4f).magnitude>1.9f){listened=0;return;}
         listened+=Time.deltaTime;if(listened<1.6f)return;listened=-5;AudioCuePlayer.Play("VigilSaintIdle",transform.position+Vector3.up*1.3f+transform.forward*.2f,Bus.Voices,.5f,false,60);
     }
-    // One blow that nobody sees coming, and a statue that has struck.
-    void Smite()
-    {
-        behind=0;breathed=false;rest=Time.time+penance;Blows++;Stand("StanceSmite");Face();
-        AudioCuePlayer.Play("SaintBlow",prey.transform.position+Vector3.up*1.2f,Bus.Attacks,.9f,false,14);Tremor.Emit(transform.position,9,transform);
-        if(blow==null)return;var d=prey.transform.position-transform.position;d.y=0;
-        prey.ReceiveHit(new CombatImpact(transform,prey.transform.position+Vector3.up*1.2f,blow.id,"VigilSaint",blow.damage,blow.stagger,blow.push,blow,d));
-    }
 
     // ---- The cage ------------------------------------------------------------------------------------------------------------------------------
     void Struck(CombatImpact hit)
@@ -187,8 +216,12 @@ public sealed class VigilSaint : MonoBehaviour
         HuntCue.Burst(hit.point,hit.part==BodyPart.Gap?new Color(1,.8f,.35f):new Color(.86f,.85f,.80f),hit.part==BodyPart.Gap?14:9);
         if(Now==Phase.Breaking){if(clock<burst-.3f)clock+=haste;return;}
         if(Now!=Phase.Vigil)return;
-        breaker=hit.source?hit.source.GetComponentInParent<Health>():prey;Now=Phase.Breaking;clock=was=0;Follows=false;Still(0);if(candle)candle.Snuff();
-        Stimulus.Emit(transform.position,hit.source?hit.source:transform,NoiseKind.Combat,60);
+        Open(hit.source?hit.source.GetComponentInParent<Health>():prey,hit.source?hit.source:transform);
+    }
+    void Open(Health who,Transform loud)
+    {
+        breaker=who;Now=Phase.Breaking;clock=was=behind=0;Follows=Behind=false;Still(0);if(candle)candle.Snuff();
+        Stimulus.Emit(transform.position,loud,NoiseKind.Combat,60);
     }
     // For the machines of a party's guests: how far it has got.
     public string Wire=>Now==Phase.Breaking?"Breaking "+clock.ToString("0.00",System.Globalization.CultureInfo.InvariantCulture):"Vigil";
@@ -239,13 +272,13 @@ public sealed class VigilSaint : MonoBehaviour
                 StoneFall.Throw(figure.transform,figure.shards,transform.position+Vector3.up*1.35f-transform.forward*.1f,new(2.4f,6.4f),new(.2f,3.2f),transform.forward*.8f,6,75,2.2f);
             }
             Say("SaintShatter",Breast,1,4);Tremor.Emit(transform.position,42,transform);for(int i=0;i<4;i++)HuntCue.Burst(transform.position+Vector3.up*(1+.35f*i),stone,30,Vector3.up);
-            Wake();Dress(false);set=transform.position;if(sway)sway.Lay();Say("ImmuredEmerge",Breast,1,4);
+            Wake();Dress(false);set=transform.position;came=Room();if(sway)sway.Lay();Say("ImmuredEmerge",Breast,1,4);
             if(!DungeonParty.Guest)Stimulus.Emit(transform.position,transform,NoiseKind.Shout,95);
         }
         if(t>=burst && inner!=null)
         {
             float e=(t-burst)/Emerge,u=Mathf.Clamp01((e-From)/(To-From));inner.Play("Emerge",e,1,.02f);
-            prisoner.transform.position=set+transform.forward*(Travel*u*u*(3-2*u));
+            prisoner.transform.position=set+transform.forward*(came*u*u*(3-2*u));
             if(prisoner.TryGetComponent<LavaGlow>(out var lava))lava.Flare=Mathf.Clamp01((e-.05f)/.05f)*Mathf.Clamp01((.45f-e)/.1f);
         }
         if(Past(burst+crumble))
@@ -254,7 +287,14 @@ public sealed class VigilSaint : MonoBehaviour
             if(figure){if(figure.husk)Destroy(figure.husk);if(figure.plinth)figure.plinth.SetActive(true);StoneFall.Throw(relic?relic.transform:transform,figure.heap,set+Vector3.up*.35f,new(.7f,2.1f),new(-.1f,.7f),transform.forward*.55f,1.6f,float.PositiveInfinity,.25f);}
             Say("SaintCrumble",set+Vector3.up*.4f,1,8);Tremor.Emit(set,22,transform);for(int i=0;i<3;i++)HuntCue.Burst(set+Vector3.up*(.3f+.3f*i),stone,24,Vector3.up);
         }
-        if(Past(burst+Emerge*.77f))Tremor.Emit(set+transform.forward*Travel,16,transform);
+        if(Past(burst+Emerge*.77f))Tremor.Emit(set+transform.forward*came,16,transform);
+    }
+    // It climbs out as far as there is room for it before whoever stands there.
+    float Room()
+    {
+        float room=Travel;
+        foreach(var h in RoyalHazard.Party()){var to=Flat(h.transform.position-transform.position);float on=Vector3.Dot(to,transform.forward);if(on>0 && (to-transform.forward*on).magnitude<.9f)room=Mathf.Min(room,on-1);}
+        return Mathf.Max(.35f,room);
     }
     void Figure(string pose){Pose=pose;if(figure)figure.Show(pose,"Howl");}
     // What is in it, brought in and not yet shown.
@@ -276,7 +316,7 @@ public sealed class VigilSaint : MonoBehaviour
     {
         Now=Phase.Out;brain.Life.Impact-=Struck;
         if(!prisoner){brain.Life.Invulnerable=false;brain.enabled=true;return;}
-        var at=set+transform.forward*Travel;if(UnityEngine.AI.NavMesh.SamplePosition(at,out var floor,1.5f,UnityEngine.AI.NavMesh.AllAreas))at=floor.position;
+        var at=set+transform.forward*came;if(UnityEngine.AI.NavMesh.SamplePosition(at,out var floor,1.5f,UnityEngine.AI.NavMesh.AllAreas))at=floor.position;
         transform.position=at;prisoner.transform.localPosition=Vector3.zero;prisoner.transform.localRotation=Quaternion.identity;
         var old=brain.visual;brain.Become(immured,prisoner);brain.Motion.Play("Guard",0,1,.001f);if(old && old!=prisoner)Destroy(old);if(figure)Destroy(figure.gameObject);
         if(candle)Destroy(candle);brain.Life.ConfigureState(immured.hp,int.MaxValue,true);brain.Life.Invulnerable=false;gameObject.AddComponent<Immured>().Bind(brain,prisoner);if(sway)sway.Lay();

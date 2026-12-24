@@ -27,7 +27,7 @@ public static partial class CathedralTrial
     public static void Growth()=>Begin("growth");
     static void Begin(string mode)
     {
-        SessionState.SetString(Key,mode);SessionState.SetInt("Kista.Seed",7);SessionState.SetInt("Kista.Force",mode is "beasts" or "growth"?-1:2);SessionState.SetString("Dungeon.Modifiers.Force","none");
+        SessionState.SetString(Key,mode);SessionState.SetInt("Kista.Seed",7);SessionState.SetInt("Kista.Force",mode is "beasts" or "growth" or "saint"?-1:2);SessionState.SetString("Dungeon.Modifiers.Force","none");
         EditorSceneManager.OpenScene("Assets/Scenes/DungeonScene.unity");EditorApplication.EnterPlaymode();
     }
     static void Tick()
@@ -90,6 +90,7 @@ public static partial class CathedralTrial
         if(mode=="growth"){foreach(var _ in Growths())yield return null;yield break;}
         world=Raise();me=DungeonParty.Local<PlayerAttack>();life=me.GetComponent<Health>();life.Invulnerable=true;CathedralTide.Force=0;
         foreach(var _ in Wait(1))yield return null;
+        if(mode=="saint"){foreach(var _ in Statue())yield return null;life.Invulnerable=false;yield break;}
         if(mode.StartsWith("flow")){foreach(var _ in Flows(mode))yield return null;life.Invulnerable=false;yield break;}
         if(mode!="beasts")foreach(var _ in Fight())yield return null;
         if(mode!="boss")foreach(var _ in Lives())yield return null;
@@ -303,14 +304,14 @@ public static partial class CathedralTrial
         Shot("Life3-Saint",saint.transform,new Vector3(1.4f,1.6f,3.2f),new Vector3(0,1.2f,0));
         Put(At(0,-7),At(0,-20));foreach(var _ in Wait(1.7f))yield return null;float come=(saint.transform.position-stood).magnitude;Put(At(0,-7),saint.transform.position);foreach(var _ in Wait(.3f))yield return null;
         stood=saint.transform.position;foreach(var _ in Wait(1.5f))yield return null;Ok(come>1.5f && saint.Steps>0 && (saint.transform.position-stood).magnitude<.01f,$"look away and it is {come:0.0} m nearer; look back and it stands");
-        Put(At(0,-7),At(0,-20));foreach(var _ in Until(()=>saint.Blows>0,12))yield return null;Ok(saint.Blows>0,"keep looking away and it strikes");
+        // How near it comes, and that it breaks open there by itself: CathedralSaintTrial.cs.
         // A candle at its feet keeps watch for whoever lit it.
         var hand=me.GetComponent<PlayerAttack>();var pack=me.GetComponent<Inventory>();Put(Ground(saint.transform.position+saint.transform.forward*1.7f,1),saint.transform.position);foreach(var _ in Wait(.3f))yield return null;
         bool none=!saint.Candle.Usable(hand,out var why) && why.Contains("Candle");pack.AddItem(SaintCandle.Item.Create());bool lit=saint.Candle.Use(hand);foreach(var _ in Wait(.6f))yield return null;
         Ok(none && lit && saint.Kept && Interactable.Find(hand,SaintCandle.Wax)<0,"a candle can be lit at its feet by whoever has one, and is used up");Shot("Life3-Candle",saint.transform,new Vector3(1.1f,1.1f,2.6f),new Vector3(0,.8f,0));
         stood=saint.transform.position;Put(At(0,-7),At(0,-20));foreach(var _ in Wait(6))yield return null;Ok((saint.transform.position-stood).magnitude<.01f && saint.Kept,"while it burns the statue does not move, whoever looks away");
         // It stands right behind whoever it struck: they have gone on, or it has nowhere to go.
-        Put(At(0,5),At(0,20));foreach(var _ in Wait(.3f))yield return null;stood=saint.transform.position;saint.Candle.Light(.4f);foreach(var _ in Wait(3))yield return null;Ok(!saint.Kept && (saint.transform.position-stood).magnitude>1,$"and when it is out, it does ({(saint.transform.position-stood).magnitude:0.0} m)");
+        Put(At(0,5),At(0,20));foreach(var _ in Wait(.3f))yield return null;stood=saint.transform.position;saint.Candle.Light(.4f);foreach(var _ in Wait(1.3f))yield return null;Ok(!saint.Kept && (saint.transform.position-stood).magnitude>1,$"and when it is out, it does ({(saint.transform.position-stood).magnitude:0.0} m)");
         // Strike it.
         int thrown=StoneFall.Thrown;Put(At(0,-7),saint.transform.position);foreach(var _ in Wait(.3f))yield return null;var self=saint.GetComponent<MonsterBrain>();self.Life.ReceiveHit(Blow(saint.transform.position+Vector3.up*1.4f,12));
         foreach(var _ in Wait(.4f))yield return null;Ok(saint.Now==VigilSaint.Phase.Breaking && !self.Life.IsDead && saint.Pose=="StanceHold","one blow, and it holds its own breast shut");Shot("Life3-Hold",saint.transform,new Vector3(-1.4f,1.7f,3),new Vector3(0,1.3f,0));
