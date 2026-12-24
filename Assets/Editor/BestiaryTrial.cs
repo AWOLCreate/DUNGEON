@@ -260,7 +260,7 @@ public static class BestiaryTrial
     {
         foreach(var _ in Bring(who))yield return null;
         var inv=System.Globalization.CultureInfo.InvariantCulture;var book=new System.Text.StringBuilder();var heard=new List<(float t,string key,AudioClip clip,AudioSource s,float real)>();string doing="";float zero=0;
-        string own=beast.data.tribe.ToString();var borrowed=new HashSet<string>();
+        string own=beast.data.tribe.ToString();var borrowed=new HashSet<string>();bool Apart(string key,string what)=>beast.calls.Length>0 && key==beast.calls+what;
         void Ear(string key,Bus bus,AudioSource s)
         {
             if(bus!=Bus.Attacks && bus!=Bus.Voices && bus!=Bus.Footfalls && bus!=Bus.Movement && bus!=Bus.Combat)return;
@@ -287,7 +287,7 @@ public static class BestiaryTrial
                 book.AppendLine(string.Format(inv,"B {0} {1:0.000} {2:0.000} {3:0.000}",m.id,m.startup,m.active,m.Duration));zero=Time.time-beast.AttackTime;float opened=-1;
                 while(beast.Committed && beast.Strike==m){Sit();Glance();if(opened<0 && beast.State==HuntState.Active)opened=Time.time-zero;yield return null;Weigh();}
                 foreach(var f in falls)book.AppendLine(string.Format(inv,"G {0} {1:0.000} {2:0.00}",m.id,f.t,f.v));
-                var wind=heard.Where(h=>h.key==own+m.id || h.key==m.id).ToArray();var blow=heard.Where(h=>h.key==own+m.id+"Hit" || h.key==m.id+"Hit").ToArray();
+                var wind=heard.Where(h=>h.key==own+m.id || h.key==m.id || Apart(h.key,m.id)).ToArray();var blow=heard.Where(h=>h.key==own+m.id+"Hit" || h.key==m.id+"Hit" || Apart(h.key,m.id+"Hit")).ToArray();
                 if(wind.Length!=1)noWind.Add($"{m.id} x{wind.Length}");else if(Mathf.Abs(wind[0].t)>.05f)off.Add($"{m.id} wind-up at {wind[0].t:0.00} s");
                 if(opened<0 && blow.Length==0)Note($"{who}: {m.id} was a feint, or was broken off");else if(blow.Length!=1)noBlow.Add($"{m.id} x{blow.Length}");else if(Mathf.Abs(blow[0].t-m.startup)>.05f)off.Add($"{m.id} blow at {blow[0].t:0.00} of {m.startup:0.00} s");
                 if(wind.Length==1 && wind[0].clip.length/wind[0].s.pitch>m.startup+.35f)off.Add($"{m.id} wind-up sounds {wind[0].clip.length:0.00} s, blow after {m.startup:0.00}");
@@ -307,7 +307,7 @@ public static class BestiaryTrial
                 Sit();Glance();yield return null;
                 if(beast.Follows>was)
                 {
-                    was=beast.Follows;var n=beast.Strike;if(n==null)continue;var h=heard.LastOrDefault(x=>x.key==own+n.id || x.key==n.id);
+                    was=beast.Follows;var n=beast.Strike;if(n==null)continue;var h=heard.LastOrDefault(x=>x.key==own+n.id || x.key==n.id || Apart(x.key,n.id));
                     if(h.s && Time.time-zero-h.t<.1f && h.s.isPlaying){joined++;float lag=beast.AttackTime-(Time.time-zero-h.t)-(h.s.time/h.s.pitch-(Time.realtimeSinceStartup-h.real));if(Mathf.Abs(lag)>.15f)lateLinks.Add($"{n.id} {lag:0.00} s");}
                 }
             }

@@ -17,7 +17,7 @@ def scaled(k): return (lambda f: f * k)
 # When its feet come down in every attack, and when its weight does: measured on its own movements (steps.py).
 STEPS = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'steps.json')))
 class Beast:
-    calls = {}; steps = 4; loud = {}
+    calls = {}; steps = 4; loud = {}; own = ()          # loud: what is not at the common level (make.py), dB; own: the blows a variant does not borrow
     def told(s, k): return next((STEPS[c.__name__].get(k, {}) for c in type(s).__mro__ if c.__name__ in STEPS), {})
     def tread(s, k, make, top=1., when='feet', least=0.):
         """Its own footfalls in this movement, the higher the foot was the harder. when: 'feet' until the blow is let go, 'after' from then on."""
@@ -119,7 +119,7 @@ class TricksterScavenger(Scavenger):
     size = .84
     def Alert(s): return mix(1.1, (unit(s.say(.22, (330, 480, 440))), 0, .8), (unit(s.cackle(6, 380)), .22, 1))
     def Idle(s): return mix(1.0, (unit(s.cackle(3, 270)), .1, .6), (unit(whisper(.3, bell(.3, .3, .5, .6), 11)), .55, .4))
-    def Death(s): return mix(1.9, (unit(s.cackle(3, 420)), 0, .6), (Scavenger.Death(s), .3, 1))
+    def Death(s): return mix(1.9, (Scavenger.Death(s), 0, 1), (unit(s.cackle(3, 420)), 1.15, .45))
 
 # ==== Crypt Skeleton: no throat. Bone on bone, and a draught through the ribs ================================================================
 class Skeleton(Beast):
@@ -183,7 +183,7 @@ class Knight(Beast):
 
 # ==== Grave Brute: a mountain with a chest ===================================================================================================
 class Brute(Beast):
-    size = 1.; split = .56; gravel = 0.; twin = 0.
+    size = 1.; split = .56; gravel = 0.; twin = 0.; loud = dict(Step=-25.)
     def roar(s, d, f=(62, 96, 88, 50), top=1.7, jaw=(.2, 1, .3), breath=.4, flutter=.35):
         z = s.size; c = [(d * i / (len(f) - 1), v / z) for i, v in enumerate(f)]; j = L(d, (0, jaw[0]), (d * .35, jaw[1]), (d, jaw[2])); p = L(d, (0, 0), (min(.12, d * .2), top), (d * .72, top * .85), (d, 0))
         y = unit(throat(d, L(d, *c), p, 31 * z, jaw=j, asym=s.split, breath=breath, flutter=flutter, rate=21 / z ** .5, chest=.55, wide=5, edge=.2, dark=1250 / z ** .5))
@@ -220,7 +220,10 @@ class Brute(Beast):
         if k == 'Drive': return mix(1.0, yell, (unit(rush(.4, .1, 110, 760, 2.2, .9)), max(0, at - .1), 1), (unit(thud(.5, 52, .1)), at, .8))
         return mix(1.0, yell, (s.fist(), 0, 1), (unit(thud(.4, 60, .07)), at, 1.1 if k in ('Crush', 'Haymaker') else .45), *s.tread(k, s.foot, .5, 'after'))
 
-class AncientBrute(Brute): size = 1.3; split = .53; gravel = .55
+class AncientBrute(Brute):
+    """Heavier, and its fists are down sooner than its kin's: as the blow is let go. So the air they move belongs to the wind-up."""
+    size = 1.3; split = .53; gravel = .55; own = ('Smash', 'Quake')
+    def wind(s, k, su): return mix(su + .06, (Brute.wind(s, k, su), 0, 1), *([(s.fist(500)[:N(.16)] * L(.16, (0, 1), (.13, 1), (.16, 0)), su - .13, .5)] if k == 'Smash' else []))
 class CursedBrute(Brute): size = 1.12; twin = .75
 
 # ==== Vault Spider and Brood Mother: hair, claw and air pressed through slits =================================================================

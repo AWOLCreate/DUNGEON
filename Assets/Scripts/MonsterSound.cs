@@ -10,8 +10,10 @@ public sealed partial class MonsterBrain
     string Tongue=>kinName??=data.tribe.ToString();
     string kinName;AudioClip warningClip;
     bool Owns(string what)=>AudioCuePlayer.Has(Tongue+what);
+    // A variant whose own body strikes at other times than its kin's has sounds of its own for those blows ("AncientBruteSmash").
+    string Apart(string what)=>calls.Length>0 && AudioCuePlayer.Has(calls+what)?calls+what:null;
     // A boss's blows carry its name already ("ColossusHammer").
-    string Struck(string id)=>Owns(id+"Hit")?Tongue+id+"Hit":id.StartsWith(Tongue) && AudioCuePlayer.Has(id+"Hit")?id+"Hit":null;
+    string Struck(string id)=>Apart(id+"Hit") ?? (Owns(id+"Hit")?Tongue+id+"Hit":id.StartsWith(Tongue) && AudioCuePlayer.Has(id+"Hit")?id+"Hit":null);
     AudioSource Call(string cue,float gain,int rank)
     {
         bool own=calls.Length>0 && AudioCuePlayer.Has(calls+cue);
@@ -22,13 +24,13 @@ public sealed partial class MonsterBrain
     // from: how far into the wind-up it already is, for a blow that grows out of another.
     AudioSource SoundWindUp(MonsterStrike s,float from=0)
     {
-        AudioSource a;
-        if(Owns(s.id))
+        AudioSource a;string apart=Apart(s.id);
+        if(apart!=null || Owns(s.id))
         {
-            a=AudioCuePlayer.Play(Tongue+s.id,Eye,Bus.Attacks,.64f,false,25);
+            a=AudioCuePlayer.Play(apart ?? Tongue+s.id,Eye,Bus.Attacks,.64f,false,25);
             if(a && from>.02f && a.clip)a.time=Mathf.Min(from,a.clip.length-.05f);
             // A bigger one of its kind sounds it, but not so slow that the warning is late.
-            if(a && voicePitch!=1)a.pitch*=Mathf.Lerp(1,voicePitch,.5f);
+            if(a && apart==null && voicePitch!=1)a.pitch*=Mathf.Lerp(1,voicePitch,.5f);
         }
         else
         {
@@ -47,7 +49,7 @@ public sealed partial class MonsterBrain
         // From a little above the floor: what the ear cannot see is muffled, and the lip of a stone is not a wall.
         var p=at?at.position:Eye;p.y=Mathf.Max(p.y,Pos.y+.45f);
         var a=AudioCuePlayer.Play(cue,p,Bus.Attacks,.64f,false,24);
-        if(a && voicePitch!=1)a.pitch*=Mathf.Lerp(1,voicePitch,.5f);
+        if(a && Apart(s.id+"Hit")==null && voicePitch!=1)a.pitch*=Mathf.Lerp(1,voicePitch,.5f);
         return true;
     }
     // A hop, a feint, a threat.
