@@ -115,7 +115,7 @@ def sword(R, S):
     s = Life(R, S, 2.9, 1.)
     s.rush('Onslaught', 'Thrust', 3.6, .80, frm=.35, damage=26, minimum=2.6, cooldown=6.5, weight=.9, armor=18, turn=70, push=2., stagger=1.1, note='shoulder down, point first, across the whole room')
     for n, g, src in (('CrossL', 1, 'Swing'), ('CrossR', -1, 'Reverse')): s.spring(n, src, g * .95, .55, high=.02, hop=.34, frm=.30, damage=17, minimum=.8, cooldown=3.6, weight=.6, turn=200, note='steps across the line and cuts from there')
-    s.drive('Tempest', 'Whirl', 1.9, by=.95, flank=False, damage=18, minimum=1.7, cooldown=7., weight=.7, note='the great turn, carried forward')
+    s.drive('Tempest', 'Whirl', 1.9, by=.95, advance=1.68, reach=3.78, flank=False, damage=18, minimum=1.7, cooldown=7., weight=.7, note='the great turn, carried forward')
     s.steps((.24, -.06), .48)
     up = lambda L: {'Chest': {0: (0, 0, 0), L * .3: (-3, 4, 0), L: (0, 0, 0)}, 'Head': {0: (0, 0, 0), L * .5: (2, 0, 0), L: (0, 0, 0)}}
     for n, g in (('CircleL', 1), ('CircleR', -1)): s.dash(n, {0: (0, 0, 0), .1: (0, 0, 0), .45: (.62 * g, .05, 0), .6: (.72 * g, .05, 0), .98: (1.4 * g, .12, 0), 1.15: (1.42 * g, .12, 0)}, 1.2, run=False, near=1.4, far=4.5, cool=3.4, weight=1.3, into=('Thrust', 'Reap', 'CrossL', 'CrossR'), over=up(1.2))

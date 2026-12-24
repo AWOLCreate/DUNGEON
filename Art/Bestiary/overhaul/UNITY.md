@@ -43,7 +43,7 @@ All 19 written, read back within 0.1 mm in every clip; `proof.py`: all in order.
 
 ## Open
 
-- Sentinel's Turnabout misses a man on its right (needs its figure `side` = 1). Knight's Tempest now walks in later (`by=.95`): it misses a man who stands still by 3 cm at 2.5 m, 15 cm at 3 m (6 cm and more before).
+- Sentinel's Turnabout misses a man on its right (needs its figure `side` = 1). Knight's Tempest now walks in later (`by=.95`, its old reach and advance kept) and lands, though not at every distance.
 - The red warning shell (`UnblockableGlow`) leaves out `*_Hair_LOD*`, so that cards of hair and smoke are not painted red.
 - Far copies are 9 to 14 thousand triangles, not a tenth; small dark patches remain on them close to.
 - In Vault the Sentinel's smoke was not measured again.
