@@ -25,7 +25,8 @@ def hammer(d): return mix(d, (load(d, 46), 0, .9), (ratchet(d * .7, 5, 13), .05,
 def sweep_(d): return mix(d, (scrape(d * .75), .04, .9), (load(d, 58), 0, .7), (chain(.6), .1, .35))
 def rake(d): return mix(d, (load(d, 74), 0, .8), (ratchet(d * .8, 14, 26), .02, .6), (unit(iron(.3, 330, .04)), d * .7, .5))
 def stomp(d): return mix(d, (load(d, 42), 0, 1), (unit(steam(d * .7, swell(d * .7), 1500)), d * .2, .35), (clunk(88), .03, .5))
-def fault(d): return mix(d, (load(d, 40), 0, .9), (draw(d), 0, .8), (ratchet(d * .8, 4, 18), .1, .6), (scrape(.6), .15, .5), (clunk(100), d * .8, .7))
+# The hammer strikes the floor 1.1 s in (ColossusMoves.asset, seamAt), before the seam runs: he holds his breath for it.
+def fault(d): return mix(d, (load(d, 40), 0, .9), (draw(d), 0, .8), (ratchet(d * .8, 4, 18), .1, .6), (scrape(.6), .15, .5), (clunk(100), d * .8, .7)) * L(d, (0, 1), (1., 1), (1.09, .03), (1.36, .03), (1.6, .8), (d, .8))
 def advance(d): return mix(d, (load(d, 56), 0, .8), (boot(), .18, .8), (boot(), .72, .9), (unit(steam(.5, bell(.5, .05, .8), 1500)), .2, .35))
 def charge(d): return mix(d, (draw(d), 0, 1), (load(d, 64), 0, .7), (ratchet(d * .6, 18, 34), .04, .4))
 def boots(d): return mix(d, (load(d, 50), 0, .8), (boot(), .12, .7), (chain(.5), .25, .4), (draw(d), 0, .4))
