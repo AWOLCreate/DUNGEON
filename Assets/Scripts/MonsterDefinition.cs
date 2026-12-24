@@ -32,6 +32,12 @@ public class MonsterStrike
     public AudioClip cue;
     public GameObject effect;
     public float Duration=>startup+active+recovery;
+    // How much longer than its clip a variant rests after it (CreatureVariants). The clip keeps time with the blow until it has struck.
+    [System.NonSerialized] public float drawn=1;
+    float Drawn=>drawn>0?drawn:1;
+    // How much of the clip passes in a second of the blow, and how much has passed after t seconds of it.
+    public float Pace=>1/(startup+active+recovery/Drawn);
+    public float Shown(float t)=>(t<=startup+active?t:startup+active+(t-startup-active)/Drawn)*Pace;
     public bool Eligible(bool armed)=>defense==Defense.Either || defense==(armed?Defense.WeaponOnly:Defense.UnarmedOnly);
 }
 

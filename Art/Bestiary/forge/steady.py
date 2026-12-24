@@ -59,8 +59,49 @@ def eased(rig, clip, l, bad, wide=1.):
         for f in np.flatnonzero(W > .02): r[f] = flow.rot(sum(w * flow.vec(q[min(max(f + i, 0), n - 1)] @ q[f].T) for i, w in zip(k, g)) / g.sum() * W[f]) @ q[f]
         out[b] = r
     return out, W
+def put(rig, Rs, Ts, new, touched):
+    # The clip again with these joints turned as `new` says (bone -> its own turn in every frame), and a hand on a haft kept on it.
+    N = rig.names; ix = {k: i for i, k in enumerate(N)}; up = [ix[rig.B[k][1]] if rig.B[k][1] else -1 for k in N]; rest = [rig.B[k][0] for k in N]; Rs, Ts = Rs.copy(), Ts.copy(); hung = [l for l in rig.limbs.values() if l.lock]
+    for f in np.flatnonzero(touched):
+        R0, T0 = Rs[f].copy(), Ts[f].copy(); R, T = Rs[f], Ts[f]
+        for i, u in enumerate(up):
+            if u < 0: continue
+            R[i] = R[u] @ (new[N[i]][f] if N[i] in new else R0[u].T @ R0[i]); T[i] = T[u] + R[u] @ (R0[u].T @ (T0[i] - T0[u]))
+        for l in hung:
+            q = [ix[b] for b in l.c]; c = ix[l.lock[0]]; want = T[c] + R[c] @ (R0[c].T @ (T0[q[-1]] - T0[c])); foot = R[c] @ (R0[c].T @ R0[q[-1]]); F0, F1 = R.copy(), T.copy(); flow.bend(q, [rest[x] for x in q], R, T, want, foot)
+            for i, u in enumerate(up):
+                if i in q or not any(N[u] == b or under(up, i, ix[b]) for b in l.c): continue
+                R[i] = R[u] @ (F0[u].T @ F0[i]); T[i] = T[u] + R[u] @ (F0[u].T @ (F1[i] - F1[u]))
+    return Rs, Ts
+def quiet(rig, skip=(), most=36, alone=.36, say=True):
+    # The last look, over every joint and not the limbs alone: tongues, feelers, ears, wings, and a foot that is laid flat between one frame and the
+    # next. A turn that stands alone is shared out over the frames beside it. A foot does it while it is off the floor: it is flat before it lands.
+    out = {}; feet = {l.c[-1] for l in rig.limbs.values() if not l.space and not l.lock}; feet |= {q for q in rig.names if rig.B[q][1] in feet}; ix = rig.names.index
+    for nm, clip in list(rig.clips.items()):
+        if nm in skip or len(clip[1]) < 5: continue
+        L, Rs, Ts, loop = clip; n = len(Rs); new = {}; touched = np.zeros(n, bool)
+        for b in rig.names:
+            if not rig.B[b][1]: continue
+            q = local(rig, Rs, b); was = q
+            for lap in range(6):
+                d = angle(np.einsum('nij,nkj->nik', q[1:], q[:-1])); p = np.r_[d[-1] if loop else d[1], d[:-1]]; a = np.r_[d[1:], d[0] if loop else d[-2]]; bad = np.flatnonzero((d > most) & (np.maximum(p, a) < alone * d))
+                if not len(bad): break
+                q = q.copy()
+                for f in bad:
+                    # weights: how much of the turn is done by each of the frames around it
+                    low = Ts[f, ix(b), 2] - Ts[min(f + 1, n - 1), ix(b), 2]; k = (-1, 0) if b in feet and low > .004 else (1, 2) if b in feet and low < -.004 else (0, 1); w = flow.vec(q[f + 1] @ q[f].T); c = {0: .30, 1: .30} if k == (0, 1) else {-1: .28, 0: .62} if k == (-1, 0) else {1: .62, 2: .28}
+                    for j, s in c.items():
+                        i = f + j
+                        if loop: i %= n - 1
+                        elif i <= 0 or i >= n - 1: continue
+                        q[i] = flow.rot(w * (s if j <= 0 else -s)) @ q[i]
+                    if loop: q[-1] = q[0]
+            if q is not was: new[b] = q; out.setdefault(nm, []).append(b); touched |= np.abs(q - was).max((1, 2)) > 1e-6
+        if new: Rs, Ts = put(rig, Rs, Ts, new, touched); rig.clips[nm] = (L, Rs, Ts, loop)
+    if say and out: print('  quieted: ' + ', '.join(f"{k} {' '.join(v)}" for k, v in out.items()), flush=True)
+    return out
 def soften(rig, skip=(), most=50, say=True):
-    out = {}; N = rig.names; ix = {k: i for i, k in enumerate(N)}; up = [ix[rig.B[k][1]] if rig.B[k][1] else -1 for k in N]; rest = [rig.B[k][0] for k in N]
+    out = {}
     for nm, clip in list(rig.clips.items()):
         if nm in skip or len(clip[1]) < 5: continue
         for turn_ in range(4):
@@ -68,17 +109,7 @@ def soften(rig, skip=(), most=50, say=True):
             if not todo: break
             new = {}; L, Rs, Ts, loop = clip; touched = np.zeros(len(Rs), bool)
             for n, bad in todo.items(): r, W = eased(rig, clip, rig.limbs[n], bad); new.update(r); touched |= W > .02; out[nm, n] = turn_ + 1
-            Rs, Ts = Rs.copy(), Ts.copy(); hung = [l for l in rig.limbs.values() if l.lock]; own = {b for l in hung for b in l.c}
-            for f in np.flatnonzero(touched):
-                R0, T0 = Rs[f].copy(), Ts[f].copy(); R, T = Rs[f], Ts[f]
-                for i, u in enumerate(up):
-                    if u < 0: continue
-                    R[i] = R[u] @ (new[N[i]][f] if N[i] in new else R0[u].T @ R0[i]); T[i] = T[u] + R[u] @ (R0[u].T @ (T0[i] - T0[u]))
-                for l in hung:
-                    q = [ix[b] for b in l.c]; c = ix[l.lock[0]]; want = T[c] + R[c] @ (R0[c].T @ (T0[q[-1]] - T0[c])); foot = R[c] @ (R0[c].T @ R0[q[-1]]); F0, F1 = R.copy(), T.copy(); flow.bend(q, [rest[x] for x in q], R, T, want, foot)
-                    for i, u in enumerate(up):
-                        if i in q or not any(N[u] == b or under(up, i, ix[b]) for b in l.c): continue
-                        R[i] = R[u] @ (F0[u].T @ F0[i]); T[i] = T[u] + R[u] @ (F0[u].T @ (F1[i] - F1[u]))
+            Rs, Ts = put(rig, Rs, Ts, new, touched)
             rig.clips[nm] = clip = (L, Rs, Ts, loop)
     if say and out: print('  softened: ' + ', '.join(f'{k} {n} x{t}' for (k, n), t in out.items()), flush=True)
     return out

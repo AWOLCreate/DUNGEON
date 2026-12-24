@@ -719,7 +719,7 @@ public sealed partial class MonsterBrain : MonoBehaviour
         if(Owned && State!=HuntState.Dead)return;
         if(Committed)
         {
-            if(Joined!=null)PoseLinked();else motion.Play(Strike.id,AttackTime/Strike.Duration);
+            if(Joined!=null)PoseLinked();else motion.Play(Strike.id,Strike.Shown(AttackTime));
             var at=motion.Point(Strike.socket);
             if(State==HuntState.Active && Target && Target.TryGetComponent<CombatController>(out var foe))
             {

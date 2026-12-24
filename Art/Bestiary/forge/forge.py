@@ -6,7 +6,8 @@ from math import *
 from scipy.spatial import cKDTree
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '..', '..', 'Cathedral', 'Creatures', 'bishop'))
-from bake import raster, tris, relief, bleed, tosrgb, studio, Skin          # noqa
+from bake import raster, tris, relief, bleed, tosrgb, Skin                  # noqa
+from picture import studio                                                # noqa
 import noise as _noise                                                     # noqa
 from noise import smooth, rnd, srgb, ramp                                  # noqa
 from kit import frames                                                     # noqa

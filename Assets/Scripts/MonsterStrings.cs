@@ -99,7 +99,7 @@ public sealed partial class MonsterBrain
     {
         float left=Strike.startup-AttackTime;
         if(left>0 && Joined.clip.Length>0)motion.Play(Joined.clip,1-left/Joined.beat,1,.06f);
-        else if(Joined.clip.Length>0)motion.Play(Strike.id,AttackTime/Strike.Duration);
-        else motion.Carry(Strike.id,AttackTime/Strike.Duration,1/Strike.Duration,Joined.beat*.72f);
+        else if(Joined.clip.Length>0)motion.Play(Strike.id,Strike.Shown(AttackTime));
+        else motion.Carry(Strike.id,Strike.Shown(AttackTime),Strike.Pace,Joined.beat*.72f);
     }
 }

@@ -254,9 +254,10 @@ public static class BestiaryTrial
             }
             if(last){if(w.tips.TryGetValue(last,out var o)){float v=(last.position-o.at).magnitude/dt;w.fast=Mathf.Max(w.fast,v);w.tips[last]=(last.position,v);}else w.tips[last]=(last.position,0);}
         }
+        if(fire && fire.Steady && !fire.Hid)due++;
         if(sheetOf && sheetOf.enabled){lit++;var m=sheetOf.GetComponent<MeshFilter>().sharedMesh;if(m.vertexCount>0){var b=Box();var kinds=new List<Vector4>();m.GetUVs(0,kinds);var vs=m.vertices;for(int i=0;i<vs.Length;i++)if(kinds[i].w<3){float d2=Mathf.Sqrt(b.SqrDistance(vs[i]));if(d2>stray){stray=d2;strayIn=doing;}}}}
     }
-    static MeshRenderer sheetOf;static int lit;static float stray;static string strayIn="";
+    static MeshRenderer sheetOf;static BeastFire fire;static int lit,due;static float stray;static string strayIn="";
     static IDictionary Reuse=>typeof(MonsterBrain).GetField("reuse",System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance).GetValue(beast) as IDictionary;
     static IEnumerable Bout(string who)
     {
@@ -266,7 +267,7 @@ public static class BestiaryTrial
         var figure=beast.Figure;var all=figure.GetComponentsInChildren<Transform>().Where(t=>t!=figure && !loose.Contains(t.name) && !t.GetComponent<Renderer>()).ToArray();
         string[] soles={"FootL","FootR","PawL","PawR","HeelL","HeelR","FistTipL","FistTipR"};
         w=new Watch{joints=all,was=all.Select(t=>t.localRotation).ToArray(),step=new float[all.Length],prior=new float[all.Length],at=beast.transform.position,sway=sways,feet=who=="Bat"?new Transform[0]:soles.Select(beast.Bone).Where(t=>t).ToArray()};w.foot=w.feet.Select(f=>f.position).ToArray();
-        sheetOf=beast.GetComponentsInChildren<Transform>(true).FirstOrDefault(t=>t.name=="Beast flame")?.GetComponent<MeshRenderer>();lit=0;stray=0;bool burns=sheetOf;
+        sheetOf=beast.GetComponentsInChildren<Transform>(true).FirstOrDefault(t=>t.name=="Beast flame")?.GetComponent<MeshRenderer>();fire=beast.GetComponent<BeastFire>();lit=due=0;stray=0;bool burns=sheetOf;
         int strip=0;const int W=320,H=300;var film=new Texture2D(W*8,H*3,TextureFormat.RGB24,false);
         void Follow(float wide=1.5f){var at=beast.transform.position+Vector3.up*(beast.data.height*.5f+(beast.Life.IsDead?0:beast.data.aloft));float size=Mathf.Max(beast.data.height*.7f,beast.Size*1.6f)*wide;See(at+(face*Quaternion.Euler(0,55,0)*Vector3.forward+Vector3.up*.3f).normalized*(size/Mathf.Tan(17*Mathf.Deg2Rad)),at);}
         void Home(float r){beast.transform.SetPositionAndRotation(spot,face);w.at=spot;Put(Ground(spot+face*Vector3.forward*r),spot);Physics.SyncTransforms();}
@@ -327,7 +328,8 @@ public static class BestiaryTrial
             Ok(w.through<=w.links*.01f,$"{who}: hair and cloth stay out of the limbs ({100f*w.through/Mathf.Max(1,w.links):0.00}% of points inside)");
             Ok(w.bend>4,$"{who}: hair and cloth do swing");
         }
-        if(burns)Ok(lit>w.frames*.9f && stray<1.2f*beast.transform.lossyScale.x,$"{who}: its fire is seen in {100f*lit/w.frames:0}% of frames and goes no further than {stray:0.00} m from its bones ({strayIn})");
+        // What only burns in a hunt or a blow (a Burrower's dust, a Bat's eyes) is not asked to be there all the time.
+        if(burns)Ok(lit>=due*.9f && lit>0 && stray<1.2f*beast.transform.lossyScale.x,$"{who}: its fire is seen in {100f*lit/w.frames:0}% of frames, {100f*due/w.frames:0}% due, and goes no further than {stray:0.00} m from its bones ({strayIn})");
         // Killed.
         beast.Life.Invulnerable=false;Follow(1.8f);beast.Life.TakeDamage(9999999);float died=Time.time,gone=-1;int k=0;
         while(Time.time<died+5)

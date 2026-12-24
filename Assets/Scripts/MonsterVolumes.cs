@@ -38,6 +38,8 @@ public sealed class MonsterVolumes : MonoBehaviour
     public void Bind(MonsterBrain brain,MonsterMotion motion)
     {
         Life=brain.Life;pose=motion;Brain=brain;
+        // The regions are laid out for the size its body was made in: a variant in one of its own is as much larger as its rule says.
+        float size=CreatureVariants.Of(brain.data) is VariantDefinition v && CreatureBody.Of(v.id)?v.scale:1;
         Named(brain,motion);
         // The rest of the body. A piece that has been broken off is drawn down to nothing, and what covered it goes with it.
         if(brain.data.flesh!=null)foreach(var f in brain.data.flesh)
@@ -45,6 +47,7 @@ public sealed class MonsterVolumes : MonoBehaviour
             var bone=motion.Joint(f.bone);if(!bone)continue;
             Track(f.bone,()=>bone.localScale.x<.1f?Nowhere:bone.position+bone.rotation*f.at*brain.transform.lossyScale.y,f.radius,f.part);
         }
+        if(size!=1)for(int i=0;i<regions.Count;i++){var r=regions[i];r.r*=size;regions[i]=r;}
     }
     static readonly Vector3 Nowhere=Vector3.down*10000;
     void Named(MonsterBrain brain,MonsterMotion motion)

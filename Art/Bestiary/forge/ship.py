@@ -21,11 +21,12 @@ def lighter(b, share, sparse=0, small=0, turn=.35):
     f = b.f[keep]; _, first, same = np.unique(np.round(b.v * 1e5).astype(np.int64), axis=0, return_index=True, return_inverse=True); same = same.ravel(); v = np.ascontiguousarray(b.v[first], np.float32); g = np.ascontiguousarray(same[f], np.int32); w = np.ascontiguousarray(f, np.int32); lock = np.zeros(len(v), np.uint8); guard = np.ones(len(v), np.float32)
     whole_g, whole_w = g.copy(), w.copy(); left = C.thin(ptr(v), ctypes.c_long(len(v)), ptr(g), ptr(w), ctypes.c_long(len(g)), ptr(lock), ptr(guard), ctypes.c_long(want), ctypes.c_float(turn)); w = w[:left]; g = g[:left]; ok = (g[:, 0] != g[:, 1]) & (g[:, 1] != g[:, 2]) & (g[:, 0] != g[:, 2]); w = entire(v, whole_g, whole_w, g[ok], w[ok]); u = np.unique(w); r = np.full(len(b.v), -1); r[u] = np.arange(len(u)); return dict(v=b.v[u], n=b.n[u], uv=b.t[u], f=r[w].astype(np.int32), w=b.w[u])
 def lod(b, i): s, q, z, t = LODS[i]; return lighter(b, s, q, z, t) if i else dict(v=b.v, n=b.n, uv=b.t, f=b.f, w=b.w)
-def far(b, most=9000, size=512):
+LINED = dict(Trickster=14000, Armored=14000, Crystalback=14000)          # cloth and plate lying close over a body: with fewer the inside comes through
+def far(b, most=0, size=512):
     # The copy for a distance is a skin of its own: thinned as one surface, without the seams of the near one's layout, laid out again and
     # given a small sheet taken from the large one. Returns a creature that looks and bends like the other.
     import xatlas
-    _, sparse, small, turn = LODS[2]; keep = np.ones(len(b.f), bool); n = 0; big = float(np.ptp(b.v, axis=0).max()) * small; hairs = sum(p.sheer for p in b.pieces)
+    most = most or LINED.get(b.name, 9000); _, sparse, small, turn = LODS[2]; keep = np.ones(len(b.f), bool); n = 0; big = float(np.ptp(b.v, axis=0).max()) * small; hairs = sum(p.sheer for p in b.pieces)
     for i, p in enumerate(b.pieces):
         if p.sheer and p.name in ('fur', 'hair', 'mane', 'hackle') and hairs > 12: n += 1; keep[b.own == i] = n % -sparse == 0
         if np.linalg.norm(np.ptp(p.v, axis=0)) < big and not p.name.startswith(('eye', 'light', 'orb')): keep[b.own == i] = False
@@ -79,7 +80,9 @@ def ways(rig):
     import travel; A = []
     for k, a in getattr(rig, 'antics', {}).items():
         w = travel.told(rig, k); i = min(6, len(w) - 1); A.append(dict(id=k, seconds=round(rig.clips[k][0], 4), minimum=a['minimum'], maximum=a['maximum'], cooldown=a['cooldown'], weight=a['weight'], near=a['when'] == 'near', dodge=bool(sqrt(w[i][0] ** 2 + w[i][1] ** 2) > .6 and w[i][1] < .5), into=a['into'], way=[x for q in w for x in q]))
-    return dict(antics=A, weave=getattr(rig, 'weave', 0.), side=getattr(rig, 'pace', (0, 0))[0], back=getattr(rig, 'pace', (0, 0))[1])
+    # walk, run: metres a second the feet go by in its own clips; nought for what has none on the floor.
+    walk, run = (round(travel.pace(rig, k), 3) if travel.feet(rig) and k in rig.clips else 0. for k in ('Walk', 'Run'))
+    return dict(antics=A, weave=getattr(rig, 'weave', 0.), side=getattr(rig, 'pace', (0, 0))[0], back=getattr(rig, 'pace', (0, 0))[1], walk=walk, run=run)
 def put(book, J):
     # Numbers of a list on one line: ways are long.
     import re, fcntl

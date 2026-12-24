@@ -64,3 +64,11 @@ def settle(rig, b, names=None, allow=.004, skip=(), reach=4, say=True, floor=0.)
         last = min(high(Rs[f], Ts[f]).min() for f in range(n)); turned_ = max(float(np.degrees(np.linalg.norm(flow.vec(Rs[f][i] @ rig.clips[nm][1][f][i].T)))) for f in range(0, n, 3) for i in range(len(N))); rig.clips[nm] = (L, Rs, Ts, loop); out[nm] = (round(first * 100, 1), round(last * 100, 1), round(turned_), round(float(lack.max()) * 100, 1))
     if say and out: print('  floor: ' + ', '.join(f'{k} {a} to {c} cm (turned {t} deg, raised {h})' for k, (a, c, t, h) in out.items()), flush=True)
     return out
+def depth(rig, b, floor=0.):
+    # How far under the floor the lowest point of the skin comes, clip by clip.
+    v, w = points(b); rest = np.stack([rig.B[k][0] for k in rig.names]); off = v[:, None] - rest[None]; own = [np.flatnonzero(w[:, i] > .01) for i in range(len(rest))]; out = {}
+    for nm, (L, Rs, Ts, loop) in rig.clips.items():
+        lo = 9.
+        for R, T in zip(Rs, Ts): z = np.zeros(len(v)); [np.add.at(z, own[i], w[own[i], i] * (off[own[i], i] @ R[i][2] + T[i][2])) for i in range(len(rest)) if len(own[i])]; lo = min(lo, float(z.min()))
+        out[nm] = lo - floor
+    return out
