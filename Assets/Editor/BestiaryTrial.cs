@@ -170,8 +170,7 @@ public static class BestiaryTrial
         foreach(var (clip,at) in new[]{("Idle",.1f),("Idle",.6f),("Guard",.5f),("Run",.1f),("Run",.6f),("Dead",1f)})
         {
             for(int k=0;k<12;k++){beast.transform.SetPositionAndRotation(spot,face);Pose(clip,at);yield return null;}
-            Pose(clip,at);float low=Low();said.Add($"{clip} {low*100:0} cm");if(clip=="Dead" && low<-.12f)Note($"{who} dead: its body without its hair is {Low(false)*100:0} cm above the floor");
-            if(clip=="Dead")Ok(low<.05f && low>-.12f,$"{who}: lies on the floor when dead (lowest point {low*100:0} cm above it)");
+            Pose(clip,at);float low=Low();said.Add($"{clip} {low*100:0} cm");
             if(clip=="Idle" && at<.5f)Ok(beast.data.aloft>0?low>.5f:low<.05f && low>-.08f,$"{who}: stands at the right height (lowest point {low*100:0} cm above the floor"+(beast.data.aloft>0?$", should fly at {beast.data.aloft*100:0} cm":"")+")");
         }
         var feet=beast.Figure.GetComponentsInChildren<Transform>().Where(t=>System.Text.RegularExpressions.Regex.IsMatch(t.name,"^(Foot|Paw|FistTip)\\d?[LR]$")).ToArray();
@@ -189,6 +188,9 @@ public static class BestiaryTrial
             float least=steps.Min(x=>x.y);foreach(var x in steps)if(x.y<least+.03f)pace.Add(x.v);pace.Sort();float natural=pace[pace.Count/2],goes=beast.data.speed*ratio,rate=Mathf.Clamp(beast.Footfall(ratio),.65f,1.9f);
             Ok(natural*rate>goes*.75f && natural*rate<goes*1.33f,$"{who}: {clip} covers its ground (feet {natural*rate:0.0} m/s, body {goes:0.0} m/s; clip's own pace {natural:0.0}, played {rate:0.00} times as fast)");
         }
+        // Dead by a blow, not posed: hair and cloth swing after the clip, and a pose set just before the look would undo that.
+        beast.Owned=false;beast.Life.Invulnerable=false;beast.Life.TakeDamage(9999999);foreach(var _ in Wait(3.2f)){Glance();yield return null;}
+        float down=Low(),bare=Low(false);Ok(down<.05f && down>-.12f,$"{who}: lies on the floor when dead (lowest point {down*100:0} cm above it, without its hair {bare*100:0})");
         Note(who+" lowest point above the floor: "+string.Join(", ",said));
     }
 
