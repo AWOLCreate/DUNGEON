@@ -74,6 +74,8 @@ public struct Flesh
     public Vector3 at;
     public float radius;
     public BodyPart part;
+    // The region known by name that it takes the place of ("ShinL>FootL", "FrillL"); empty for one more.
+    public string over;
 }
 
 [CreateAssetMenu(menuName="Dungeon/Monster")]

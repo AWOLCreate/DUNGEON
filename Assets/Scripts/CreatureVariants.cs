@@ -401,6 +401,8 @@ public sealed class CreatureVariant : MonoBehaviour
     static bool Hair(Material m)=>m.name.Contains("_Hair");
     static void Sheer(Material m)
     {
+        // Smoke comes and goes point by point (Shaders/BeastHide.shader): it stays among what is solid, and Alpha is all it needs.
+        if(m.IsKeywordEnabled("_BEAST_SMOKE"))return;
         m.SetFloat("_Surface",1);m.SetFloat("_Blend",0);
         m.SetOverrideTag("RenderType","Transparent");
         m.SetInt("_SrcBlend",(int)UnityEngine.Rendering.BlendMode.SrcAlpha);m.SetInt("_DstBlend",(int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
@@ -505,7 +507,7 @@ public sealed class CreatureVariant : MonoBehaviour
     {
         if(!m || !m.HasProperty(baseColor))return;
         var c=m.GetColor(baseColor);c.a=a;m.SetColor(baseColor,c);
-        if(Hair(m))m.SetFloat("_Cutoff",HairCut*a);
+        if(Hair(m) && !m.IsKeywordEnabled("_BEAST_SMOKE"))m.SetFloat("_Cutoff",HairCut*a);
     }
     void OnDestroy(){foreach(var m in skins)if(m)Destroy(m);}
 }

@@ -45,6 +45,13 @@ public sealed class MonsterVolumes : MonoBehaviour
         if(brain.data.flesh!=null)foreach(var f in brain.data.flesh)
         {
             var bone=motion.Joint(f.bone);if(!bone)continue;
+            if(!string.IsNullOrEmpty(f.over))
+            {
+                // One of the named regions, moved onto the flesh of the new body: it stays what it is and where it is counted.
+                int i=regions.FindIndex(r=>(r.at!=null || r.from==r.to?r.from:r.from+">"+r.to)==f.over);
+                if(i>=0){var had=regions[i];had.at=()=>bone.position+bone.rotation*f.at*brain.transform.lossyScale.y;had.r=f.radius;regions[i]=had;}
+                continue;
+            }
             Track(f.bone,()=>bone.localScale.x<.1f?Nowhere:bone.position+bone.rotation*f.at*brain.transform.lossyScale.y,f.radius,f.part);
         }
         if(size!=1)for(int i=0;i<regions.Count;i++){var r=regions[i];r.r*=size;regions[i]=r;}

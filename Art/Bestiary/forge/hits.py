@@ -2,6 +2,8 @@
 # MonsterVolumes has a few round regions to a creature, laid out for the old bodies: what each is worth, which open and which break. They stay
 # as they are. This finds what they leave uncovered of the new body and fills it with balls that lie wholly inside the flesh, each on the bone
 # that carries it, and writes them to flesh.json for BestiaryImport. Nothing that hangs or is held is filled.
+# A named region that has more air in it than flesh (the new legs have more joints and are thinner, the frills lie back) is moved onto the flesh of the same
+# bones and drawn in to its size; it is written with 'over', the name of the region it replaces, and stays worth what it was.
 import sys, os, json, pickle, importlib, numpy as np
 BIG = 'Brute Ancient Cursed Mimic Sentinel Broodmother Deepcrawler Crystalback Knight Burrower Spider'.split()          # these may have more regions
 from scipy.spatial import cKDTree
@@ -76,24 +78,49 @@ def loose(old, v, n, T, name):
     for q, c, r in old:
         p = c + ball * r; d, j = T.query(p); o = ((p - v[j]) * n[j]).sum(1) > 0; far = np.where(o, d, 0); out.append((float(far.mean() / r), float(far.max()), q, r))
     w = [f'{q} r {r:.2f} ({x:.0%}, {y:.2f} m)' for x, y, q, r in sorted(out, reverse=True) if x > .22]; print(f'  {name}: stand out of it: ' + (', '.join(w) or 'none'))
-def fill(name, most=40):
-    kind = name.lower(); m = importlib.import_module(kind); k = getattr(m, 'BASE', kind); B = m.rig().B; b = pickle.load(open(f'/tmp/{kind}.pkl', 'rb')); names = list(B); v = np.asarray(b.v, float); n = np.asarray(b.n, float); b_, n_, _, w = b.still if hasattr(b, 'still') else (b.B, b.names, b.ix, b.w); names = list(n_); own = np.asarray(w).argmax(1); held = np.array([any(q.startswith(l) for l in LOOSE) for q in names])
+def air(c, r, v, n, T):
+    g = np.arange(200) + .5; a, h = g * 2.399963, 1 - g / 100; p = c + np.stack([np.sqrt(1 - h * h) * np.cos(a), np.sqrt(1 - h * h) * np.sin(a), h], 1) * r; d, j = T.query(p); return float(np.where(((p - v[j]) * n[j]).sum(1) > 0, d, 0).mean() / r)
+STAY = ('Plate', 'Crystal', 'Gland', 'Belly', 'Back', 'Shell')          # these stand where they do for a reason of their own: they come off, or lie over something
+def fitted(k, old, B, names, v, n, own, T, inner, near, most=.22):
+    at, deep = inner; whose = own[T.query(at)[1]]; new, fits = [], []
+    for q, c, r in old:
+        x = air(c, r, v, n, T); a, _, z = q.partition('>')
+        if x < most or q.startswith(STAY) or a not in B: new.append((q, c, r)); continue
+        # The bones from one end to the other: down the limb, or up it, whichever way it was written.
+        way = [z] if z else [a]
+        if z:
+            for lo, hi in ((z, a), (a, z)):
+                L = [lo]
+                while L[-1] and L[-1] != hi: L.append(B[L[-1]][1])
+                if L[-1] == hi: way = L; break
+            else: way = [a, z]
+            way = [w for w in way if w == a or w not in (a, z)] or [a]          # what hangs from its last joint is another region's
+        ids = [names.index(w) for w in way if w in names]; ids = ids if np.isin(own, ids).sum() >= 20 or not z else [names.index(z)]; skin = v[np.isin(own, ids)];
+        j = np.flatnonzero(np.isin(whose, ids) & (np.linalg.norm(at - c, axis=1) < r + .30))
+        if len(skin) < 20 or not len(j): new.append((q, c, r)); continue
+        j = j[np.random.default_rng(2).permutation(len(j))[:900]]; least = .72 * r if q.startswith('Frill') else min(.04, r); R = np.clip(deep[j] * 1.15 + .004, least, r); hit = cKDTree(skin).query_ball_point(at[j], R + near, return_length=True); i = int(np.argmax(hit * (1.2 - np.linalg.norm(at[j] - c, axis=1) / (r + .30)))); p, s = at[j[i]], float(R[i])
+        if air(p, s, v, n, T) > x * .8: new.append((q, c, r)); continue
+        bone = names[int(np.bincount(own[np.isin(own, ids) & (np.linalg.norm(v - p, axis=1) < s + near)]).argmax())]; new.append((q, p, s)); fits.append((q, bone, p, s))
+    return new, fits
+def fill(name, most=40, b=None):
+    kind = name.lower(); m = importlib.import_module(kind); k = getattr(m, 'BASE', kind); B = m.rig().B; b = b or pickle.load(open(f'/tmp/{kind}.pkl', 'rb')); names = list(B); v = np.asarray(b.v, float); n = np.asarray(b.n, float); b_, n_, _, w = b.still if hasattr(b, 'still') else (b.B, b.names, b.ix, b.w); names = list(n_); own = np.asarray(w).argmax(1); held = np.array([any(q.startswith(l) for l in LOOSE) for q in names])
     # What swings by itself is hair or cloth, not flesh.
     swings = np.array([q.startswith('Sw') for q in b.names])[np.asarray(b.w).argmax(1)]
     old = regs(k, B); out = lambda balls: np.min([np.linalg.norm(v - c, axis=1) - r for _, c, r in balls], 0); d = out(old)
     # A held weapon goes with the palm: whatever of a palm is further from it than a hand is long.
     palm = np.array([q.startswith('Palm') for q in names]); far = palm[own] & (np.linalg.norm(v - np.array([B[q][0] for q in names])[own], axis=1) > (.3 if k == 'brute' else .1)); flesh = ~held[own] & ~far & ~swings; size = np.ptp(v[flesh], 0).max(); near = max(.03, .015 * size); T = cKDTree(v); loose(old, v, n, T, name); rng = np.random.default_rng(4); balls = []
-    inner = room(b, .03 if k in ('brute', 'mimic', 'sentinel', 'broodmother', 'burrower', 'crystalback') else .02 if k == 'knight' else .014); most = 100 if k == 'deepcrawler' else 64 if name in BIG else most
+    inner = room(b, .03 if k in ('brute', 'mimic', 'sentinel', 'broodmother', 'burrower', 'crystalback') else .02 if k == 'knight' else .014); most = 130 if k == 'deepcrawler' else 64 if name in BIG else most
+    old, fits = fitted(k, old, B, names, v, n, own, T, inner, near); d = out(old) if fits else d; fits and loose(old, v, n, T, name + ', drawn in')
     while len(balls) < most:
         left = flesh & (d > near); share = left.sum() / flesh.sum()
         if share < .03: break
         L = cKDTree(v[left]); c, r = inner; j = rng.choice(len(c), min(len(c), 2600), replace=False, p=(r + 1e-3) / (r + 1e-3).sum()); r_ = np.minimum(r[j] * 1.12, .30 * size); s = L.query_ball_point(c[j], r_ + near, return_length=True); i = int(np.argmax(s))
         if s[i] < 12: break
         q, r = c[j[i]], float(r_[i]); hit = left & (np.linalg.norm(v - q, axis=1) < r + near); bone = int(np.bincount(own[hit]).argmax()); balls.append((names[bone], q, r)); d = np.minimum(d, np.linalg.norm(v - q, axis=1) - r)
-    w = lambda x: (np.mean(x[flesh] < near), np.mean(x[flesh] > .15), x[flesh].max()); a, z = w(out(old)), w(d); print(f'{name}: {len(old)} regions and {len(balls)} more; {a[0]:.0%} of the flesh reached before, {z[0]:.0%} now; furthest out {a[2]:.2f} m before, {z[2]:.2f} now', flush=True)
+    w = lambda x: (np.mean(x[flesh] < near), np.mean(x[flesh] > .15), x[flesh].max()); a, z = w(out(regs(k, B))), w(d); print(f'{name}: {len(old)} regions ({len(fits)} moved onto the flesh) and {len(balls)} more; {a[0]:.0%} of the flesh reached before, {z[0]:.0%} now; furthest out {a[2]:.2f} m before, {z[2]:.2f} now', flush=True)
     # Out in the engine's own directions: its right, up, ahead.
-    row = lambda q, c, r: dict(bone=q, at=dict(zip('xyz', [round(float(x), 4) for x in ((c - B[q][0]) @ RI, (c - B[q][0]) @ U, (c - B[q][0]) @ F)])), radius=round(float(r), 3), part=PARTS.index(worth(k, q)))
-    return dict(flesh=[row(*x) for x in balls])
+    row = lambda q, c, r, **k_: dict(bone=q, at=dict(zip('xyz', [round(float(x), 4) for x in ((c - B[q][0]) @ RI, (c - B[q][0]) @ U, (c - B[q][0]) @ F)])), radius=round(float(r), 3), part=PARTS.index(worth(k, q)), **k_)
+    return dict(flesh=[row(q, c, r, over=o) for o, q, c, r in fits] + [row(*x) for x in balls])
 def main():
     book = json.load(open(BOOK)) if os.path.exists(BOOK) else {}
     for q in NAMES:

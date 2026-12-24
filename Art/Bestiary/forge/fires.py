@@ -12,9 +12,10 @@ def lamp(b, p, hue, w=.05, much=.8, when=1, **k): return (b, p, LIGHT, w, w, hue
 AMBER, EMBER, WET, PALE = (2.4, 1.0, .22), (.75, .22, 1.2), (1.1, 1.05, .95), (.30, 1.25, 3.0)
 # The break in the flank, on the right of all three hounds: light down in the cavity, and fire licking out of it.
 def rift(y, z, x, hue, k=1., much=.75): return [('Spine', (-x * .35, y, z), LIGHT, .24 * k, .20 * k, hue, .55 * much, None, 0), ('Spine', (-x * .8, y - .03, z), FIRE, .10 * k, .24 * k, hue, much, (-.8, .25, .3), 0), ('Spine', (-x * .8, y + .05, z + .01), FIRE, .08 * k, .19 * k, hue, .8 * much, (-.7, .45, .3), 0), ('ember', 'Spine', (-x * .9, y, z), .06 * k, 4 * much, hue, 1.1, 0)]
-EYES = dict(ancient=((.081, -.683, 2.109), (-.081, -.683, 2.109)), cursed=((-.128, -.613, 2.085),))
+# EYES of beasts/ancient.py and EYE of beasts/cursed.py, brought forward to the front of the socket.
+EYES = dict(ancient=((.100, -.655, 2.176), (-.102, -.652, 2.179)), cursed=((-.188, -.705, 2.214),))
 # SITES of beasts/cursed.py: where the glass breaks out of it, how wide, and on which bone that lies; and the tips of the five great shards.
-BROKEN = (('ArmL', (.93, .05, 1.92), .52), ('ArmL', (.62, .16, 2.10), .30), ('Chest', (.33, -.28, 1.86), .30), ('Chest', (.17, .32, 2.10), .30), ('Chest', (-.10, .36, 1.88), .16), ('ArmL', (1.01, .076, 1.453), .26), ('ElbowL', (1.096, -.036, 1.078), .38), ('PalmL', (1.083, -.27, .641), .26), ('Head', (.07, -.50, 2.12), .16), ('Hip', (.36, 0, .98), .18), ('ShinL', (.46, .01, .50), .14))
+BROKEN = (('ArmL', (.93, .05, 1.92), .52), ('ArmL', (.62, .16, 2.10), .30), ('Chest', (.33, -.28, 1.86), .30), ('Chest', (.17, .32, 2.10), .30), ('Chest', (-.10, .36, 1.88), .16), ('ArmL', (1.01, .076, 1.453), .26), ('ElbowL', (1.096, -.036, 1.078), .38), ('PalmL', (1.083, -.27, .641), .26), ('Head', (.03, -.64, 2.35), .15), ('Hip', (.36, 0, .98), .18), ('ShinL', (.46, .01, .50), .14))
 TIPS = (('ArmL', (1.19, .25, 2.88)), ('Chest', (.34, .35, 2.63)), ('ElbowL', (1.62, .18, 1.35)), ('PalmL', (1.46, -.43, .75)), ('Head', (.27, -.45, 2.50)))
 CURSED = [(b, p, LIGHT, r * .9, r * .8, CURSE, .42, None, 0) for b, p, r in BROKEN] + [(b, p, FIRE, r * .45, r * 1.1, CURSE, .7, (.3, .3, 1), 0) for b, p, r in BROKEN if r > .29] + [(b, p, GLINT, .16, .16, CURSE, .7, None, 0) for b, p in TIPS] + [('ember', 'ArmL', (.93, .05, 1.98), .22, 5, CURSE, 1.4, 0)]
 # The tops of the crystals, how far up each stands.

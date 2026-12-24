@@ -30,3 +30,10 @@ Open:
 - Far copies (LOD2) are 9 to 14 thousand triangles, not a tenth. Trickster, Armored and Crystalback have 14 thousand and still show small dark patches (hood, helmet, between the plates); the Mimic loses pieces of its fingers.
 - Sentinel's middle copy is 79 % of the near one.
 - Sheets of the old bodies that nothing loads any more: `{Bat,Broodmother,Burrower,Mimic,Scavenger,Spider}_{Skin,Far}_Glow.jpg`. The worn pieces under `Resources/World/Bestiary/Variants` serve only where an own body is missing.
+
+## Before the last export (in work; everything here is prepared, nothing exported)
+
+- Look: `Assets/Resources/Shaders/BeastHide.shader` (crystal, thin skin, smoke), chosen in `BestiaryImport.Look`; without it everything is URP Lit as before. The blue channel of `_Mask.png` says how much of a point is crystal, thin skin or smoke (`ship.other`).
+- Middle copies `forge/afar.py` (half of the full mesh), far ones in `ship.far`; hit areas `forge/hits.py` (`over` moves a named region onto the flesh); check of torn limbs `forge/apart.py` and `BestiaryImport.Holds`.
+- Creatures without a hair mesh are accepted by `ship.py` and the importer.
+- `BESTIARY_OUT=/tmp/x` sends everything `ship.py` writes to a scratch folder.

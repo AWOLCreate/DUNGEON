@@ -116,11 +116,34 @@ public static class BestiaryImport
         return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
     }
     // Mask: red how metallic, green how much of the sky reaches it, alpha how smooth. One picture serves both of the shader's slots.
+    // What the ordinary shader cannot say of a hide (Resources/Shaders/BeastHide.shader): crystal, skin a torch shows through, smoke. Where on it that is, the
+    // blue of its mask says. All other hides, and all of them if that shader is missing, wear the ordinary one, which knows the same slots by the same names.
+    sealed class Look
+    {
+        public string word;public System.Action<Material> tune;
+        static readonly Dictionary<string,Look> known=new()
+        {
+            // Dark sea-green mineral, and dark violet glass: smooth, not metal, pale along its edges, a little light let in from behind.
+            ["Crystalback_Skin"]=Crystal(new(.42f,.74f,.66f),new(.16f,.95f,.70f),.55f),["Cursed_Skin"]=Crystal(new(.62f,.46f,.88f),new(.55f,.22f,1),.55f),
+            // Wing and ear: blood-warm. The frills: paler, and thinner still between their ribs.
+            ["Bat_Skin"]=Thin(new(1,.34f,.13f),1.7f),["Burrower_Skin"]=Thin(new(1,.36f,.24f),1.3f),
+            ["Shadow_Hair"]=new(){word="_BEAST_SMOKE",tune=m=>{m.SetFloat("_Cutoff",CreatureVariant.HairCut);m.SetColor("_SmokeColor",new Color(.022f,.092f,.19f));m.SetFloat("_Thin",.12f);}},
+        };
+        static Look Crystal(Color edge,Color through,float much)=>new(){word="_BEAST_CRYSTAL",tune=m=>{m.SetFloat("_Gloss",.85f);m.SetFloat("_Shine",.05f);m.SetColor("_EdgeColor",edge);m.SetFloat("_Edge",.55f);m.SetFloat("_EdgePower",1.8f);m.SetColor("_ThroughColor",through);m.SetFloat("_Through",much);}};
+        static Look Thin(Color through,float much)=>new(){word="_BEAST_THIN",tune=m=>{m.SetColor("_ThroughColor",through);m.SetFloat("_Through",much);}};
+        public static readonly string[] Words={"_BEAST_PLAIN","_BEAST_CRYSTAL","_BEAST_THIN","_BEAST_SMOKE"};
+        public static Look Of(string sheet)=>known.TryGetValue(sheet.Replace("_Far","_Skin"),out var l)?l:null;
+    }
     static Material Skin(string at,float glow)
     {
-        var path=at+".mat";var lit=Shader.Find("Universal Render Pipeline/Lit");var m=AssetDatabase.LoadAssetAtPath<Material>(path);
+        var look=Look.Of(Path.GetFileName(at));var hide=look!=null?Resources.Load<Shader>("Shaders/BeastHide"):null;
+        if(look!=null)Ok(hide && !ShaderUtil.ShaderHasError(hide),Path.GetFileName(at)+" has the shader for what it is made of"+(hide?"":" (it falls back on the ordinary one)"));
+        if(hide && ShaderUtil.ShaderHasError(hide))hide=null;
+        var path=at+".mat";var lit=hide?hide:Shader.Find("Universal Render Pipeline/Lit");var m=AssetDatabase.LoadAssetAtPath<Material>(path);
         if(!m){m=new Material(lit);AssetDatabase.CreateAsset(m,path);}
         m.shader=lit;
+        foreach(var w in Look.Words)if(hide && w==look.word)m.EnableKeyword(w);else m.DisableKeyword(w);
+        if(hide){m.SetFloat("_Beast",System.Array.IndexOf(Look.Words,look.word));look.tune(m);}
         void Map(string slot,string word,Texture t){m.SetTexture(slot,t);if(t)m.EnableKeyword(word);else m.DisableKeyword(word);}
         var colour=Sheet(at,"Color");var mask=Sheet(at,"Mask");var light=glow>0?Sheet(at,"Glow"):null;
         m.SetTexture("_BaseMap",colour);m.SetColor("_BaseColor",Color.white);
@@ -133,9 +156,18 @@ public static class BestiaryImport
         return m;
     }
     // Hair, down, smoke in rags: flat locks cut out of a sheet, seen from both sides. No lock, no material.
-    static Material Hair(string at)
+    // has: whether the model has any (several creatures lost theirs when they were made again: their locks are part of the hide now). A material left over from
+    // before is taken away with the last thing that spoke of it, and sheets that nothing asks for are named, since all of Resources goes into a build.
+    static Material Hair(string at,bool has)
     {
-        if(!File.Exists(at+"_Color.png"))return null;
+        bool sheets=File.Exists(at+"_Color.png");
+        if(!has || !sheets)
+        {
+            Ok(!has,Path.GetFileName(at)+(has?" is in the model, but there is no sheet for it":": none in the model"));
+            if(File.Exists(at+".mat"))AssetDatabase.DeleteAsset(at+".mat");
+            if(sheets)Debug.LogWarning("BESTIARY note: "+at+"_*.* belongs to nothing any more and would go into the build");
+            return null;
+        }
         var m=Skin(at,0);m.SetFloat("_AlphaClip",1);m.SetFloat("_Cutoff",CreatureVariant.HairCut);m.EnableKeyword("_ALPHATEST_ON");m.SetFloat("_Surface",0);m.SetFloat("_AlphaToMask",1);
         m.SetFloat("_Cull",0);m.doubleSidedGI=true;m.SetOverrideTag("RenderType","TransparentCutout");m.renderQueue=(int)UnityEngine.Rendering.RenderQueue.AlphaTest;EditorUtility.SetDirty(m);return m;
     }
@@ -179,7 +211,7 @@ public static class BestiaryImport
     {
         var d=Resources.Load<MonsterDefinition>(kind.home+kind.name);
         if(!d || !d.prefab){Ok(false,"no creature at "+kind.home+kind.name);return;}
-        string path=Dir+kind.name+".fbx";var model=Model(path,true);var coat=Coat.Of(kind.name,made.glow);
+        string path=Dir+kind.name+".fbx";var model=Model(path,true);var coat=Coat.Of(kind.name,made.glow,model);
         d.clips=AssetDatabase.LoadAllAssetsAtPath(path).OfType<AnimationClip>().Where(c=>!c.name.StartsWith("__")).ToArray();
         // It moves by its own poses now, whoever's voice and hit regions it still has.
         d.motion=kind.name;d.flesh=flesh;
@@ -191,6 +223,7 @@ public static class BestiaryImport
         d.antics=Antics(made);
         d.weave=made.weave;d.sidePace=made.side;d.backPace=made.back;
         if(kind.height>0)d.height=kind.height;if(kind.radius>0)d.radius=kind.radius;
+        Holds(d.title,model,d.clips);
         var needed=ordinary.Concat(d.attacks.Select(a=>a.id)).Concat(d.antics.Select(a=>a.id)).Concat(made.side>0?new[]{"StrafeL","StrafeR","Back"}:new string[0]).Concat(kind.own.Split(',').Where(n=>n!="")).ToArray();
         Ok(needed.All(clips.ContainsKey),$"{d.title} has every motion it plays ({d.clips.Length} clips; missing {string.Join(",",needed.Where(n=>!clips.ContainsKey(n)))})");
         var off=d.attacks.Where(a=>clips.TryGetValue(a.id,out var c) && Mathf.Abs(c.length-a.Duration)>.07f).Select(a=>$"{a.id} {clips[a.id].length:0.00} for {a.Duration:0.00} s").ToArray();
@@ -233,7 +266,7 @@ public static class BestiaryImport
     sealed class Coat
     {
         public Material near,far,hair;
-        public static Coat Of(string name,float glow)=>new(){near=Skin(Dir+name+"_Skin",glow),far=Skin(Dir+name+"_Far",glow),hair=Hair(Dir+name+"_Hair")};
+        public static Coat Of(string name,float glow,GameObject model)=>new(){near=Skin(Dir+name+"_Skin",glow),far=Skin(Dir+name+"_Far",glow),hair=Hair(Dir+name+"_Hair",model.GetComponentsInChildren<Renderer>(true).Any(r=>r.name.Contains("_Hair")))};
         public Material On(Renderer r)=>r.name.Contains("_Hair") && hair?hair:r.name.EndsWith("_LOD2")?far:near;
     }
     // Three copies of the hide, and three of the hair or none; one of each to a distance.
@@ -241,6 +274,48 @@ public static class BestiaryImport
     {
         var all=root.GetComponentsInChildren<SkinnedMeshRenderer>(true);var levels=root.GetComponentInChildren<LODGroup>(true)?.GetLODs();
         return all.Length is 3 or 6 && levels!=null && levels.Length==3 && levels.All(l=>l.renderers.Length==all.Length/3 && l.renderers.All(r=>r && r.sharedMaterials.All(m=>m && m.name.Contains("_Hair")==r.name.Contains("_Hair"))));
+    }
+    // Nothing that was grown on may come off. Bodies of the mesh that lie on each other over a good stretch at rest (a wing's skin on its arm, a plate on its strap)
+    // may slide a little in a clip, but not part: a wing once tore half a metre from its arm, and every other check passed. The same rule and the same
+    // figures as Art/Bestiary/forge/apart.py, where a sound creature's worst pair parts by a tenth of its size (a hood in a roll), and that wing by half.
+    const float Touch=.007f,Parted=.14f;const int Many=24,Looks=8;
+    static void Holds(string title,GameObject model,AnimationClip[] clips)
+    {
+        var body=Object.Instantiate(model);var bent=new Mesh();
+        try
+        {
+            var r=body.GetComponentsInChildren<SkinnedMeshRenderer>(true).FirstOrDefault(x=>x.name.EndsWith("_LOD0") && !x.name.Contains("_Hair"));
+            if(!r){Ok(false,title+" has no near body to look at");return;}
+            r.BakeMesh(bent,true);var rest=bent.vertices;var faces=bent.triangles;if(rest.Length==0){Ok(false,title+"'s points cannot be read; whether it holds together is not known");return;}float size=Mathf.Max(bent.bounds.size.x,Mathf.Max(bent.bounds.size.y,bent.bounds.size.z));
+            // Points that lie in one place are one point; points that share a face are one body.
+            var one=new Dictionary<Vector3Int,int>();var same=new int[rest.Length];for(int i=0;i<rest.Length;i++){var k=Vector3Int.RoundToInt(rest[i]*1e5f);if(!one.TryGetValue(k,out int j))one[k]=j=i;same[i]=j;}
+            var up=Enumerable.Range(0,rest.Length).ToArray();int Root(int i){while(up[i]!=i)i=up[i]=up[up[i]];return i;}
+            for(int i=0;i<faces.Length;i+=3){int a=Root(same[faces[i]]);up[Root(same[faces[i+1]])]=a;up[Root(same[faces[i+2]])]=a;}
+            var cells=new Dictionary<Vector3Int,List<int>>();Vector3Int Cell(Vector3 p)=>Vector3Int.FloorToInt(p/Touch);
+            foreach(int i in one.Values){var c=Cell(rest[i]);if(!cells.TryGetValue(c,out var l))cells[c]=l=new List<int>();l.Add(i);}
+            var pairs=new Dictionary<(int,int),List<(int,int)>>();var least=new Dictionary<int,(float d,int j)>();
+            foreach(int i in one.Values)
+            {
+                least.Clear();var c=Cell(rest[i]);int mine=Root(i);
+                for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++)for(int z=-1;z<=1;z++)if(cells.TryGetValue(c+new Vector3Int(x,y,z),out var l))foreach(int j in l)
+                {
+                    int his=Root(j);if(his<=mine)continue;float d=(rest[i]-rest[j]).sqrMagnitude;if(d<Touch*Touch && (!least.TryGetValue(his,out var had) || d<had.d))least[his]=(d,j);
+                }
+                foreach(var (his,to) in least){if(!pairs.TryGetValue((mine,his),out var l))pairs[(mine,his)]=l=new List<(int,int)>();l.Add((i,to.j));}
+            }
+            var held=pairs.Values.Where(l=>l.Count>=Many).ToArray();float worst=0;string where="";var gaps=new List<float>();
+            if(held.Length>0)foreach(var clip in clips)for(int k=0;k<Looks;k++)
+            {
+                clip.SampleAnimation(body,clip.length*k/(Looks-1f));r.BakeMesh(bent,true);var now=bent.vertices;
+                foreach(var l in held)
+                {
+                    gaps.Clear();foreach(var (a,b) in l)gaps.Add((now[a]-now[b]).magnitude);gaps.Sort();float g=gaps[Mathf.Min(gaps.Count-1,gaps.Count*9/10)];
+                    if(g>worst){worst=g;where=$"{clip.name.Split('|')[^1]} at {clip.length*k/(Looks-1f):0.00} s, near {rest[l[0].Item1]:0.00}";}
+                }
+            }
+            Ok(worst<size*Parted,$"{title} holds together: {held.Length} pairs of its parts touch, and none leaves the other by more than {worst*100:0} cm of its {size*100:0}"+(worst>0?$" ({where})":""));
+        }
+        finally{Object.DestroyImmediate(body);Object.DestroyImmediate(bent);}
     }
     // Puts a model on a prefab where its old body stands (which is left for the caller to take away), with its materials, its distances, what
     // swings on it and the lamps of the old one.
@@ -271,7 +346,8 @@ public static class BestiaryImport
         var d=Resources.Load<MonsterDefinition>(kind.home+kind.name);string path=Dir+name+".fbx",home="Assets/Resources/"+CreatureBody.Home;
         if(!d || !d.prefab || !File.Exists(path)){Ok(false,$"{name}: no {(d?path:kind.name)}");return;}
         Directory.CreateDirectory(home);AssetDatabase.Refresh();
-        var model=Model(path,true);var coat=Coat.Of(name,made.glow);var clips=AssetDatabase.LoadAllAssetsAtPath(path).OfType<AnimationClip>().Where(c=>!c.name.StartsWith("__")).ToArray();
+        var model=Model(path,true);var coat=Coat.Of(name,made.glow,model);var clips=AssetDatabase.LoadAllAssetsAtPath(path).OfType<AnimationClip>().Where(c=>!c.name.StartsWith("__")).ToArray();
+        Holds(name,model,clips);
         string file=home+name+".asset";var own=AssetDatabase.LoadAssetAtPath<CreatureBody>(file);if(!own){own=ScriptableObject.CreateInstance<CreatureBody>();AssetDatabase.CreateAsset(own,file);}
         var root=PrefabUtility.LoadPrefabContents(AssetDatabase.GetAssetPath(d.prefab));
         try
