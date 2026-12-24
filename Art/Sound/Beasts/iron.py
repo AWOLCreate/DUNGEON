@@ -36,12 +36,15 @@ def crosscut(d): return mix(d, (load(d, 80), 0, .8), (scrape(d * .7), 0, .7), (c
 def vault(d): return mix(d, (load(d * .6, 44), 0, .9), (ratchet(d * .5, 6, 22), .05, .7), (clunk(90), .95, 1), (draw(d), 0, .5), (air(1.0, .85, 260), d - 1.0, .8))
 def backdraft(d): return mix(d, (draw(d), 0, 1), (unit(fire(d, swell(d), 50)), 0, .5), (load(d, 70), 0, .5))
 def swing(d=1.5, p=.35, hi=460, chain_=.4): return lambda: mix(d, (air(d * .8, p, hi), 0, 1), (unit(groan(d * .6, 84, bell(d * .6), 1200)), .05, .35), (chain(.6), p, chain_))
-def fall(p=.12, hi=420): return lambda: mix(.7, (air(.5, p, hi), 0, 1), (unit(groan(.4, 90, bell(.4), 1200)), 0, .3))
+# The blows that end in the ground: ColossusImpact lands at or just after the let-go, so the stroke is only the air giving way before it,
+# with nothing at the bottom, where the impact is heard over his music, and 12 dB under the open swings.
+def fall(p=.12, hi=420): return lambda: mix(.45, (band(air(.45, p, hi), 300, 1500, 4) * L(.45, (0, 1), (p, 1), (p + .12, .25), (.45, 0)), 0, 1))
+FALLS = ('Hammer', 'StompL', 'StompR', 'Piston', 'Vault')
 _ = {'Hammer': (1.15, hammer, fall()), 'Sweep': (.95, sweep_, swing(1.7, .38)), 'Rake': (.65, rake, swing(1.1, .24, 620, .2)), 'StompL': (.85, stomp, fall(.09, 360)), 'StompR': (.85, stomp, fall(.09, 360)), 'Faultline': (1.75, fault, swing(1.4, .3, 380, .3)),
      'Advance': (1.3, advance, swing(1.4, .3, 420, .2)), 'Charge': (.85, charge, swing(1.6, .4, 520, .5)), 'Boots': (.85, boots, swing(1.4, .32, 440, .3)), 'Hook': (.8, hook, swing(1.5, .36, 520, .7)), 'Piston': (1.1, piston, fall(.08, 560)),
      'Ring': (1.2, ring, swing(1.6, .28, 500, .6)), 'Crosscut': (.6, crosscut, swing(1.3, .26, 560, .3)), 'Vault': (2., vault, fall(.07, 380)), 'Backdraft': (.75, backdraft, lambda: mix(1.2, (unit(fire(1.1, bell(1.1, .06, .7), 45)), 0, 1), (air(.8, .16, 520), 0, .7)))}
 CUES = {}
-for k, (su, f, g) in _.items(): CUES['Colossus' + k] = ((lambda f=f, su=su: f(su + .06)), 3, -17.5); CUES['Colossus' + k + 'Hit'] = (g, 3, -17.)
+for k, (su, f, g) in _.items(): CUES['Colossus' + k] = ((lambda f=f, su=su: f(su + .06)), 3, -17.5); CUES['Colossus' + k + 'Hit'] = (g, 3, -29. if k in FALLS else -17.)
 # Two of his that were still cut from recordings: the voice of the furnace when he sees someone, and when he is brought to a stand; and rubble.
 def alert(): d = 1.6; return mix(d, (unit(throat(d, L(d, (0, 34), (.5, 50), (d, 36)), L(d, (0, 0), (.3, 1.6), (1.1, 1.3), (d, 0)), 95, jaw=.4, asym=.95, breath=.5, rough=.006, dark=520, chest=.4)), 0, 1), (load(1.3, 62, bell(1.3)), .05, .5), (draw(d, bell(d)), 0, .6))
 def stun(): d = 1.4; return mix(d, (load(1.2, 88, L(1.2, (0, 0), (.04, 1), (.8, .6), (1.2, 0))), 0, .9), (clunk(100), 0, .8), (unit(steam(1.0, L(1.0, (0, 0), (.05, 1), (1.0, 0)), 1500)), .3, .6), (ratchet(.7, 26, 6), .4, .4))
