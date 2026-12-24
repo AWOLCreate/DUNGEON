@@ -284,13 +284,13 @@ public static class BestiaryTrial
                 Reuse.Clear();yield return null;heard.Clear();doing=m.id;zero=Time.time;Weigh(true);
                 if(!beast.Ambush(life,m.id)){never.Add(m.id);continue;}
                 if(m.flank)beast.transform.rotation=face;
-                book.AppendLine(string.Format(inv,"B {0} {1:0.000} {2:0.000} {3:0.000}",m.id,m.startup,m.active,m.Duration));zero=Time.time-beast.AttackTime;float opened=-1;
-                while(beast.Committed && beast.Strike==m){Sit();Glance();if(opened<0 && beast.State==HuntState.Active)opened=Time.time-zero;yield return null;Weigh();}
+                book.AppendLine(string.Format(inv,"B {0} {1:0.000} {2:0.000} {3:0.000}",m.id,m.startup,m.active,m.Duration));zero=Time.time-beast.AttackTime;float opened=-1,slow=0;
+                while(beast.Committed && beast.Strike==m){Sit();Glance();if(opened<0 && beast.State==HuntState.Active)opened=Time.time-zero;if(slow==0){var h=heard.FirstOrDefault(x=>x.key==own+m.id || x.key==m.id || Apart(x.key,m.id));if(h.s && h.s.clip==h.clip)slow=h.s.pitch;}yield return null;Weigh();}
                 foreach(var f in falls)book.AppendLine(string.Format(inv,"G {0} {1:0.000} {2:0.00}",m.id,f.t,f.v));
                 var wind=heard.Where(h=>h.key==own+m.id || h.key==m.id || Apart(h.key,m.id)).ToArray();var blow=heard.Where(h=>h.key==own+m.id+"Hit" || h.key==m.id+"Hit" || Apart(h.key,m.id+"Hit")).ToArray();
                 if(wind.Length!=1)noWind.Add($"{m.id} x{wind.Length}");else if(Mathf.Abs(wind[0].t)>.05f)off.Add($"{m.id} wind-up at {wind[0].t:0.00} s");
                 if(opened<0 && blow.Length==0)Note($"{who}: {m.id} was a feint, or was broken off");else if(blow.Length!=1)noBlow.Add($"{m.id} x{blow.Length}");else if(Mathf.Abs(blow[0].t-m.startup)>.05f)off.Add($"{m.id} blow at {blow[0].t:0.00} of {m.startup:0.00} s");
-                if(wind.Length==1 && wind[0].clip.length/wind[0].s.pitch>m.startup+.35f)off.Add($"{m.id} wind-up sounds {wind[0].clip.length:0.00} s, blow after {m.startup:0.00}");
+                if(wind.Length==1 && slow>0 && wind[0].clip.length/slow>m.startup+.35f)off.Add($"{m.id} wind-up sounds {wind[0].clip.length/slow:0.00} s, blow after {m.startup:0.00}");
             }
             MonsterBrain.Linking=true;
             Ok(never.Count==0,$"{who}: each of its {beast.data.attacks.Length} blows can be thrown"+(never.Count>0?" (not "+string.Join(", ",never)+")":""));
@@ -298,17 +298,19 @@ public static class BestiaryTrial
             Ok(noBlow.Count==0,$"{who}: every blow is heard as it is let go, once"+(noBlow.Count>0?" (not "+string.Join(", ",noBlow)+")":""));
             Ok(off.Count==0,$"{who}: and each at its moment"+(off.Count>0?" (not "+string.Join("; ",off)+")":""));
             // Left to itself: linked blows come in part way.
-            beast.transform.SetPositionAndRotation(spot,face);Put(Ground(spot+face*Vector3.forward*3),spot);heard.Clear();doing="fight";zero=Time.time;var goal=spot;float next=0;var rng=new System.Random(5);int was=beast.Follows,joined=0;var lateLinks=new List<string>();
+            beast.transform.SetPositionAndRotation(spot,face);Put(Ground(spot+face*Vector3.forward*3),spot);heard.Clear();doing="fight";zero=Time.time;var goal=spot;float next=0;var rng=new System.Random(5);int was=beast.Follows,joined=0;var lateLinks=new List<string>();var waits=new List<(AudioSource s,AudioClip clip,string id,float wait,float real)>();
             for(float until=Time.time+20;Time.time<until;)
             {
                 if(life.CurrentHealth<50000)life.ConfigureState(100000,100000,false);
                 if(Time.time>next){next=Time.time+1.5f;goal=Ground(spot+Quaternion.Euler(0,(float)rng.NextDouble()*360,0)*Vector3.forward*(1+(float)rng.NextDouble()*2.4f));}
                 var to=goal-me.transform.position;to.y=0;if(to.magnitude>.3f)me.GetComponent<CharacterController>().Move(to.normalized*2.6f*Time.deltaTime+Vector3.down*Time.deltaTime);
                 Sit();Glance();yield return null;
+                // One that has still to begin is silent as long as that takes, on the clock the sound goes by.
+                for(int i=waits.Count-1;i>=0;i--){var x=waits[i];float gone=Time.realtimeSinceStartup-x.real;if(!x.s || x.s.clip!=x.clip || !x.s.isPlaying){Note($"{who}: {x.id} was to wait {x.wait:0.00} s, and was broken off after {gone:0.00}");waits.RemoveAt(i);}else if(x.s.time>0){float began=gone-x.s.time/x.s.pitch;Note($"{who}: {x.id} waits {began:0.00} of {x.wait:0.00} s");if(Mathf.Abs(began-x.wait)>.08f)lateLinks.Add($"{x.id} waits {began:0.00} of {x.wait:0.00} s");waits.RemoveAt(i);}}
                 if(beast.Follows>was)
                 {
                     was=beast.Follows;var n=beast.Strike;if(n==null)continue;var h=heard.LastOrDefault(x=>x.key==own+n.id || x.key==n.id || Apart(x.key,n.id));
-                    if(h.s && Time.time-zero-h.t<.1f && h.s.isPlaying){joined++;float lag=beast.AttackTime-(Time.time-zero-h.t)-(h.s.time/h.s.pitch-(Time.realtimeSinceStartup-h.real));if(Mathf.Abs(lag)>.15f)lateLinks.Add($"{n.id} {lag:0.00} s");}
+                    if(h.s && Time.time-zero-h.t<.1f && h.s.isPlaying){joined++;if(beast.AttackTime<-.02f){waits.Add((h.s,h.clip,n.id,-beast.AttackTime,h.real));continue;}float lag=beast.AttackTime-(Time.time-zero-h.t)-(h.s.time/h.s.pitch-(Time.realtimeSinceStartup-h.real));if(Mathf.Abs(lag)>.15f)lateLinks.Add($"{n.id} {lag:0.00} s");}
                 }
             }
             Ok(lateLinks.Count==0,$"{who}: a blow grown out of another is heard from where it takes over ({joined} heard)"+(lateLinks.Count>0?" (not "+string.Join(", ",lateLinks.Distinct().Take(8))+")":""));

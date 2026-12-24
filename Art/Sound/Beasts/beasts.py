@@ -17,7 +17,9 @@ def scaled(k): return (lambda f: f * k)
 # When its feet come down in every attack, and when its weight does: measured on its own movements (steps.py).
 STEPS = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'steps.json')))
 class Beast:
-    calls = {}; steps = 4; loud = {}; own = ()          # loud: what is not at the common level (make.py), dB; own: the blows a variant does not borrow
+    calls = {}; steps = 4; loud = {}; own = (); winds = False
+    # loud: what is not at the common level (make.py), dB. own: the blows a variant does not borrow. winds: nor any wind-up. (Borrowed, they are played
+    # lower for a deeper creature, and so slower: a warning would still be going when the blow is let go.)
     def told(s, k): return next((STEPS[c.__name__].get(k, {}) for c in type(s).__mro__ if c.__name__ in STEPS), {})
     def tread(s, k, make, top=1., when='feet', least=0.):
         """Its own footfalls in this movement, the higher the foot was the harder. when: 'feet' until the blow is let go, 'after' from then on."""
@@ -68,7 +70,7 @@ class Hound(Beast):
         two = [(unit(s.snap()), .05, 1)] + ([(unit(s.snap()), ac * .62, 1), (unit(s.snarl(.2, 150, 1.6)), ac * .4, .6)] if k == 'Snap' else [])
         return mix(max(.6, ac + .4), (unit(s.snarl(.3, {'Lunge': 150}.get(k, 135), 1.9)), 0, .75), (unit(rush(.26, .07, 220, 900)), 0, .5), *two, (unit(tear(.24)), .09, .22))
 
-class AlphaHound(Hound): size = 1.42; split = .53; air = .35
+class AlphaHound(Hound): winds = True; size = 1.42; split = .53; air = .35
 class ShadowHound(Hound):
     """Hardly a throat left in it: breath, and a voice that comes from behind the breath."""
     size = .92; split = .6; air = 1.4
@@ -222,9 +224,9 @@ class Brute(Beast):
 
 class AncientBrute(Brute):
     """Heavier, and its fists are down sooner than its kin's: as the blow is let go. So the air they move belongs to the wind-up."""
-    size = 1.3; split = .53; gravel = .55; own = ('Smash', 'Quake')
+    size = 1.3; split = .53; gravel = .55; own = ('Smash', 'Quake'); winds = True
     def wind(s, k, su): return mix(su + .06, (Brute.wind(s, k, su), 0, 1), *([(s.fist(500)[:N(.16)] * L(.16, (0, 1), (.13, 1), (.16, 0)), su - .13, .5)] if k == 'Smash' else []))
-class CursedBrute(Brute): size = 1.12; twin = .75
+class CursedBrute(Brute): winds = True; size = 1.12; twin = .75
 
 # ==== Vault Spider and Brood Mother: hair, claw and air pressed through slits =================================================================
 class Spider(Beast):

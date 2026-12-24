@@ -21,7 +21,8 @@ public sealed partial class MonsterBrain
         if(said && !own && voicePitch!=1)said.pitch*=voicePitch;
         return said;
     }
-    // from: how far into the wind-up it already is, for a blow that grows out of another.
+    // from: how far into the wind-up it already is, for a blow that grows out of another. Below nothing: so long until it begins, when
+    // the way over from the last blow is longer than the wind-up; its sound waits as long, or it would be over before the blow comes.
     AudioSource SoundWindUp(MonsterStrike s,float from=0)
     {
         AudioSource a;string apart=Apart(s.id);
@@ -38,6 +39,7 @@ public sealed partial class MonsterBrain
             // The Cathedral's blows are one sound from the first breath to the landing, timed to the blow.
             if(a && from>.02f && a.clip && a.clip.length>s.startup)a.time=Mathf.Min(from,a.clip.length-.05f);
         }
+        if(a && from<-.02f){a.Stop();a.PlayDelayed(-from);}
         warningClip=a?a.clip:null;
         return a;
     }
