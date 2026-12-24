@@ -18,122 +18,416 @@ MonoBehaviour:
   aloft: 0
   motion: Spider
   flesh:
-  - bone: Abdomen
-    at: {x: 0.002, y: 0.1197, z: -0.46}
-    radius: 0.193
+  - bone: Core
+    at: {x: -0.0481, y: -0.0006, z: 0.0949}
+    radius: 0.088
     part: 0
-  - bone: Tars3L
-    at: {x: -0.0326, y: -0.3569, z: 0.2377}
-    radius: 0.38
-    part: 2
-  - bone: Shin1R
-    at: {x: 0.2858, y: 0.1212, z: 0.3285}
-    radius: 0.451
-    part: 2
+    over: Core>Abdomen
   - bone: Abdomen
-    at: {x: 0.2706, y: 0.6119, z: -0.0932}
-    radius: 0.451
+    at: {x: -0.0201, y: 0.0084, z: -0.0971}
+    radius: 0.098
     part: 0
-  - bone: Tars0L
-    at: {x: -0.4652, y: -0.2136, z: 0.0458}
-    radius: 0.451
-    part: 2
-  - bone: Leg2L
-    at: {x: -0.181, y: 0.5968, z: -0.0095}
-    radius: 0.451
-    part: 2
-  - bone: Tars0R
-    at: {x: 0.4271, y: -0.0658, z: 0.0517}
-    radius: 0.451
-    part: 2
-  - bone: Tars3R
-    at: {x: 0.1275, y: -0.1117, z: -0.4557}
-    radius: 0.451
-    part: 2
-  - bone: Tars2R
-    at: {x: 0.4054, y: -0.0392, z: 0.1604}
-    radius: 0.451
-    part: 2
-  - bone: Shin2R
-    at: {x: 0.3303, y: 0.1003, z: -0.3025}
-    radius: 0.451
-    part: 2
+    over: Abdomen>Core
   - bone: Leg0L
-    at: {x: -0.276, y: 0.6653, z: 0.269}
-    radius: 0.451
+    at: {x: -0.0801, y: 0.1764, z: 0.1589}
+    radius: 0.05
     part: 2
-  - bone: Shin2L
-    at: {x: -0.3457, y: -0.0237, z: 0.1228}
-    radius: 0.321
-    part: 2
+    over: Leg0L>Shin0L
   - bone: Shin0L
-    at: {x: -0.3595, y: 0.1835, z: 0.1168}
-    radius: 0.451
+    at: {x: -0.1901, y: -0.2146, z: 0.2829}
+    radius: 0.04
     part: 2
-  - bone: Shin3L
-    at: {x: -0.1089, y: -0.132, z: -0.525}
-    radius: 0.38
+    over: Shin0L>Foot0L
+  - bone: Leg0R
+    at: {x: 0.0819, y: 0.1764, z: 0.1589}
+    radius: 0.05
     part: 2
-  - bone: Abdomen
-    at: {x: -0.0158, y: 0.1239, z: -0.3288}
-    radius: 0.193
-    part: 0
-  - bone: Shin3L
-    at: {x: -0.01, y: 0.0746, z: -0.172}
-    radius: 0.193
-    part: 2
+    over: Leg0R>Shin0R
   - bone: Shin0R
-    at: {x: -0.1608, y: 0.156, z: 0.3472}
-    radius: 0.451
+    at: {x: 0.1779, y: -0.2006, z: 0.2689}
+    radius: 0.04
     part: 2
-  - bone: ChelL
-    at: {x: 0.0267, y: -0.0731, z: 0.1019}
-    radius: 0.05
+    over: Shin0R>Foot0R
+  - bone: Leg1L
+    at: {x: -0.1721, y: 0.1664, z: 0.1109}
+    radius: 0.04
     part: 2
-  - bone: Tars1L
-    at: {x: 0.0043, y: -0.0464, z: -0.0001}
-    radius: 0.05
+    over: Leg1L>Shin1L
+  - bone: Shin1L
+    at: {x: -0.3161, y: -0.2336, z: 0.1329}
+    radius: 0.04
     part: 2
-  - bone: Shin3R
-    at: {x: 0.2368, y: 0.2342, z: -0.2641}
-    radius: 0.451
-    part: 2
-  - bone: ClawR
-    at: {x: 0.263, y: -0.0965, z: -0.0885}
-    radius: 0.321
-    part: 2
-  - bone: Shin3L
-    at: {x: -0.0621, y: -0.1559, z: -0.0775}
-    radius: 0.05
-    part: 2
-  - bone: Abdomen
-    at: {x: -0.0015, y: 0.0966, z: -0.5381}
-    radius: 0.163
-    part: 0
+    over: Shin1L>Foot1L
   - bone: Leg1R
-    at: {x: 0.1404, y: 0.5316, z: 0.1039}
-    radius: 0.38
+    at: {x: 0.1599, y: 0.1804, z: 0.0969}
+    radius: 0.043
     part: 2
-  - bone: Tars2L
-    at: {x: -0.1048, y: -0.0684, z: 0.2314}
-    radius: 0.271
+    over: Leg1R>Shin1R
+  - bone: Shin1R
+    at: {x: 0.2899, y: -0.2056, z: 0.1189}
+    radius: 0.04
     part: 2
-  - bone: Tars0L
-    at: {x: -0.0172, y: -0.0228, z: 0.0312}
-    radius: 0.05
+    over: Shin1R>Foot1R
+  - bone: Leg2L
+    at: {x: -0.1581, y: 0.1524, z: -0.0421}
+    radius: 0.04
     part: 2
+    over: Leg2L>Shin2L
+  - bone: Shin2L
+    at: {x: -0.2861, y: -0.2116, z: -0.0651}
+    radius: 0.04
+    part: 2
+    over: Shin2L>Foot2L
+  - bone: Leg2R
+    at: {x: 0.1599, y: 0.1524, z: -0.0421}
+    radius: 0.04
+    part: 2
+    over: Leg2R>Shin2R
+  - bone: Tars2R
+    at: {x: 0.0199, y: -0.0496, z: -0.0031}
+    radius: 0.04
+    part: 2
+    over: Shin2R>Foot2R
   - bone: Leg3L
-    at: {x: -0.2606, y: 0.2357, z: -0.3033}
-    radius: 0.05
+    at: {x: -0.1341, y: 0.2044, z: -0.1991}
+    radius: 0.04
     part: 2
+    over: Leg3L>Shin3L
+  - bone: Shin3L
+    at: {x: -0.2241, y: -0.2296, z: -0.3231}
+    radius: 0.04
+    part: 2
+    over: Shin3L>Foot3L
+  - bone: Leg3R
+    at: {x: 0.1359, y: 0.2044, z: -0.1991}
+    radius: 0.04
+    part: 2
+    over: Leg3R>Shin3R
   - bone: Shin3R
-    at: {x: 0.1742, y: -0.3194, z: -0.2107}
+    at: {x: 0.2259, y: -0.2296, z: -0.3231}
+    radius: 0.04
+    part: 2
+    over: Shin3R>Foot3R
+  - bone: Abdomen
+    at: {x: -0.0061, y: -0.0196, z: -0.5451}
+    radius: 0.057
+    part: 0
+    over: 
+  - bone: Tars1L
+    at: {x: -0.1041, y: -0.2316, z: 0.0459}
+    radius: 0.022
+    part: 2
+    over: 
+  - bone: ChelL
+    at: {x: 0.0039, y: -0.0496, z: 0.0489}
+    radius: 0.054
+    part: 2
+    over: 
+  - bone: Core
+    at: {x: 0.0639, y: -0.0006, z: -0.0031}
+    radius: 0.068
+    part: 0
+    over: 
+  - bone: Core
+    at: {x: -0.0901, y: -0.0146, z: -0.0171}
+    radius: 0.052
+    part: 0
+    over: 
+  - bone: Tars0L
+    at: {x: -0.0361, y: -0.1676, z: 0.0659}
+    radius: 0.027
+    part: 2
+    over: 
+  - bone: Tars3R
+    at: {x: 0.0909, y: -0.2846, z: -0.1441}
+    radius: 0.022
+    part: 2
+    over: 
+  - bone: Tars2R
+    at: {x: 0.0759, y: -0.1476, z: -0.0171}
+    radius: 0.022
+    part: 2
+    over: 
+  - bone: ChelR
+    at: {x: 0.0119, y: -0.0916, z: 0.0769}
+    radius: 0.035
+    part: 2
+    over: 
+  - bone: Tars3L
+    at: {x: -0.0611, y: -0.1866, z: -0.0881}
+    radius: 0.022
+    part: 2
+    over: 
+  - bone: Abdomen
+    at: {x: 0.0639, y: 0.0084, z: -0.4191}
+    radius: 0.089
+    part: 0
+    over: 
+  - bone: Tars3R
+    at: {x: 0.0489, y: -0.2006, z: -0.1021}
+    radius: 0.022
+    part: 2
+    over: 
+  - bone: Shin0L
+    at: {x: -0.0641, y: -0.0606, z: 0.1009}
+    radius: 0.035
+    part: 2
+    over: 
+  - bone: Shin0R
+    at: {x: 0.0659, y: -0.0606, z: 0.1009}
+    radius: 0.038
+    part: 2
+    over: 
+  - bone: Tars1R
+    at: {x: 0.0919, y: -0.1896, z: 0.0319}
+    radius: 0.022
+    part: 2
+    over: 
+  - bone: Shin1L
+    at: {x: -0.1621, y: -0.1076, z: 0.0629}
+    radius: 0.035
+    part: 2
+    over: 
+  - bone: Tars0R
+    at: {x: 0.0379, y: -0.1676, z: 0.0659}
+    radius: 0.027
+    part: 2
+    over: 
+  - bone: Abdomen
+    at: {x: -0.0621, y: 0.0084, z: -0.2091}
+    radius: 0.094
+    part: 0
+    over: 
+  - bone: Tars0R
+    at: {x: 0.0239, y: -0.0696, z: 0.0239}
+    radius: 0.031
+    part: 2
+    over: 
+  - bone: Shin1L
+    at: {x: -0.0501, y: -0.0376, z: 0.0209}
+    radius: 0.035
+    part: 2
+    over: 
+  - bone: Shin1R
+    at: {x: 0.0379, y: -0.0236, z: 0.0209}
+    radius: 0.031
+    part: 2
+    over: 
+  - bone: Shin0L
+    at: {x: -0.1341, y: -0.1306, z: 0.2129}
+    radius: 0.035
+    part: 2
+    over: 
+  - bone: Tars1R
+    at: {x: 0.0359, y: -0.0776, z: 0.0179}
+    radius: 0.022
+    part: 2
+    over: 
+  - bone: Shin1R
+    at: {x: 0.1639, y: -0.1076, z: 0.0629}
+    radius: 0.027
+    part: 2
+    over: 
+  - bone: Shin2L
+    at: {x: -0.0481, y: -0.0296, z: -0.0091}
+    radius: 0.027
+    part: 2
+    over: 
+  - bone: Abdomen
+    at: {x: 0.0919, y: 0.0224, z: -0.1951}
+    radius: 0.077
+    part: 0
+    over: 
+  - bone: Shin2R
+    at: {x: 0.0639, y: -0.0296, z: -0.0091}
+    radius: 0.022
+    part: 2
+    over: 
+  - bone: Tars3L
+    at: {x: -0.0891, y: -0.2706, z: -0.1441}
+    radius: 0.022
+    part: 2
+    over: 
+  - bone: Shin3L
+    at: {x: -0.0421, y: -0.0336, z: -0.0571}
+    radius: 0.031
+    part: 2
+    over: 
+  - bone: Tars0L
+    at: {x: -0.0781, y: -0.2796, z: 0.1219}
+    radius: 0.027
+    part: 2
+    over: 
+  - bone: Tars1L
+    at: {x: -0.0621, y: -0.1336, z: 0.0319}
+    radius: 0.022
+    part: 2
+    over: 
+  - bone: Tars2L
+    at: {x: -0.1161, y: -0.2456, z: -0.0311}
+    radius: 0.022
+    part: 2
+    over: 
+  - bone: Shin2R
+    at: {x: 0.1899, y: -0.1276, z: -0.0511}
+    radius: 0.031
+    part: 2
+    over: 
+  - bone: Tars2R
+    at: {x: 0.1179, y: -0.2456, z: -0.0311}
+    radius: 0.022
+    part: 2
+    over: 
+  - bone: Shin3R
+    at: {x: 0.1559, y: -0.1456, z: -0.2251}
+    radius: 0.035
+    part: 2
+    over: 
+  - bone: Shin3R
+    at: {x: 0.0439, y: -0.0336, z: -0.0571}
+    radius: 0.031
+    part: 2
+    over: 
+  - bone: ClawL
+    at: {x: 0.0019, y: -0.0526, z: 0.0209}
+    radius: 0.022
+    part: 2
+    over: 
+  - bone: Tars2L
+    at: {x: -0.0741, y: -0.1476, z: -0.0171}
+    radius: 0.022
+    part: 2
+    over: 
+  - bone: Tars0R
+    at: {x: 0.0799, y: -0.2936, z: 0.1219}
+    radius: 0.027
+    part: 2
+    over: 
+  - bone: Skull
+    at: {x: 0.0219, y: 0.0084, z: 0.1209}
+    radius: 0.074
+    part: 1
+    over: 
+  - bone: Shin3L
+    at: {x: -0.1261, y: -0.1176, z: -0.1831}
+    radius: 0.035
+    part: 2
+    over: 
+  - bone: Foot1L
+    at: {x: 0.0019, y: 0.0224, z: -0.0051}
+    radius: 0.022
+    part: 2
+    over: 
+  - bone: Shin0R
+    at: {x: 0.1219, y: -0.1306, z: 0.1849}
+    radius: 0.038
+    part: 2
+    over: 
+  - bone: Shin2L
+    at: {x: -0.1881, y: -0.1416, z: -0.0371}
+    radius: 0.022
+    part: 2
+    over: 
+  - bone: Tars1R
+    at: {x: 0.1339, y: -0.2736, z: 0.0599}
+    radius: 0.022
+    part: 2
+    over: 
+  - bone: Tars0L
+    at: {x: -0.0221, y: -0.0696, z: 0.0379}
+    radius: 0.022
+    part: 2
+    over: 
+  - bone: Shin2R
+    at: {x: 0.2599, y: -0.1696, z: -0.0651}
+    radius: 0.022
+    part: 2
+    over: 
+  - bone: Abdomen
+    at: {x: -0.1041, y: 0.0084, z: -0.3911}
+    radius: 0.063
+    part: 0
+    over: 
+  - bone: Leg2L
+    at: {x: -0.0601, y: 0.0684, z: -0.0141}
+    radius: 0.044
+    part: 2
+    over: 
+  - bone: Shin0R
+    at: {x: 0.0239, y: -0.0046, z: 0.0169}
+    radius: 0.031
+    part: 2
+    over: 
+  - bone: Shin1L
+    at: {x: -0.2461, y: -0.1636, z: 0.1049}
+    radius: 0.035
+    part: 2
+    over: 
+  - bone: Leg3R
+    at: {x: 0.0519, y: 0.0924, z: -0.0731}
     radius: 0.05
     part: 2
-  - bone: Leg0L
-    at: {x: -0.0917, y: 0.1228, z: 0.0922}
-    radius: 0.05
+    over: 
+  - bone: Shin0L
+    at: {x: -0.0081, y: -0.0186, z: 0.0169}
+    radius: 0.035
     part: 2
+    over: 
+  - bone: Leg2R
+    at: {x: 0.0619, y: 0.0544, z: -0.0141}
+    radius: 0.038
+    part: 2
+    over: 
+  - bone: ClawR
+    at: {x: -0.0001, y: -0.0666, z: 0.0209}
+    radius: 0.022
+    part: 2
+    over: 
+  - bone: Leg3L
+    at: {x: -0.0641, y: 0.0924, z: -0.0871}
+    radius: 0.044
+    part: 2
+    over: 
+  - bone: Leg1L
+    at: {x: -0.0741, y: 0.1104, z: 0.0549}
+    radius: 0.047
+    part: 2
+    over: 
+  - bone: Leg1R
+    at: {x: 0.0899, y: 0.0824, z: 0.0549}
+    radius: 0.044
+    part: 2
+    over: 
+  - bone: Tars3L
+    at: {x: -0.0331, y: -0.1026, z: -0.0461}
+    radius: 0.022
+    part: 2
+    over: 
+  - bone: Abdomen
+    at: {x: -0.0481, y: -0.0476, z: -0.3491}
+    radius: 0.065
+    part: 0
+    over: 
+  - bone: Foot3L
+    at: {x: 0.0039, y: 0.0224, z: 0.0079}
+    radius: 0.022
+    part: 2
+    over: 
+  - bone: Shin3R
+    at: {x: 0.1139, y: -0.1036, z: -0.1551}
+    radius: 0.035
+    part: 2
+    over: 
+  - bone: Shin2L
+    at: {x: -0.1181, y: -0.0996, z: -0.0231}
+    radius: 0.022
+    part: 2
+    over: 
+  - bone: Shin3L
+    at: {x: -0.1681, y: -0.1596, z: -0.2391}
+    radius: 0.035
+    part: 2
+    over: 
   pitch: 1.25
   voice: Deepcrawler
   title: Vault Spider
@@ -936,14 +1230,14 @@ MonoBehaviour:
   - after: Whirl
     on: 0
     next: Bite
-    at: 0.704
+    at: 0.738
     beat: 0.46
     weight: 1
     clip: Whirl_Bite
   - after: Whirl
     on: 1
     next: Lash
-    at: 0.704
+    at: 0.738
     beat: 0.52
     weight: 1
     clip: Whirl_miss_Lash

@@ -1,0 +1,856 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d60dd25f4698ebc458540c47c80c6f78, type: 3}
+  m_Name: Armored
+  m_EditorClassIdentifier: Assembly-CSharp::CreatureBody
+  motion: Armored
+  prefab: {fileID: 6442989057657842902, guid: 8ab8945891e20c245aa34c3b493ef025, type: 3}
+  clips:
+  - {fileID: -3745917278484660868, guid: 2bad3b4b6ca8fd14e8f242f1ef8dd945, type: 3}
+  - {fileID: 4574749417322613931, guid: 2bad3b4b6ca8fd14e8f242f1ef8dd945, type: 3}
+  - {fileID: -869050680538917682, guid: 2bad3b4b6ca8fd14e8f242f1ef8dd945, type: 3}
+  - {fileID: 3253936337251633953, guid: 2bad3b4b6ca8fd14e8f242f1ef8dd945, type: 3}
+  - {fileID: 8273325049105940540, guid: 2bad3b4b6ca8fd14e8f242f1ef8dd945, type: 3}
+  - {fileID: 4348485665485846014, guid: 2bad3b4b6ca8fd14e8f242f1ef8dd945, type: 3}
+  - {fileID: -2029937464287647239, guid: 2bad3b4b6ca8fd14e8f242f1ef8dd945, type: 3}
+  - {fileID: -3554469013500874231, guid: 2bad3b4b6ca8fd14e8f242f1ef8dd945, type: 3}
+  - {fileID: -3260646018562980696, guid: 2bad3b4b6ca8fd14e8f242f1ef8dd945, type: 3}
+  - {fileID: 3172992707906096022, guid: 2bad3b4b6ca8fd14e8f242f1ef8dd945, type: 3}
+  - {fileID: 3234067342824457981, guid: 2bad3b4b6ca8fd14e8f242f1ef8dd945, type: 3}
+  - {fileID: 4493871867770555290, guid: 2bad3b4b6ca8fd14e8f242f1ef8dd945, type: 3}
+  - {fileID: 8124143220502407781, guid: 2bad3b4b6ca8fd14e8f242f1ef8dd945, type: 3}
+  - {fileID: -3100369314251171874, guid: 2bad3b4b6ca8fd14e8f242f1ef8dd945, type: 3}
+  - {fileID: -6212521891268688521, guid: 2bad3b4b6ca8fd14e8f242f1ef8dd945, type: 3}
+  - {fileID: 1619939780336384927, guid: 2bad3b4b6ca8fd14e8f242f1ef8dd945, type: 3}
+  - {fileID: 1419879912259550416, guid: 2bad3b4b6ca8fd14e8f242f1ef8dd945, type: 3}
+  - {fileID: -6793031260423558747, guid: 2bad3b4b6ca8fd14e8f242f1ef8dd945, type: 3}
+  - {fileID: -496898873206088132, guid: 2bad3b4b6ca8fd14e8f242f1ef8dd945, type: 3}
+  - {fileID: 4167440573242207864, guid: 2bad3b4b6ca8fd14e8f242f1ef8dd945, type: 3}
+  - {fileID: -4738741598103020670, guid: 2bad3b4b6ca8fd14e8f242f1ef8dd945, type: 3}
+  - {fileID: -4790819089152541403, guid: 2bad3b4b6ca8fd14e8f242f1ef8dd945, type: 3}
+  - {fileID: 7554914496256522410, guid: 2bad3b4b6ca8fd14e8f242f1ef8dd945, type: 3}
+  - {fileID: -2157121942261111993, guid: 2bad3b4b6ca8fd14e8f242f1ef8dd945, type: 3}
+  - {fileID: 5522812681064789136, guid: 2bad3b4b6ca8fd14e8f242f1ef8dd945, type: 3}
+  - {fileID: -1752294980725328889, guid: 2bad3b4b6ca8fd14e8f242f1ef8dd945, type: 3}
+  - {fileID: -7251055699838741195, guid: 2bad3b4b6ca8fd14e8f242f1ef8dd945, type: 3}
+  - {fileID: -559546640952028562, guid: 2bad3b4b6ca8fd14e8f242f1ef8dd945, type: 3}
+  - {fileID: -7804147198158147145, guid: 2bad3b4b6ca8fd14e8f242f1ef8dd945, type: 3}
+  - {fileID: 2548471325339952274, guid: 2bad3b4b6ca8fd14e8f242f1ef8dd945, type: 3}
+  - {fileID: -2861340925227477554, guid: 2bad3b4b6ca8fd14e8f242f1ef8dd945, type: 3}
+  - {fileID: -4738338977195520429, guid: 2bad3b4b6ca8fd14e8f242f1ef8dd945, type: 3}
+  - {fileID: 9158387198372143257, guid: 2bad3b4b6ca8fd14e8f242f1ef8dd945, type: 3}
+  - {fileID: -4049585584969071195, guid: 2bad3b4b6ca8fd14e8f242f1ef8dd945, type: 3}
+  - {fileID: 1628252986623654205, guid: 2bad3b4b6ca8fd14e8f242f1ef8dd945, type: 3}
+  - {fileID: 2667949614841947897, guid: 2bad3b4b6ca8fd14e8f242f1ef8dd945, type: 3}
+  - {fileID: -5050432416033426873, guid: 2bad3b4b6ca8fd14e8f242f1ef8dd945, type: 3}
+  - {fileID: 7405723557817079238, guid: 8fbd124320977844093a3d74fd0da558, type: 3}
+  - {fileID: 3694834721580436905, guid: 8fbd124320977844093a3d74fd0da558, type: 3}
+  - {fileID: 2066476532326867191, guid: 8fbd124320977844093a3d74fd0da558, type: 3}
+  - {fileID: 3571432986841497813, guid: 8fbd124320977844093a3d74fd0da558, type: 3}
+  - {fileID: -6365174303640406481, guid: 8fbd124320977844093a3d74fd0da558, type: 3}
+  - {fileID: -4059854909604530154, guid: 8fbd124320977844093a3d74fd0da558, type: 3}
+  - {fileID: 8764480360563483655, guid: 8fbd124320977844093a3d74fd0da558, type: 3}
+  - {fileID: -8528309712467428883, guid: 8fbd124320977844093a3d74fd0da558, type: 3}
+  - {fileID: -2648153371116406540, guid: 8fbd124320977844093a3d74fd0da558, type: 3}
+  - {fileID: -2723473351659392662, guid: 8fbd124320977844093a3d74fd0da558, type: 3}
+  - {fileID: -5347998745895465965, guid: 8fbd124320977844093a3d74fd0da558, type: 3}
+  - {fileID: -9201916402051923357, guid: 8fbd124320977844093a3d74fd0da558, type: 3}
+  - {fileID: 7013997868138946230, guid: 8fbd124320977844093a3d74fd0da558, type: 3}
+  - {fileID: -9178796925189740352, guid: 8fbd124320977844093a3d74fd0da558, type: 3}
+  - {fileID: -1393993529188247070, guid: 8fbd124320977844093a3d74fd0da558, type: 3}
+  - {fileID: -2726418104590163098, guid: 8fbd124320977844093a3d74fd0da558, type: 3}
+  - {fileID: 8198083188096821258, guid: 8fbd124320977844093a3d74fd0da558, type: 3}
+  - {fileID: 8676692580938275923, guid: 8fbd124320977844093a3d74fd0da558, type: 3}
+  - {fileID: 862687769463976759, guid: 8fbd124320977844093a3d74fd0da558, type: 3}
+  - {fileID: 2620661051790272656, guid: 8fbd124320977844093a3d74fd0da558, type: 3}
+  - {fileID: 3238041952105632566, guid: 8fbd124320977844093a3d74fd0da558, type: 3}
+  - {fileID: 5864911213256542918, guid: 8fbd124320977844093a3d74fd0da558, type: 3}
+  - {fileID: 8917269243934896780, guid: 8fbd124320977844093a3d74fd0da558, type: 3}
+  - {fileID: -5294392279534220985, guid: 8fbd124320977844093a3d74fd0da558, type: 3}
+  - {fileID: 135170213558994028, guid: 8fbd124320977844093a3d74fd0da558, type: 3}
+  - {fileID: 5158285094670282069, guid: 8fbd124320977844093a3d74fd0da558, type: 3}
+  - {fileID: -8574621661160097815, guid: 8fbd124320977844093a3d74fd0da558, type: 3}
+  - {fileID: 3555285502303141990, guid: 8fbd124320977844093a3d74fd0da558, type: 3}
+  - {fileID: 7728609149634067628, guid: 8fbd124320977844093a3d74fd0da558, type: 3}
+  - {fileID: 4547453048154450591, guid: 8fbd124320977844093a3d74fd0da558, type: 3}
+  - {fileID: -6368393870191457847, guid: 8fbd124320977844093a3d74fd0da558, type: 3}
+  - {fileID: 6700357139593708511, guid: 8fbd124320977844093a3d74fd0da558, type: 3}
+  - {fileID: 8166171446612265568, guid: 8fbd124320977844093a3d74fd0da558, type: 3}
+  - {fileID: 8784215130620796088, guid: 8fbd124320977844093a3d74fd0da558, type: 3}
+  - {fileID: 7484317230253679335, guid: 8fbd124320977844093a3d74fd0da558, type: 3}
+  - {fileID: 833577495378204561, guid: 8fbd124320977844093a3d74fd0da558, type: 3}
+  - {fileID: -8393382435976902501, guid: 8fbd124320977844093a3d74fd0da558, type: 3}
+  - {fileID: -646861478500824096, guid: 8fbd124320977844093a3d74fd0da558, type: 3}
+  flesh:
+  - bone: Head
+    at: {x: -0.0026, y: 0.0436, z: 0.0291}
+    radius: 0.108
+    part: 1
+    over: Head>Neck
+  - bone: ElbowR
+    at: {x: 0.0074, y: -0.0783, z: 0.1027}
+    radius: 0.068
+    part: 2
+    over: ElbowR>PalmR
+  - bone: ShinL
+    at: {x: -0.0186, y: -0.0043, z: -0.0053}
+    radius: 0.074
+    part: 2
+    over: 
+  - bone: ElbowL
+    at: {x: -0.0126, y: 0.0197, z: 0.0047}
+    radius: 0.059
+    part: 2
+    over: 
+  - bone: ShinR
+    at: {x: -0.0006, y: 0.0237, z: 0.0087}
+    radius: 0.065
+    part: 2
+    over: 
+  - bone: Chest
+    at: {x: -0.0866, y: 0.1194, z: 0.0746}
+    radius: 0.141
+    part: 0
+    over: 
+  - bone: ArmR
+    at: {x: -0.0922, y: 0.0137, z: -0.0318}
+    radius: 0.122
+    part: 2
+    over: 
+  - bone: ElbowR
+    at: {x: 0.0214, y: -0.1483, z: 0.1587}
+    radius: 0.038
+    part: 2
+    over: 
+  - bone: PalmL
+    at: {x: 0.0054, y: -0.0243, z: 0.0387}
+    radius: 0.035
+    part: 2
+    over: 
+  - bone: Chest
+    at: {x: -0.1286, y: 0.0774, z: -0.1354}
+    radius: 0.057
+    part: 0
+    over: 
+  - bone: Hip
+    at: {x: 0.1234, y: -0.0393, z: 0.0377}
+    radius: 0.093
+    part: 0
+    over: 
+  - bone: Chest
+    at: {x: 0.0534, y: 0.0774, z: -0.0654}
+    radius: 0.084
+    part: 0
+    over: 
+  - bone: FootL
+    at: {x: -0.0046, y: -0.0393, z: 0.0067}
+    radius: 0.047
+    part: 2
+    over: 
+  - bone: Hip
+    at: {x: -0.1006, y: -0.0393, z: 0.0237}
+    radius: 0.111
+    part: 0
+    over: 
+  - bone: PalmR
+    at: {x: -0.0106, y: -0.0243, z: 0.0387}
+    radius: 0.047
+    part: 2
+    over: 
+  - bone: ShinR
+    at: {x: -0.0006, y: -0.2143, z: -0.1033}
+    radius: 0.035
+    part: 2
+    over: 
+  - bone: ArmR
+    at: {x: 0.1038, y: -0.2103, z: -0.0598}
+    radius: 0.059
+    part: 2
+    over: 
+  - bone: FootR
+    at: {x: -0.0006, y: -0.0253, z: 0.0067}
+    radius: 0.05
+    part: 2
+    over: 
+  - bone: ShinL
+    at: {x: -0.0046, y: -0.1863, z: -0.0753}
+    radius: 0.047
+    part: 2
+    over: 
+  - bone: Chest
+    at: {x: 0.1374, y: 0.0774, z: -0.1634}
+    radius: 0.044
+    part: 0
+    over: 
+  - bone: Chest
+    at: {x: -0.1706, y: 0.1194, z: 0.1166}
+    radius: 0.105
+    part: 0
+    over: 
+  - bone: Chest
+    at: {x: -0.1426, y: -0.0766, z: -0.1074}
+    radius: 0.035
+    part: 0
+    over: 
+  - bone: Hip
+    at: {x: -0.1846, y: -0.0953, z: 0.1077}
+    radius: 0.065
+    part: 0
+    over: 
+  - bone: Hip
+    at: {x: 0.1514, y: -0.1093, z: 0.0937}
+    radius: 0.084
+    part: 0
+    over: 
+  - bone: Hip
+    at: {x: 0.1794, y: -0.0393, z: -0.0463}
+    radius: 0.047
+    part: 0
+    over: 
+  links:
+  - after: Swing
+    on: 0
+    next: Reverse
+    at: 0.699
+    beat: 0.34
+    weight: 1.4
+    clip: Swing_Reverse
+  - after: Swing
+    on: 0
+    next: Reverse
+    at: 0.699
+    beat: 0.62
+    weight: 0.7
+    clip: Swing_held_Reverse
+  - after: Swing
+    on: 0
+    next: Whirl
+    at: 0.699
+    beat: 0.38
+    weight: 1
+    clip: Swing_Whirl
+  - after: Swing
+    on: 1
+    next: Ankles
+    at: 0.699
+    beat: 0.52
+    weight: 1
+    clip: Swing_miss_Ankles
+  - after: Swing
+    on: 2
+    next: Jab
+    at: 0.699
+    beat: 0.4
+    weight: 1
+    clip: Swing_hit_Jab
+  - after: Swing
+    on: 3
+    next: Kick
+    at: 0.621
+    beat: 0.32
+    weight: 1.5
+    clip: Swing_block_Kick
+  - after: Reverse
+    on: 0
+    next: Swing
+    at: 0.667
+    beat: 0.44
+    weight: 1
+    clip: Reverse_Swing
+  - after: Reverse
+    on: 0
+    next: Whirl
+    at: 0.667
+    beat: 0.34
+    weight: 1
+    clip: Reverse_Whirl
+  - after: Reverse
+    on: 1
+    next: Leap
+    at: 0.667
+    beat: 0.6
+    weight: 1
+    clip: Reverse_miss_Leap
+  - after: Reverse
+    on: 2
+    next: Overhead
+    at: 0.667
+    beat: 0.74
+    weight: 0.8
+    clip: Reverse_hit_Overhead
+  - after: Reverse
+    on: 3
+    next: Kick
+    at: 0.564
+    beat: 0.32
+    weight: 1.5
+    clip: Reverse_block_Kick
+  - after: Jab
+    on: 0
+    next: Swing
+    at: 0.43
+    beat: 0.42
+    weight: 1.2
+    clip: Jab_Swing
+  - after: Jab
+    on: 0
+    next: Kick
+    at: 0.43
+    beat: 0.32
+    weight: 0.6
+    clip: Jab_Kick
+  - after: Jab
+    on: 1
+    next: Leap
+    at: 0.43
+    beat: 0.58
+    weight: 1
+    clip: Jab_miss_Leap
+  - after: Jab
+    on: 3
+    next: Ankles
+    at: 0.392
+    beat: 0.52
+    weight: 1
+    clip: Jab_block_Ankles
+  - after: Ankles
+    on: 0
+    next: Reverse
+    at: 0.8
+    beat: 0.38
+    weight: 1
+    clip: Ankles_Reverse
+  - after: Ankles
+    on: 0
+    next: Whirl
+    at: 0.8
+    beat: 0.38
+    weight: 1
+    clip: Ankles_Whirl
+  - after: Ankles
+    on: 2
+    next: Overhead
+    at: 0.8
+    beat: 0.7
+    weight: 1
+    clip: Ankles_hit_Overhead
+  - after: Kick
+    on: 0
+    next: Jab
+    at: 0.577
+    beat: 0.32
+    weight: 1
+    clip: Kick_Jab
+  - after: Kick
+    on: 2
+    next: Overhead
+    at: 0.577
+    beat: 0.66
+    weight: 1.3
+    clip: Kick_hit_Overhead
+  - after: Kick
+    on: 2
+    next: Swing
+    at: 0.577
+    beat: 0.44
+    weight: 1
+    clip: Kick_hit_Swing
+  - after: Whirl
+    on: 0
+    next: Jab
+    at: 0.771
+    beat: 0.38
+    weight: 1
+    clip: Whirl_Jab
+  - after: Whirl
+    on: 1
+    next: Leap
+    at: 0.771
+    beat: 0.56
+    weight: 1
+    clip: Whirl_miss_Leap
+  - after: Overhead
+    on: 3
+    next: Kick
+    at: 0.994
+    beat: 0.44
+    weight: 1
+    clip: Overhead_block_Kick
+  - after: Parried
+    on: 4
+    next: Ankles
+    at: 0.22
+    beat: 0.62
+    weight: 0.23
+    clip: Parried_parry_Ankles
+  - after: Swing
+    on: 1
+    next: Rush
+    at: 0.699
+    beat: 0.62
+    weight: 0.8
+    clip: Swing_miss_Rush
+  - after: Reverse
+    on: 1
+    next: Tumble
+    at: 0.667
+    beat: 0.74
+    weight: 0.9
+    clip: Reverse_miss_Tumble
+  - after: Rush
+    on: 0
+    next: Reverse
+    at: 1.063
+    beat: 0.36
+    weight: 1.3
+    clip: Rush_Reverse
+  - after: Rush
+    on: 0
+    next: Whirl
+    at: 1.063
+    beat: 0.38
+    weight: 1
+    clip: Rush_Whirl
+  - after: Rush
+    on: 1
+    next: Ankles
+    at: 1.063
+    beat: 0.54
+    weight: 1
+    clip: Rush_miss_Ankles
+  - after: Rush
+    on: 2
+    next: Kick
+    at: 1.063
+    beat: 0.36
+    weight: 1
+    clip: Rush_hit_Kick
+  - after: Rush
+    on: 3
+    next: Tumble
+    at: 0.984
+    beat: 0.74
+    weight: 1
+    clip: Rush_block_Tumble
+  - after: Tumble
+    on: 0
+    next: Swing
+    at: 0.991
+    beat: 0.42
+    weight: 1.2
+    clip: Tumble_Swing
+  - after: Tumble
+    on: 0
+    next: Kick
+    at: 0.991
+    beat: 0.36
+    weight: 1
+    clip: Tumble_Kick
+  - after: Tumble
+    on: 2
+    next: Overhead
+    at: 0.991
+    beat: 0.72
+    weight: 1
+    clip: Tumble_hit_Overhead
+  - after: Tumble
+    on: 3
+    next: Jab
+    at: 0.916
+    beat: 0.38
+    weight: 1
+    clip: Tumble_block_Jab
+  - after: HitAndRun
+    on: 1
+    next: Rush
+    at: 0.44
+    beat: 0.64
+    weight: 1
+    clip: HitAndRun_miss_Rush
+  - after: HitAndRun
+    on: 3
+    next: Leap
+    at: 0.392
+    beat: 0.6
+    weight: 1
+    clip: HitAndRun_block_Leap
+  antics:
+  - id: HopL
+    seconds: 0.5
+    minimum: 0.8
+    maximum: 3.5
+    cooldown: 2.8
+    weight: 1.1
+    near: 0
+    dodge: 1
+    into:
+    - Jab
+    - Swing
+    - Ankles
+    way:
+    - {x: 0, y: 0, z: 0}
+    - {x: 0, y: 0, z: 0}
+    - {x: 0.034, y: 0.002, z: 0}
+    - {x: 0.258, y: 0.014, z: 0}
+    - {x: 0.575, y: 0.03, z: 0}
+    - {x: 0.852, y: 0.045, z: 0}
+    - {x: 0.966, y: 0.051, z: 0}
+    - {x: 0.972, y: 0.051, z: 0}
+    - {x: 0.961, y: 0.051, z: 0}
+  - id: HopR
+    seconds: 0.5
+    minimum: 0.8
+    maximum: 3.5
+    cooldown: 2.8
+    weight: 1.1
+    near: 0
+    dodge: 1
+    into:
+    - Jab
+    - Swing
+    - Ankles
+    way:
+    - {x: 0, y: 0, z: 0}
+    - {x: 0, y: 0, z: 0}
+    - {x: -0.034, y: 0.002, z: 0}
+    - {x: -0.258, y: 0.014, z: 0}
+    - {x: -0.575, y: 0.03, z: 0}
+    - {x: -0.852, y: 0.045, z: 0}
+    - {x: -0.966, y: 0.051, z: 0}
+    - {x: -0.972, y: 0.051, z: 0}
+    - {x: -0.961, y: 0.051, z: 0}
+  - id: Away
+    seconds: 0.52
+    minimum: 0
+    maximum: 1.7
+    cooldown: 3.5
+    weight: 1.2
+    near: 1
+    dodge: 1
+    into: []
+    way:
+    - {x: 0, y: 0, z: 0}
+    - {x: 0, y: 0, z: 0}
+    - {x: -0.005, y: -0.041, z: 0}
+    - {x: -0.041, y: -0.312, z: 0}
+    - {x: -0.091, y: -0.697, z: 0}
+    - {x: -0.135, y: -1.032, z: 0}
+    - {x: -0.153, y: -1.169, z: 0}
+    - {x: -0.154, y: -1.181, z: 0}
+    - {x: -0.151, y: -1.156, z: 0}
+  - id: RollL
+    seconds: 0.74
+    minimum: 1.4
+    maximum: 4.5
+    cooldown: 7
+    weight: 0.9
+    near: 0
+    dodge: 1
+    into:
+    - Ankles
+    - Leap
+    - Rush
+    way:
+    - {x: 0, y: 0, z: 0}
+    - {x: 0, y: 0, z: 39.9}
+    - {x: 0.025, y: 0.011, z: 48}
+    - {x: 0.204, y: 0.086, z: 47.6}
+    - {x: 0.496, y: 0.207, z: 46.8}
+    - {x: 0.835, y: 0.343, z: 45.6}
+    - {x: 1.155, y: 0.464, z: 43.8}
+    - {x: 1.387, y: 0.539, z: 41.4}
+    - {x: 1.49, y: 0.55, z: 33.2}
+    - {x: 1.546, y: 0.55, z: 5.9}
+    - {x: 1.55, y: 0.55, z: -9.7}
+    - {x: 1.55, y: 0.55, z: -19.4}
+    - {x: 1.55, y: 0.55, z: -19.5}
+  - id: RollR
+    seconds: 0.74
+    minimum: 1.4
+    maximum: 4.5
+    cooldown: 7
+    weight: 0.9
+    near: 0
+    dodge: 1
+    into:
+    - Ankles
+    - Leap
+    - Rush
+    way:
+    - {x: 0, y: 0, z: 0}
+    - {x: 0, y: 0, z: -39.9}
+    - {x: -0.025, y: 0.011, z: -48}
+    - {x: -0.204, y: 0.086, z: -47.6}
+    - {x: -0.496, y: 0.207, z: -46.8}
+    - {x: -0.835, y: 0.343, z: -45.6}
+    - {x: -1.155, y: 0.464, z: -43.8}
+    - {x: -1.387, y: 0.539, z: -41.4}
+    - {x: -1.49, y: 0.55, z: -33.2}
+    - {x: -1.546, y: 0.55, z: -5.9}
+    - {x: -1.55, y: 0.55, z: 9.7}
+    - {x: -1.55, y: 0.55, z: 19.4}
+    - {x: -1.55, y: 0.55, z: 19.5}
+  - id: Jig
+    seconds: 1.62
+    minimum: 2.2
+    maximum: 7
+    cooldown: 15
+    weight: 0.9
+    near: 0
+    dodge: 0
+    into:
+    - Rush
+    - Leap
+    way:
+    - {x: 0, y: 0, z: 0}
+    - {x: 0, y: 0, z: 0}
+    - {x: 0.002, y: 0, z: 0}
+    - {x: 0.059, y: 0, z: 0}
+    - {x: 0.161, y: 0, z: 0}
+    - {x: 0.257, y: 0, z: 0}
+    - {x: 0.3, y: 0, z: 0}
+    - {x: 0.299, y: 0, z: 0}
+    - {x: 0.198, y: 0.014, z: 0}
+    - {x: 0, y: 0.04, z: 0}
+    - {x: -0.198, y: 0.066, z: 0}
+    - {x: -0.299, y: 0.08, z: 0}
+    - {x: -0.3, y: 0.08, z: 0}
+    - {x: -0.221, y: 0.083, z: 0}
+    - {x: -0.045, y: 0.089, z: 0}
+    - {x: 0.141, y: 0.096, z: 0}
+    - {x: 0.246, y: 0.1, z: 0}
+    - {x: 0.25, y: 0.1, z: 0}
+    - {x: 0.22, y: 0.1, z: 0}
+    - {x: 0.143, y: 0.1, z: 0}
+    - {x: 0.057, y: 0.1, z: 0}
+    - {x: 0.004, y: 0.1, z: 0}
+    - {x: 0, y: 0.1, z: 0}
+    - {x: 0, y: 0.1, z: 0}
+    - {x: 0, y: 0.1, z: 0}
+    - {x: 0, y: 0.1, z: 0}
+  - id: Feint
+    seconds: 1.2696
+    minimum: 1.2
+    maximum: 3.2
+    cooldown: 8
+    weight: 0.8
+    near: 0
+    dodge: 0
+    into: []
+    way:
+    - {x: 0, y: 0, z: 0}
+    - {x: 0, y: 0, z: 0}
+    - {x: 0, y: 0.028, z: 0}
+    - {x: 0, y: 0.094, z: 0}
+    - {x: 0, y: 0.187, z: 0}
+    - {x: 0, y: 0.296, z: 0}
+    - {x: 0, y: 0.41, z: 0}
+    - {x: 0, y: 0.519, z: 0}
+    - {x: 0, y: 0.611, z: 0}
+    - {x: 0, y: 0.675, z: 0}
+    - {x: 0, y: 0.7, z: 0}
+    - {x: 0, y: 0.7, z: 0}
+    - {x: 0, y: 0.667, z: 0}
+    - {x: 0, y: 0.423, z: 0}
+    - {x: 0, y: 0.074, z: 0}
+    - {x: 0, y: -0.217, z: 0}
+    - {x: 0, y: -0.3, z: 0}
+    - {x: 0, y: -0.3, z: 0}
+    - {x: 0, y: -0.3, z: 0}
+    - {x: 0, y: -0.3, z: 0}
+    - {x: 0, y: -0.3, z: 0}
+  courses:
+  - blow: Swing
+    way:
+    - {x: 0, y: 0, z: 0}
+    - {x: 0, y: -0.019, z: 0}
+    - {x: 0, y: -0.026, z: 0}
+    - {x: 0, y: -0.027, z: 0}
+    - {x: 0, y: 0.01, z: 0}
+    - {x: 0, y: 0.102, z: 0}
+    - {x: 0, y: 0.215, z: 0}
+    - {x: 0, y: 0.317, z: 0}
+    - {x: 0, y: 0.376, z: 0}
+    - {x: 0, y: 0.38, z: 0}
+    - {x: 0, y: 0.38, z: 0}
+    - {x: 0, y: 0.38, z: 0}
+    - {x: 0, y: 0.38, z: 0}
+    - {x: 0.018, y: 0.372, z: 0}
+    - {x: 0.117, y: 0.327, z: 0}
+    - {x: 0.21, y: 0.285, z: 0}
+    - {x: 0.22, y: 0.28, z: 0}
+  - blow: Reverse
+    way:
+    - {x: 0, y: 0, z: 0}
+    - {x: 0, y: -0.021, z: 0}
+    - {x: 0, y: -0.027, z: 0}
+    - {x: 0, y: -0.018, z: 0}
+    - {x: 0, y: 0.058, z: 0}
+    - {x: 0, y: 0.177, z: 0}
+    - {x: 0, y: 0.295, z: 0}
+    - {x: 0, y: 0.371, z: 0}
+    - {x: 0, y: 0.38, z: 0}
+    - {x: 0, y: 0.38, z: 0}
+    - {x: 0, y: 0.38, z: 0}
+    - {x: 0, y: 0.38, z: 0}
+    - {x: -0.012, y: 0.375, z: 0}
+    - {x: -0.11, y: 0.33, z: 0}
+    - {x: -0.208, y: 0.286, z: 0}
+    - {x: -0.22, y: 0.28, z: 0}
+  - blow: Overhead
+    way:
+    - {x: 0, y: 0, z: 0}
+    - {x: 0, y: -0.011, z: 0}
+    - {x: 0, y: -0.019, z: 0}
+    - {x: 0, y: -0.024, z: 0}
+    - {x: 0, y: -0.026, z: 0}
+    - {x: 0, y: -0.027, z: 0}
+    - {x: 0, y: -0.027, z: 0}
+    - {x: 0, y: -0.019, z: 0}
+    - {x: 0, y: 0.018, z: 0}
+    - {x: 0, y: 0.076, z: 0}
+    - {x: 0, y: 0.146, z: 0}
+    - {x: 0, y: 0.219, z: 0}
+    - {x: 0, y: 0.288, z: 0}
+    - {x: 0, y: 0.342, z: 0}
+    - {x: 0, y: 0.375, z: 0}
+    - {x: 0, y: 0.38, z: 0}
+    - {x: 0, y: 0.38, z: 0}
+    - {x: 0, y: 0.38, z: 0}
+    - {x: 0, y: 0.38, z: 0}
+    - {x: 0.013, y: 0.374, z: 0}
+    - {x: 0.078, y: 0.345, z: 0}
+    - {x: 0.16, y: 0.307, z: 0}
+    - {x: 0.215, y: 0.282, z: 0}
+    - {x: 0.22, y: 0.28, z: 0}
+  - blow: Jab
+    way:
+    - {x: 0, y: 0, z: 0}
+    - {x: 0, y: -0.025, z: 0}
+    - {x: 0, y: -0.026, z: 0}
+    - {x: 0, y: 0.077, z: 0}
+    - {x: 0, y: 0.253, z: 0}
+    - {x: 0, y: 0.374, z: 0}
+    - {x: 0, y: 0.38, z: 0}
+    - {x: 0, y: 0.38, z: 0}
+    - {x: 0, y: 0.38, z: 0}
+    - {x: -0.031, y: 0.366, z: 0}
+    - {x: -0.161, y: 0.307, z: 0}
+    - {x: -0.22, y: 0.28, z: 0}
+    - {x: -0.22, y: 0.28, z: 0}
+  - blow: Ankles
+    way:
+    - {x: 0, y: 0, z: 0}
+    - {x: 0, y: -0.017, z: 0}
+    - {x: 0, y: -0.025, z: 0}
+    - {x: 0, y: -0.027, z: 0}
+    - {x: 0, y: -0.02, z: 0}
+    - {x: 0, y: 0.037, z: 0}
+    - {x: 0, y: 0.127, z: 0}
+    - {x: 0, y: 0.229, z: 0}
+    - {x: 0, y: 0.319, z: 0}
+    - {x: 0, y: 0.373, z: 0}
+    - {x: 0, y: 0.38, z: 0}
+    - {x: 0, y: 0.38, z: 0}
+    - {x: 0, y: 0.38, z: 0}
+    - {x: 0, y: 0.38, z: 0}
+    - {x: 0, y: 0.38, z: 0}
+    - {x: 0.046, y: 0.359, z: 0}
+    - {x: 0.139, y: 0.317, z: 0}
+    - {x: 0.212, y: 0.284, z: 0}
+    - {x: 0.22, y: 0.28, z: 0}
+  - blow: Kick
+    way:
+    - {x: 0, y: 0, z: 0}
+    - {x: 0, y: 0, z: 0}
+    - {x: 0, y: 0, z: 0}
+    - {x: 0, y: 0, z: 0}
+    - {x: 0, y: 0, z: 0}
+    - {x: 0, y: 0, z: 0}
+    - {x: 0, y: 0, z: 0}
+    - {x: 0, y: 0, z: 0}
+    - {x: 0, y: 0, z: 0}
+    - {x: -0.017, y: -0.008, z: 0}
+    - {x: -0.132, y: -0.06, z: 0}
+    - {x: -0.219, y: -0.1, z: 0}
+    - {x: -0.22, y: -0.1, z: 0}
+  - blow: Rush
+    way:
+    - {x: 0, y: 0, z: 0}
+    - {x: 0, y: -0.02, z: 0}
+    - {x: 0.001, y: -0.019, z: 0}
+    - {x: 0.034, y: 0.067, z: 0}
+    - {x: 0.098, y: 0.248, z: 0}
+    - {x: 0.169, y: 0.486, z: 0}
+    - {x: 0.227, y: 0.744, z: 0}
+    - {x: 0.25, y: 0.985, z: 0}
+    - {x: 0.221, y: 1.22, z: 0}
+    - {x: 0.155, y: 1.473, z: 0}
+    - {x: 0.079, y: 1.74, z: 0}
+    - {x: 0.019, y: 2.013, z: 0}
+    - {x: 0, y: 2.292, z: 0}
+    - {x: 0, y: 2.631, z: 0}
+    - {x: 0, y: 2.719, z: 0}
+    - {x: 0, y: 2.744, z: 0}
+    - {x: 0, y: 2.76, z: 0}
+    - {x: 0, y: 2.766, z: 0}
+    - {x: 0, y: 2.704, z: 0}
+    - {x: 0, y: 2.558, z: 0}
+    - {x: 0, y: 2.516, z: 0}
+    - {x: 0, y: 2.516, z: 0}
+    - {x: 0, y: 2.516, z: 0}
+  - blow: Tumble
+    way:
+    - {x: 0, y: 0, z: 0}
+    - {x: 0, y: 0, z: 0}
+    - {x: 0, y: 0.059, z: 0}
+    - {x: 0, y: 0.269, z: 0}
+    - {x: 0, y: 0.575, z: 0}
+    - {x: 0, y: 0.918, z: 0}
+    - {x: 0, y: 1.238, z: 0}
+    - {x: 0, y: 1.479, z: 0}
+    - {x: 0, y: 1.6, z: 0}
+    - {x: 0, y: 1.688, z: 0}
+    - {x: 0, y: 1.755, z: 0}
+    - {x: 0, y: 1.797, z: 0}
+    - {x: 0, y: 1.821, z: 0}
+    - {x: 0, y: 1.839, z: 0}
+    - {x: 0, y: 1.849, z: 0}
+    - {x: 0.007, y: 1.843, z: 0}
+    - {x: 0.042, y: 1.808, z: 0}
+    - {x: 0.094, y: 1.756, z: 0}
+    - {x: 0.148, y: 1.702, z: 0}
+    - {x: 0.188, y: 1.662, z: 0}
+    - {x: 0.2, y: 1.65, z: 0}
+    - {x: 0.2, y: 1.65, z: 0}
+    - {x: 0.2, y: 1.65, z: 0}
+  - blow: HitAndRun
+    way:
+    - {x: 0, y: 0, z: 0}
+    - {x: 0, y: 0, z: 0}
+    - {x: 0, y: 0.006, z: 0}
+    - {x: 0, y: 0.085, z: 0}
+    - {x: 0, y: 0.203, z: 0}
+    - {x: 0, y: 0.333, z: 0}
+    - {x: 0, y: 0.472, z: 0}
+    - {x: 0, y: 0.551, z: 0}
+    - {x: 0.002, y: 0.572, z: 0}
+    - {x: 0.069, y: 0.332, z: 0}
+    - {x: 0.187, y: -0.09, z: 0}
+    - {x: 0.3, y: -0.491, z: 0}
+    - {x: 0.35, y: -0.67, z: 0}
+    - {x: 0.35, y: -0.67, z: 0}
+    - {x: 0.35, y: -0.67, z: 0}
+  walk: 1.311
+  run: 2.896
+  side: 1.45
+  back: 1.4

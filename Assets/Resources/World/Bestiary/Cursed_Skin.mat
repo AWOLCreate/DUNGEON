@@ -1,0 +1,78 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Cursed_Skin
+  m_Shader: {fileID: 4800000, guid: d8b322918c0c14a48b79c7406c210752, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords:
+  - _BEAST_CRYSTAL
+  - _EMISSION
+  - _METALLICSPECGLOSSMAP
+  - _NORMALMAP
+  - _OCCLUSIONMAP
+  m_InvalidKeywords: []
+  m_LightmapFlags: 1
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _BaseMap:
+        m_Texture: {fileID: 2800000, guid: 29a043e82c08bee4692aff624f7624ac, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _BumpMap:
+        m_Texture: {fileID: 2800000, guid: 7426ce37d15e1b2498a52bce47259270, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _EmissionMap:
+        m_Texture: {fileID: 2800000, guid: 9238691a3fb4ac8448d1690f2fd70980, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _MetallicGlossMap:
+        m_Texture: {fileID: 2800000, guid: 0a004054ae2e30b4789585207f04f1d1, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _OcclusionMap:
+        m_Texture: {fileID: 2800000, guid: 0a004054ae2e30b4789585207f04f1d1, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _AlphaClip: 0
+    - _Beast: 1
+    - _BumpScale: 1
+    - _Cull: 2
+    - _Cutoff: 0.45
+    - _Edge: 0.55
+    - _EdgePower: 1.8
+    - _Gloss: 0.85
+    - _Metallic: 1
+    - _OcclusionStrength: 1
+    - _Shine: 0.05
+    - _Smoothness: 1
+    - _Surface: 0
+    - _Thin: 0.12
+    - _Through: 0.55
+    m_Colors:
+    - _Away: {r: 9, g: 24, b: 0.45, a: 0}
+    - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
+    - _EdgeColor: {r: 0.62, g: 0.46, b: 0.88, a: 1}
+    - _EmissionColor: {r: 1.421, g: 1.421, b: 1.421, a: 1.421}
+    - _Near: {r: 0.35, g: 1.1, b: 0, a: 0}
+    - _SmokeColor: {r: 0.02, g: 0.09, b: 0.2, a: 1}
+    - _ThroughColor: {r: 0.55, g: 0.22, b: 1, a: 1}
+    - _Turn: {r: 0.06, g: 0.5, b: 0, a: 0}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

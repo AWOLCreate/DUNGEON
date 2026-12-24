@@ -18,26 +18,176 @@ MonoBehaviour:
   aloft: 0
   motion: Hound
   flesh:
-  - bone: ToeR
-    at: {x: -0.1158, y: 0.1426, z: 0.195}
-    radius: 0.262
-    part: 2
-  - bone: PadL
-    at: {x: 0.0916, y: 0.0289, z: -0.3478}
-    radius: 0.354
-    part: 2
+  - bone: Skull
+    at: {x: 0.0035, y: -0.0266, z: 0.0762}
+    radius: 0.083
+    part: 1
+    over: Skull>Muzzle
+  - bone: Skull
+    at: {x: 0.0035, y: -0.0546, z: 0.1182}
+    radius: 0.057
+    part: 1
+    over: Muzzle>Skull
+  - bone: Nape
+    at: {x: 0.0035, y: -0.0276, z: 0.0572}
+    radius: 0.091
+    part: 0
+    over: Nape>Withers
   - bone: Withers
-    at: {x: -0.0053, y: -0.1954, z: -0.0864}
+    at: {x: -0.0105, y: -0.1176, z: -0.0258}
+    radius: 0.121
+    part: 0
+    over: Withers>Spine
+  - bone: Spine
+    at: {x: -0.0105, y: -0.0606, z: 0.0442}
+    radius: 0.099
+    part: 0
+    over: Spine>Croup
+  - bone: Croup
+    at: {x: 0.0035, y: -0.0196, z: 0.0022}
+    radius: 0.074
+    part: 6
+    over: Croup>Spine
+  - bone: ShoulderL
+    at: {x: 0.0215, y: -0.0196, z: -0.0538}
+    radius: 0.07
+    part: 2
+    over: ShoulderL>ForeL
+  - bone: ForeL
+    at: {x: 0.0035, y: -0.1076, z: 0.0102}
+    radius: 0.04
+    part: 2
+    over: ForeL>PawL
+  - bone: HaunchL
+    at: {x: 0.0135, y: -0.0396, z: 0.0412}
+    radius: 0.07
+    part: 6
+    over: HaunchL>CalfL
+  - bone: ShoulderR
+    at: {x: -0.0145, y: -0.0336, z: -0.0538}
+    radius: 0.062
+    part: 2
+    over: ShoulderR>ForeR
+  - bone: ForeR
+    at: {x: 0.0035, y: -0.0796, z: 0.0102}
+    radius: 0.04
+    part: 2
+    over: ForeR>PawR
+  - bone: HaunchR
+    at: {x: -0.0065, y: -0.0396, z: 0.0412}
+    radius: 0.064
+    part: 6
+    over: HaunchR>CalfR
+  - bone: ToeR
+    at: {x: 0.0015, y: -0.0036, z: 0.0122}
+    radius: 0.054
+    part: 2
+    over: 
+  - bone: ToeL
+    at: {x: 0.0055, y: -0.0176, z: 0.0262}
+    radius: 0.047
+    part: 2
+    over: 
+  - bone: Skull
+    at: {x: 0.0035, y: -0.0826, z: 0.2162}
+    radius: 0.035
+    part: 1
+    over: 
+  - bone: PadL
+    at: {x: 0.0095, y: -0.0026, z: 0.0092}
+    radius: 0.047
+    part: 2
+    over: 
+  - bone: PadR
+    at: {x: -0.0025, y: 0.0114, z: 0.0092}
+    radius: 0.044
+    part: 2
+    over: 
+  - bone: BladeR
+    at: {x: -0.0375, y: -0.0996, z: 0.0312}
+    radius: 0.11
+    part: 2
+    over: 
+  - bone: Spine
+    at: {x: 0.0035, y: -0.0746, z: -0.0818}
+    radius: 0.067
+    part: 0
+    over: 
+  - bone: Skull
+    at: {x: -0.0105, y: -0.0126, z: -0.0078}
+    radius: 0.072
+    part: 1
+    over: 
+  - bone: Tail
+    at: {x: 0.0035, y: -0.0196, z: -0.0298}
+    radius: 0.035
+    part: 0
+    over: 
+  - bone: HaunchL
+    at: {x: -0.0285, y: -0.1516, z: 0.1252}
+    radius: 0.038
+    part: 6
+    over: 
+  - bone: HaunchR
+    at: {x: 0.0215, y: -0.1236, z: 0.0972}
+    radius: 0.047
+    part: 6
+    over: 
+  - bone: HockR
+    at: {x: 0.0015, y: -0.0146, z: 0.0102}
+    radius: 0.031
+    part: 2
+    over: 
+  - bone: HockL
+    at: {x: 0.0055, y: -0.0006, z: -0.0178}
+    radius: 0.022
+    part: 2
+    over: 
+  - bone: ForeL
+    at: {x: 0.0175, y: 0.0184, z: -0.0038}
+    radius: 0.047
+    part: 2
+    over: 
+  - bone: PawL
+    at: {x: 0.0035, y: -0.0196, z: 0.0022}
+    radius: 0.031
+    part: 2
+    over: 
+  - bone: ForeR
+    at: {x: 0.0035, y: -0.2056, z: 0.0242}
+    radius: 0.031
+    part: 2
+    over: 
+  - bone: Tail2
+    at: {x: 0.0035, y: -0.0496, z: -0.0268}
+    radius: 0.022
+    part: 0
+    over: 
+  - bone: Nape
+    at: {x: 0.0035, y: 0.0564, z: 0.0292}
     radius: 0.05
     part: 0
-  - bone: PadR
-    at: {x: -0.0766, y: -0.3105, z: -0.0219}
-    radius: 0.354
+    over: 
+  - bone: ForeR
+    at: {x: -0.0245, y: 0.0604, z: 0.0102}
+    radius: 0.065
     part: 2
-  - bone: Tail2
-    at: {x: -0.2512, y: 0.1697, z: -0.082}
-    radius: 0.354
+    over: 
+  - bone: Nape
+    at: {x: 0.0035, y: -0.0976, z: 0.0012}
+    radius: 0.091
     part: 0
+    over: 
+  - bone: HockL
+    at: {x: 0.0055, y: -0.0986, z: 0.0242}
+    radius: 0.027
+    part: 2
+    over: 
+  - bone: HaunchL
+    at: {x: -0.0005, y: -0.0676, z: -0.0288}
+    radius: 0.047
+    part: 6
+    over: 
   pitch: 1
   voice: 
   title: Hollow Hound

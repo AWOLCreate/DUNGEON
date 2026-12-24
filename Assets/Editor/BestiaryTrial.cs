@@ -12,6 +12,7 @@ using Object=UnityEngine.Object;
 // The remade creatures as they are met: in a room of Kista, by its own lamps, with somebody there to hunt.
 //   -executeMethod BestiaryTrial.Look  [-who Hound,alpha,...] [-out <folder>]   a sheet to each: four sides at rest, four blows at the moment they land
 //   -executeMethod BestiaryTrial.Fight [-who ...] [-out <folder>]              every blow called up, then left to fight, then killed: snaps, slides, hair and cloth, fire
+//   -executeMethod BestiaryTrial.Close [-who ...] [-out <folder>]              what it is made of, by a torch before and behind it; its three distance models; hit, dying, gone
 // Prints "BEAST PASS/FAIL ..." and "BEAST trial N checks, M failures".
 [InitializeOnLoad]
 public static class BestiaryTrial
@@ -29,6 +30,7 @@ public static class BestiaryTrial
     public static void Look()=>Begin("look");
     public static void Fight()=>Begin("fight");
     public static void Floor()=>Begin("floor");
+    public static void Close()=>Begin("close");
     static void Begin(string mode)
     {
         Directory.CreateDirectory(Out);SessionState.SetString(Key,mode);SessionState.SetInt("Kista.Seed",7);SessionState.SetInt("Kista.Force",-1);SessionState.SetString("Dungeon.Modifiers.Force","none");
@@ -135,23 +137,25 @@ public static class BestiaryTrial
         b.renderPostProcessing=!a || a.renderPostProcessing;b.requiresDepthTexture=true;b.antialiasing=UnityEngine.Rendering.Universal.AntialiasingMode.SubpixelMorphologicalAntiAliasing;eye.enabled=true;
         var flame=Resources.Load<Shader>("Shaders/BeastFlame");var said=flame?ShaderUtil.GetShaderMessages(flame):null;
         Ok(flame && flame.isSupported && !ShaderUtil.ShaderHasError(flame),"the flame shader compiles"+(said==null?" (missing)":string.Concat(said.Select(m=>$"; {m.severity} {m.message} line {m.line}"))));
+        var hide=Resources.Load<Shader>("Shaders/BeastHide");var hs=hide?ShaderUtil.GetShaderMessages(hide):null;
+        Ok(hide && hide.isSupported && !ShaderUtil.ShaderHasError(hide),"the hide shader compiles"+(hs==null?" (missing)":string.Concat(hs.Select(m=>$"; {m.severity} {m.message} line {m.line}"))));
         Choose();Put(Ground(spot+face*Vector3.forward*3.6f),spot);See(spot+face*new Vector3(2,1.6f,4),spot);
         foreach(var r in me.GetComponentsInChildren<Renderer>())r.forceRenderingOff=true;
         foreach(var _ in Wait(2))yield return null;
         // What somebody down here carries: a torch, beside the eye.
-        var torch=new GameObject("Trial torch").AddComponent<Light>();torch.type=LightType.Point;torch.color=new Color(1,.72f,.42f);torch.range=14;torch.intensity=float.Parse(Arg("-torch","9"));torch.shadows=LightShadows.Soft;torch.transform.SetParent(eye.transform,false);torch.transform.localPosition=new Vector3(-.9f,.7f,1.2f);
+        var torch=new GameObject("Trial torch").AddComponent<Light>();torch.type=LightType.Point;torch.color=new Color(1,.72f,.42f);torch.range=14;torch.intensity=float.Parse(Arg("-torch","9"));torch.shadows=LightShadows.Soft;torch.transform.SetParent(eye.transform,false);torch.transform.localPosition=new Vector3(-.9f,.7f,1.2f);carried=torch.transform;
         foreach(var who in Who)
         {
-            var run=(mode=="look"?Sheet(who):mode=="floor"?Stand(who):Bout(who)).GetEnumerator();
+            var run=(mode=="look"?Sheet(who):mode=="floor"?Stand(who):mode=="close"?Near(who):Bout(who)).GetEnumerator();
             while(true){bool more;try{more=run.MoveNext();}catch(Exception e){Debug.LogException(e);Ok(false,who+" threw "+e.Message);break;}if(!more)break;yield return run.Current;}
         }
     }
 
     // ---- Where it stands, and whether its steps cover the ground it goes over
-    static float Low()
+    static float Low(bool hair=true)
     {
         float low=float.MaxValue;var baked=new Mesh();
-        foreach(var r in beast.GetComponentsInChildren<SkinnedMeshRenderer>(true).Where(r=>r.name.EndsWith("_LOD0")))
+        foreach(var r in beast.GetComponentsInChildren<SkinnedMeshRenderer>(true).Where(r=>r.name.EndsWith("_LOD0") && (hair || !r.name.Contains("_Hair"))))
         {r.BakeMesh(baked,true);var m=r.transform.localToWorldMatrix;foreach(var v in baked.vertices)low=Mathf.Min(low,m.MultiplyPoint3x4(v).y);}
         Object.DestroyImmediate(baked);
         float floor=Physics.RaycastAll(beast.transform.position+Vector3.up*.8f,Vector3.down,3,~0,QueryTriggerInteraction.Ignore).Where(h=>!h.collider.GetComponentInParent<MonsterBrain>() && !h.collider.GetComponentInParent<PlayerAttack>()).Select(h=>h.point.y).DefaultIfEmpty(beast.transform.position.y).Max();
@@ -164,7 +168,7 @@ public static class BestiaryTrial
         foreach(var (clip,at) in new[]{("Idle",.1f),("Idle",.6f),("Guard",.5f),("Run",.1f),("Run",.6f),("Dead",1f)})
         {
             for(int k=0;k<12;k++){beast.transform.SetPositionAndRotation(spot,face);Pose(clip,at);yield return null;}
-            Pose(clip,at);float low=Low();said.Add($"{clip} {low*100:0} cm");
+            Pose(clip,at);float low=Low();said.Add($"{clip} {low*100:0} cm");if(clip=="Dead" && low<-.12f)Note($"{who} dead: its body without its hair is {Low(false)*100:0} cm above the floor");
             if(clip=="Dead")Ok(low<.05f && low>-.12f,$"{who}: lies on the floor when dead (lowest point {low*100:0} cm above it)");
             if(clip=="Idle" && at<.5f)Ok(beast.data.aloft>0?low>.5f:low<.05f && low>-.08f,$"{who}: stands at the right height (lowest point {low*100:0} cm above the floor"+(beast.data.aloft>0?$", should fly at {beast.data.aloft*100:0} cm":"")+")");
         }
@@ -213,6 +217,40 @@ public static class BestiaryTrial
         Note($"{who} pictured: {box.size.x:0.00} x {box.size.y:0.00} x {box.size.z:0.00} m, lowest {box.min.y+.09f-spot.y:0.00}; below: {string.Join(", ",beast.data.attacks.OrderByDescending(m=>m.damage).Take(4).Select(m=>m.id))}");
     }
 
+    // ---- What it is made of, and what becomes of that
+    static Transform carried;
+    static float Pink(Color[] px)=>px.Count(c=>c.r>.9f && c.b>.9f && c.g<.15f)/(float)px.Length;
+    static IEnumerable Near(string who)
+    {
+        foreach(var _ in Bring(who))yield return null;
+        beast.Owned=true;const int W=640,H=600;var sheet=new Texture2D(W*4,H*3,TextureFormat.RGB24,false);float pink=0;var lod=beast.GetComponentInChildren<LODGroup>();var home=carried.localPosition;
+        IEnumerable Hold(float s){for(float until=Time.time+s;Time.time<until;){beast.transform.SetPositionAndRotation(spot,face);Pose("Idle",.1f);Glance();yield return null;}}
+        void Shoot(int col,int row){var px=Take(W,H);pink=Mathf.Max(pink,Pink(px));sheet.SetPixels(W*col,H*(2-row),W,H,px);}
+        foreach(var m in beast.GetComponentsInChildren<Renderer>().Where(r=>r.name.Contains("_LOD")).SelectMany(r=>r.sharedMaterials).Distinct())if(m)Note($"{who} wears {m.name}: {m.shader.name} {string.Join(" ",m.shaderKeywords)}, queue {m.renderQueue}");
+        Aim(new Vector3(.55f,.25f,1),spot+Vector3.up,2);foreach(var _ in Hold(1.5f))yield return null;
+        var box=Box();float size=Mathf.Max(Mathf.Max(box.extents.y,beast.data.height*beast.transform.lossyScale.x*.55f)*1.3f,new Vector2(box.extents.x,box.extents.z).magnitude*1.05f);
+        var head=beast.Bone("Head")??beast.Bone("Skull")??beast.Bone("Lid")??beast.Bone("Core");
+        if(lod)lod.ForceLOD(0);
+        // By a torch in the hand; by the same torch behind it; close to its head, and to its back.
+        Aim(new Vector3(.7f,.25f,.8f),box.center,size);foreach(var _ in Hold(.4f))yield return null;Shoot(0,0);
+        carried.position=box.center-face*new Vector3(.7f,-.2f,.8f).normalized*(size*1.1f);foreach(var _ in Hold(.3f))yield return null;Shoot(1,0);
+        carried.localPosition=home;
+        Aim(new Vector3(.25f,.1f,1),head?head.position:box.center,Mathf.Max(.22f,size*.26f));foreach(var _ in Hold(.4f))yield return null;Shoot(2,0);
+        Aim(new Vector3(.9f,.7f,-.4f),box.center+Vector3.up*box.extents.y*.4f,size*.45f);foreach(var _ in Hold(.4f))yield return null;Shoot(3,0);
+        // The three copies from the one place, then the last where it is first seen.
+        Aim(new Vector3(.7f,.25f,.8f),box.center,size);
+        for(int k=0;k<3;k++){if(lod)lod.ForceLOD(Mathf.Min(k,lod.lodCount-1));foreach(var _ in Hold(.3f))yield return null;Shoot(k,1);}
+        Aim(new Vector3(0,.12f,1),box.center,Mathf.Min(size*5,5));foreach(var _ in Hold(.3f))yield return null;eye.fieldOfView=34;Shoot(3,1);
+        if(lod)lod.ForceLOD(-1);
+        // Hit; dying; long dead.
+        beast.Life.ConfigureState(1000,1000,false);beast.Life.Invulnerable=false;Aim(new Vector3(.7f,.25f,.8f),box.center,size*1.15f);foreach(var _ in Hold(.4f))yield return null;
+        beast.Life.TakeDamage(1);yield return null;Shoot(0,2);foreach(var _ in Hold(.5f))yield return null;Shoot(1,2);
+        beast.Owned=false;beast.Life.TakeDamage(9999999);foreach(var _ in Wait(1))yield return null;Aim(new Vector3(.7f,.5f,.8f),beast?beast.transform.position+Vector3.up*box.extents.y*.4f:box.center,size*1.15f);yield return null;Shoot(2,2);
+        foreach(var _ in Wait(7))yield return null;if(beast)Shoot(3,2);
+        Ok(pink<.0005f,$"{who}: nothing of it is drawn in the pink of a broken shader ({pink*100:0.00}% at most)");
+        sheet.Apply();File.WriteAllBytes($"{Out}/{who}_close.png",sheet.EncodeToPNG());Object.DestroyImmediate(sheet);
+    }
+
     // ---- A fight, measured frame by frame
     sealed class Watch
     {
@@ -254,9 +292,10 @@ public static class BestiaryTrial
             }
             if(last){if(w.tips.TryGetValue(last,out var o)){float v=(last.position-o.at).magnitude/dt;w.fast=Mathf.Max(w.fast,v);w.tips[last]=(last.position,v);}else w.tips[last]=(last.position,0);}
         }
+        if(fire && fire.Steady && !fire.Hid)due++;
         if(sheetOf && sheetOf.enabled){lit++;var m=sheetOf.GetComponent<MeshFilter>().sharedMesh;if(m.vertexCount>0){var b=Box();var kinds=new List<Vector4>();m.GetUVs(0,kinds);var vs=m.vertices;for(int i=0;i<vs.Length;i++)if(kinds[i].w<3){float d2=Mathf.Sqrt(b.SqrDistance(vs[i]));if(d2>stray){stray=d2;strayIn=doing;}}}}
     }
-    static MeshRenderer sheetOf;static int lit;static float stray;static string strayIn="";
+    static MeshRenderer sheetOf;static BeastFire fire;static int lit,due;static float stray;static string strayIn="";
     static IDictionary Reuse=>typeof(MonsterBrain).GetField("reuse",System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance).GetValue(beast) as IDictionary;
     static IEnumerable Bout(string who)
     {
@@ -266,7 +305,7 @@ public static class BestiaryTrial
         var figure=beast.Figure;var all=figure.GetComponentsInChildren<Transform>().Where(t=>t!=figure && !loose.Contains(t.name) && !t.GetComponent<Renderer>()).ToArray();
         string[] soles={"FootL","FootR","PawL","PawR","HeelL","HeelR","FistTipL","FistTipR"};
         w=new Watch{joints=all,was=all.Select(t=>t.localRotation).ToArray(),step=new float[all.Length],prior=new float[all.Length],at=beast.transform.position,sway=sways,feet=who=="Bat"?new Transform[0]:soles.Select(beast.Bone).Where(t=>t).ToArray()};w.foot=w.feet.Select(f=>f.position).ToArray();
-        sheetOf=beast.GetComponentsInChildren<Transform>(true).FirstOrDefault(t=>t.name=="Beast flame")?.GetComponent<MeshRenderer>();lit=0;stray=0;bool burns=sheetOf;
+        sheetOf=beast.GetComponentsInChildren<Transform>(true).FirstOrDefault(t=>t.name=="Beast flame")?.GetComponent<MeshRenderer>();fire=beast.GetComponent<BeastFire>();lit=due=0;stray=0;bool burns=sheetOf;
         int strip=0;const int W=320,H=300;var film=new Texture2D(W*8,H*3,TextureFormat.RGB24,false);
         void Follow(float wide=1.5f){var at=beast.transform.position+Vector3.up*(beast.data.height*.5f+(beast.Life.IsDead?0:beast.data.aloft));float size=Mathf.Max(beast.data.height*.7f,beast.Size*1.6f)*wide;See(at+(face*Quaternion.Euler(0,55,0)*Vector3.forward+Vector3.up*.3f).normalized*(size/Mathf.Tan(17*Mathf.Deg2Rad)),at);}
         void Home(float r){beast.transform.SetPositionAndRotation(spot,face);w.at=spot;Put(Ground(spot+face*Vector3.forward*r),spot);Physics.SyncTransforms();}
@@ -327,7 +366,8 @@ public static class BestiaryTrial
             Ok(w.through<=w.links*.01f,$"{who}: hair and cloth stay out of the limbs ({100f*w.through/Mathf.Max(1,w.links):0.00}% of points inside)");
             Ok(w.bend>4,$"{who}: hair and cloth do swing");
         }
-        if(burns)Ok(lit>w.frames*.9f && stray<1.2f*beast.transform.lossyScale.x,$"{who}: its fire is seen in {100f*lit/w.frames:0}% of frames and goes no further than {stray:0.00} m from its bones ({strayIn})");
+        // What only burns in a hunt or a blow (a Burrower's dust, a Bat's eyes) is not asked to be there all the time.
+        if(burns)Ok(lit>=due*.9f && lit>0 && stray<1.2f*beast.transform.lossyScale.x,$"{who}: its fire is seen in {100f*lit/w.frames:0}% of frames, {100f*due/w.frames:0}% due, and goes no further than {stray:0.00} m from its bones ({strayIn})");
         // Killed.
         beast.Life.Invulnerable=false;Follow(1.8f);beast.Life.TakeDamage(9999999);float died=Time.time,gone=-1;int k=0;
         while(Time.time<died+5)

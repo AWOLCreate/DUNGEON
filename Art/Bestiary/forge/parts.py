@@ -63,3 +63,14 @@ def scales(body, X, N, step, tall, tilt=.26, back=(0, .85, -.45), gap=.0045, rea
     H = np.broadcast_to(np.asarray(tall, float), len(X))[own] + (lie * bk[own]).sum(1) * tilt - np.abs((lie * np.cross(bk[own], N[own])).sum(1)) * keel + rough * fbm(P * 26, 4, seed + 2) + rough * .6 * fbm(P * 9, 2, seed + 3) - worn[1] * smooth(e, worn[0], .006) ** 2; far = np.broadcast_to(np.asarray(reach, float), len(X))[own]
     if keep is not None: far = np.minimum(far, keep(P, b0, own))
     out = np.full(g.g.shape, step * 3, np.float32); out[m] = np.maximum(np.maximum(b0 - H, -(b0 + .012)), np.maximum(gap - e, d[:, 0] - far)); return Grid(np.where(g.g < -.03, step * 2, out), g.org, step)
+def belted(line, soft=.07, ways=(('Ear', 'Head'), ('Jaw', 'Neck'))):
+    # A coat with a belt round it: above the belt it goes with the hip and never with a thigh, which would drag it out from under the belt when the knees
+    # come up; below, the thighs take it over within `soft`. ways: whose share goes to whom besides (a collar is not to follow the ears).
+    def f(v, w, names):
+        w = np.array(w, np.float32); up = np.clip((v[:, 2] - line + soft) / soft, 0, 1); up = up * up * (3 - 2 * up)
+        for i, n in enumerate(names):
+            if n.startswith('Thigh') or n.startswith('Shin'): x = w[:, i] * up; w[:, i] -= x; w[:, names.index('Hip')] += x
+            for a, b in ways:
+                if n.startswith(a): w[:, names.index(b)] += w[:, i]; w[:, i] = 0
+        return w
+    return f

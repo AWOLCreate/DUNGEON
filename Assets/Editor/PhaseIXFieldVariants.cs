@@ -59,7 +59,7 @@ public static partial class PhaseIXField
             foreach(var _ in Wait(.5f))yield return null;
         }
         var worn=met?met.GetComponent<CreatureVariant>():null;
-        Ok(met && worn && worn.rule==CreatureVariants.Of(chosen.monster) && worn.Pieces==worn.rule.pieces.Length && !met.Life.IsDead && met.Life.maxHealth==chosen.monster.hp && NavMesh.SamplePosition(met.transform.position,out _,1.5f,NavMesh.AllAreas),
+        Ok(met && worn && worn.rule==CreatureVariants.Of(chosen.monster) && worn.Pieces==(worn.Own?0:worn.rule.pieces.Length) && !met.Life.IsDead && met.Life.maxHealth==chosen.monster.hp && NavMesh.SamplePosition(met.transform.position,out _,1.5f,NavMesh.AllAreas),
             met?$"the den at {chosen.name} wakes as the player comes: a {met.data.title} with {met.Life.maxHealth} hp, wearing its {worn?.Pieces} pieces, standing on walkable floor":"no variant den woke");
         SenseTuning.Live.hearing=true;
     }

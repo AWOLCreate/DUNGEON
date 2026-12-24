@@ -1,17 +1,15 @@
 # python3 portraits.py out_folder [who ...]     one photograph of each creature from three quarters in front, whole, in its own colours.
 import sys, os, pickle
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [os.path.join(HERE, '..', 'beasts'), HERE]
-import numpy as np, cv2, worn, dress, whole, sway
+import numpy as np, cv2, whole, sway
 from forge import studio, STUDIO
 NAMES = dict(hound='Hollow Hound', alpha='Alpha Hound', shadow='Shadow Hound', scavenger='Dungeon Scavenger', armored='Armored Scavenger', trickster='Trickster Scavenger', skeleton='Crypt Skeleton', knight='Grave Knight', brute='Grave Brute', ancient='Ancient Brute', cursed='Cursed Brute', spider='Grave Spider', broodmother='Broodmother', bat='Gloom Bat', mimic='Mimic', crystalback='Crystalback', burrower='Burrower', sentinel='Foundry Sentinel', deepcrawler='Deepcrawler')
 RES = (1600, 1600)
 STAND = dict(knight=('Walk', 0))  # else Idle
 def photo(k, out, turn=-40, rise=13, lens=85):
-    own = k in worn.ALL; base = worn.ALL[k][0] if own else k
-    if own: b, m = dress.load(k); R, m = whole.body(base, m); bs = [b.base, b.own]
-    else: R, m = whole.body(k); b = pickle.load(open(f'/tmp/{k}.pkl', 'rb')); bs = [b]
+    R, m = whole.body(k); b = pickle.load(open(f'/tmp/{k}.pkl', 'rb'))
     # It stands at ease, and what hangs on it has come to rest.
-    air = sway.Swing(*bs); st = STAND.get(k, ('Idle', 0)); W = R.world(*st)
+    air = sway.Swing(b); st = getattr(m, 'STAND', STAND.get(k, ('Idle', 0))); W = R.world(*st)
     if air.C:
         for _ in range(45): W = air.step(R.world(*st), 1 / 30)
     parts = b.look(W); v = np.concatenate([p[0] for p in parts]).astype(float); a, u = np.radians(turn), np.radians(rise)

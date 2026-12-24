@@ -10,12 +10,12 @@ using UnityEngine.Rendering;
 public sealed class BeastFire : MonoBehaviour
 {
     public enum Sort{Fire,Smoke,Light,Spark,Glint}
-    [Serializable] public sealed class Ribbon{public string bone="";public float[] at={};public int kind;public float width,tall,much;public float[] hue={},@out={};public int when;}
+    [Serializable] public sealed class Ribbon{public string bone="";public float[] at={};public int kind;public float width,tall,much;public float[] hue={},@out={};public int when;public bool stays;}
     [Serializable] public sealed class Spring{public string bone="";public float[] at={};public float spread,rate,life;public float[] hue={};public int when;}
     [Serializable] public sealed class Beast{public string name="";public Ribbon[] ribbons={};public Spring[] sparks={};}
     [Serializable] sealed class Book{public Beast[] beasts={};}
     static Book book;static Material ink;
-    const int Rows=9;const float Wide=1.5f,Seen=30,Bend=.6f;
+    const int Rows=9;const float Wide=1.5f,Seen=30,Bend=.6f,Leap=2;
     // The figures are the workshop's: left +x, face -y, up +z.
     static Vector3 V(float[] p)=>p==null || p.Length<3?Vector3.up:new Vector3(-p[0],p[2],-p[1]);
     static Color Hue(float[] h)=>h==null || h.Length<3?Color.white:new Color(h[0],h[1],h[2],1);
@@ -43,8 +43,12 @@ public sealed class BeastFire : MonoBehaviour
     readonly List<Vector3> places=new();readonly List<Color> hues=new();readonly List<Vector4> marks=new();readonly List<int> faces=new();
     MonsterBrain brain;Mesh sheet;MeshRenderer skin;Transform sheetAt;
     Mimic mimic;Sentinel sentinel;Burrower digger;CreatureVariant variant;
-    float strike,hunt,life=1,clock;bool cold=true;
+    float strike,hunt,life=1,clock;bool cold=true;Vector3 stood;
     public int Tongues=>tongues.Count;
+    // Whether something of it burns all the time (what only comes with a hunt or a blow is dark for the rest), and what stays when it fades.
+    public bool Steady {get;private set;}
+    public int Stays {get;private set;}
+    public bool Hid=>mimic && mimic.Disguised || sentinel && sentinel.Dormant || digger && digger.Now==Burrower.Phase.Under;
 
     void Lay(MonsterBrain b,Beast told)
     {
@@ -55,6 +59,7 @@ public sealed class BeastFire : MonoBehaviour
             var bone=BeastSway.Find(body,r.bone);float seed=n++*.618f+.13f;seed-=Mathf.Floor(seed);
             if(bone)tongues.Add(new Tongue{told=r,bone=bone,at=V(r.at),way=V(r.@out).normalized,hue=Hue(r.hue),seed=seed,line=r.kind<2?new Vector3[Rows]:null});
         }
+        foreach(var g in tongues){if(g.told.when==0 && g.told.kind!=(int)Sort.Glint)Steady=true;if(g.told.stays)Stays++;}
         foreach(var s in told.sparks){var bone=BeastSway.Find(body,s.bone);if(bone)founts.Add(new Fount{told=s,bone=bone,at=V(s.at),hue=Hue(s.hue)});}
         var o=new GameObject("Beast flame"){layer=gameObject.layer};sheetAt=o.transform;sheetAt.SetParent(transform,false);
         sheet=new Mesh{name="Beast flame",hideFlags=HideFlags.DontSave};sheet.MarkDynamic();o.AddComponent<MeshFilter>().sharedMesh=sheet;
@@ -67,26 +72,30 @@ public sealed class BeastFire : MonoBehaviour
     float When(int w)=>w switch{0=>1,1=>hunt,_=>strike};
     void LateUpdate()
     {
+        // Time stands still (a hit that is held, a pause): what burns stays as it is.
+        if(Time.deltaTime<=0)return;
         var cam=Camera.main;float dt=Mathf.Min(Time.deltaTime,.05f);
-        bool gone=brain.Life.IsDead,hid=mimic && mimic.Disguised || sentinel && sentinel.Dormant || digger && digger.Now==Burrower.Phase.Under;
+        bool gone=brain.Life.IsDead,hid=Hid;
         life=Toward(life,gone || hid?0:1,gone?1.1f:5);
-        if(!cam || dt<=0 || life<.02f || (cam.transform.position-transform.position).sqrMagnitude>Seen*Seen){if(skin.enabled)skin.enabled=false;cold=true;motes.Clear();return;}
+        if(!cam || life<.02f || (cam.transform.position-transform.position).sqrMagnitude>Seen*Seen){if(skin.enabled)skin.enabled=false;cold=true;motes.Clear();return;}
         var s=brain.State;bool strikes=s==HuntState.Active || s==HuntState.Prepare && brain.Strike!=null && brain.AttackTime>brain.Strike.startup*.5f;
         strike=Toward(strike,strikes?1:0,12);hunt=Toward(hunt,brain.Target && s is not (HuntState.Stalk or HuntState.Ambush)?1:0,5);
         clock+=dt;
-        // A stalker in the dark keeps its fire as low as itself.
-        float all=life*(variant && variant.rule!=null && variant.rule.fade>0?Mathf.Lerp(.35f,1,variant.Shown):1)*(brain.Enraged?1.25f:1);
-        Draw(cam.transform,dt,all);
+        // A stalker in the dark keeps its fire as low as itself, all but its eyes.
+        float all=life*(brain.Enraged?1.25f:1),low=variant && variant.rule!=null && variant.rule.fade>0?Mathf.Clamp01((variant.Shown-.1f)/.9f):1;
+        Draw(cam.transform,dt,all,low);
         cold=false;skin.enabled=places.Count>0;
     }
-    void Draw(Transform eye,float dt,float all)
+    void Draw(Transform eye,float dt,float all,float low)
     {
         places.Clear();hues.Clear();marks.Clear();faces.Clear();
+        // Set down somewhere else at once (a blink, a new place in the hall): nothing is drawn out across the room.
+        if((transform.position-stood).sqrMagnitude>Leap*Leap){cold=true;motes.Clear();}stood=transform.position;
         float scale=transform.lossyScale.x;Vector3 seen=eye.position,right=eye.right,over=eye.up;
         for(int i=0;i<tongues.Count;i++)
         {
             var g=tongues[i];if(!g.bone)continue;
-            var at=g.bone.TransformPoint(g.at);var r=g.told;float much=r.much*When(r.when)*all*(.86f+.14f*Mathf.Sin(clock*9+i*2.4f)*Mathf.Sin(clock*5.3f+i));
+            var at=g.bone.TransformPoint(g.at);var r=g.told;float much=r.much*When(r.when)*all*(r.stays?1:low)*(.86f+.14f*Mathf.Sin(clock*9+i*2.4f)*Mathf.Sin(clock*5.3f+i));
             if(r.kind==(int)Sort.Glint)much*=Mathf.Pow(Mathf.Max(0,Mathf.Sin(clock*1.3f+g.seed*20)),10);
             if(r.kind>1){if(much>.02f)Card(at,right*(r.width*.5f*scale),over*(r.tall*.5f*scale),g.hue,much,g.seed,r.kind);continue;}
             var p=g.line;float seg=r.tall*scale/(Rows-1);var way=g.bone.TransformDirection(g.way);
@@ -97,7 +106,7 @@ public sealed class BeastFire : MonoBehaviour
                 {
                     if(cold && k==0)p[j]=at;
                     float u=j/(Rows-1f),up=Mathf.SmoothStep(0,1,u/.7f);var d=Vector3.Lerp(way,Vector3.up,up);d=d.sqrMagnitude>1e-6f?d.normalized:Vector3.up;
-                    p[j]+=(p[j-1]+d*seg-p[j])*(1-Mathf.Exp(-dt*(30-17*u)));var e=p[j]-p[j-1];float l=Mathf.Min(e.magnitude,seg*1.3f);
+                    p[j]+=(p[j-1]+d*seg-p[j])*(1-Mathf.Exp(-dt*(30-17*u)));var e=p[j]-p[j-1];float l=Mathf.Min(e.magnitude,seg*1.12f);
                     // It bends, it does not fold: each piece leaves the one before it by no more than so much.
                     var on=j>1?p[j-1]-p[j-2]:way;if(e.sqrMagnitude>1e-10f && on.sqrMagnitude>1e-10f)p[j]=p[j-1]+Vector3.RotateTowards(on.normalized,e.normalized,j>1?Bend:2*Bend,0)*l;
 
@@ -114,7 +123,7 @@ public sealed class BeastFire : MonoBehaviour
         foreach(var f in founts)
         {
             if(!f.bone)continue;
-            f.owed=Mathf.Min(6,f.owed+f.told.rate*When(f.told.when)*life*dt);
+            f.owed=Mathf.Min(6,f.owed+f.told.rate*When(f.told.when)*life*low*dt);
             for(;f.owed>=1;f.owed--)if(motes.Count<60)
                 motes.Add(new Mote{at=f.bone.TransformPoint(f.at)+UnityEngine.Random.insideUnitSphere*(f.told.spread*scale),way=new Vector3(UnityEngine.Random.Range(-.3f,.3f),UnityEngine.Random.Range(.25f,.8f),UnityEngine.Random.Range(-.3f,.3f)),life=f.told.life*UnityEngine.Random.Range(.6f,1.2f),seed=UnityEngine.Random.value,hue=f.hue});
         }

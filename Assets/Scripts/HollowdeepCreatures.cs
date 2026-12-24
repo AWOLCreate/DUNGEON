@@ -210,7 +210,7 @@ public static class CreatureAnatomy
             v.Span("Tail3","TailTip",.5f,.11f,BodyPart.Limb);
             // The mineral plates on its back: struck from above, they turn blows.
             foreach(var seg in new[]{"Withers","Spine","Croup","Tail","Tail2"})
-                v.Track("Back"+seg,()=>P(seg)+body.up*.22f*(Vector3.Dot(body.up,Vector3.up)>=0?1:-1),.16f,BodyPart.Plate);
+                v.Track("Back"+seg,()=>P(seg)+body.up*.09f*(Vector3.Dot(body.up,Vector3.up)>=0?1:-1),.15f,BodyPart.Plate);
             for(int n=0;n<5;n++)
                 foreach(var s in new[]{"L","R"})v.Span("Shin"+n+s,"Leg"+n+s,.5f,.06f,BodyPart.Limb);
             return true;
@@ -248,9 +248,9 @@ public static class CreatureAnatomy
         {
             v.Span("Nape","Skull",.6f,.2f,BodyPart.Head);
             // Breast plate over the furnace, and the two pauldrons.
-            v.Track("PlateC",()=>P("PlateC")+body.forward*.05f,.36f,BodyPart.Plate);
-            v.Track("PlateL",()=>P("PlateL")+body.up*.1f,.3f,BodyPart.Plate);
-            v.Track("PlateR",()=>P("PlateR")+body.up*.1f,.3f,BodyPart.Plate);
+            v.Track("PlateC",()=>P("PlateC")-body.up*.04f,.31f,BodyPart.Plate);
+            v.Track("PlateL",()=>P("PlateL")-body.up*.12f-body.right*.11f,.28f,BodyPart.Plate);
+            v.Track("PlateR",()=>P("PlateR")-body.up*.12f+body.right*.11f,.28f,BodyPart.Plate);
             v.Span("Spine","Withers",.7f,.5f,BodyPart.Body);
             v.Span("Croup","Spine",.3f,.36f,BodyPart.Body);
             foreach(var s in new[]{"L","R"})

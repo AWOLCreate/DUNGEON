@@ -18,166 +18,351 @@ MonoBehaviour:
   aloft: 0
   motion: Mimic
   flesh:
-  - bone: Body
-    at: {x: -0.4454, y: 0.4196, z: -0.8047}
-    radius: 0.515
-    part: 4
-  - bone: Body
-    at: {x: 0.4236, y: 0.3339, z: -0.8126}
-    radius: 0.515
-    part: 4
-  - bone: Lid
-    at: {x: 0.0573, y: 0.9114, z: 0.8976}
-    radius: 0.515
-    part: 4
-  - bone: Lid
-    at: {x: -0.2842, y: 0.8641, z: 0.8644}
-    radius: 0.515
-    part: 4
-  - bone: Body
-    at: {x: -0.4081, y: 0.0291, z: 0.8045}
-    radius: 0.515
-    part: 4
-  - bone: Body
-    at: {x: -0.9412, y: 0.6664, z: -0.1399}
-    radius: 0.43
-    part: 4
-  - bone: Body
-    at: {x: 1.0134, y: 0.69, z: -0.0632}
-    radius: 0.515
-    part: 4
-  - bone: Lid
-    at: {x: -0.2545, y: 0.5381, z: -0.4137}
-    radius: 0.515
-    part: 4
-  - bone: Body
-    at: {x: -0.9547, y: 0.8337, z: 0.2913}
-    radius: 0.515
-    part: 4
-  - bone: Lid
-    at: {x: -0.3214, y: 0.994, z: 0.0846}
-    radius: 0.515
-    part: 4
-  - bone: Lid
-    at: {x: 0.3705, y: 0.8456, z: -0.1427}
-    radius: 0.515
-    part: 4
-  - bone: Body
-    at: {x: -0.3185, y: 0.6508, z: 0.1117}
-    radius: 0.147
-    part: 4
-  - bone: StringF
-    at: {x: 0.2707, y: -0.2769, z: 0.3536}
-    radius: 0.359
+  - bone: Tongue5
+    at: {x: -0.0005, y: -0.0438, z: 0.095}
+    radius: 0.081
     part: 2
-  - bone: Body
-    at: {x: 0.877, y: -0.0436, z: -0.0733}
-    radius: 0.359
-    part: 4
-  - bone: Body
-    at: {x: 0.4124, y: 0.4559, z: 0.2302}
-    radius: 0.123
-    part: 4
-  - bone: Body
-    at: {x: -0.1886, y: -0.4004, z: -0.3909}
-    radius: 0.515
-    part: 4
-  - bone: Body
-    at: {x: -0.8941, y: 0.0504, z: -0.0002}
-    radius: 0.359
-    part: 4
-  - bone: Body
-    at: {x: 0.2435, y: -0.3863, z: 0.4749}
-    radius: 0.515
-    part: 4
-  - bone: Lid
-    at: {x: -0.987, y: 0.2905, z: 0.0792}
-    radius: 0.515
-    part: 4
-  - bone: Body
-    at: {x: -0.3867, y: 0.6524, z: -0.1921}
-    radius: 0.05
-    part: 4
-  - bone: FootL
-    at: {x: -0.3571, y: -0.3822, z: -0.1108}
-    radius: 0.515
+    over: Tongue4>TongueTip
+  - bone: ShinL
+    at: {x: 0.0145, y: -0.1688, z: 0.005}
+    radius: 0.09
     part: 2
-  - bone: Lid
-    at: {x: 1.0039, y: 0.6489, z: 0.4861}
-    radius: 0.515
+    over: ShinL>FootL
+  - bone: CalfL
+    at: {x: 0.0195, y: -0.1538, z: -0.02}
+    radius: 0.09
+    part: 2
+    over: CalfL>HeelL
+  - bone: ShinR
+    at: {x: -0.0155, y: -0.1388, z: 0.005}
+    radius: 0.089
+    part: 2
+    over: ShinR>FootR
+  - bone: CalfR
+    at: {x: 0.0095, y: -0.1538, z: -0.02}
+    radius: 0.073
+    part: 2
+    over: CalfR>HeelR
+  - bone: Body
+    at: {x: -0.3305, y: 0.3362, z: 0.135}
+    radius: 0.334
     part: 4
+    over: 
+  - bone: Body
+    at: {x: 0.3295, y: 0.3362, z: 0.105}
+    radius: 0.338
+    part: 4
+    over: 
+  - bone: Body
+    at: {x: 0.3295, y: 0.3062, z: -0.105}
+    radius: 0.331
+    part: 4
+    over: 
+  - bone: Body
+    at: {x: -0.4205, y: 0.4262, z: -0.195}
+    radius: 0.235
+    part: 4
+    over: 
+  - bone: Lid
+    at: {x: -0.3005, y: 0.5162, z: 0.43}
+    radius: 0.15
+    part: 4
+    over: 
+  - bone: Lid
+    at: {x: 0.4495, y: 0.1562, z: 0.04}
+    radius: 0.168
+    part: 4
+    over: 
+  - bone: Lid
+    at: {x: 0.2995, y: 0.4862, z: 0.49}
+    radius: 0.139
+    part: 4
+    over: 
+  - bone: Body
+    at: {x: -0.4805, y: 0.1862, z: -0.225}
+    radius: 0.199
+    part: 4
+    over: 
+  - bone: Lid
+    at: {x: -0.4205, y: 0.1862, z: 0.04}
+    radius: 0.171
+    part: 4
+    over: 
+  - bone: Lid
+    at: {x: 0.4495, y: 0.4862, z: 0.43}
+    radius: 0.154
+    part: 4
+    over: 
+  - bone: Lid
+    at: {x: 0.0295, y: 0.4862, z: 0.52}
+    radius: 0.111
+    part: 4
+    over: 
+  - bone: Lid
+    at: {x: -0.4205, y: 0.4562, z: 0.37}
+    radius: 0.168
+    part: 4
+    over: 
+  - bone: Body
+    at: {x: -0.0005, y: 0.4862, z: 0.225}
+    radius: 0.235
+    part: 4
+    over: 
+  - bone: Body
+    at: {x: 0.3895, y: 0.4262, z: -0.165}
+    radius: 0.269
+    part: 4
+    over: 
+  - bone: Body
+    at: {x: 0.4495, y: 0.4862, z: 0.285}
+    radius: 0.15
+    part: 4
+    over: 
+  - bone: Body
+    at: {x: -0.2705, y: 0.4862, z: -0.255}
+    radius: 0.181
+    part: 4
+    over: 
+  - bone: Lid
+    at: {x: 0.2695, y: 0.0962, z: 0.04}
+    radius: 0.139
+    part: 4
+    over: 
+  - bone: Body
+    at: {x: -0.5405, y: 0.1562, z: 0.255}
+    radius: 0.168
+    part: 4
+    over: 
+  - bone: Body
+    at: {x: -0.4205, y: 0.4562, z: 0.195}
+    radius: 0.22
+    part: 4
+    over: 
+  - bone: Body
+    at: {x: 0.5395, y: 0.1862, z: -0.255}
+    radius: 0.171
+    part: 4
+    over: 
+  - bone: Body
+    at: {x: 0.5095, y: 0.1562, z: 0.255}
+    radius: 0.168
+    part: 4
+    over: 
+  - bone: Lid
+    at: {x: -0.5105, y: 0.3662, z: 0.1}
+    radius: 0.101
+    part: 4
+    over: 
+  - bone: Body
+    at: {x: -0.3305, y: 0.1862, z: -0.225}
+    radius: 0.204
+    part: 4
+    over: 
+  - bone: Lid
+    at: {x: 0.4495, y: 0.3362, z: 0.16}
+    radius: 0.168
+    part: 4
+    over: 
+  - bone: Lid
+    at: {x: -0.0305, y: 0.5162, z: 0.49}
+    radius: 0.134
+    part: 4
+    over: 
+  - bone: Lid
+    at: {x: -0.4805, y: 0.0662, z: 0.07}
+    radius: 0.143
+    part: 4
+    over: 
+  - bone: Lid
+    at: {x: 0.4195, y: 0.4562, z: 0.34}
+    radius: 0.168
+    part: 4
+    over: 
+  - bone: Lid
+    at: {x: -0.5105, y: 0.5462, z: 0.46}
+    radius: 0.101
+    part: 4
+    over: 
+  - bone: Lid
+    at: {x: 0.3295, y: 0.2162, z: 0.04}
+    radius: 0.168
+    part: 4
+    over: 
+  - bone: Lid
+    at: {x: -0.3005, y: 0.2462, z: 0.04}
+    radius: 0.154
+    part: 4
+    over: 
+  - bone: Body
+    at: {x: -0.2405, y: 0.3062, z: 0.165}
+    radius: 0.333
+    part: 4
+    over: 
+  - bone: Body
+    at: {x: 0.2095, y: 0.1262, z: -0.285}
+    radius: 0.134
+    part: 4
+    over: 
+  - bone: Lid
+    at: {x: -0.4505, y: 0.3662, z: 0.22}
+    radius: 0.168
+    part: 4
+    over: 
+  - bone: Lid
+    at: {x: 0.5395, y: 0.4862, z: 0.52}
+    radius: 0.075
+    part: 4
+    over: 
   - bone: FootR
-    at: {x: 0.4376, y: -0.0829, z: -0.1782}
-    radius: 0.515
+    at: {x: 0.0095, y: -0.0388, z: 0.025}
+    radius: 0.075
     part: 2
-  - bone: Body
-    at: {x: -0.3193, y: 0.7401, z: 0.576}
-    radius: 0.3
-    part: 4
-  - bone: Lid
-    at: {x: 0.1881, y: 1.0588, z: 0.3307}
-    radius: 0.515
-    part: 4
-  - bone: Lid
-    at: {x: 0.9884, y: 0.3314, z: 0.1675}
-    radius: 0.515
-    part: 4
+    over: 
   - bone: HeelL
-    at: {x: -0.0181, y: -0.5151, z: 0.0185}
-    radius: 0.515
+    at: {x: 0.0095, y: -0.0388, z: 0.035}
+    radius: 0.058
     part: 2
-  - bone: HaunchR
-    at: {x: -0.0005, y: -0.0128, z: 0.0035}
-    radius: 0.086
+    over: 
+  - bone: FlapHL
+    at: {x: -0.1405, y: 0.0162, z: -0.185}
+    radius: 0.095
     part: 2
+    over: 
+  - bone: FootL
+    at: {x: -0.0105, y: -0.0388, z: 0.025}
+    radius: 0.075
+    part: 2
+    over: 
+  - bone: StringR
+    at: {x: -0.1905, y: -0.1798, z: 0.165}
+    radius: 0.269
+    part: 2
+    over: 
+  - bone: Lid
+    at: {x: -0.3005, y: 0.4562, z: 0.25}
+    radius: 0.139
+    part: 4
+    over: 
   - bone: Body
-    at: {x: 0.4213, y: 0.6752, z: -0.1607}
-    radius: 0.05
+    at: {x: -0.3605, y: 0.2762, z: 0.015}
+    radius: 0.31
     part: 4
+    over: 
   - bone: Lid
-    at: {x: 0.343, y: 0.5501, z: -0.3999}
-    radius: 0.515
+    at: {x: 0.3295, y: 0.4862, z: 0.37}
+    radius: 0.154
     part: 4
+    over: 
   - bone: Lid
-    at: {x: 0.3292, y: 0.2136, z: 0.4321}
-    radius: 0.175
+    at: {x: -0.3305, y: 0.0962, z: 0.01}
+    radius: 0.101
     part: 4
+    over: 
+  - bone: Body
+    at: {x: 0.3895, y: 0.1262, z: 0.255}
+    radius: 0.168
+    part: 4
+    over: 
   - bone: HeelR
-    at: {x: 0.3898, y: -0.0014, z: -0.265}
-    radius: 0.515
+    at: {x: 0.0195, y: -0.0388, z: 0.035}
+    radius: 0.058
     part: 2
-  - bone: Body
-    at: {x: 0.5472, y: 0.3243, z: 0.3455}
-    radius: 0.05
-    part: 4
-  - bone: ThighL
-    at: {x: 0.0058, y: 0.0112, z: -0.0042}
-    radius: 0.086
-    part: 2
-  - bone: Body
-    at: {x: 0.9713, y: 0.7932, z: 0.2907}
-    radius: 0.515
-    part: 4
-  - bone: Body
-    at: {x: -0.6054, y: 0.3818, z: 0.1897}
-    radius: 0.05
-    part: 4
-  - bone: FootR
-    at: {x: -0.3141, y: 0.2644, z: 0.3619}
-    radius: 0.515
-    part: 2
+    over: 
   - bone: Lid
-    at: {x: -0.4292, y: 0.2127, z: 0.3464}
-    radius: 0.05
+    at: {x: 0.4795, y: 0.2462, z: 0.01}
+    radius: 0.121
     part: 4
+    over: 
+  - bone: FlapFR
+    at: {x: 0.1395, y: 0.0162, z: 0.155}
+    radius: 0.075
+    part: 2
+    over: 
+  - bone: FlapFL
+    at: {x: -0.1705, y: -0.0438, z: 0.125}
+    radius: 0.048
+    part: 2
+    over: 
   - bone: Lid
-    at: {x: 0.2301, y: 0.8455, z: 0.9049}
-    radius: 0.515
+    at: {x: 0.2695, y: 0.4562, z: 0.22}
+    radius: 0.101
     part: 4
+    over: 
+  - bone: Lid
+    at: {x: -0.5105, y: 0.4862, z: 0.52}
+    radius: 0.075
+    part: 4
+    over: 
   - bone: Body
-    at: {x: 0.2199, y: -0.4026, z: -0.4092}
-    radius: 0.515
+    at: {x: 0.5095, y: 0.6062, z: -0.345}
+    radius: 0.101
     part: 4
+    over: 
+  - bone: Lid
+    at: {x: -0.5105, y: 0.5162, z: 0.28}
+    radius: 0.082
+    part: 4
+    over: 
+  - bone: FlapFL
+    at: {x: -0.1705, y: 0.0462, z: 0.215}
+    radius: 0.095
+    part: 2
+    over: 
+  - bone: CalfL
+    at: {x: -0.0105, y: -0.3338, z: -0.05}
+    radius: 0.048
+    part: 2
+    over: 
+  - bone: HeelL
+    at: {x: -0.1105, y: -0.0688, z: 0.095}
+    radius: 0.048
+    part: 2
+    over: 
+  - bone: Body
+    at: {x: -0.5105, y: 0.5762, z: 0.375}
+    radius: 0.067
+    part: 4
+    over: 
+  - bone: Lid
+    at: {x: -0.3005, y: 0.4562, z: 0.55}
+    radius: 0.075
+    part: 4
+    over: 
+  - bone: Lid
+    at: {x: -0.5405, y: 0.2162, z: -0.05}
+    radius: 0.067
+    part: 4
+    over: 
+  - bone: ShinR
+    at: {x: -0.0155, y: -0.2588, z: 0.035}
+    radius: 0.067
+    part: 2
+    over: 
+  - bone: Band
+    at: {x: 0.0295, y: -0.4488, z: 0.115}
+    radius: 0.048
+    part: 2
+    over: 
+  - bone: HeelL
+    at: {x: 0.0095, y: -0.0688, z: 0.155}
+    radius: 0.048
+    part: 2
+    over: 
+  - bone: Body
+    at: {x: 0.2695, y: 0.5162, z: 0.255}
+    radius: 0.171
+    part: 4
+    over: 
+  - bone: FlapHR
+    at: {x: 0.1695, y: 0.0462, z: -0.155}
+    radius: 0.048
+    part: 2
+    over: 
+  - bone: Lid
+    at: {x: 0.5395, y: 0.5762, z: 0.46}
+    radius: 0.067
+    part: 4
+    over: 
   pitch: 1
   voice: 
   title: Mimic
@@ -1033,28 +1218,28 @@ MonoBehaviour:
   - after: Thrash
     on: 0
     next: Gnash
-    at: 0.971
+    at: 1.004
     beat: 0.46
     weight: 1
     clip: Thrash_Gnash
   - after: Thrash
     on: 0
     next: Buck
-    at: 0.971
+    at: 1.004
     beat: 0.46
     weight: 1
     clip: Thrash_Buck
   - after: Thrash
     on: 1
     next: Crash
-    at: 0.971
+    at: 1.004
     beat: 0.78
     weight: 1
     clip: Thrash_miss_Crash
   - after: Thrash
     on: 2
     next: Chomp
-    at: 0.971
+    at: 1.004
     beat: 0.56
     weight: 1
     clip: Thrash_hit_Chomp

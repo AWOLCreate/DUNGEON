@@ -1,210 +1,160 @@
-# The Grave Spider: eats what the dead leave. Long, low and hairy, a skull's face in pale down across its back, two great red eyes and six
-# small. Built once in its own measure (hips .36 m up); the Broodmother (broodmother.py) is the same animal grown old, a half larger and laden.
-import sys, os
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'forge'))
-from parts import *
-import mats
-from walker import *
-HIP = [V(.095, -.175, .375), V(.125, -.105, .370), V(.125, -.025, .370), V(.095, .045, .375)]
-KNEE = [V(.33, -.44, .64), V(.51, -.18, .655), V(.51, .13, .64), V(.34, .39, .66)]
-TIP = [V(.58, -.77, .0), V(.90, -.31, .0), V(.91, .24, .0), V(.61, .74, .0)]
-def tars(i): a, b = KNEE[i], TIP[i]; o = unit((b - a) * (1, 1, 0)); return lerp(a, b, .56) + o * .055 + V(0, 0, .045)
-def rot(d, a): d = unit(d); return axis(d, a)
-def make(name, K, mother=False):
-    B = {}; L_ = 'LR'; M = lambda sg: V(sg, 1, 1)
-    def bone(k, at, up=None): B[k] = (V(*at) * K, up)
-    bone('Rig', (0, 0, 0)); bone('Core', (0, -.02, .38), 'Rig'); bone('Abdomen', (0, .115, .405), 'Core'); bone('Skull', (0, -.20, .385), 'Core'); bone('Fang', (0, -.415, .262), 'Skull')
-    for q, sg in (('L', 1), ('R', -1)):
-        bone('Chel' + q, V(.036, -.315, .375) * M(sg), 'Skull'); bone('Claw' + q, V(.046, -.425, .262) * M(sg), 'Chel' + q); bone('Palp' + q, V(.070, -.300, .350) * M(sg), 'Skull'); bone('Palp2' + q, V(.135, -.455, .430) * M(sg), 'Palp' + q)
-        for i in range(4): bone(f'Leg{i}{q}', HIP[i] * M(sg), 'Core'); bone(f'Shin{i}{q}', KNEE[i] * M(sg), f'Leg{i}{q}'); bone(f'Tars{i}{q}', tars(i) * M(sg), f'Shin{i}{q}'); bone(f'Foot{i}{q}', TIP[i] * M(sg), f'Tars{i}{q}')
-    # ---- Flesh, in its own measure -------------------------------------------------------------------------------------------------
-    fat = 1.18 if mother else 1.; AC = V(0, .455 if not mother else .52, .520 if not mother else .550); AR = V(.205, .315, .190) if not mother else V(.285, .385, .265)
-    def carapace(s):
-        s.ball('Core', (0, -.060, .392), (.148, .178, .078), .03); s.limb('Skull', [(0, -.13, .405, .098, .072), (0, -.22, .412, .088, .076), (0, -.300, .400, .074, .066)], .035); s.ball('Core', (0, -.05, .350), (.105, .145, .045), .03)
-        s.line([(0, -.10, .47), (0, -.035, .474), (0, .03, .46)], .012, .012, sym=False)
-        for a in (.50, 1.05, 1.65, 2.25): d = V(sin(a), -cos(a), 0); s.line([V(0, -.035, .47) + d * .03, V(0, -.045, .46) + d * .085, V(0, -.055, .42) + d * .150], .012, .0065)
-        s.line([(.012, -.12, .485), (.060, -.175, .475), (.098, -.23, .43)], .010, .007)
-        s.limb('Skull', [(.085, -.235, .425, .012), (.070, -.300, .438, .012), (.030, -.340, .446, .010), (0, -.342, .447, .008)], .026, sym=True)
-        for x, y, z, r in EYES: s.ball(None, (x, y - .004, z), (r * 1.02,) * 3, .006, op=1, sym=True); s.limb('Skull', [(*(V(x, y, z) + V(-r * 1.1, .004, 0)), r * .30), (*(V(x, y, z) + V(0, -.0, r * 1.15)), r * .36), (*(V(x, y, z) + V(r * 1.1, .006, 0)), r * .30)], .005, sym=True)
-        for i in range(4): h = HIP[i]; o = unit(KNEE[i] * (1, 1, 0) - h * (1, 1, 0)); s.limb(f'Leg{i}L', [(*(h - o * .03 - (0, 0, .008)), .036), (*(h + o * .020 - (0, 0, .004)), .036), (*(h + o * .050 + (0, 0, .004)), .031)], .014, sym=True)
-    def leg(s, i, sym=True):
-        # Seven joints as a spider has them: a bowed thigh, deeper than wide and flared to a hood over the knee; the knee its own short horny cap; a fluted
-        # shank flared at its end; and two slim last joints with a waist between them. The forelegs, which strike, are the heavier.
-        h, k, t, f = HIP[i], KNEE[i], tars(i), TIP[i]; o = unit((k - h) * (1, 1, 0)); u = V(0, 0, 1); w = fat * ((1.12, 1., .94, 1.04) if not mother else (1.42, 1.08, .96, 1.06))[i]; b = f'Leg{i}L'; a = h + o * .062 + u * .012; c = unit(k - a); d = unit(t - k); e = unit(f - t); side = unit(np.cross(c, u)); top = unit(np.cross(side, c)); out = unit(c - d); along = lambda q, r, v: lerp(q, r, v)
-        F = lambda v, up=0., r=.03, r2=None: (*(along(a, k, v) + top * up), r * w, (r2 or r) * w)
-        s.limb(b, [(*(h + o * .040), .025 * w), (*(h + o * .056 + u * .006), .029 * w), (*(a + c * .012), .021 * w)], .004, sym=sym)
-        s.limb(b, [F(.04, .000, .020), F(.14, .006, .028, .033), F(.34, .017, .031, .043), F(.56, .018, .028, .037), F(.76, .010, .022, .027), F(.86, .008, .0225, .027), F(.925, .008, .0245, .029), F(.945, .008, .0245, .029)], .005, wide=side, sym=sym, n=22)
-        s.limb(b, [(*(k - c * .058 + top * .004), .0225 * w, .0265 * w), (*(k - c * .030 + out * .006), .0215 * w, .0255 * w), (*(k + out * .009), .0205 * w, .0240 * w), (*(k + d * .034 + out * .007), .0200 * w, .0235 * w), (*(k + d * .066 + out * .002), .0175 * w, .0205 * w)], .010, wide=side, sym=sym, n=18)
-        for g in (1, -1): s.line([x for x in s.on([k - c * .040 + side * g * .03 * w + out * .012, k + side * g * .03 * w - out * .010, k + d * .040 + side * g * .03 * w + out * .008])[0]], .0050, .0042)
-        ds = unit(np.cross(d, u)); dt = unit(np.cross(ds, d)); S = lambda v, r, r2=None, up=0.: (*(along(k, t, v) + dt * up), r * w, (r2 or r) * w)
-        s.limb(f'Shin{i}L', [S(.11, .0175, .020), S(.22, .023, .027, .002), S(.36, .029, .032, .005), S(.60, .023, .026, .003), S(.80, .0175, .019), S(.90, .019, .021), S(.955, .0235, .025)], .004, wide=ds, sym=sym, n=22)
-        s.limb(f'Tars{i}L', [(*(t - d * .004), .0165 * w), (*(t + e * .030), .0190 * w), (*lerp(t, f, .30), .0150 * w), (*lerp(t, f, .52), .0126 * w), (*lerp(t, f, .68), .0124 * w), (*lerp(t, f, .73), .0104 * w), (*lerp(t, f, .79), .0112 * w), (*lerp(t, f, .93), .0090 * w), (*(f + (0, 0, .012)), .0068 * w)], .003, sym=sym, n=24)
-        # Flutes down the thigh and the shank, and the rings where the hide creases.
-        cut = lambda q, wide, deep: s.line([x for x in s.on(q)[0]], wide, deep)
-        for g in (1, -1):
-            cut([along(a, k, v) + top * .055 * w + side * g * .024 * w for v in (.14, .26, .40, .56, .70)], .0065, .0075); cut([along(a, k, v) + side * g * .055 * w + top * .008 for v in (.14, .26, .40, .56, .70)], .0065, .0065)
-            cut([along(k, t, v) + dt * .045 * w + ds * g * .022 * w for v in (.22, .34, .48, .64, .80)], .0055, .0060); cut([along(k, t, v) + ds * g * .045 * w - dt * .010 for v in (.22, .34, .48, .64, .80)], .0055, .0055)
-        for v in (.775, .825): cut([along(a, k, v) + side * .05 * sin(x) * w + top * .05 * cos(x) * w for x in (-1.6, -.8, 0, .8, 1.6)], .0045, .0045)
-    def face(s):
-        for q in (1,):
-            a, b = V(.036, -.320, .385), V(.046, -.418, .268); j_ = 1.26 if mother else 1.08; s.limb('ChelL', [(*(a + (0, .03, .0)), .034, .036), (*(a + V(0, -.004, .006)), .036 * j_, .043 * j_), (*(lerp(a, b, .5) + V(0, -.010, 0)), .037 * j_, .044 * j_), (*b, .025, .031 * j_)], .006, sym=True, n=13); [s.ball('ChelL', lerp(a, b, .93) + V(-.012 + .008 * i_, .018, -.014), (.006, .006, .012), .003, sym=True) for i_ in range(3)]; s.line([lerp(a, b, .2) + V(-.02, -.05, 0), lerp(a, b, .9) + V(-.012, -.04, 0)], .006, .004)
-            p, m, k, t = V(.070, -.300, .350), V(.105, -.385, .375), V(.135, -.455, .430), V(.120, -.560, .300); s.limb('PalpL', [(*p, .022), (*m, .020), (*k, .0165)], .008, sym=True); s.limb('Palp2L', [(*(k + unit(t - k) * .008), .0165), (*lerp(k, t, .30), .019), (*lerp(k, t, .62), .0155), (*lerp(k, t, .70), .019), (*lerp(k, t, .92), .020), (*(t + unit(t - k) * .03), .010)], .005, sym=True, n=15)
-        s.limb('Skull', [(0, -.300, .352, .026, .018), (0, -.345, .330, .018, .014)], .012); s.limb('PalpL', [(.045, -.300, .345, .020), (.028, -.355, .315, .014)], .01, sym=True)
-    def abdomen():
-        s = Sculpt(.03); s.limb('Abdomen', [(0, .110, .405, .030), (0, .165, .425, .036)], .02); s.ball('Abdomen', AC, AR, .05); s.ball('Abdomen', AC + V(0, -AR[1] * .55, .0), AR * V(.72, .55, .80), .06); s.ball('Abdomen', AC + V(0, AR[1] * .62, -.03), AR * V(.62, .48, .66), .06)
-        g = lambda a, y: s.on([AC + V(sin(a) * AR[0] * 1.3, y * AR[1], cos(a) * AR[2] * 1.3)])[0][0]
-        for y in (-.45, -.18, .10, .36): s.ball(None, g(.42, y), (.012, .014, .012), .012, op=1, sym=True)
-        s.limb('Abdomen', [(*(g(0, y) - V(0, 0, r * .62)), r * 1.25, r) for y, r in ((-.72, .020), (-.45, .034), (-.10, .040), (.25, .032), (.55, .016))], .022)
-        for y in (-.52, -.30, -.08, .14): s.line([g(.20, y), g(.62, y - .07), g(1.10, y - .16), g(1.55, y - .20)], .013, .0062)
-        # Where it hangs from the waist the hide is drawn together in pleats, and again round the spinnerets.
-        end = lambda a, z, y: s.on([AC + V(sin(a) * sin(z) * AR[0], y * cos(z) * AR[1], cos(a) * sin(z) * AR[2]) * 1.2])[0][0]
-        for i in range(13): a = (i - 6) * .46 + .12 * (i % 2); s.line([end(a, z, -1) for z in ((.42, .62, .84, 1.02), (.38, .55, .72))[i % 2]], .014, .0075, sym=False)
-        for i in range(11): a = (i - 5) * .50; s.line([end(a, z, 1) for z in (.34, .52, .70)], .011, .0055, sym=False)
-        for v in (1.75, 1.98, 2.20): s.line([g(v, y) for y in (-.45, -.20, .05, .30, .52)], .012, .0055)
-        for y in (.30, .46, .60, .73): s.line([g(0, y), g(.7, y - .05), g(1.45, y - .16)], .016, .007)
-        for j, (x, y, z, r) in enumerate(((.020, .030, .030, .017), (.034, .010, .046, .012), (.012, .012, .010, .009))): c = AC + V(0, AR[1] * 1.04, -AR[2] * .42); s.limb('Abdomen', [(*(c + (x, -.035, z - .02)), r * 1.1), (*(c + (x * 1.2, y, z - .035)), r), (*(c + (x * 1.1, y + .030, z - .045)), r * .5)], .008, sym=True)
-        # Underneath: the furrow behind the waist, two breathing slits, and the paired cords that hang the belly from its middle.
-        u = lambda x, y: s.on([AC + V(x * AR[0], y * AR[1], -AR[2] * 1.3)])[0][0]; s.line([u(0, -.46), u(.25, -.45), u(.52, -.50), u(.75, -.58)], .010, .0080); s.line([u(.22, -.62), u(.40, -.60), u(.56, -.66)], .008, .0070); s.line([u(.22, -.72), u(.38, -.70)], .007, .0050)
-        for y in (-.20, .05, .30, .52): s.line([u(.0, y - .03), u(.20, y), u(.45, y - .02), u(.80, y - .10)], .014, .0050)
-        s.line([u(.17, y) for y in (-.40, -.10, .20, .50)], .012, .0065)
-        if mother:
-            r = np.random.default_rng(5)
-            for i in range(26): a, y = r.uniform(-1.9, 1.9), r.uniform(-.55, .75); p, n = s.on([AC + V(sin(a) * AR[0] * 1.3, y * AR[1], cos(a) * AR[2] * 1.3)]); s.ball('Abdomen', p[0], r.uniform(.018, .042), .028)
-            for y in (-.62, -.34, -.04, .26): s.limb('Abdomen', [(*(g(.16, y) - V(0, 0, .010)), .030, .012), (*(g(.55, y + .04)), .036, .012), (*(g(1.05, y + .10)), .020, .008)], .012, sym=True, wide=(0, 1, 0))
-        return s
-    def body():
-        s = Sculpt(.02); carapace(s); face(s); [leg(s, i) for i in range(4)]; return s
-    # ---- Pieces: everything below is made in its own measure and grown by K at the end ---------------------------------------------
-    sc = lambda s: s.scaled(K)
-    def of(n, s, step, mat, faces, b, **k): return Piece.of(n, sc(s).field(step * K), MAT[mat], faces, b if not isinstance(b, Sculpt) else sc(b), **k)
-    def mk(n, m, mat, b, **k): return Piece(n, m[0] * K, m[1], MAT[mat], b, **k)
-    def bristles(bd, ab):
-        r = np.random.default_rng(3); out = {}; put = lambda b, m: out.setdefault(b, []).append(m); need = lambda p, d, l, w, c=.25: swept([(*(p - d * l * .1), w), (*(p + d * l * .5 + V(0, 0, -c * l * .10)), w * .62), (*(p + d * l + V(0, 0, -c * l * .4)), w * .06)], 3, (1, .3, 0))
-        for i in range(4):
-            for q, sg in (('L', 1), ('R', -1)):
-                h, k, t, f = HIP[i], KNEE[i], tars(i), TIP[i]
-                for b, a, e, n, l in ((f'Leg{i}', lerp(h, k, .22), k, 30, .050), (f'Shin{i}', k, t, 34, .056), (f'Tars{i}', t, f, 26, .034)):
-                    d = unit(e - a); x = unit(np.cross(d, (0, 0, 1))); y = np.cross(x, d)
-                    for j in range(n): u = (j + r.uniform(.2, .8)) / n; w = r.uniform(0, 2 * pi); o = unit(x * cos(w) + y * sin(w)); p = lerp(a, e, u) + o * .014 * fat; g = unit(o * 1.0 + d * r.uniform(.5, 1.0)); z = l * r.uniform(.6, 1.25); z = min(z, max(0, p[2] - .004) / max(1e-3, .4 * .25 - g[2])) if g[2] < .1 else z; put(b + q, need(p * M(sg), g * M(sg), z, .0024)) if z > .008 else None
-        q = r.normal(size=(300, 3)); q /= np.linalg.norm(q, axis=1, keepdims=True); q = q[(q[:, 2] > -.45) & (q[:, 1] < .93)]
-        for p, n in zip(*ab.on(AC + q * AR * 1.25)): put('Abdomen', need(p, unit(n + V(0, r.uniform(.4, 1.0), 0)), r.uniform(.035, .090), .0026))
-        for p, n in zip(*bd.on([V(.17 * sin(a), r.uniform(-.33, .08), .52) for a in r.uniform(-1.3, 1.3, 54)])): put('Skull' if p[1] < -.15 else 'Core', need(p, unit(n + V(0, r.uniform(-.6, .4), .2)), r.uniform(.03, .06), .0022))
-        for q, sg in (('L', 1), ('R', -1)):
-            for _ in range(14): u = r.uniform(0, 1); w = r.uniform(0, 2 * pi); p = lerp(V(.135, -.455, .430), V(.120, -.575, .285), u); o = V(cos(w), .3, sin(w)); put('Palp2' + q, need((p + o * .012) * M(sg), unit(o + V(0, -.6, -.5)) * M(sg), r.uniform(.02, .04), .0018))
-            for _ in range(9): u = r.uniform(.1, .95); p = lerp(V(.036, -.320, .385), V(.046, -.418, .268), u); o = unit(V(r.uniform(-.5, 1), -1, r.uniform(-.2, .6))); put('Chel' + q, need((p + o * .034) * M(sg), unit(o + V(0, 0, -.5)) * M(sg), r.uniform(.02, .038), .0018))
-        return [mk('hair', joined(*m), 'hair', b, thin=True) for b, m in out.items()]
-    def spines():
-        # The stout spines a hunting spider pins its food with: in pairs under the shank, one pair at the knee of the thigh, moving with the joint.
-        out = []
-        for q, sg in (('L', 1), ('R', -1)):
-            for i in range(4):
-                h, k, t = HIP[i], KNEE[i], tars(i); d = unit(t - k); x = unit(np.cross(d, (0, 0, 1))); n = unit(np.cross(x, d)); c = unit(k - h); m = []
-                for u, l in ((.30, .050), (.50, .058), (.70, .052), (.93, .040)):
-                    for g in (1, -1): p = lerp(k, t, u) + (x * g * .017 - n * .012) * fat; m.append(fang(p * M(sg), unit(x * g * .75 - n * .65 + d * .95) * M(sg), l * fat, .0050 * fat, tuple(d * M(sg) * .12), 5))
-                out.append(mk('spine', joined(*m), 'horn', f'Shin{i}{q}'))
-                m = [fang((k - c * .045 + (x * g * .024 + V(0, 0, .010))* fat) * M(sg), unit(x * g + V(0, 0, .5) + c * .5) * M(sg), .036 * fat, .0048 * fat, (0, 0, 0), 5) for g in (1, -1)]; out.append(mk('spine', joined(*m), 'horn', f'Leg{i}{q}'))
-        return out
-    def build(size=2048, fine=.0044, layout=True):
-        bd, ab = body(), abdomen(); ps = [of('shell', bd, fine, 'chitin', 15000 if not mother else 17000, bd), of('abdomen', ab, fine * 1.25, 'belly', 4200 if not mother else 7500, 'Abdomen')]
-        for q, sg in (('L', 1), ('R', -1)):
-            ps.append(mk('fang', swept([(*(V(.046, -.408, .285) * M(sg)), .0170, .019), (*(V(.047, -.436, .245) * M(sg)), .0185, .020), (*(V(.044, -.445, .200) * M(sg)), .0135, .015), (*(V(.036, -.430, .150) * M(sg)), .0080, .009), (*(V(.026, -.400, .112) * M(sg)), .0010, .0012)], 12, (1, 0, 0), 15), 'fang', 'Claw' + q, dense=1.3))
-            for x, y, z, r in EYES: ps.append(mk('eye', orb(V(x, y, z) * M(sg), unit(V(x * 2.2, -.12, .02) * M(sg)), r, 14 if r > .012 else 9, 9 if r > .012 else 6), 'eye', 'Skull', dense=1.2))
-            for i in range(4):
-                f = TIP[i]; e = unit(f - tars(i)); o = unit(f * (1, 1, 0)); x = V(-o[1], o[0], 0)
-                for g in (1, -1): p = f + V(0, 0, .014) + x * g * .004; ps.append(mk('claw', swept([(*((p - e * .006) * M(sg)), .0048), (*((p + o * .012 + x * g * .004 + V(0, 0, .002)) * M(sg)), .0040), (*((p + o * .024 + x * g * .006 + V(0, 0, -.010)) * M(sg)), .0008)], 6, (0, 0, 1), 6), 'fang', f'Foot{i}{q}'))
-        ps += bristles(bd, ab) + spines(); ps += laden(bd, ab) if mother else []; return Beast(name, B, ps, size, sc(bd), .010 * K, 5) if layout else ps
-    def laden(bd, ab):
-        # Old: horned along the head and thighs, eggs under the skin of its flanks in nets of silk, its last brood riding on its back, and a head it has not finished with.
-        r = np.random.default_rng(8); out = []; on = lambda a, y: tuple(x[0] for x in ab.on([AC + V(sin(a) * AR[0] * 1.35, y * AR[1], cos(a) * AR[2] * 1.35)]))
-        for sg in (1, -1):
-            for x, y, z, d, l, w in ((.045, -.285, .470, (.35, -.55, 1), .105, .0145), (.078, -.215, .468, (.75, -.25, 1), .130, .0165), (.105, -.125, .452, (1, .05, .9), .105, .0150), (.115, -.030, .445, (1, .35, .8), .080, .0130)): out.append(mk('horn', fang(V(x, y, z) * M(sg), V(*d) * M(sg), l, w, V(-.10 * sg, .30, .10), 8), 'horn', 'Skull' if y < -.15 else 'Core'))
-            for i in range(4):
-                h, k = HIP[i], KNEE[i]
-                for u in (.45, .68, .90): p = lerp(h, k, u) + V(0, 0, .040); out.append(mk('spur', fang(p * M(sg), unit(V(0, 0, 1) + unit(k - h) * .35) * M(sg), .050 + .018 * (u > .8), .0095, (0, 0, 0), 6), 'horn', f'Leg{i}' + 'LR'[sg < 0]))
-        eggs = []; net = []
-        for sg in (1, -1):
-            c = 1.28
-            for i in range(17): a, y = c + r.uniform(-.42, .42), .22 + r.uniform(-.30, .30); p, n = on(sg * a, y); R = r.uniform(.017, .034) * (1.55 if i % 5 == 0 else 1); m = orb(p + n * R * .30, n, R, 12, 9); d = unit(n + r.normal(0, .5, 3)); q = m[0] - p; eggs.append((m[0] + d * (q @ d)[:, None] * r.uniform(-.12, .30) + unit(np.cross(d, n)) * .10 * (np.sin(q @ d / R * 2.2) * R)[:, None], m[1]))
-            for i in range(11): a0, y0 = c + .62 * cos(i * .571), .22 + .44 * sin(i * .571); a1, y1 = c + .62 * cos(i * .571 + 2.5), .22 + .44 * sin(i * .571 + 2.5); q = [on(sg * lerp(a0, a1, u), lerp(y0, y1, u)) for u in np.linspace(0, 1, 9)]; net.append(swept([(*(p + n * (.004 + .046 * sin(pi * j / 8))), .0022) for j, (p, n) in enumerate(q)], 4))
-        out += [mk('egg', m, 'egg', 'Abdomen', dense=.8) for m in eggs]; out.append(mk('net', joined(*net), 'silk', 'Abdomen'))
-        for i in range(13):       # the brood
-            a, y = r.uniform(-.75, .75), -.55 + 1.25 * i / 12; p, n = on(a, y); z = r.uniform(.75, 1.25); f = unit(V(r.normal(0, .8), -1, 0)); f = unit(f - n * (f @ n)); x = np.cross(f, n); at = lambda u, v, w: p + (x * u + f * v + n * (w + .004)) * z; m = [lathe([(0, -.026), (.014, -.020), (.020, -.004), (.017, .012), (0, .024)], at(0, -.026, .020), -f, 8), lathe([(0, -.014), (.010, -.010), (.012, 0), (.008, .010), (0, .014)], at(0, .012, .016), f, 7)]
-            for sg in (1, -1):
-                for j, g in enumerate((.9, .35, -.25, -.85)): k = V(sg * .034, .010 + g * .022, .036); e = V(sg * .060, .008 + g * .050, .000); m.append(swept([(*at(sg * .008, .010 + g * .006, .016), .0026), (*at(*k), .0024), (*at(*e), .0008)], 4))
-            out.append(mk('young', joined(*m), 'young', 'Abdomen', dense=.9))
-        import skeleton
-        sk = Sculpt(.02); skeleton.skull(sk); g = sk.field(.0042); q = Piece.of('skull', g, MAT['bone'], 1500, 'Abdomen', dense=.9); c = skeleton.J('Head') + V(0, -.03, .06); p, n = on(.0, -.80); F = np.stack([V(1, 0, 0), -n, unit(np.cross(V(1, 0, 0), -n))], 1) @ ry(.22); z = .95; at = p + n * .050
-        for k in ('v', 'hv'): setattr(q, k, (((getattr(q, k) - c) @ F.T * z + at) * K).astype(np.float32))
-        q.n, q.hn = (q.n @ F.T).astype(np.float32), (q.hn @ F.T).astype(np.float32); out.append(q); w = []
-        for i in range(12): a = i * pi / 6; d = V(cos(a), 0, 0) + unit(np.cross(n, (1, 0, 0))) * sin(a); e, m = on(.55 * cos(a), -.80 + .42 * sin(a)); w.append(swept([(*(at + n * .055 * (1 - .3 * (i % 3)) + d * .035), .0024), (*(at + d * .085 + n * .02), .0022), (*(e - m * .003), .0040)], 4, n=7))
-        out.append(mk('bind', joined(*w), 'silk', 'Abdomen')); return out
-    # ---- What it is made of ------------------------------------------------------------------------------------------------------
-    pts = np.array([p for i in range(4) for p in (KNEE[i], tars(i), lerp(tars(i), TIP[i], .74), HIP[i] + V(.03, 0, 0))])
-    dk, md, lt, pale = (srgb(c) for c in (('17100d', '3a2519', '8a5a34', 'b9a583') if not mother else ('140d10', '34202a', '7d4a3a', 'c2ab8c')))
-    def fuzz(P, N, d, f): e = np.cross(N, d); e /= np.maximum(np.linalg.norm(e, axis=1, keepdims=True), 1e-6); return fbm(np.stack([(e * P).sum(1) * f, (P * d).sum(1) * f * .07, P[:, 2] * f * .3], 1), 3, 4)
-    def chitin(m):
-        P, N = m['P'] / K, m['N']; n, big = fbm(P * 40, 4, 2), fbm(P * 11, 4, 1); q = np.abs(P * (1, 0, 0)) + P * (0, 1, 1); D = cKDTree(pts).query(q)[0]; out = smooth(np.abs(P[:, 0]), .13, .18); r = np.linalg.norm(q[:, :2] - [0, -.05], axis=1); d = np.stack([np.sign(P[:, 0]) * .8, np.sign(P[:, 1] + .05) * .5, -.5 * np.ones(len(P))], 1); d /= np.linalg.norm(d, axis=1, keepdims=True); h = fuzz(P, N, d, 620.); band = smooth(D + n * .012, .052, .020) * out
-        c = mix(dk, md, np.clip(.42 + big * .7 + h * .55 + n * .2, 0, 1)); c = mix(c, lt, np.clip(band * .75 + h * band * .6, 0, .9)); c = mix(c, lt * 1.05, np.clip(mats.edge(m, .1, .8) * .35 + smooth(h, .25, .55) * .35, 0, .7)); ring = smooth(abs(np.linalg.norm(P[:, :2] * (1, .85) - [0, -.055], axis=1) - .135), .018, .004) * (P[:, 2] > .37) * (1 - out); c = mix(c, pale, np.clip(ring * (.5 + n), 0, .7)); mid = smooth(abs(P[:, 0]), .030, .012) * (P[:, 1] > -.28) * (1 - out) * (N[:, 2] > .3); c = mix(c, pale * .8, np.clip(mid * (.55 + n * 1.2), 0, .6)); c = mix(c, dk * .3, np.clip(mats.pit(m) * .8 + mats.grime(m, .35), 0, .9))
-        return dict(col=c, rough=np.clip(.62 + .20 * smooth(h, -.1, .4) + .12 * n - .16 * mats.edge(m) * smooth(n, .0, .3) + .1 * mats.grime(m), .34, .95), H=(.0013 * h + .0006 * n - .0006 * smooth(cells(P * 210, 6)[0], .30, .12)) * K)
-    def belly(m):
-        P, N = (m['P'] / K - AC) / AR, m['N']; n, big = fbm(P * 7, 4, 2), fbm(P * 2.6, 4, 1); d = np.tile(unit(V(0, 1, -.25)), (len(P), 1)); h = fuzz(m['P'] / K, N, d, 420.); x, y, z = np.abs(P[:, 0]), P[:, 1], P[:, 2]; top = smooth(z, -.05, .35); w = n * .10
-        # The face on its back, looking up: brow, two sockets, the nose, a row of teeth towards the spinnerets.
-        X, Y = x / .62, (y + .02) / .72; skull = smooth((X * 1.0) ** 2 + ((Y + .15) / .82) ** 2 + w * 2, 1.02, .86) + smooth(np.maximum(X / .56, abs(Y - .55) / .36) + w * 2, 1.05, .9); skull = np.clip(skull, 0, 1); eye = smooth(((X - .44) / .27) ** 2 + ((Y + .02) / .25) ** 2 + w * 3, 1.1, .75); nose = smooth(np.maximum(X / .13 + (.42 - Y) * .8, abs(Y - .34) / .13) + w * 2, 1.1, .8); teeth = smooth(abs(np.sin(X * 15)), .32, .12) * (abs(Y - .72) < .14) + smooth(abs(Y - .72), .03, .012); mark = skull * (1 - np.clip(eye + nose + teeth * .9 * (X < .5), 0, 1)) * top
-        c = mix(dk, md, np.clip(.45 + big * .6 + h * .6, 0, 1)); c = mix(c, lt * .8, np.clip(smooth(h, .1, .5) * .45 * (1 - top * .4), 0, .6)); c = mix(c, pale, np.clip(mark * (.62 + h * .9 + n * .5), 0, .92)); c = mix(c, dk * .5, np.clip((eye + nose) * skull * top * .8, 0, .9)); c = mix(c, dk * .35, np.clip(mats.pit(m) * .6 + mats.grime(m, .3), 0, .9)); o = dict(col=c, rough=np.clip(.72 + .2 * h - (.10 if mother else .0), .4, .97), H=(.0013 * h + .0008 * n) * K)
-        if mother: v = smooth(abs(fbm(P * 4.2, 3, 9)), .05, 0) * smooth(z, .5, .0); o['col'] = mix(o['col'], srgb('5a1f24'), v * .7); o['H'] = o['H'] + .0016 * v
-        return o
-    MAT = dict(chitin=chitin, belly=belly, hair=lambda m: dict(col=mix(dk * 1.3, lt, np.clip(.35 + fbm(m['P'] * 60, 3, 2) + m['cv'] * .2, 0, 1)), rough=.6, H=0 * m['ao']), fang=lambda m: dict(col=mix(srgb('0f0a0a'), srgb('6a2116'), smooth(m['P'][:, 2] / K, .19, .11) * .9), rough=.16 + .08 * fbm(m['P'] * 90, 3, 1), H=.0002 * fbm(m['P'] * 120, 3, 2)), eye=_eyes(K), horn=mats.bone('4a3a34', '120c0c', 1., 1.2), silk=mats.plain('cfc9b8', .75), young=lambda m: dict(col=mix(srgb('6b5138'), srgb('1c1210'), np.clip(.4 + fbm(m['P'] * 120, 3, 3) * 1.4, 0, 1)), rough=.5, H=.0006 * fbm(m['P'] * 260, 3, 4)), egg=eggy, bone=mats.bone('a99c80', '3b2f24', 1.2))
-    # ---- How it moves ------------------------------------------------------------------------------------------------------------
-    S = STRIKES if not mother else MOTHER; speed = 4.6 if not mother else 3.4
-    def rig():
-        limbs = {f'Foot{i}{q}': Limb(f'Leg{i}{q}', f'Shin{i}{q}', f'Tars{i}{q}', f'Foot{i}{q}', grip=TIP[i] * M(1 if q == 'L' else -1) * K, follow=.55, fold=38, pole=unit(V(0, 0, 1) + unit(KNEE[i] * (1, 1, 0)) * M(1 if q == 'L' else -1) * .25)) for i in range(4) for q in 'LR'}; o = lambda *a: tuple(V(*a) * K)
-        st = {'Body': o(0, .02, -.035), 'Core': (-5, 0, 0), 'Skull': (-4, 0, 0), 'Abdomen': (6, 0, 0), 'ChelL': (-14, 4, 0), 'ChelR': (-14, -4, 0), 'ClawL': (-10, 0, 0), 'ClawR': (-10, 0, 0), 'PalpL': (-10, 6, 0), 'PalpR': (-10, -6, 0), 'Foot0L': o(-.10, -.02, .0), 'Foot0R': o(.10, -.02, .0)}
-        rest = {q: (0, 0, 0) for q in st}; rest['Body'] = o(0, 0, -.075 if not mother else -.05); R = Rig(B, limbs, [], 'Core', st); four = {}
-        for i in range(4):
-            for q in 'LR': four[f'Foot{i}{q}'] = ((i % 2) * .5 + (q == 'R') * .5 + i * .035) % 1
-        vw, vr = speed / 2.75, speed / 1.25; T1, T2 = (.36, .26) if not mother else (.58, .42); f = lambda *a: V(*a) * K
-        curl = {'Body': o(0, .05, -.055 if not mother else .10), 'Core': (178, 0, 10), 'Skull': (10, 0, 0), 'Abdomen': (-14, 0, 6), 'ChelL': (-30, 10, 0), 'ChelR': (-30, -10, 0)}
-        for i in range(4):
-            for q, sg in (('L', 1), ('R', -1)): t = V((.05 + .02 * i) * sg * -1, -(-.10 + .07 * i) * -1 + .06, .56 + .03 * (i % 2)) * K; curl[f'Foot{i}{q}'] = tuple(t - TIP[i] * M(sg) * K)
-        w = Walker(R, S, speed, .40 * K, 'Core', 'Skull', (four, .60, .085 * K, 20, T1), (four, .52, .10 * K, 26, T2), ('Foot0L', 'Foot0R'), jaw='ChelL', tail=(), rest=rest, dead=curl, fall={'Body': {.40: o(0, .05, .12), .56: o(0, .05, .30), .70: o(0, .05, .10)}}, heavy=1. if not mother else 1.4, bob=.6, roll=.7, gape=-1.2, look=.45); w.common(); C, go, st_ = R.clip, w.go, R.stance; v = w.v
-        # Both jaws work together, and the feelers never stop.
-        for n in ('Idle', 'Guard', 'Alert'): pass
-        a, q, e, L = w.T('Bite')
-        jaws = lambda ks: {**{'ChelL': ks, 'ChelR': {t: (x[0], -x[1], x[2]) for t, x in ks.items()}}, **{'Claw' + c: {t: (x[0] * 1.6, 0, 0) for t, x in ks.items()} for c in 'LR'}}; opn, shut = (-34, 12, 0), (18, -3, 0); B_ = lambda *a_: tuple(V(*st_['Body']) + f(*a_))
-        up = lambda sg, x, y, z: v('Foot0' + 'LR'[sg < 0], f(x * sg, y, z)); up1 = lambda sg, x, y, z: v('Foot1' + 'LR'[sg < 0], f(x * sg, y, z))
-        go('Bite', {'Body': {a * .6: B_(0, .12, .02), a + q * .3: B_(0, -.22, .0), e + .06: B_(0, -.22, -.03)}, 'Core': {a * .6: (-12, 0, 0), a + q * .3: (8, 0, 0), e + .06: (10, 0, 0)}, 'Skull': {a * .6: (-10, 0, 0), a + q * .3: (6, 0, 0)}, 'Abdomen': {a * .6: (14, 0, 0), a + q: (-6, 0, 0)}, **jaws({a * .6: opn, a + q * .2: (-40, 14, 0), a + q * .6: shut, e + .12: shut}), 'Foot0L': {a * .3: v('Foot0L'), a * .7: up(1, -.10, -.02, .18), a + q * .3: up(1, -.14, -.14, .0), L - .16: up(1, -.14, -.14, .0), L - .08: up(1, -.06, -.06, .05)}, 'Foot0R': {a * .3: v('Foot0R'), a * .7: up(-1, -.10, -.02, .18), a + q * .3: up(-1, -.14, -.14, .0), L - .12: up(-1, -.14, -.14, .0), L - .05: up(-1, -.06, -.06, .05)}})
-        a, q, e, L = w.T('Stab')
-        go('Stab', {'Body': {a * .65: B_(.03, .10, .06), a + q * .4: B_(-.03, -.12, -.02), e + .05: B_(-.03, -.12, -.03)}, 'Core': {a * .65: (-14, -12, 4), a + q * .4: (4, 12, -2), e + .05: (4, 12, 0)}, 'Foot0R': {a * .25: v('Foot0R'), a * .65: up(-1, -.18, .16, .52), a - .03: up(-1, -.22, .06, .56), a + q * .5: up(-1, -.50, -.34, .10), e: up(-1, -.50, -.36, .06), e + .16: up(-1, -.30, -.10, .12), L - .08: v('Foot0R')}, **jaws({a: opn, e + .1: (-10, 4, 0)}), 'Abdomen': {a * .65: (12, 6, 0), a + q: (-4, -6, 0)}})
-        a, q, e, L = w.T('Flurry'); hits = np.linspace(a + .02, e - .06, 4); K_ = {c: {a * .2: v('Foot0' + c), a * .7: up(1 if c == 'L' else -1, -.20, .14, .50)} for c in 'LR'}
-        for i, t in enumerate(hits): c, d = 'RL'[i % 2], 'LR'[i % 2]; sg = 1 if c == 'L' else -1; K_[c][t + .05] = up(sg, -.46, -.26, .12); K_[d][t + .05] = up(-sg, -.20, .08, .52)
-        for c in 'LR': K_[c][L - .16] = up(1 if c == 'L' else -1, -.12, .0, .16)
-        go('Flurry', {'Foot0L': K_['L'], 'Foot0R': K_['R'], 'Body': {a * .7: B_(0, .10, .06), a: B_(0, -.02, .05), e: B_(0, -.16, .03), e + .1: B_(0, -.12, 0)}, 'Core': {a * .7: (-18, 0, 0), **{t + .05: (-8, 9 * (1 if i % 2 == 0 else -1), 0) for i, t in enumerate(hits)}}, **jaws({a * .7: opn, a + q * .3: (-12, 4, 0), a + q * .6: opn, e: (-10, 4, 0)}), 'Abdomen': {a: (14, 0, 0)}})
-        a, q, e, L = w.T('Slam')
-        go('Slam', {'Body': {a * .7: B_(0, .16, .16), a - .04: B_(0, .10, .18), e: B_(0, -.12, -.10), e + .16: B_(0, -.12, -.12)}, 'Core': {a * .7: (-38, 0, 0), a - .04: (-36, 0, 0), e: (12, 0, 0), e + .16: (13, 0, 0)}, 'Abdomen': {a * .7: (30, 0, 0), e: (-8, 0, 0)}, 'Skull': {a * .7: (12, 0, 0), e: (-14, 0, 0)}, **jaws({a * .5: opn, e: (-20, 8, 0)}), **{f'Foot0{c}': {a * .25: v('Foot0' + c), a * .7: up(s_, -.16, .16, .80), a - .04: up(s_, -.14, .04, .84), e - .02: up(s_, -.38, -.18, .0), e + .22: up(s_, -.38, -.18, .0), L - .1: up(s_, -.15, -.06, .08)} for c, s_ in (('L', 1), ('R', -1))}, **{f'Foot1{c}': {a * .35: v('Foot1' + c), a * .7: up1(s_, -.30, -.10, .50), a - .04: up1(s_, -.30, -.16, .52), e: up1(s_, -.26, -.24, .0), e + .24: up1(s_, -.26, -.24, 0), L - .08: up1(s_, -.1, -.08, .07)} for c, s_ in (('L', 1), ('R', -1))}})
-        a, q, e, L = w.T('Lash'); u = a - .12; air = lambda n, i, sg: {u - .06: v(n), u + .06: v(n, f(-.10 * sg, .10 if i > 1 else -.02, .16)), a + q * .4: v(n, f(-.16 * sg, -.10 if i < 2 else .16, .30 if i < 2 else .14)), e + .02: v(n), }
-        go('Lash', {'Body': {u * .7: B_(0, .16, -.10), u - .03: B_(0, .16, -.12), a + q * .3: B_(0, -.10, .26), e: B_(0, -.14, .0), e + .10: B_(0, -.10, -.10)}, 'Core': {u * .7: (4, 0, 0), a: (-24, 0, 0), e: (10, 0, 0), e + .1: (6, 0, 0)}, 'Abdomen': {u * .7: (-12, 0, 0), a: (20, 0, 0), e: (-10, 0, 0)}, 'Skull': {a: (-12, 0, 0), e: (4, 0, 0)}, **jaws({u: (-20, 8, 0), a: (-42, 14, 0), e - .04: (-42, 14, 0), e + .03: shut, e + .2: shut}), **{f'Foot{i}{c}': air(f'Foot{i}{c}', i, 1 if c == 'L' else -1) for i in range(4) for c in 'LR'}})
-        a, q, e, L = w.T('Venom'); hold_ = lambda y, z, p: 0
-        go('Venom', {'Body': {a * .7: B_(0, .14, .10), a: B_(0, .06, .10), a + q * .5: B_(0, -.08, .05), e: B_(0, -.06, .03)}, 'Core': {a * .7: (-26, 0, 0), a + q * .3: (-6, 0, 0), e: (-4, 0, 0)}, 'Abdomen': {a * .5: (26, 0, 0), a: (34, 0, 0), a + q * .5: (4, 0, 0), e: (0, 0, 0)}, 'Skull': {a * .7: (-6, 0, 0), a + .04: (4, 0, 0), a + q * .5: (2, 12, 0), e: (2, -12, 0)}, **jaws({a * .6: (-30, 10, 0), a: (-46, 16, 0), e: (-46, 16, 0), e + .15: (-10, 4, 0)}), **{f'Foot0{c}': {a * .3: v('Foot0' + c), a * .75: up(s_, .04, .06, .56), a: up(s_, .06, .02, .54), e: up(s_, .06, .02, .50), L - .1: up(s_, 0, 0, .12)} for c, s_ in (('L', 1), ('R', -1))}})
-        # Round on whoever is behind: the whole of it spins on the spot, hind legs raking.
-        a, q, e, L = w.T('Whirl'); ang = [(0, 0), (a * .7, -24), (a + q * .5, 180), (e, 300), (L - .1, 360), (L, 360)]; tt = np.linspace(a * .7, L - .1, 22); dd = np.interp(tt, [x for x, _ in ang], [y for _, y in ang]); F_ = {}
-        for i in range(4):
-            for c, sg in (('L', 1), ('R', -1)):
-                n = f'Foot{i}{c}'; base = TIP[i] * M(sg) * K + V(*R.stance.get(n, (0, 0, 0))); ks = {0: tuple(v(n))}; last = 0.
-                for t, d in zip(tt, dd): g = (d / 80 + four[n]) % 1; mv = d if g > .5 else max(last, d - 40); last = mv; p = rz(radians(mv)) @ (base * V(*( (1.12, 1.12, 1) if i == 3 else (1, 1, 1)))) ; ks[float(t)] = tuple(p - TIP[i] * M(sg) * K + V(0, 0, (.07 if g > .5 else 0) + (.12 * sin(pi * (t - tt[0]) / (tt[-1] - tt[0])) if i == 3 else 0)) * K)
-                ks[L] = tuple(v(n)); F_[n] = ks; F_[n + '.turn'] = {0: (0, 0, 0), **{float(t): (0, float(d), 0) for t, d in zip(tt, dd)}, L: (0, 360, 0)}          # the foot goes round with the body
-        go('Whirl', {**F_, 'Core': {t: (R.stance['Core'][0], y, 0) for t, y in ang}, 'Body': {a * .7: B_(0, 0, -.05), a + q * .5: B_(0, 0, .02), e: B_(0, 0, .0)}, 'Abdomen': {a: (10, -14, 0), a + q * .5: (18, -16, 0), e: (10, 10, 0)}, **jaws({a: opn, e: (-10, 4, 0)})}, end={**R.stance, 'Core': (R.stance['Core'][0], 360, 0)})
-        if mother:
-            a, q, e, L = w.T('Brood'); go('Brood', {'Body': {a * .4: B_(0, .04, -.10), a: B_(0, .02, .10), a + q * .5: B_(0, .02, -.04), e: B_(0, .02, .06)}, 'Core': {a * .4: (10, 0, 0), a: (-20, 0, 0), e: (-12, 0, 0)}, 'Abdomen': {a * .4: (-16, 0, 0), a - .1: (38, 0, 0), a + q * .25: (24, 10, 8), a + q * .5: (40, -10, -8), a + q * .75: (24, 8, 6), e: (34, 0, 0)}, **jaws({a: (-42, 14, 0), e: (-42, 14, 0)}), **{f'Foot0{c}': {a * .4: v('Foot0' + c), a: up(s_, .10, .0, .60), e: up(s_, .10, .0, .56), L - .1: up(s_, 0, 0, .10)} for c, s_ in (('L', 1), ('R', -1))}})
-        return R
-    s_ = K; return dict(NAME=name, B=B, MAT=MAT, build=build, rig=rig, STRIKES=S, STAGE=dict(eye=V(-2.0, -2.6, 1.7) * s_, at=V(0, 0, .35) * s_, wide=2.6 * s_), SHOTS=[(tuple(V(*e) * s_), tuple(V(*a) * s_), w_ * s_) for e, a, w_ in (((-2.0, -3, 1.7), (0, 0, .33), 2.0), ((-4, -.01, .9), (0, .05, .36), 2.0), ((0, -4, 1.1), (0, 0, .34), 2.0), ((.9, -2.4, 1.1), (.02, -.28, .38), .62), ((2.0, 3, 2.2), (0, .1, .36), 2.0), ((.5, .6, 4), (0, .05, .4), 2.0))], FRONT=.42 * s_)
-EYES = ((.029, -.349, .420, .0195), (.066, -.328, .418, .0115), (.040, -.318, .458, .0085), (.074, -.285, .452, .0095))
-def _eyes(K):
-    # Wet black domes lit from inside: a dark middle, a burning ring round it with the light broken into spokes, black again at the lid.
-    C_ = np.array([(sg * x, y, z) for x, y, z, r in EYES for sg in (1, -1)]); D_ = np.array([unit(V(sg * x * 2.2, -.12, .02)) for x, y, z, r in EYES for sg in (1, -1)])
-    def f(m):
-        i = cKDTree(C_).query(m['P'] / K)[1]; N, d = m['N'], D_[i]; c = (N * d).sum(1); s = np.degrees(np.arccos(np.clip(c, -1, 1))); q = N - d * c[:, None]; a = np.arctan2(q[:, 2], np.abs(q[:, 0]) + .3 * q[:, 1]); sp = .62 + .38 * np.sin(a * 11 + 3 * np.sin(a * 3)); ring = smooth(s, 14, 24) * smooth(s, 62, 34); return dict(col=mix(srgb('060202'), srgb('5a0d08'), np.clip(ring * .8, 0, 1)), rough=.05 + .1 * smooth(s, 60, 85), H=0 * c, glow=srgb('ff2a10') * (ring * sp * 2.3 + .10 * smooth(s, 20, 5))[:, None])
-    return f
-def eggy(m): P = m['P']; n = fbm(P * 26, 4, 3); v = smooth(abs(fbm(P * 40, 3, 5)), .06, 0); yolk = np.clip(.45 + n * 1.1, 0, 1)[:, None]; return dict(col=mix(srgb('c79a5a'), srgb('5d2a1c'), np.clip(.35 + n + v * .4, 0, 1)), rough=np.clip(.46 + .2 * n - .1 * mats.edge(m), .25, .8), H=.0016 * n + .0009 * v, glow=srgb('ff7a30') * yolk * smooth(fbm(P * 9, 2, 8), -.15, .25)[:, None] * .11)
+# The Grave Spider: a hunter, not a weaver. Long and low, the shield and the flat belly in one line, the forelegs longest and thickest and held out
+# before it; two great eyes and six small, set in the shell, that give back a torch. On its back pale down in which people see a dead man's face.
+# One leg has been lost and grown again: thinner, paler. It eats what the dungeon leaves: a finger with its ring on is still tied down behind its head.
+# It is black, and its face is not: a band of ash-grey down over the eyes and the jaws is the first thing a torch finds. The undersides of its forelegs
+# are ochre; they show when it rears.
+from arachnid import *
+NAME = 'Spider'; B = {}
+def bone(k, at, up=None): B[k] = (V(*at), up)
+#         hip                    knee                 end of the shank        tip              thick
+LEGS = [Leg(0, (.108, -.208, .322), (.222, -.420, .545), (.432, -.735, .330), (.520, -.872, 0), 1.40, pat=.092),
+        Leg(1, (.142, -.130, .318), (.362, -.262, .536), (.700, -.405, .310), (.848, -.470, 0), 1.16),
+        Leg(2, (.142, -.045, .318), (.350, .002, .500), (.660, .078, .282), (.795, .112, 0), .90, pat=.080),
+        Leg(3, (.110, .036, .322), (.272, .262, .560), (.505, .595, .335), (.612, .775, 0), 1.02, pat=.094, tar=.68)]
+TIP = [l.f for l in LEGS]
+bone('Rig', (0, 0, 0)); bone('Core', (0, -.02, .345), 'Rig'); bone('Abdomen', (0, .068, .350), 'Core'); bone('Skull', (0, -.19, .350), 'Core'); bone('Fang', (0, -.415, .215), 'Skull')
+CH = [V(.038, -.318, .352), V(.046, -.392, .242)]; FA = [V(.050, -.402, .243), V(.054, -.420, .214), V(.047, -.420, .176), V(.033, -.404, .142), V(.020, -.384, .120)]
+PALP = [V(.074, -.290, .318), V(.118, -.408, .398), V(.150, -.482, .352), V(.128, -.560, .238)]
+for q, sg in (('L', 1), ('R', -1)):
+    bone('Chel' + q, CH[0] * M(sg), 'Skull'); bone('Claw' + q, FA[0] * M(sg), 'Chel' + q); bone('Palp' + q, PALP[0] * M(sg), 'Skull'); bone('Palp2' + q, PALP[1] * M(sg), 'Palp' + q)
+    for l in LEGS: l.bones(bone, q, sg)
+#        towards the place on the head       size of the bead
+EYE = [((.0165, -.40, .386), .0100), ((.0420, -.385, .380), .0078), ((.0240, -.36, .425), .0185), ((.0640, -.300, .440), .0160)]
+LOOK = [V(.25, -1, .10), V(.75, -1, .05), V(.42, -1, .42), V(1, -.35, .72)]
+def front():
+    # The one hard piece in front: a broad shield with the head standing up out of it, a slit in the middle where the stomach's muscle holds, and
+    # furrows from there to between the legs. Its edge overhangs the hips.
+    s = Sculpt(.02); s.ball('Core', (0, -.082, .338), (.150, .152, .070), .02); s.ball('Core', (0, -.040, .372), (.094, .096, .034), .04)
+    s.limb('Skull', [(0, -.120, .372, .082, .040), (0, -.200, .374, .083, .053), (0, -.275, .372, .078, .057), (0, -.322, .366, .068, .052)], .026, n=11)
+    s.ball('Skull', (0, -.290, .398), (.060, .060, .030), .024); s.limb('Skull', [(.050, -.325, .345, .026), (0, -.342, .342, .028)], .016, sym=True)          # the brow, and the face below it
+    rim = [V(.150 * sin(a), -.082 - .152 * cos(a), .322) for a in np.linspace(.62, pi - .35, 11)]; s.limb('Core', [(*p, .0125, .0085) for p in rim], .010, wide=UP, sym=True, n=24)
+    s.under((0, 0, .300), (0, 0, -1), .012)
+    # slit, furrows, the two grooves that part the head from the shield
+    s.line([(0, -.062, .42), (0, -.040, .42), (0, -.016, .41)], .0085, .013, sym=False); f0 = V(0, -.042, .43)
+    for a, l, w, d in ((.62, .150, .011, .0095), (1.18, .140, .0105, .0070), (1.72, .140, .0105, .0068), (2.28, .130, .0105, .0062)): e = V(sin(a), -cos(a), 0); s.line([x for x in s.on([f0 + e * r + V(0, 0, .03 - .5 * r * r) for r in (.026, .055, .09, l)])[0]], w, d, n=14)
+    for a in (.90, 1.45, 2.0): e = V(sin(a), -cos(a), 0); s.line([f0 + e * r - UP * r * .3 for r in (.05, .10, .135)], .020, -.0034, n=10)       # muscle under the shell stands between them
+    s.line([(.020, -.13, .44), (.034, -.20, .45), (.030, -.27, .45)], .008, .0030)
+    return s
+def seats(s):
+    # Where each eye stands: on the shell, a third sunk in it.
+    out = []
+    for (p, r), d in zip(EYE, LOOK): a, n = s.on([p], 12); out.append((a[0] - n[0] * r * .30, unit(unit(d) * .6 + n[0] * .7), r))
+    return out
+def facing(s, E):
+    for c, d, r in E:
+        x = unit(np.cross(d, UP)); y = np.cross(x, d); s.ball(None, c, r * 1.05, .003, op=1, sym=True); s.limb('Skull', [(*(c + (x * cos(a) + y * sin(a)) * r * 1.08 + d * r * .18), r * (.24 + .10 * sin(a))) for a in np.linspace(0, 2 * pi, 13)], .0035, sym=True, n=24)
+    s.limb('Skull', [(.012, -.352, .400, .007), (.050, -.345, .396, .0065)], .008, sym=True); return s
+def jawbone():
+    a, b = CH; f = unit(b - a); o = V(0, -1, 0); s = Sculpt(.008); s.limb('ChelL', [(*(a + V(0, .030, .002)), .026, .030), (*(a + V(.001, .002, .004)), .0335, .040), (*(lerp(a, b, .30) + V(.002, -.016, .004)), .0370, .0455), (*(lerp(a, b, .62) + V(.002, -.012, .0)), .0345, .0395), (*(lerp(a, b, .90) + V(.001, -.003, 0)), .0270, .0300), (*(b + f * .008), .0215, .0235)], .004, n=17)
+    s.ball('ChelL', a + V(.014, -.028, .014), (.020, .016, .016), .010)                                                     # the boss it turns on
+    s.limb(None, [(*(b + f * .016 + V(.006, -.012, 0)), .010), (*(b + f * .012 + V(-.012, .002, .004)), .010), (*(b + V(-.024, .010, .014)), .008)], .004, op=1)       # the furrow the fang folds into
+    for z in (-1, 1): [s.ball('ChelL', b + V(-.006 - .0085 * j, -.004 + z * .0125 + .005 * j, -.002 + .006 * j), (.0036, .0036, .0060), .0025) for j in range(3)]
+    s.line([lerp(a, b, .15) + V(-.010, -.06, .01), lerp(a, b, .85) + V(-.006, -.05, 0)], .010, -.0022, sym=False); return s
+AB = [(.072, .352, .030, .026), (.110, .358, .082, .060), (.180, .366, .128, .092), (.290, .368, .158, .108), (.410, .362, .163, .108), (.520, .352, .132, .088), (.605, .342, .078, .056), (.640, .338, .040, .032)]   # y, z, half width, half height
+_a = np.array(AB)
+def girth(y): return np.interp(y, _a[:, 0], _a[:, 2]), np.interp(y, _a[:, 0], _a[:, 3]), np.interp(y, _a[:, 0], _a[:, 1])
+def around(a, y, k=1.35): w, h, z = girth(y); return V(sin(a) * w * k, y, z + cos(a) * h * k)
+def back():
+    s = Sculpt(.03); s.limb('Abdomen', [(0, y, z, w, h) for y, z, w, h in AB], .01, n=30); s.ball('Abdomen', (0, .33, .330), (.120, .20, .085), .05); s.under((0, .30, .462), (0, -.03, 1), .05)      # flat above
+    g = lambda a, y: s.on([around(a, y)])[0][0]
+    # A low keel over the heart, the four pairs of dents where muscle ties back to belly, and folds down the flanks, deeper where it is starved.
+    s.limb('Abdomen', [(*(g(0, y) - UP * r * .75), r * 1.7, r) for y, r in ((.12, .010), (.20, .016), (.32, .014), (.42, .006))], .022)
+    for y, a, r in ((.205, .52, .0085), (.290, .50, .0105), (.375, .46, .0085), (.450, .42, .0065)): s.ball(None, g(a, y), (r, r * 1.25, r * .7), .009, op=1, sym=True)
+    for y, d in ((.15, .0060), (.215, .0070), (.285, .0060), (.36, .0055), (.435, .0060), (.505, .0065), (.56, .006)): s.line([g(.95, y - .010), g(1.30, y + .006), g(1.70, y + .010), g(2.05, y)], .012, d, n=16)
+    for y in (.545, .580, .610): s.line([g(a, y - .02 * abs(a)) for a in (-1.1, -.5, 0, .5, 1.1)], .009, .0042, sym=False)
+    for a in (-.9, -.45, 0, .45, .9): s.line([g(a, .085), g(a * .9, .125)], .010, .0050, sym=False)
+    # Below: the furrow, the lids of its lungs, and the vents before the spinnerets.
+    u = lambda x, y: s.on([V(x, y, .20)])[0][0]; s.line([u(-.10, .200), u(-.05, .215), u(0, .218), u(.05, .215), u(.10, .200)], .008, .0070, sym=False)
+    s.limb('Abdomen', [(*(u(.045, .150) + UP * .010), .030, .012), (*(u(.052, .195) + UP * .010), .034, .012)], .006, sym=True); s.line([u(.02, .205), u(.052, .208), u(.085, .196)], .005, .006)
+    s.line([u(.03, .25), u(.045, .36), u(.03, .50)], .010, .0040); s.ball('Abdomen', (0, .655, .345), (.022, .016, .015), .008); return s
+def pale(P):
+    # The mark: 0 dark, 1 pale. A lance down the heart, two dark pits beside it, and bars behind that close up toward the spinnerets.
+    y = P[:, 1]; w, h, z = girth(y); X = np.abs(P[:, 0]) / np.maximum(w, .02); n = fbm(P * 30, 3, 3) * .10; top = smooth(P[:, 2] - z, .30 * .1, .75 * .1); t = (y - .075) / .57
+    field = smooth(X + n + .10 * np.sin(t * 34) * (t > .5), .66, .52) * smooth(t, .10, .20) * smooth(t, .60, .52); lance = smooth(X / .15 + np.abs(t - .27) / .24 + n * 2, 1.05, .85); pits = smooth(np.hypot((X - .36) / .19, (t - .40) / .085) + n * 1.5, 1.05, .82); mid = smooth(X + n, .05, .02) * smooth(t, .38, .50)
+    bars = np.zeros(len(P))
+    for t0, x1 in ((.60, .55), (.685, .50), (.765, .44), (.84, .36), (.90, .26)): bars = np.maximum(bars, smooth(np.abs(t - t0 + .10 * X + n * .25), .026, .014) * smooth(X + n, x1, x1 - .10))
+    return np.clip(np.maximum(field * (1 - lance * .95) * (1 - pits), bars) * (1 - mid * .9), 0, 1) * top
+def bits():
+    # Spinnerets, waist, the underside of the front, the feelers, fangs and eyes.
+    out = []; k = MAT
+    for x, y, z, r, l, dz in ((.020, .648, .330, .0125, .046, -.18), (.011, .652, .352, .0095, .034, .10)): p = V(x, y, z); d = unit(V(.22, 1, dz)); g = Sculpt(.002).limb('Abdomen', [(*(p - d * .012), r * 1.05), (*(p + d * l * .42), r * 1.02), (*(p + d * l * .52), r * .82), (*(p + d * l * .60), r * .88), (*(p + d * l * .93), r * .62), (*(p + d * l), r * .30)], .001, n=20); out += both([shell('spinneret', g, .0020, k['chitin'], 200, 'Abdomen', (p, p + d * l))])
+    q = [(0, .036, .348, .030, .022), (0, .052, .352, .021, .017), (0, .068, .354, .0185, .016), (0, .084, .356, .024, .021), (0, .100, .358, .040, .032)]; out.append(Piece('waist', *swept(q, 14, (1, 0, 0), 13), k['skin'], share('Core', 'Abdomen', (0, .068, .354), (0, 1, 0), .022)))
+    s = Sculpt(.008); s.limb('Core', [(0, -.225, .296, .030, .012), (0, -.165, .288, .062, .015), (0, -.085, .284, .074, .016), (0, -.005, .288, .056, .014), (0, .040, .298, .018, .010)], .006, n=17); [s.line([V(x * .075, y, .27), V(x * .055, y + .004, .268)], .008, .004, sym=True) for x, y in ((1, -.17), (1, -.085), (1, 0.))]; out.append(shell('breast', s, .0034, k['chitin'], 420, 'Core', (V(0, -.22, .29), V(0, .04, .29)))); s = Sculpt(.01).ball('Core', (0, -.085, .310), (.120, .140, .022)); out.append(Piece.of('under', s.field(.006), k['skin'], 420, 'Core', web=False))
+    # lip and the biting edges of the feelers' hips, which close the mouth from below
+    s = Sculpt(.004).limb('Skull', [(0, -.236, .298, .018, .012), (0, -.272, .300, .013, .010)], .003); s.limb('Skull', [(.060, -.262, .308, .024, .018), (.036, -.300, .304, .020, .014), (.024, -.322, .300, .012, .010)], .003, sym=True, n=9); out.append(shell('mouth', s, .0032, k['chitin'], 420, 'Skull', (V(0, -.23, .3), V(0, -.32, .3))))
+    a, b, c, d = PALP; f = unit(b - a); g = unit(c - b); h = unit(d - c); sd = unit(np.cross(f * (1, 1, 0), UP)); p = Sculpt(.003); p.limb('PalpL', [(*(a - f * .012), .0165), (*(a + f * .010), .0180), (*(a + f * .020), .0140), (*lerp(a, b, .35), .0180, .0205), (*lerp(a, b, .75), .0160, .0180), (*(b - f * .004), .0170, .0185)], .002, wide=sd, n=16); w = Sculpt(.003).limb('Palp2L', [(*(b + g * .004), .0135), (*(b + g * .020), .0155, .0170), (*(b + g * .042), .0145, .0155)], .002, wide=sd, n=9); w.limb('Palp2L', [(*(b + g * .055), .0130), (*(c - g * .012), .0160, .0170), (*(c + h * .004), .0145)], .002, wide=sd, n=9); w.limb('Palp2L', [(*(c + h * .016), .0125), (*lerp(c, d, .35), .0175, .0165), (*lerp(c, d, .70), .0165, .0155), (*lerp(c, d, .93), .0105), (*d, .0040)], .002, wide=sd, n=16)
+    global _palp; _palp = (p, w); out += both([shell('palp', p, .0026, k['chitin'], 330, 'PalpL', (a, b)), shell('palp', w, .0026, k['chitin'], 600, 'Palp2L', (b, d)), sleeve(k['skin'], 'PalpL', 'Palp2L', b, f, g, .0138, .022, wide=sd), sleeve(k['skin'], 'Skull', 'PalpL', a, f, f, .0150, .016, 7, wide=sd), sleeve(k['skin'], 'Palp2L', 'Palp2L', c, g, h, .0118, .018, 7, wide=sd), Piece('claw', *fang(d - h * .004, h + V(0, .2, -.2), .016, .0032, sides=5), k['fang'], 'Palp2L')])
+    r = (.0150, .0140, .0108, .0070, .0009); out += both([Piece('fang', *swept([(*(FA[0] + V(-.002, .006, .008)), .0135), *[(*x, y * 1.02, y) for x, y in zip(FA, r)]], 12, (0, 1, 0), 18), k['fang'], 'ClawL', dense=1.3), sleeve(k['skin'], 'ChelL', 'ClawL', FA[0] + V(-.001, .004, .004), CH[1] - CH[0], FA[1] - FA[0], .0150, .012, 7, 10, dense=1.1), shell('jaw', jawbone(), .0026, k['jaw'], 820, 'ChelL', (CH[0], CH[1])), sleeve(k['skin'], 'Skull', 'ChelL', CH[0] + V(0, .012, 0), V(0, -1, -.2), V(0, -1, -.4), .032, .020, 7, 14)])
+    for c, d, r in SEAT: out += both([Piece('eye', *orb(c, d, r, 16 if r > .012 else 10, 10 if r > .012 else 7), k['eye'], 'Skull', dense=1.6)])
+    return out
+def build(size=2048, fine=1., layout=True):
+    ps = []; fr = facing(front(), SEAT); k = MAT; q = lambda v: (lambda u: {'Core': 1 - u, 'Skull': u})(S01((-.150 - v[:, 1]) / .09)); p = Piece.of('shield', grid_of(fr, .0036 * fine, .8), k['shield'], 3900, q, web=True); ps.append(p); ab = back(); p = Piece.of('abdomen', grid_of(ab, .0048 * fine), k['belly'], 3300, 'Abdomen', web=True); ps.append(p); ps += bits()
+    for l in LEGS:
+        L = l.pieces(k['fore'] if l.i == 0 else k['chitin'], k['skin'], .0030 * fine, .92); L.append(l.claws(k['claw'], 1.15)); L += l.spines(k['claw']) if l.i < 2 else l.spines(k['claw'], ((.45, .036), (.90, .028)), ((.10, .028), (.5, .024)))
+        ps += L
+        for x in L:
+            y = flip(x)
+            if l.i == 1 and y.name in ('tibia', 'meta', 'tarsus', 'patella'): y.mat = k['regrown']; y = thinner(y, l, .80)         # lost once, and grown again from the knee down
+            ps.append(y)
+    ps += keepsake() + leavings()
+    return Beast(NAME, B, ps, size, None, .01, 5) if layout else ps
+def keepsake():
+    # What is left of somebody: one finger, three bones long, its ring still on, laid behind the head and tied down with silk that goes under it and over it.
+    fr = front(); out = []; g = lambda x, y: tuple(q[0] for q in fr.on([(x, y, .46)], 12)); A = [(.030, -.118), (.056, -.082), (.072, -.052), (.080, -.028)]; p = [q[0] + q[1] * h for q, h in ((g(*a), h) for a, h in zip(A, (.0085, .0100, .0080, .0060)))]; m = []
+    for (a, b), r in zip(zip(p[:-1], p[1:]), (.0072, .0060, .0046)): d = unit(b - a); L = np.linalg.norm(b - a); m.append(swept([(*(a + d * L * t), r * k) for t, k in ((.03, .55), (.10, 1.0), (.24, .80), (.55, .62), (.80, .74), (.92, .95), (.985, .5))], 8, UP))
+    out.append(Piece('finger', *joined(*m), MAT['dry'], 'Core', dense=1.4)); d = unit(p[1] - p[0]); c = lerp(p[0], p[1], .42); x = unit(np.cross(d, UP)); y = np.cross(x, d); out.append(Piece('ring', *swept([(*(c + (x * cos(t) + y * sin(t)) * .0078), .0024 + .0011 * max(0, sin(t)) ** 6, .0017) for t in np.linspace(0, 2 * pi, 15)[:-1]], 6, d, closed=True), MAT['brass'], 'Core', dense=1.5)); q = []
+    r = np.random.default_rng(8)
+    for t in (.10, .24, .30, .62, .70, .76, .92):
+        z = lerp(p[0], p[1], t * 2) if t < .5 else lerp(p[1], p[3], t * 2 - 1); w = unit(x + d * r.uniform(-1.3, 1.3)); s0, s1 = r.uniform(.020, .040, 2); e0, n0 = fr.on([z - w * s0], 10); e1, n1 = fr.on([z + w * s1], 10); hi = z + UP * .0080 * (1 - .35 * t); q.append(swept([(*(e0[0] - n0[0] * .002), .0022), (*(lerp(e0[0], z, .62) + UP * .0045), .0012), (*(hi - w * .003), .0011), (*(hi + w * .003), .0011), (*(lerp(e1[0], z, .62) + UP * .0045), .0012), (*(e1[0] - n1[0] * .002), .0022)], 4, d, 13, cap=False))
+    out.append(Piece('strand', *joined(*q), MAT['thread'], 'Core', dense=.8)); return out
+def leavings():
+    # Old silk wound round its feet, from walking over what it has tied up; not on all of them, and never the same length.
+    out = []; r = np.random.default_rng(17)
+    for i, sg, a, b, n in ((0, 1, .34, .60, 7), (1, 1, .60, .90, 9), (2, -1, .30, .52, 6), (3, 1, .50, .72, 6), (3, -1, .66, .92, 8)):
+        l = LEGS[i]; m = []; S_ = l.s if False else l.S; gs = [S_['meta'], S_['tarsus']]; x = unit(np.cross(l.e, UP)); y = np.cross(x, l.e); q = []
+        for j in range(n * 7 + 1):
+            t = j / (n * 7); u = lerp(a, b, t) + .035 * sin(3 * 2 * pi * t + i); th = j * 2 * pi / 7 + i; o = l.at3(u) + (x * cos(th) + y * sin(th)) * .03; c = [g.on([o], 9)[0][0] for g in gs]; e = min(c, key=lambda z: np.linalg.norm(z - o)); k = unit(o - l.at3(u)); q.append((*(e + k * (.0006 if 0 < j < n * 7 else -.002)), .0017 * r.uniform(.6, 1.3)))
+        m.append(swept(q, 4, tuple(l.e), cap=False)); out.append(Piece('strand', *joined(*m), MAT['thread'], f'Tars{i}L', dense=.7))
+        if sg < 0: out[-1] = flip(out[-1])
+    return out
+def thinner(p, l, z):
+    m = M(-1); a, b, c = l.k * m, l.t * m, l.f * m; o, e = (a, b) if p.name in ('tibia', 'patella') else (b, c); d = unit(e - o)
+    for k in ('v', 'hv'): x = getattr(p, k); t = ((x - o) @ d)[:, None] * d + o; setattr(p, k, (t + (x - t) * z).astype(np.float32))
+    return p
+def pelt():
+    # Hair where a hunting spider has it: short and close on the belly, a fringe round the shield and on the brow, longer and looser on thighs and
+    # shanks, brushes under the feet and at the fangs' edge. The furrows, the face and the tops of the knees are bare.
+    r = np.random.default_rng(5); out = []; ab = back(); fr = front(); away = lambda P, N: np.stack([.25 * np.sign(P[:, 0]) * np.abs(P[:, 0]) / .15, np.ones(len(P)), -.25 * np.ones(len(P))], 1)
+    P, N = pelts.scatter(ab, ((-.18, .050, .22), (.18, .66, .50)), 690, keep=lambda P, N: np.where(N[:, 2] > -.3, 1., .35), apart=.0165, seed=2); long = .034 + .016 * smooth(np.abs(N[:, 0]), .5, .95) + .012 * smooth(P[:, 1], .45, .62); m = pale(P + V(0, 1, -.15) * long[:, None] * .55) > .45
+    for c, k in (('down', ~m), ('pale', m)): out.append(self_grow(ab, P[k], N[k], away, long[k], .023, .20, c, r, segs=2, swirl=.5, patch=.05))
+    i = r.permutation(len(P))[:110]; out.append(self_grow(ab, P[i], N[i], away, .060, .014, .95, 'long', r, segs=3, turn=1.2))
+    rim = lambda P: np.hypot(P[:, 0] / .150, (P[:, 1] + .082) / .152); P, N = pelts.scatter(fr, ((-.18, -.25, .31), (.18, .09, .42)), 240, keep=lambda P, N: smooth(rim(P), .78, .95), apart=.011, seed=3); out.append(self_grow(fr, P, N, lambda P, N: P * (1, 1, 0) + (0, .10, 0), .026, .013, .5, 'leg', r, segs=2)); P, N = pelts.scatter(fr, ((-.10, -.34, .36), (.10, .04, .46)), 130, keep=lambda P, N: (N[:, 2] > .35) * (maskof(P, N) < .2) * 1., apart=.016, seed=4); i = r.permutation(len(P))[:46]; out.append(self_grow(fr, P[i], N[i], lambda P, N: np.tile((0, -1., .3), (len(P), 1)), .046, .016, 1.3, 'long', r, segs=3, turn=1.4))
+    for sg in (1, -1):
+        jb = jawbone(); a, b = CH; t = r.uniform(.05, .62, 44); th = r.uniform(-1.3, 1.3, 44); P, N = jb.on(a + (b - a) * t[:, None] + np.stack([.06 * np.sin(th), -.06 * np.cos(th), 0 * t], 1), 9); out.append(self_grow(jb, P, N, unit(b - a), .024, .011, .35, 'face', r, M(sg), segs=2, swirl=.4)); t = r.uniform(0, 1, 9); P, N = jb.on(b + V(-.02, -.002, .008) + np.stack([-.012 * t, .024 * t - .01, .02 * t], 1), 9); out.append(self_grow(jb, P, N, V(-.6, 0, -1), .024, .015, .7, 'brush', r, M(sg), segs=2))
+        for g, a, b, n, l in ((_palp[0], PALP[0], PALP[1], 28, .026), (_palp[1], PALP[1], PALP[2], 16, .024), (_palp[1], PALP[2], PALP[3], 56, .026)): t = r.uniform(.1, .95, n); th = r.uniform(0, 2 * pi, n); d = unit(b - a); x = unit(np.cross(d, UP)); y = np.cross(x, d); P, N = g.on(a + (b - a) * t[:, None] + (x * np.cos(th)[:, None] + y * np.sin(th)[:, None]) * .04, 9); out.append(self_grow(g, P, N, d, l, .010, .55, 'leg', r, M(sg), segs=2))
+    for l in LEGS: out += l.coat(r, dense=.92)
+    H = pelts.fur_sheet(dict(down=dict(n_=2, share=1.6, n=80, thick=(2.6, 1.), tips=5, gather=.35, ragged=.45, body=.62, root='0f0b0a', mid='241a15', tip='46372c'), pale=dict(n_=2, share=1.5, n=80, thick=(2.6, 1.), tips=5, gather=.35, ragged=.5, body=.62, root='241c16', mid='4a4134', tip='7d725e'), face=dict(n_=2, share=.8, n=36, thick=(2.6, 1.), tips=3, gather=.3, ragged=.55, body=.5, root='6b5d47', mid='94856a', tip='bfae8f'), leg=dict(n_=4, share=.7, n=17, thick=(2.8, .9), tips=2, gather=.45, ragged=.55, body=.35, root='0f0b0a', mid='2a1f18', tip='564536'), long=dict(n_=2, share=1., n=7, thick=(3.2, .9), tips=3, gather=.1, spread=.8, ragged=.5, wave=.015, root='0d0908', mid='1c1410', tip='57483a'), brush=dict(n_=1, share=1., n=70, thick=(2.4, 1.2), tips=6, gather=.15, ragged=.2, root='17100c', mid='2a2422', tip='6a6058', back=.5)), (1024, 512))
+    return out, feather(H, ('down', 'pale', 'leg', 'long', 'face'))
+SOFT = [(('hair',), 'R', {})]
+_h = dict(gloss=.47, wear=.6, band=(.15, .05, .90, .97), fuzz=.8, down='3d3128', dust='7c766a', dustful=.45)
+_hard = horn('0d0a09', '231914', '86633a', .46, **_h)
+MASK = mats.H3('b3a386')
+def maskof(P, N):
+    # The pale band: over the brow and down the face, wider at the sides, bare black shell close round every eye; a tongue of it runs back along the crown.
+    q = np.abs(P * (1, 0, 0)) + P * (0, 1, 1); n = fbm(P * 45, 3, 21); e = np.min([np.linalg.norm(q - c, axis=1) / r for c, _, r in SEAT], 0); x = q[:, 0]; a = smooth(-P[:, 1] + .010 * n, .305, .335); b = smooth(-P[:, 1] + .012 * n, .20, .30) * smooth(x + .006 * n, .030, .018) * (N[:, 2] > .2); c = smooth(-P[:, 1] + .012 * n, .235, .29) * smooth(np.abs(x - .070) + .006 * n, .026, .012) * smooth(P[:, 2], .33, .36)
+    return np.clip(np.maximum(np.maximum(a, b * .9), c * .85), 0, 1) * smooth(e, 1.12, 1.45)
+def jawm(m):
+    # The jaws carry the band on: down on their fronts, thick above, gone where the fang begins; the sides and the edge are bare and black.
+    o = horn('0d0a09', '221813', '96703f', .0, .40, wear=.5, dustful=.1)(m); P, N = m['P'], m['N']; u = m['u']; n = fbm(P * 45, 3, 22); fz = smooth(-N[:, 1] + .3 * N[:, 2] + .25 * n, .10, .55) * smooth(u + .10 * n, .86, .52); hh, tn, ut = pelts.hairs(P, N, lambda A, B: np.tile((0., -.3, -1.), (len(A), 1)), long=.015, wide=.0017, thick=3., most=14, seed=8, swirl=.35); q = np.clip(fz * (.82 + .3 * (hh > 0)), 0, 1); o['col'] = mix(o['col'], MASK * np.clip((.62 + .16 * tn + .55 * ut) * (1 - .4 * smooth(fbm(P * 26, 3, 32), .05, .35) - .35 * smooth(u, .3, .7)), .3, 1.4)[:, None], q); o['H'] = o['H'] + .0005 * hh * fz; o['rough'] = np.clip(o['rough'] + .4 * fz, .2, .9); return o
+def shieldm(m):
+    o = horn('0d0a09', '221813', '6e5236', .0, .45, wear=.6, dustful=.55, dust='7c766a')(m); P = m['P']; f = P - (0, -.042, 0); a = np.arctan2(f[:, 0], -f[:, 1]); rad = np.hypot(f[:, 0], f[:, 1]); mid = smooth(np.abs(P[:, 0]) + .006 * fbm(P * 40, 3, 2), .022, .008) * smooth(P[:, 1] + .02 * fbm(P * 30, 2, 9), -.27, -.17) * (m['N'][:, 2] > .3); edge = smooth(np.hypot(P[:, 0] / .150, (P[:, 1] + .082) / .152) + .05 * fbm(P * 30, 3, 5), .82, .93) * (P[:, 1] > -.17) * smooth(P[:, 2], .312, .325); c = mix(o['col'], mats.H3('a48f6c'), np.clip(mid * .10 + edge * .30, 0, .5)); ray = smooth(np.abs(np.sin(a * 5.6)), .22, .05) * smooth(rad, .03, .06) * smooth(rad, .16, .12); c = mix(c, mats.H3('0c0807'), ray * .45 * (P[:, 1] > -.22)); scar = smooth(np.abs((P[:, 0] + .062) * .8 + (P[:, 1] + .09) * .55 + .003 * fbm(P * 60, 3, 8)), .0030, .0006) * smooth(np.hypot(P[:, 0] + .062, P[:, 1] + .09), .055, .040) * (m['N'][:, 2] > .2); c = mix(c, mats.H3('8d7a5e'), scar * .7); fz = maskof(P, m['N']); hh, tn, ut = pelts.hairs(P, m['N'], lambda A, B: np.stack([.5 * A[:, 0] / .07, np.where(A[:, 1] < -.35, -.4, .8), np.where(A[:, 1] < -.35, -1., .1)], 1), long=.013, wide=.0017, thick=3., most=14, seed=6, swirl=.4); q = np.clip(fz * (.82 + .3 * (hh > 0)), 0, 1); c = mix(c, MASK * np.clip((.62 + .16 * tn + .55 * ut) * (1 - .35 * smooth(fbm(P * 26, 3, 31), .05, .35) - .3 * mats.pit(m, .05, .6)), .3, 1.4)[:, None], q); o['H'] = o['H'] + .0005 * hh * fz; o['rough'] = np.clip(o['rough'] + .4 * fz, .2, .9); o['col'] = c; o['H'] = o['H'] - .0022 * scar; o['rough'] = np.clip(o['rough'] + .25 * scar + .2 * mid, .2, .95); return o
+def bellym(m):
+    # Skin, not shell: soft, dull, dark, taking its pattern from the down that grows on it.
+    P, N = m['P'], m['N']; n, big = fbm(P * 40, 3, 2), fbm(P * 8, 3, 1); q = pale(P); fine = fbm(P * (420, 120, 420), 2, 4); c = mix(mats.H3('120e0c'), mats.H3('2c211a'), np.clip(.42 + big * .8 + n * .3 - .2 * N[:, 2], 0, 1)); c = mix(c, mats.H3('544a3b'), np.clip(q * (.60 + .5 * n), 0, .7)); und = smooth(N[:, 2], -.2, -.75); c = mix(c, mats.H3('57432f'), und * .6); c = mix(c, mats.H3('0e0a08'), np.clip(mats.pit(m, .1, .8) * .7 + mats.grime(m, .35), 0, .9)); hh, tn, ut = pelts.hairs(P, N, lambda A, B: np.stack([1.5 * A[:, 0], np.ones(len(A)), -.3 * np.ones(len(A))], 1), long=.020, wide=.0021, thick=2.6, most=14, seed=5, swirl=.55); on = (hh > 0) * smooth(N[:, 2], -.85, -.4); c = c * (1 + on * (.35 * tn + .5 * ut))[:, None]; return dict(col=c, rough=np.clip(.72 + .1 * n + .1 * fine, .4, .95), H=.0003 * fine + .0002 * n + .0005 * hh * on)
+def threadm(m): P = m['P']; n = fbm(P * 60, 3, 2); return dict(col=mix(mats.H3('a7a193'), mats.H3('5b5447'), np.clip(.35 + n * .8 + mats.grime(m, .5), 0, .9)), rough=.62 + .1 * n, H=.0002 * fbm(P * 400, 2, 5))
+SEAT = seats(front())
+_all = [(c * M(sg), d * M(sg), r) for c, d, r in SEAT for sg in (1, -1)]
+MAT = dict(chitin=_hard, shield=shieldm, fore=horn('0d0a09', '231914', '86633a', .46, flash='a8662c', **_h), jaw=jawm, thread=threadm, dry=mats.bone('b5a585', '40332a', 1.2), brass=mats.metal('a8874a', .15, .6), regrown=horn('33261c', '5e4731', 'a88250', .5, **{**_h, 'fuzz': .3}), skin=membrane('8a6844', '38251a'), belly=bellym, fang=fangs(.12, .20), claw=fangs(-1, -.5, '120c0a'), eye=eyeshine(*zip(*_all), shine='9a9460'))
 STRIKES = dict(
     Bite=dict(socket='Fang', damage=10, reach=1.2, time=(.34, .16, .42), cooldown=.7, advance=.25, radius=.26, weight=1.4, stagger=.35, push=.4, note='rocks back, then both fangs down'),
     Stab=dict(socket='Foot0R', damage=8, reach=1.6, time=(.38, .16, .40), cooldown=.8, advance=.1, radius=.22, weight=1.3, stagger=.3, push=.5, note='one foreleg like a spear'),
@@ -213,12 +163,11 @@ STRIKES = dict(
     Slam=dict(socket='Foot0L', damage=15, reach=1.6, time=(.74, .14, .62), cooldown=4., radius=.45, weight=.7, stagger=1., push=1.2, armor=10, note='rears to its full height and drops on both forelegs'),
     Venom=dict(socket='Fang', damage=7, minimum=1.2, reach=2.1, time=(.70, .36, .56), cooldown=6., radius=1.2, weight=.6, stagger=.2, push=.2, blockable=False, note='spits, sweeping left to right'),
     Whirl=dict(socket='Foot3L', damage=9, reach=1.6, time=(.34, .34, .46), cooldown=2., radius=.30, weight=1.2, stagger=.5, push=.8, flank=True, note='spins on whoever is behind it'))
-def grown(d, k, r, t, **m):
-    d = {**d, 'damage': k, 'reach': round(d['reach'] * r, 2), 'time': tuple(round(x * t, 3) for x in d['time']), 'radius': round(d['radius'] * 1.45, 2)}
-    for q in ('advance', 'minimum'):
-        if q in d: d[q] = round(d[q] * r, 2)
-    return {**d, **m}
-S_ = STRIKES
-MOTHER = dict(Bite=grown(S_['Bite'], 19, 1.5, 1.3), Stab=grown(S_['Stab'], 16, 1.5, 1.25), Lash=grown(S_['Lash'], 19, 1.5, 1.2, armor=16), Flurry=grown(S_['Flurry'], 8, 1.5, 1.2), Slam=grown(S_['Slam'], 28, 1.5, 1.3, armor=34, stagger=1.6, push=2., blockable=False), Venom=grown(S_['Venom'], 14, 1.6, 1.15, armor=20, reach=3.1), Whirl=grown(S_['Whirl'], 17, 1.5, 1.4, armor=16),
-    Brood=dict(socket='Abdomen', damage=10, reach=2.4, time=(.95, .80, .75), cooldown=11., radius=2., weight=.5, stagger=.5, push=1.6, blockable=False, armor=40, note='shakes the hatching brood off its back over everything around it'))
-if __name__ != 'mats': globals().update(make('Spider', 1.))
+SPEED = 4.6
+STAGE = dict(eye=V(-2.0, -2.6, 1.7), at=V(0, 0, .30), wide=2.6)
+SHOTS = [((-2.0, -3, 1.7), (0, -.03, .28), 2.05), ((-4, -.01, .9), (0, -.03, .30), 2.05), ((0, -4, 1.1), (0, 0, .28), 2.0), ((.9, -2.3, 1.15), (.02, -.27, .35), .56), ((2.0, 3, 2.2), (0, 0, .30), 2.05), ((.55, -.30, 3), (.10, -.02, .4), .80)]
+FRONT = .42
+def rig():
+    # It dies on its back and its legs close over it.
+    dead = {'Body': (.04, .05, -.205), 'Core': (-7, 14, 163), 'Skull': (-8, 0, 6), 'Abdomen': (-10, 6, -4)}
+    return prowl(B, LEGS, STRIKES, SPEED, 1., .40, dead=dead)

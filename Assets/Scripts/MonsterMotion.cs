@@ -158,7 +158,7 @@ sealed class MonsterPoseBank
     readonly string[] paths;
     readonly Dictionary<string,(Vector3 p,Quaternion q)[]> clips=new();
     // The bank sits beside the creature's definition (MonsterPoseBake.Paths).
-    static readonly string[] Folders={"Hunt/","Kista/","Mimic/","World/Hollowdeep/Creatures/","World/Cathedral/Creatures/"};
+    static readonly string[] Folders={"Hunt/","Kista/","Mimic/","World/Hollowdeep/Creatures/","World/Cathedral/Creatures/",CreatureBody.Home};
     public static MonsterPoseBank Load(MonsterDefinition def)
     {
         string key=null;TextAsset data=null;

@@ -6,7 +6,8 @@ from math import *
 from scipy.spatial import cKDTree
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '..', '..', 'Cathedral', 'Creatures', 'bishop'))
-from bake import raster, tris, relief, bleed, tosrgb, studio, Skin          # noqa
+from bake import raster, tris, relief, bleed, tosrgb, Skin                  # noqa
+from picture import studio                                                # noqa
 import noise as _noise                                                     # noqa
 from noise import smooth, rnd, srgb, ramp                                  # noqa
 from kit import frames                                                     # noqa
@@ -234,12 +235,15 @@ def tangents(v, f, uv):
 
 
 # What is larger than a man has a sheet to match: at arm's length it should be as sharp as the rest.
-BIG = {'Sentinel', 'Brute', 'Crystalback', 'Deepcrawler', 'Broodmother', 'Mimic'}
+BIG = {'Sentinel', 'Brute', 'Ancient', 'Cursed', 'Crystalback', 'Deepcrawler', 'Broodmother'}
 class Beast:
-    def __init__(s, name, bones, pieces, size=2048, skin=None, sigma=.016, spread=8):
+    def __init__(s, name, bones, pieces, size=2048, skin=None, sigma=.016, spread=8, tame=None):
         # bones: name -> (place, parent). skin: the sculpt whose shapes say which bone owns what.
+        # tame: name of a piece -> f(points, weights, names of the bones) -> weights, where the nearest shape is the wrong one to follow (parts.belted).
         size = 4096 if name in BIG and size == 2048 else size; s.name, s.B, s.size = name, {k: (np.asarray(a, float), u) for k, (a, u) in bones.items()}, size; s.names = list(s.B); s.ix = {k: i for i, k in enumerate(s.names)}; s.pieces = pieces; near = s._near()
         for p in pieces: p.w = s._weigh(p, skin, sigma, spread, near)
+        for p in pieces:
+            if tame and p.name in tame: p.w = tame[p.name](p.v, p.w, s.names)
         s._lay()
     def _near(s, far=2):
         n = len(s.names); A = np.eye(n, dtype=bool)
@@ -299,7 +303,7 @@ class Beast:
         v, n, t = (s.v, s.n, s.tn) if pose is None else s.bend(pose); R = s.R; c = lambda a: np.ascontiguousarray(a, np.float32)
         if clay: g = np.full_like(R['col'], .23) * R['ao'][..., None]; sk = Skin(g, np.full_like(R['rough'], .62), None, R['ts'] if clay != 'form' else None, None, tan=c(t) if clay != 'form' else None)
         else: sk = Skin(R['col'] * (.4 + .6 * R['ao'][..., None]), R['rough'], R['metal'], R['ts'], R['glow'] * glow, tan=c(t))
-        return [(c(v), s.f, c(n), c(s.t), s.f, sk)]
+        return [(c(v), s.f, c(n), c(s.t), s.f, sk)] + (s.pelt.look(s, pose, clay) if getattr(s, 'pelt', None) is not None else [])
 
 
 def save(x, path): pickle.dump(x, open(path, 'wb'), 4)
@@ -307,9 +311,10 @@ def sheet_of(ims, cols, h=None):
     h = h or ims[0].shape[0]; ims = [cv2.resize(i, (int(i.shape[1] * h / i.shape[0]), h), interpolation=cv2.INTER_AREA) for i in ims]; rows = [np.concatenate(ims[i:i + cols], 1) for i in range(0, len(ims), cols)]; w = max(r.shape[1] for r in rows); return np.concatenate([np.pad(r, ((0, 0), (0, w - r.shape[1]), (0, 0))) for r in rows])
 STUDIO = dict(key=((-.55, .60, -.58), (1, .94, .86), 3.4), fill=((.85, .05, -.5), (.62, .76, .95), .9), rim=((.55, .45, .70), (.6, .82, 1.), 3.0), rim2=((-.75, .20, .62), (.6, .8, 1.), 1.4), sky=((.17, .19, .21), (.08, .08, .08)))
 def view(b, eye, at, wide, res=(900, 800), pose=None, clay=False, ss=1, back=(.05, .055, .06), **k): return studio(b.look(pose, clay), np.asarray(eye, float), np.asarray(at, float), res=res, ortho=wide, light=STUDIO, back=back, ss=ss, shadows=1536, **k)
-def quick(pieces, shots, out, res=(800, 700), cols=3, colours=None, ss=1):
+def quick(pieces, shots, out, res=(800, 700), cols=3, colours=None, ss=1, pelt=None):
     # A look at the clay before anything is laid out or painted. shots: (eye, at, wide)
     L = []
     for i, p in enumerate(pieces):
         v, f = (p.hv, p.f) if False else (p.v, p.f); g = np.full((4, 4, 3), .25, np.float32) * np.array((colours or {}).get(p.name.rstrip('0123456789LR'), (1, 1, 1)), np.float32); L.append((v, f, p.n, np.zeros((len(v), 2), np.float32), f, Skin(g, .6)))
+    if pelt is not None: L += pelt.look(None, None, True)
     ims = [studio(L, np.asarray(e, float), np.asarray(a, float), res=res, ortho=w, light=STUDIO, back=(.05, .055, .06), shadows=1536, ss=ss) for e, a, w in shots]; cv2.imwrite(out, sheet_of(ims, cols))

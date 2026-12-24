@@ -18,6 +18,12 @@ SOFT = dict(
 # stiffness toward the shape it was made in (root, tip), drag, weight (m/s2), how much the air moves it, how far it may bend
 RULE = dict(H=(.20, .09, .10, 4., .35, 75), C=(.075, .022, .07, 9., .5, 110), K=(.012, .012, .04, 9.8, .05, 150), S=(.055, .018, .16, -1.4, 1.5, 120))
 HARD = {'biped': (('Thigh', 'Shin'), ('Shin', 'Foot')), 'beast': ()}
+def soft(kind):
+    # A creature's own module may say what hangs loose on it (SOFT, written as above); else it stands here.
+    import importlib
+    try: own = getattr(importlib.import_module(kind), 'SOFT', None)
+    except ImportError: own = None
+    return SOFT.get(kind, []) if own is None else own
 def loose(b, names):
     # The strands: connected parts of the pieces of these names. -> list of (points, piece)
     from scipy.sparse import coo_matrix
@@ -28,6 +34,9 @@ def loose(b, names):
     u = np.unique(f); lab = own[same[u]]; of = np.zeros(len(b.v), np.int32); of[f.ravel()] = np.repeat(b.own[pick], 3); o = np.argsort(lab, kind='stable'); cut = np.flatnonzero(np.diff(lab[o])) + 1; S = [q for q in np.split(u[o], cut) if len(q) > 5]; mask = np.zeros(len(b.v), bool); mask[u] = True; return [(q, int(of[q[0]])) for q in S], mask
 def _two(w, n=2): k = np.argsort(-w)[:n]; o = np.zeros_like(w); o[k] = w[k]; return o / max(o.sum(), 1e-9)
 def hang(b, kind, rigid=None):
+    # A creature with a pelt (forge/pelt.py) and its skin are hung as one, and told apart again.
+    if getattr(b, 'pelt', None) is not None and rigid is None:
+        import pelt; still = b.still if hasattr(b, 'still') else (b.B, b.names, b.ix, b.w); c = hang(pelt.both(b), kind); b.still = still; b.B, b.names, b.ix, b.sway = c.B, c.names, c.ix, c.sway; b.w, b.pelt.w = c.w[:len(b.v)], c.w[len(b.v):]; return b
     # rigid: point -> column of the bone a worn piece rides on (variants), instead of the weights of the skin below it.
     if hasattr(b, 'still'): b.B, b.names, b.ix, b.w = b.still          # laid in before: begin again
     b.still = (b.B, b.names, b.ix, b.w); B = dict(b.B); w = b.w.copy(); base = len(b.names); new = []; cols = []; chains = []; tag = 'Sv' if rigid is not None else 'Sw'; count = {}
@@ -39,7 +48,7 @@ def hang(b, kind, rigid=None):
         for pts, u, much in share:
             x = np.clip(u - .5, 0, seg - 1); j = np.minimum(np.floor(x).astype(int), max(seg - 2, 0)); t = x - j; cols.append((pts, c0 + j, (1 - t) * much)); seg > 1 and cols.append((pts, c0 + j + 1, t * much))
         chains.append(dict(kind=letter, root=parent, bones=ns, firm=firm, beside=beside, held=held)); return len(chains) - 1
-    for names, way, o in SOFT.get(kind, []):
+    for names, way, o in soft(kind):
         S, mask = loose(b, names)
         if not S: print('  nothing called', names, 'on', kind); continue
         skin = np.flatnonzero(~mask); tree = cKDTree(b.v[skin]); firm = o.get('firm', 1.)

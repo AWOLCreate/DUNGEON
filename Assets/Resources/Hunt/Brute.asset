@@ -18,166 +18,326 @@ MonoBehaviour:
   aloft: 0
   motion: Brute
   flesh:
+  - bone: ElbowR
+    at: {x: 0.0397, y: -0.2147, z: 0.162}
+    radius: 0.256
+    part: 2
+    over: 
+  - bone: Hip
+    at: {x: -0.4103, y: -0.1247, z: 0.072}
+    radius: 0.293
+    part: 0
+    over: 
+  - bone: Hip
+    at: {x: 0.0397, y: 0.1153, z: 0.162}
+    radius: 0.295
+    part: 0
+    over: 
+  - bone: Hip
+    at: {x: 0.3397, y: -0.0347, z: 0.012}
+    radius: 0.285
+    part: 0
+    over: 
   - bone: Chest
-    at: {x: 0.0549, y: 0.102, z: -0.9535}
-    radius: 0.624
+    at: {x: -0.0803, y: 0.4853, z: 0.022}
+    radius: 0.437
     part: 0
-  - bone: Hip
-    at: {x: -0.2437, y: -0.0717, z: 0.9814}
-    radius: 0.624
-    part: 0
-  - bone: Hip
-    at: {x: 0.7051, y: -0.126, z: -0.6461}
-    radius: 0.624
-    part: 0
-  - bone: ElbowL
-    at: {x: -0.2563, y: -0.6173, z: -0.0882}
-    radius: 0.423
+    over: 
+  - bone: ElbowR
+    at: {x: -0.0203, y: -0.2147, z: 0.162}
+    radius: 0.258
     part: 2
-  - bone: Hip
-    at: {x: -0.6229, y: 0.1643, z: -0.7029}
-    radius: 0.624
-    part: 0
-  - bone: Hip
-    at: {x: 0.318, y: 0.3771, z: 0.8296}
-    radius: 0.624
-    part: 0
-  - bone: Head
-    at: {x: -0.743, y: -0.086, z: 0.3211}
-    radius: 0.514
-    part: 1
-  - bone: Hip
-    at: {x: -0.2935, y: 0.0417, z: 0.2569}
-    radius: 0.05
-    part: 0
+    over: 
   - bone: Chest
-    at: {x: -0.2077, y: 0.7476, z: -0.0529}
-    radius: 0.236
+    at: {x: 0.0097, y: 0.1253, z: -0.068}
+    radius: 0.468
     part: 0
-  - bone: Hip
-    at: {x: 0.3599, y: -0.154, z: 0.3341}
-    radius: 0.05
-    part: 0
-  - bone: ArmR
-    at: {x: 0.5607, y: 0.4219, z: 0.538}
-    radius: 0.624
-    part: 2
-  - bone: ShinL
-    at: {x: -0.044, y: -0.4237, z: -0.1704}
-    radius: 0.132
-    part: 2
-  - bone: Head
-    at: {x: -0.3409, y: 0.2806, z: -0.0633}
-    radius: 0.074
-    part: 1
-  - bone: Chest
-    at: {x: 0.2392, y: 0.823, z: -0.0859}
-    radius: 0.16
-    part: 0
-  - bone: ThighL
-    at: {x: -0.1087, y: -0.2413, z: 0.1916}
-    radius: 0.132
-    part: 2
+    over: 
   - bone: ShinR
-    at: {x: -0.0085, y: 0.0384, z: 0.0017}
-    radius: 0.16
+    at: {x: 0.0397, y: -0.3147, z: -0.078}
+    radius: 0.24
     part: 2
+    over: 
+  - bone: ElbowL
+    at: {x: -0.0203, y: -0.3947, z: 0.252}
+    radius: 0.262
+    part: 2
+    over: 
+  - bone: Hip
+    at: {x: -0.1403, y: 0.0253, z: -0.258}
+    radius: 0.235
+    part: 0
+    over: 
+  - bone: ShinL
+    at: {x: -0.0203, y: -0.2547, z: -0.138}
+    radius: 0.225
+    part: 2
+    over: 
+  - bone: ThighR
+    at: {x: 0.0997, y: -0.2147, z: 0.032}
+    radius: 0.271
+    part: 2
+    over: 
+  - bone: ArmL
+    at: {x: -0.0503, y: 0.0053, z: -0.038}
+    radius: 0.306
+    part: 2
+    over: 
+  - bone: Hip
+    at: {x: -0.2603, y: 0.0553, z: 0.222}
+    radius: 0.202
+    part: 0
+    over: 
+  - bone: ToeL
+    at: {x: 0.0297, y: 0.0453, z: -0.038}
+    radius: 0.168
+    part: 2
+    over: 
+  - bone: Hip
+    at: {x: 0.3697, y: 0.0253, z: 0.372}
+    radius: 0.101
+    part: 0
+    over: 
+  - bone: ArmR
+    at: {x: 0.0997, y: 0.0353, z: -0.008}
+    radius: 0.306
+    part: 2
+    over: 
+  - bone: KnuckleL1
+    at: {x: 0.0095, y: -0.0685, z: -0.0829}
+    radius: 0.202
+    part: 2
+    over: 
+  - bone: ToeR
+    at: {x: -0.1003, y: 0.0153, z: 0.142}
+    radius: 0.134
+    part: 2
+    over: 
+  - bone: Chest
+    at: {x: 0.0097, y: 0.9953, z: -0.128}
+    radius: 0.106
+    part: 0
+    over: 
+  - bone: Hip
+    at: {x: 0.3697, y: 0.0253, z: -0.288}
+    radius: 0.126
+    part: 0
+    over: 
+  - bone: ShinL
+    at: {x: -0.0203, y: -0.0147, z: 0.072}
+    radius: 0.19
+    part: 2
+    over: 
+  - bone: KnuckleR1
+    at: {x: -0.0201, y: -0.0685, z: -0.0229}
+    radius: 0.196
+    part: 2
+    over: 
+  - bone: Chest
+    at: {x: 0.3397, y: 0.3953, z: 0.262}
+    radius: 0.317
+    part: 0
+    over: 
+  - bone: ElbowR
+    at: {x: 0.0097, y: -0.2747, z: 0.132}
+    radius: 0.265
+    part: 2
+    over: 
   - bone: Head
-    at: {x: 0.3405, y: 0.2836, z: -0.0716}
-    radius: 0.074
+    at: {x: -0.3503, y: 0.2153, z: -0.048}
+    radius: 0.095
     part: 1
-  - bone: ToeR
-    at: {x: 0.1315, y: 0.0158, z: 0.0444}
-    radius: 0.074
+    over: 
+  - bone: ArmL
+    at: {x: -0.1403, y: -0.4147, z: -0.128}
+    radius: 0.168
     part: 2
+    over: 
+  - bone: ShinR
+    at: {x: -0.0203, y: -0.0147, z: 0.072}
+    radius: 0.204
+    part: 2
+    over: 
+  - bone: ArmR
+    at: {x: 0.1597, y: -0.4447, z: -0.128}
+    radius: 0.158
+    part: 2
+    over: 
+  - bone: ToeR
+    at: {x: 0.1697, y: -0.0147, z: -0.008}
+    radius: 0.101
+    part: 2
+    over: 
+  - bone: Chest
+    at: {x: -0.4103, y: 0.7853, z: 0.022}
+    radius: 0.235
+    part: 0
+    over: 
   - bone: FootR
-    at: {x: 0.0209, y: -0.0459, z: -0.0036}
-    radius: 0.132
+    at: {x: -0.0003, y: -0.0047, z: 0.002}
+    radius: 0.269
     part: 2
+    over: 
+  - bone: KnuckleL0
+    at: {x: 0.0708, y: -0.0784, z: -0.0564}
+    radius: 0.19
+    part: 2
+    over: 
+  - bone: Hip
+    at: {x: 0.0697, y: 0.0853, z: -0.228}
+    radius: 0.215
+    part: 0
+    over: 
+  - bone: Head
+    at: {x: 0.3997, y: 0.1553, z: -0.048}
+    radius: 0.095
+    part: 1
+    over: 
+  - bone: Hip
+    at: {x: -0.4403, y: 0.0553, z: -0.078}
+    radius: 0.168
+    part: 0
+    over: 
+  - bone: ShinR
+    at: {x: 0.0397, y: -0.2247, z: -0.138}
+    radius: 0.228
+    part: 2
+    over: 
   - bone: Chest
-    at: {x: -0.1612, y: 0.3141, z: -0.3521}
-    radius: 0.05
+    at: {x: 0.5497, y: 1.1153, z: -0.038}
+    radius: 0.067
     part: 0
-  - bone: Hip
-    at: {x: 0.4302, y: -0.0426, z: 0.263}
-    radius: 0.05
-    part: 0
-  - bone: Hip
-    at: {x: -0.4837, y: 0.0506, z: 0.037}
-    radius: 0.05
-    part: 0
-  - bone: ArmR
-    at: {x: 0.2126, y: 0.9028, z: -0.4559}
-    radius: 0.624
+    over: 
+  - bone: Head
+    at: {x: -0.3803, y: 0.0053, z: -0.048}
+    radius: 0.139
+    part: 1
+    over: 
+  - bone: ArmL
+    at: {x: -0.1103, y: 0.0053, z: 0.052}
+    radius: 0.289
     part: 2
+    over: 
+  - bone: Chest
+    at: {x: -0.4403, y: 0.1553, z: -0.158}
+    radius: 0.196
+    part: 0
+    over: 
+  - bone: ElbowL
+    at: {x: 0.0097, y: -0.5747, z: 0.192}
+    radius: 0.235
+    part: 2
+    over: 
+  - bone: ToeL
+    at: {x: 0.1197, y: 0.0153, z: 0.142}
+    radius: 0.134
+    part: 2
+    over: 
+  - bone: ElbowL
+    at: {x: -0.2303, y: -0.3347, z: 0.312}
+    radius: 0.082
+    part: 2
+    over: 
+  - bone: ArmL
+    at: {x: -0.2303, y: -0.4147, z: 0.022}
+    radius: 0.165
+    part: 2
+    over: 
+  - bone: KnuckleR0
+    at: {x: -0.0515, y: -0.0784, z: -0.0264}
+    radius: 0.168
+    part: 2
+    over: 
+  - bone: ToeL
+    at: {x: -0.1803, y: -0.0147, z: -0.008}
+    radius: 0.075
+    part: 2
+    over: 
+  - bone: ElbowL
+    at: {x: -0.3503, y: -0.6647, z: 0.402}
+    radius: 0.075
+    part: 2
+    over: 
+  - bone: Hip
+    at: {x: -0.0203, y: 0.2353, z: 0.072}
+    radius: 0.405
+    part: 0
+    over: 
+  - bone: FootL
+    at: {x: -0.0403, y: -0.0347, z: -0.058}
+    radius: 0.202
+    part: 2
+    over: 
+  - bone: Chest
+    at: {x: 0.0997, y: 0.6053, z: -0.008}
+    radius: 0.338
+    part: 0
+    over: 
+  - bone: PalmR
+    at: {x: 0.0397, y: -0.0447, z: 0.092}
+    radius: 0.228
+    part: 2
+    over: 
+  - bone: Chest
+    at: {x: 0.5197, y: 0.8753, z: 0.022}
+    radius: 0.111
+    part: 0
+    over: 
+  - bone: Head
+    at: {x: -0.3803, y: -0.0247, z: 0.162}
+    radius: 0.058
+    part: 1
+    over: 
   - bone: ThighL
-    at: {x: -0.1037, y: -0.4324, z: 0.1173}
-    radius: 0.16
+    at: {x: -0.0803, y: -0.2147, z: 0.062}
+    radius: 0.285
     part: 2
+    over: 
   - bone: ArmR
-    at: {x: 0.163, y: -0.4968, z: -0.0392}
-    radius: 0.132
+    at: {x: 0.3097, y: -0.3547, z: 0.052}
+    radius: 0.139
     part: 2
-  - bone: ArmL
-    at: {x: -0.2392, y: 0.4083, z: -0.0439}
-    radius: 0.05
+    over: 
+  - bone: KnuckleR3
+    at: {x: -0.02, y: -0.0113, z: 0.0547}
+    radius: 0.15
     part: 2
+    over: 
   - bone: Chest
-    at: {x: 0.0913, y: 0.2596, z: 0.0004}
-    radius: 0.349
+    at: {x: 0.6397, y: 1.2353, z: -0.068}
+    radius: 0.067
     part: 0
-  - bone: Chest
-    at: {x: -0.5332, y: 0.5293, z: -0.8556}
-    radius: 0.624
-    part: 0
-  - bone: Hip
-    at: {x: -0.4015, y: -0.0117, z: 0.2603}
-    radius: 0.05
-    part: 0
-  - bone: ArmL
-    at: {x: -0.3777, y: 0.0683, z: -0.0115}
-    radius: 0.05
+    over: 
+  - bone: Head
+    at: {x: 0.3997, y: 0.0953, z: 0.012}
+    radius: 0.075
+    part: 1
+    over: 
+  - bone: ElbowL
+    at: {x: 0.0097, y: -0.0347, z: -0.138}
+    radius: 0.121
     part: 2
-  - bone: ArmL
-    at: {x: -0.157, y: -0.4813, z: -0.0384}
-    radius: 0.132
+    over: 
+  - bone: Head
+    at: {x: 0.2497, y: 0.2453, z: 0.012}
+    radius: 0.082
+    part: 1
+    over: 
+  - bone: ThighR
+    at: {x: 0.1597, y: -0.0947, z: 0.152}
+    radius: 0.202
     part: 2
+    over: 
   - bone: ArmR
-    at: {x: 0.2795, y: 0.0546, z: 0.0306}
-    radius: 0.05
+    at: {x: 0.2497, y: 0.0953, z: -0.158}
+    radius: 0.196
     part: 2
-  - bone: Chest
-    at: {x: 0.2948, y: 0.6922, z: -0.3304}
-    radius: 0.05
-    part: 0
-  - bone: ArmL
-    at: {x: -0.1728, y: 0.1831, z: 0.0386}
-    radius: 0.05
+    over: 
+  - bone: ElbowR
+    at: {x: 0.0097, y: -0.0047, z: -0.168}
+    radius: 0.111
     part: 2
-  - bone: ArmL
-    at: {x: -0.0916, y: 0.2322, z: -0.0734}
-    radius: 0.05
-    part: 2
-  - bone: ToeR
-    at: {x: -0.1176, y: 0.0057, z: 0.1003}
-    radius: 0.05
-    part: 2
-  - bone: Hip
-    at: {x: 0.4723, y: 0.0442, z: 0.0385}
-    radius: 0.05
-    part: 0
-  - bone: ArmL
-    at: {x: -0.3264, y: 0.0222, z: 0.1159}
-    radius: 0.05
-    part: 2
-  - bone: Chest
-    at: {x: 0.0841, y: 0.7882, z: -0.1086}
-    radius: 0.195
-    part: 0
-  - bone: Chest
-    at: {x: 0.5957, y: 0.5054, z: -0.7347}
-    radius: 0.624
-    part: 0
+    over: 
   pitch: 1
   voice: 
   title: Grave Brute

@@ -18,38 +18,156 @@ MonoBehaviour:
   aloft: 0
   motion: Crystalback
   flesh:
-  - bone: FootL
-    at: {x: -0.1126, y: 0.1788, z: 0.7179}
-    radius: 0.714
-    part: 2
-  - bone: HeelL
-    at: {x: 0.1366, y: -0.8612, z: 0.4057}
-    radius: 0.892
-    part: 2
-  - bone: Skull
-    at: {x: 0.9092, y: 0.0024, z: 0.3963}
-    radius: 0.892
+  - bone: Horn
+    at: {x: -0.0021, y: 0.0987, z: 0.1046}
+    radius: 0.113
     part: 1
-  - bone: HeelR
-    at: {x: 0.6664, y: -0.3238, z: 0.6917}
-    radius: 0.892
-    part: 2
-  - bone: FootR
-    at: {x: -0.0131, y: -0.8799, z: -0.0045}
-    radius: 0.892
-    part: 2
-  - bone: ShoulderL
-    at: {x: -0.4092, y: 0.5008, z: 0.8403}
-    radius: 0.892
-    part: 2
+    over: Horn>HornTip
+  - bone: Skull
+    at: {x: -0.0021, y: -0.2113, z: 0.3746}
+    radius: 0.171
+    part: 1
+    over: 
+  - bone: Withers
+    at: {x: -0.2721, y: -0.1313, z: 0.2046}
+    radius: 0.359
+    part: 4
+    over: 
   - bone: ShoulderR
-    at: {x: 0.5147, y: -0.5614, z: -0.5332}
-    radius: 0.572
+    at: {x: -0.0021, y: -0.0013, z: -0.0954}
+    radius: 0.304
     part: 2
+    over: 
+  - bone: FootL
+    at: {x: -0.0121, y: -0.0313, z: 0.0346}
+    radius: 0.154
+    part: 2
+    over: 
+  - bone: CalfR
+    at: {x: -0.0221, y: 0.0487, z: 0.0246}
+    radius: 0.199
+    part: 2
+    over: 
+  - bone: CalfL
+    at: {x: 0.0179, y: -0.0113, z: -0.0354}
+    radius: 0.168
+    part: 2
+    over: 
+  - bone: ShoulderR
+    at: {x: 0.0579, y: -0.2713, z: -0.0954}
+    radius: 0.22
+    part: 2
+    over: 
+  - bone: HeelL
+    at: {x: 0.0079, y: -0.0913, z: 0.0946}
+    radius: 0.101
+    part: 2
+    over: 
+  - bone: Club
+    at: {x: -0.0321, y: -0.0713, z: -0.1354}
+    radius: 0.165
+    part: 4
+    over: 
+  - bone: FootR
+    at: {x: 0.0979, y: -0.0913, z: 0.0646}
+    radius: 0.101
+    part: 2
+    over: 
+  - bone: Skull
+    at: {x: -0.0321, y: -0.0313, z: 0.4646}
+    radius: 0.121
+    part: 1
+    over: 
+  - bone: HeelR
+    at: {x: 0.0779, y: -0.1213, z: 0.1246}
+    radius: 0.067
+    part: 2
+    over: 
+  - bone: HeelR
+    at: {x: -0.1021, y: -0.1213, z: 0.1546}
+    radius: 0.067
+    part: 2
+    over: 
+  - bone: FootR
+    at: {x: -0.0221, y: -0.0913, z: 0.1846}
+    radius: 0.075
+    part: 2
+    over: 
+  - bone: Horn
+    at: {x: -0.0021, y: 0.2787, z: 0.2546}
+    radius: 0.048
+    part: 1
+    over: 
+  - bone: Spine
+    at: {x: -0.2121, y: -0.1413, z: 0.2146}
+    radius: 0.344
+    part: 4
+    over: 
+  - bone: Spine
+    at: {x: 0.2979, y: -0.2013, z: 0.2746}
+    radius: 0.235
+    part: 4
+    over: 
   - bone: ShoulderL
-    at: {x: -0.8253, y: -0.7155, z: -0.4644}
-    radius: 0.892
+    at: {x: -0.1221, y: -0.2413, z: -0.0654}
+    radius: 0.199
     part: 2
+    over: 
+  - bone: Withers
+    at: {x: -0.0021, y: -0.1313, z: 0.5346}
+    radius: 0.304
+    part: 4
+    over: 
+  - bone: CalfR
+    at: {x: 0.0979, y: -0.3713, z: -0.2154}
+    radius: 0.058
+    part: 2
+    over: 
+  - bone: HeelL
+    at: {x: -0.0821, y: -0.1213, z: 0.1546}
+    radius: 0.067
+    part: 2
+    over: 
+  - bone: FootL
+    at: {x: 0.1679, y: -0.1213, z: 0.1246}
+    radius: 0.058
+    part: 2
+    over: 
+  - bone: HaunchL
+    at: {x: -0.0221, y: -0.0813, z: 0.0046}
+    radius: 0.291
+    part: 2
+    over: 
+  - bone: Spine
+    at: {x: 0.2679, y: -0.1413, z: -0.2354}
+    radius: 0.334
+    part: 4
+    over: 
+  - bone: Club
+    at: {x: -0.1521, y: -0.0713, z: -0.2554}
+    radius: 0.134
+    part: 4
+    over: 
+  - bone: FootL
+    at: {x: -0.0421, y: -0.1213, z: 0.1546}
+    radius: 0.067
+    part: 2
+    over: 
+  - bone: HeelL
+    at: {x: 0.0379, y: -0.0613, z: 0.0646}
+    radius: 0.134
+    part: 2
+    over: 
+  - bone: FootR
+    at: {x: -0.1121, y: -0.0913, z: 0.0346}
+    radius: 0.075
+    part: 2
+    over: 
+  - bone: HeelR
+    at: {x: -0.0421, y: -0.0613, z: -0.0254}
+    radius: 0.121
+    part: 2
+    over: 
   pitch: 1
   voice: 
   title: Crystalback

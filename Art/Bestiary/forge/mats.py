@@ -23,10 +23,24 @@ def leather(col='4a3324', dark='1f1611', worn='9a7550', scale=1., stitch=None, f
     def f(m):
         P = m['P']; g1, g2 = cells(P * 300 / scale, 3); grain = np.clip(g2 - g1, 0, .5); n, b = _n(m, 34, 4, 2), _n(m, 8, 3, 1); crk = smooth(abs(_n(m, 48, 3, 5)), .04, .0) * smooth(b, -.2, .4); c = mix(col, dark, np.clip(.35 + b * .8 + n * .3, 0, 1)); c = mix(c, worn, np.clip(edge(m, .1, .7) * .75 + smooth(n, .3, .6) * .25, 0, .85)); c = mix(c, dark * .5, np.clip(pit(m) * .8 + grime(m, .5) + crk * .5, 0, .9)); return dict(col=c, rough=np.clip(.62 - .16 * edge(m) + .15 * n + .2 * crk, .3, .95), H=.00045 * grain * scale - .0005 * crk + .0003 * n)
     return f
-def cloth(col='6b2320', dark='2a0f10', worn=None, weave=620., dirt=.6, floor=.0, trim=None):
+def texel(m):
+    # How far apart the places being painted lie: what is finer than two of them can not be drawn, only beat against them.
+    P = m['P']; k = min(len(P), 200000); return float(np.median(np.linalg.norm(np.diff(P[:k], axis=0), axis=1))) if k > 8 else .001
+def threads(m, size=.0015, kind='linen'):
+    # The threads of a cloth, lying across and down it. size: how wide one is. Threads narrower than the sheet can hold fade out and leave what the eye
+    # keeps of them: uneven yarn, slubs, pulled and missing threads, never a regular grid. -> (-1..1, light or dark; height)
+    P, N = m['P'], m['N']; t = max(texel(m), 1e-5); sd = m.get('seed', 0) * .37; up = np.clip(np.abs(N[:, 2]), 0, 1); band = lambda w: 1 / max(w, 1.35 * t); Q = P + .0016 * np.stack([fbm(P * 21, 2, 51), fbm(P * 21, 2, 52), fbm(P * 21, 2, 53)], 1)
+    if kind == 'wool':          # fulled: no thread shows, only a nap brushed downward, felted knots, thin places
+        a = band(size * 1.6); nap = fbm(Q * (a, a, a * .22) + sd, 3, 31); knot = cells(Q * band(.0055) + sd, 33)[0]; k = smooth(knot, .34, .12) * smooth(fbm(P * 19, 2, 34), .05, .35); mot = fbm(P * 70, 3, 35); return np.clip(.60 * nap + .30 * mot + .25 * k, -1, 1), .00022 * nap + .00045 * k + .00025 * mot
+    coarse = kind == 'sack'; w = size * (1.15 if coarse else 1.); hi = band(w); lo = hi * (.10 if coarse else .055); warp = fbm(Q * (hi, hi, lo) + sd, 2, 41); weft = fbm(Q * (lo, lo, hi) + sd, 2, 42); flat = smooth(up, .75, .95); weft = weft * (1 - flat) + fbm(Q * (lo, hi, lo) + sd, 2, 43) * flat; slub = smooth(fbm(Q * (18, 18, band(w * 2.2)) + sd, 2, 44), .18, .5) + .7 * smooth(fbm(Q * (band(w * 2.2), band(w * 2.2), 22) + sd, 2, 45), .22, .5); y = (1.1 * warp + .85 * weft) * (1.1 if coarse else .8) + .45 * slub - .1
+    seen_ = float(np.clip((w / t - 1.7) / 1.2, 0, 1))          # wide enough to be drawn one by one
+    if seen_ > 0: a = np.arctan2(N[:, 1], N[:, 0]); s_ = P[:, 0] * -np.sin(a) + P[:, 1] * np.cos(a); y = y * (1 - .4 * seen_) + .45 * seen_ * np.sin(Q[:, 2] * pi / w + pi * np.floor(s_ / w)) * np.clip(.6 + 1.6 * weft, 0, 1)
+    if coarse: gone = smooth(fbm(Q * (hi * .8, hi * .8, lo) + sd, 2, 46), .30, .48) * smooth(fbm(P * 11, 2, 47), .0, .3); y = y - .9 * gone
+    return np.clip(y, -1, 1), (.00034 if coarse else .00015) * y
+def cloth(col='6b2320', dark='2a0f10', worn=None, weave=620., dirt=.6, floor=.0, trim=None, kind='linen'):
     col, dark = H3(col), H3(dark); worn = H3(worn) if worn is not None else mix(col, np.full(3, .30, np.float32), .35)
     def f(m):
-        P = m['P']; a = np.sin(P[:, 0] * weave + P[:, 1] * weave) ; b = np.sin(P[:, 2] * weave + (P[:, 0] - P[:, 1]) * weave * .13); w = a * b; n, big = _n(m, 40, 4, 2), _n(m, 6, 4, 1); c = mix(col, dark, np.clip(.35 + big * .75 + n * .35, 0, 1)); c = mix(c, worn, np.clip(edge(m, .05, .5) * .6 + smooth(n, .25, .6) * .3, 0, .8)); g = np.clip(grime(m, dirt) + smooth(_n(m, 11, 4, 7), .15, .55) * dirt * .5, 0, .85); c = mix(c, H3('1d1712'), g); return dict(col=c * (1 + .10 * w)[:, None], rough=.88 - .06 * n, H=.00022 * w + .0006 * n)
+        n, big = _n(m, 40, 4, 2), _n(m, 6, 4, 1); th, H = threads(m, 1.05 / weave, kind); c = mix(col, dark, np.clip(.35 + big * .75 + n * .35, 0, 1)); c = mix(c, worn, np.clip(edge(m, .05, .5) * .6 + smooth(n, .25, .6) * .3, 0, .8)); g = np.clip(grime(m, dirt) + smooth(_n(m, 11, 4, 7), .15, .55) * dirt * .5, 0, .85); c = mix(c, H3('1d1712'), g); return dict(col=c * np.clip(1 + .26 * th, .6, 1.3)[:, None], rough=.90 - .06 * n, H=H + .0006 * n)
     return f
 def metal(col='8c8a86', rust=.5, polish=.45, dark='2b2826', stain='6b3a1e', dents=1., glow=None, scale=1., gild=None):
     col, dark, stain = H3(col), H3(dark), H3(stain)
@@ -59,10 +73,11 @@ def crystal(col='1f8a8c', glow='38f0e0', power=.8, tip=None):
     def f(m):
         n, v = _n(m, 22, 4, 2), smooth(abs(_n(m, 26, 3, 4)), .08, .0); k = np.clip(.35 + n * .7 + v * .5, 0, 1.3) if tip is None else np.clip(tip(m) + n * .3 + v * .3, 0, 1.4); return dict(col=mix(col * .5, col * 1.6, np.clip(edge(m) * .8 + v * .4, 0, 1)), rough=np.clip(.12 + .12 * n + .1 * v, .06, .5), H=.0006 * n, glow=glow * (k * power * (.45 + .9 * edge(m, .1, 1.2)))[:, None])
     return f
-def eye(centres, look, r, iris, white='b8b09a', slit=False, glow=0., pupil=.93):
+def eye(centres, look, r, iris, white='b8b09a', slit=False, glow=0., pupil=.93, lid=0., small=0.):
+    # lid: how dark the upper lid's shadow lies on the ball; small: how much smaller the iris is (then the reddened white shows round it, and the iris has a dark rim).
     C = np.atleast_2d(np.asarray(centres, float)); L = np.atleast_2d(np.asarray(look, float)); L = L / np.linalg.norm(L, axis=1, keepdims=True); iris, white = H3(iris), H3(white)
     def f(m):
-        d = ((m['P'][:, None] - C[None]) ** 2).sum(2); i = d.argmin(1); q = (m['P'] - C[i]) / r; a = (q * L[i]).sum(1); it = smooth(a, .70, .84); s = np.cross(L[i], (0, 0, 1.)); s /= np.maximum(np.linalg.norm(s, axis=1, keepdims=True), 1e-6); side = abs((q * s).sum(1)); pu = smooth(side, .13, .07) * smooth(a, .78, .86) if slit else smooth(a, pupil, pupil + .035); n = _n(m, 700, 3, 3); c = mix(mix(white, white * (.8, .35, .3), np.clip(smooth(abs(_n(m, 300, 3, 5)), .05, 0) * .7 + smooth(a, .3, -.2), 0, 1)), iris * (1 + .5 * n)[:, None], it); return dict(col=mix(c, np.full(3, .004, np.float32), pu), rough=.10, glow=iris * (it * (1 - pu) * glow)[:, None])
+        d = ((m['P'][:, None] - C[None]) ** 2).sum(2); i = d.argmin(1); q = (m['P'] - C[i]) / r; a = (q * L[i]).sum(1); it = smooth(a, .70 + small, .84 + small * .5); s = np.cross(L[i], (0, 0, 1.)); s /= np.maximum(np.linalg.norm(s, axis=1, keepdims=True), 1e-6); side = abs((q * s).sum(1)); pu = smooth(side, .13, .07) * smooth(a, .78, .86) if slit else smooth(a, pupil, pupil + .035); n = _n(m, 700, 3, 3); c = mix(mix(white, white * (.8, .35, .3), np.clip(smooth(abs(_n(m, 300, 3, 5)), .05, 0) * .7 + smooth(a, .3, -.2), 0, 1)), iris * (1 + .5 * n)[:, None], it); c = c if not small else c * (1 - .75 * it * smooth(a, .92 + small * .2, .84 + small * .5))[:, None]; c = c if not lid else c * (1 - lid * smooth(q[:, 2], .02, .62))[:, None]; return dict(col=mix(c, np.full(3, .004, np.float32), pu), rough=.10 if not lid else .06, glow=iris * (it * (1 - pu) * glow)[:, None])
     return f
 def plain(col, rough=.5, metal=0., glow=None, power=1.):
     c = H3(col)

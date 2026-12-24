@@ -39,7 +39,7 @@ class Burn:
             at, R = s.root(r, pose); o = R @ np.array(r['out'], float); o /= np.linalg.norm(o); P = s.p.get(i); seg = r['tall'] / (ROWS - 1); new = P is None; P = np.repeat(at[None], ROWS, 0) if new else P; P[0] = at
             for k in range(20 if new else 1):
                 for j in range(1, ROWS):
-                    u = j / (ROWS - 1); d = o * (1 - S(0, .7, u)) + np.array((0, 0, 1)) * S(0, .7, u); d = d / np.linalg.norm(d); to = P[j - 1] + d * seg; P[j] += (to - P[j]) * (1 - exp(-dt * (30 - 17 * u))); e = P[j] - P[j - 1]; l = np.linalg.norm(e); P[j] = P[j - 1] + e * min(1, seg * 1.8 / max(l, 1e-9))
+                    u = j / (ROWS - 1); d = o * (1 - S(0, .7, u)) + np.array((0, 0, 1)) * S(0, .7, u); d = d / np.linalg.norm(d); to = P[j - 1] + d * seg; P[j] += (to - P[j]) * (1 - exp(-dt * (30 - 17 * u))); e = P[j] - P[j - 1]; l = np.linalg.norm(e); P[j] = P[j - 1] + e * min(1, seg * 1.12 / max(l, 1e-9))
             s.p[i] = P
         for i, r in enumerate(s.J['sparks']):
             s.owed[i] += r['rate'] * s.when(r['when']) * dt
@@ -71,13 +71,11 @@ class Burn:
             l, c = ink(kind, o[hit][:, 0], o[hit][:, 1], seed, tall, hue, much, s.t); q = soft[hit]; A, B = light[at_], veil[at_]; A[hit] = A[hit] * (1 - c * q)[:, None] + l * q[:, None]; B[hit] = B[hit] * (1 - c * q)
         s_ = cv2.GaussianBlur(cv2.resize(np.clip(light - .5, 0, 6), (w // 4, h // 4), interpolation=cv2.INTER_AREA), (0, 0), 3); light = light + .30 * cv2.resize(s_, (w, h)); l = light * 1.1; y = np.clip(l * (2.51 * l + .03) / (l * (2.43 * l + .59) + .14), 0, 1)[..., ::-1]; b = (im[..., :3].astype(np.float32) / 255) ** 2.2 * veil[..., None]; return (np.clip(1 - (1 - b) * (1 - y), 0, 1) ** (1 / 2.2) * 255).astype(np.uint8)
 if __name__ == '__main__':
-    import run, sway, whole, dress, worn
-    k, out, *rest = sys.argv[1:]; own = k in worn.ALL; base = worn.ALL[k][0] if own else k
-    if own: b, m = dress.load(k); R, m = whole.body(base, m); bs = [b.base, b.own]
-    else: R, m = whole.body(k); b = pickle.load(open(f'/tmp/{k}.pkl', 'rb')); bs = [b]
+    import run, sway, whole
+    k, out, *rest = sys.argv[1:]; R, m = whole.body(k); b = pickle.load(open(f'/tmp/{k}.pkl', 'rb'))
     ims = []
     for a in rest:
-        n, t, s = a.split('@'); t = float(t); shot = [np.asarray(eval(x), float) for x in s.split(';')]; air = sway.Swing(*bs); fire = Burn(k if k in fires.FIRES else base, bs[0].B); st = m.STRIKES.get(n, {}).get('time'); W = R.world(n, 0); dt = 1 / 30; tt = max(0, t - 1.2)
+        n, t, s = a.split('@'); t = float(t); shot = [np.asarray(eval(x), float) for x in s.split(';')]; air = sway.Swing(b); fire = Burn(k, b.B); st = m.STRIKES.get(n, {}).get('time'); W = R.world(n, 0); dt = 1 / 30; tt = max(0, t - 1.2)
         while tt < t: tt = min(t, tt + dt); W = R.world(n, tt); W = air.step(W, dt) if air.C else W; fire.step({**{q: x for q, x in W.items()}}, dt, bool(st) and st[0] * .5 <= tt <= st[0] + st[1] + .1)
         im = view(b, shot[0], shot[1], float(shot[2]), res=(640, 580), pose=W, back=(.012, .013, .016)); ims.append(fire.draw(im, [(b.bend(W)[0].astype(np.float32), b.f)], shot[0], shot[1], ortho=float(shot[2])))
     cv2.imwrite(out, sheet_of(ims, 3))

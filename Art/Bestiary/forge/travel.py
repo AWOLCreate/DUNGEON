@@ -37,8 +37,12 @@ def mixed(a, b, w, up):
     if w >= 1: return b
     (r, t), (q, s) = loc(*a, up), loc(*b, up); return glob(np.stack([flow.rot(flow.vec(y @ x.T) * w) @ x for x, y in zip(r, q)]), t * (1 - w) + s * w, up)
 def pace(rig, name, legs=None):
-    # How fast a gait's feet go by under it when it is played at its own speed.
-    L, Rs, Ts, _ = rig.clips[name]; f = feet(rig)[0]; i = rig.names.index(rig.limbs[f].c[-1]); y = np.diff(Ts[:, i, 1]) * (len(Rs) - 1) / L; z = Ts[:-1, i, 2]; m = (z < z.min() + .04 * np.ptp(z) + 1e-4) & (y > 0); return float(np.percentile(y[m], 75)) if m.any() else float(np.percentile(y, 90))
+    # How fast a gait's feet go by under it when it is played at its own speed: the first foot's, or, if that one is carried clear of the floor (the front of the Deepcrawler), what most of those on the floor do.
+    L, Rs, Ts, _ = rig.clips[name]
+    def by(f):
+        i = rig.names.index(rig.limbs[f].c[-1]); y = np.diff(Ts[:, i, 1]) * (len(Rs) - 1) / L; z = Ts[:-1, i, 2]; m = (z < z.min() + .04 * np.ptp(z) + 1e-4) & (y > 0); return float(np.percentile(y[m], 75)) if m.any() else float(np.percentile(y, 90))
+    up = lambda f: float(Ts[:, rig.names.index(rig.limbs[f].c[-1]), 2].min()) - float(rig.B[rig.limbs[f].c[-1]][0][2]); first, *more = feet(rig)          # how far over where it stands it stays, at its lowest
+    return by(first) if up(first) < .2 else float(np.median([by(f) for f in more if up(f) < .03]))
 def splice(rig, L, parts, path=None):
     # parts: (when it begins, clip, moment of the clip, [speed, how long it takes to come in]). speed 'ground': as fast as the path goes.
     N, ix, up, rest = tree(rig); n = max(2, round(L * FPS) + 1); ts = np.linspace(0, L, n); run = np.zeros(n); stretch = np.ones(n); out = None; parts = sorted(parts, key=lambda p: p[0]); v = np.linalg.norm(np.gradient(path(ts)[:, :2], ts, axis=0), axis=1) if path is not None else ts * 0
@@ -56,6 +60,9 @@ def tread(rig, name, base, path, L, hops=(), loop=False, lean=1., lift=None, sla
     # base: (R, T[, run, stretch]). hops: (off, down, height[, how far the feet are drawn up]). roll: (from, to, degrees over, degrees sideways).
     # over: what else the body does, t -> {bone: turn}, on top of it all.
     N, ix, up, rest = tree(rig); Rs, Ts = base[0].copy(), base[1].copy(); n = len(Rs); ts = np.linspace(0, L, n); dt = ts[1]; run = base[2] if len(base) > 2 else np.zeros(n); stretch = base[3] if len(base) > 3 else np.ones(n); W = path(ts); tall = float(np.ptp(rest[:, 2])); F = feet(rig) if foot else []; root = ix[rig.root]; own = [i for i in range(len(N)) if up[i] >= 0]
+    if loop:          # what the body itself does was cut out of something longer: what parts its end from its beginning is taken up on the way
+        r0, t0 = loc(Rs[0], Ts[0], up); r1, t1 = loc(Rs[-1], Ts[-1], up); gap = [flow.vec(a @ b.T) for a, b in zip(r0, r1)]
+        for i in range(n): u = i / (n - 1); u = u * u * (3 - 2 * u); r, t = loc(Rs[i], Ts[i], up); Rs[i], Ts[i] = glob(np.stack([flow.rot(g * u) @ x for g, x in zip(gap, r)]), t + (t0 - t1) * u, up)
     below = {i: [] for i in range(len(N))}
     for i in range(len(N)):
         z = i
@@ -75,44 +82,56 @@ def tread(rig, name, base, path, L, hops=(), loop=False, lean=1., lift=None, sla
         if np.any(run > 0): c = rest[e] + grip[f]; o = home[j] - c; home[j] = c + o * np.where(run > .01, 1 + (stretch - 1) * run, 1)[:, None] * V(1, 1, 0) + o * V(0, 0, 1)
     def there(j, t):
         x = np.clip(t / L, 0, 1) * (n - 1) if not loop else (t / L % 1) * (n - 1); i = min(int(x), n - 2); h = home[j][i] * (1 - x + i) + home[j][i + 1] * (x - i); p, y = far(t); q = p + rz(y) @ (h * V(1, 1, 0)); return q, y
-    at = np.zeros((len(F), n, 3)); face = np.zeros((len(F), n)); bow = np.zeros((len(F), n)); laps = 3 if loop else 1; st = [dict(p=there(j, 0)[0], y=there(j, 0)[1], s=None, o=None) for j in range(len(F))]; up_ = np.zeros(n); shift = (P[-1] - P[0]) if loop else np.zeros(3)
-    for lap in range(laps):
-        if lap:
-            for s in st:
-                s['p'] = s['p'] - shift
-                if s['s'] is not None: a, b, p0, p1, y0, y1 = s['s']; s['s'] = (a - L, b - L, p0 - shift, p1 - shift, y0, y1)
-        for i, t in enumerate(ts[:-1] if loop else ts):
-            sp = float(pace_[i]); T = max(T0 * (1 - .34 * min(1, sp / (5 * k + 1))), .085); fast = min(1., sp / (3.2 * k + .8)); left = L - t; need = slack * (1 if sp > .25 or loop else .42); need = need if left > .30 or loop else slack * .22; busy = sum(s['s'] is not None for s in st); order = []
-            for j, s in enumerate(st):
-                h, y = there(j, t); az = home[j][i][2] - low[j]
-                if hop[i] >= 0:
-                    # Taken along through the air, and set down where it will be wanted.
-                    q = next(q for q in hops if q[0] < t < q[1]); 
-                    if s['s'] is None or s['s'][1] != q[1]: e = there(j, min(q[1] + .04, L)); s['s'] = (t - dt, q[1], s['p'], e[0], s['y'], e[1])
-                elif run[i] > .5 or az > keep * 1.0:
-                    # Its own run, or a foot the blow itself lifts: that goes with the body.
-                    if s['s'] is not None: a, b, p0, p1, y0, y1 = s['s']; x = ease((t - a) / (b - a)); s['p'] = p0 + (p1 - p0) * x; s['s'] = None
-                    if s['o'] is None: s['o'] = (t, s['p'] - h)
-                    d = s['o'][1] * (1 - ease((t - s['o'][0]) / .12)); s['p'] = h + d; s['y'] = y; at[j, i] = s['p'] + V(0, 0, 1) * az; face[j, i] = y; bow[j, i] = 0; continue
-                s['o'] = None
-                if s['s'] is not None:
-                    a, b, p0, p1, y0, y1 = s['s']; x = (t - a) / (b - a)
-                    if x >= 1: s['p'], s['y'], s['s'] = p1, y1, None
-                if s['s'] is None: m = there(j, t + T * .5)[0]; order.append((np.linalg.norm(m - s['p']) / need + abs(y - s['y']) / radians(24) * .8, j))
-            for d, j in sorted(order, reverse=True):
-                most = air + round(fast * (len(F) - air) * .8)
-                if d > 1 and (busy < most or d > 2.4) and (loop or left > .05) and hop[i] < 0:
-                    s = st[j]; b = t + min(T, max(.07, left)) if not loop else t + T; e, y = there(j, b); e2 = e
-                    for tau in np.arange(.02, .34, .02):
-                        q, yy = there(j, b + tau)
-                        if np.linalg.norm(q - e) > slack * .95: break
-                        e2, y = q, yy
-                    s['s'] = (t, b, s['p'], e2, s['y'], y); busy += 1
-            for j, s in enumerate(st):
-                if s['o'] is not None: continue
-                az = max(0, home[j][i][2] - low[j])
-                if s['s'] is None: at[j, i] = s['p'] + V(0, 0, az); face[j, i] = s['y']; bow[j, i] = 0; continue
-                a, b, p0, p1, y0, y1 = s['s']; x = float(np.clip((t - a) / (b - a), 0, 1)); e = x * x * (3 - 2 * x); z = lift * min(1.5, .55 + np.linalg.norm(p1 - p0) / (2.2 * slack)) * sin(pi * x ** .85) if hop[i] < 0 else high[i] + tuck[i]; at[j, i] = p0 + (p1 - p0) * e + V(0, 0, az + z); face[j, i] = y0 + (y1 - y0) * e; bow[j, i] = curl * sin(pi * min(1, x * 1.1)) * (1 if hop[i] < 0 else .8); up_[i] += sin(pi * x) / len(F)
+    # A gait goes round and round: its feet must end a round where they began it. The steps are laid a little longer or shorter until they do.
+    shift = (P[-1] - P[0]) if loop else np.zeros(3); best = None; whole_ = slack
+    for size in (1, .94, 1.06, .88, 1.12, .82, 1.2, .75, 1.3) if loop else (1,):
+        slack = whole_ * size; at = np.zeros((len(F), n, 3)); face = np.zeros((len(F), n)); bow = np.zeros((len(F), n)); st = [dict(p=there(j, 0)[0], y=there(j, 0)[1], s=None, o=None) for j in range(len(F))]; up_ = np.zeros(n); open_ = 9.
+        for lap in range(9 if loop else 1):
+            was = (at.copy(), face.copy(), bow.copy(), up_.copy()); up_[:] = 0
+            if lap:
+                for s in st:
+                    s['p'] = s['p'] - shift
+                    if s['s'] is not None: a, b, p0, p1, y0, y1 = s['s']; s['s'] = (a - L, b - L, p0 - shift, p1 - shift, y0, y1)
+            for i, t in enumerate(ts[:-1] if loop else ts):
+                sp = float(pace_[i]); T = max(T0 * (1 - .34 * min(1, sp / (5 * k + 1))), .085); fast = min(1., sp / (3.2 * k + .8)); left = L - t; need = slack * (1 if sp > .25 or loop else .42); need = need if left > .30 or loop else slack * .22; busy = sum(s['s'] is not None for s in st); order = []
+                for j, s in enumerate(st):
+                    h, y = there(j, t); az = home[j][i][2] - low[j]
+                    if hop[i] >= 0:
+                        # Taken along through the air, and set down where it will be wanted.
+                        q = next(q for q in hops if q[0] < t < q[1]); 
+                        if s['s'] is None or s['s'][1] != q[1]: e = there(j, min(q[1] + .04, L)); s['s'] = (t - dt, q[1], s['p'], e[0], s['y'], e[1])
+                    elif run[i] > .5 or az > keep * 1.0:
+                        # Its own run, or a foot the blow itself lifts: that goes with the body.
+                        if s['s'] is not None: a, b, p0, p1, y0, y1 = s['s']; x = ease((t - a) / (b - a)); s['p'] = p0 + (p1 - p0) * x; s['s'] = None
+                        if s['o'] is None: s['o'] = (t, s['p'] - h)
+                        d = s['o'][1] * (1 - ease((t - s['o'][0]) / .12)); s['p'] = h + d; s['y'] = y; at[j, i] = s['p'] + V(0, 0, 1) * az; face[j, i] = y; bow[j, i] = 0; continue
+                    s['o'] = None
+                    if s['s'] is not None:
+                        a, b, p0, p1, y0, y1 = s['s']; x = (t - a) / (b - a)
+                        if x >= 1: s['p'], s['y'], s['s'] = p1, y1, None
+                    if s['s'] is None: m = there(j, t + T * .5)[0]; order.append((np.linalg.norm(m - s['p']) / need + abs(y - s['y']) / radians(24) * .8, j))
+                for d, j in sorted(order, reverse=True):
+                    most = air + round(fast * (len(F) - air) * .8)
+                    if d > 1 and (busy < most or d > 2.4) and (loop or left > .05) and hop[i] < 0:
+                        s = st[j]; b = t + min(T, max(.07, left)) if not loop else t + T; e, y = there(j, b); e2 = e
+                        for tau in np.arange(.02, .34, .02):
+                            q, yy = there(j, b + tau)
+                            if np.linalg.norm(q - e) > slack * .95: break
+                            e2, y = q, yy
+                        s['s'] = (t, b, s['p'], e2, s['y'], y); busy += 1
+                for j, s in enumerate(st):
+                    if s['o'] is not None: continue
+                    az = max(0, home[j][i][2] - low[j])
+                    if s['s'] is None: at[j, i] = s['p'] + V(0, 0, az); face[j, i] = s['y']; bow[j, i] = 0; continue
+                    a, b, p0, p1, y0, y1 = s['s']; x = float(np.clip((t - a) / (b - a), 0, 1)); e = x * x * (3 - 2 * x); z = lift * min(1.5, .55 + np.linalg.norm(p1 - p0) / (2.2 * slack)) * sin(pi * x ** .85) if hop[i] < 0 else high[i] + tuck[i]; at[j, i] = p0 + (p1 - p0) * e + V(0, 0, az + z); face[j, i] = y0 + (y1 - y0) * e; bow[j, i] = curl * sin(pi * min(1, x * 1.1)) * (1 if hop[i] < 0 else .8); up_[i] += sin(pi * x) / len(F)
+            if loop and lap > 1:
+                d = was[0][:, 0] - at[:, 0]; open_ = float(np.abs(d).max())
+                if best is None or open_ < best[0]: best = (open_, *was, d)
+            if open_ < .002: break
+        if open_ < .002: break
+    if loop:          # what is still wanting is made up while each foot is in the air
+        _, at, face, bow, up_, d = best; up_ = up_ * 3
+        for j in range(len(F)): m = np.r_[0., (bow[j, 1:-1] > 0) + 1e-6]; at[j, :-1] += d[j] * (np.cumsum(m) / m.sum())[:, None]
     if loop: at[:, -1] = at[:, 0] + shift; face[:, -1], bow[:, -1], up_[-1] = face[:, 0], bow[:, 0], up_[0]
     H = H + bob * .030 * leg * gaussian_filter1d(up_, .035 / dt, mode=pad) * (hop < 0) * (1 - run)
     # ---- Put together.

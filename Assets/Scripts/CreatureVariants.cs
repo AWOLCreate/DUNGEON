@@ -8,6 +8,7 @@ using Object=UnityEngine.Object;
 // Phase IX M11: creature variants. A variant is a row of data laid over one of the base creatures: what it wears, how
 // its body is weighed, how it thinks, the tricks it has, what is carved from it and where it may be met. Nothing here
 // is a second copy of a creature; the base definition is cloned and changed, and one component carries the tricks.
+// Six of them have a body of their own (CreatureBody). Without it they are the base creature, dressed and tinted.
 [Serializable]
 public sealed class VariantSpoil
 {
@@ -136,12 +137,15 @@ public static class CreatureVariants
         var v=VariantTuning.Live.For(id);
         if(!origin || v==null || v.tribe!=origin.tribe)return origin;
         if(made.TryGetValue((origin,id),out var d) && d)return d;
-        d=Object.Instantiate(origin);
+        d=Object.Instantiate(origin);var own=CreatureBody.Of(id);
         d.name=origin.name+" "+v.id;d.title=v.title;
         // It moves by its origin's poses. (Looked for under the new name there are none: in a build every variant stood in one
         // pose for good, and died standing.)
         d.motion=origin.motion.Length>0?origin.motion:origin.borrowed?origin.frame.ToString():origin.name;
+        if(own){d.motion=own.motion;d.prefab=own.prefab;d.clips=own.clips;d.flesh=own.flesh;if(own.links.Length>0)d.links=own.links;}
         d.hp=Mathf.Max(1,Mathf.RoundToInt(origin.hp*v.hp));d.poise=origin.poise*v.poise;d.speed=origin.speed*v.speed;d.tread=origin.tread*v.speed/Mathf.Max(.1f,v.scale);
+        // Its own gaits are not made for its origin's speed.
+        if(own && own.Tread(d.speed,v.scale) is float held && held>0)d.tread=held;
         d.resist=Mathf.Clamp(origin.resist+v.resist,0,.95f);d.radius=origin.radius*v.scale;d.height=origin.height*v.scale;
         if(v.parts.Length>0)d.parts=v.parts;
         void Set(ref float field,float value){if(value>=0)field=value;}
@@ -153,12 +157,14 @@ public static class CreatureVariants
             var s=(MonsterStrike)copy.Invoke(a,null);
             s.damage=Mathf.Max(1,Mathf.RoundToInt(a.damage*v.damage));
             s.reach=a.reach*v.scale;s.radius=a.radius*v.scale;s.minimum=a.minimum*v.scale;s.advance=a.advance*v.scale;
-            if(v.scale!=1 && a.Travels)s.way=a.way.Select(p=>new Vector3(p.x*v.scale,p.y*v.scale,p.z)).ToArray();
-            s.armor=Mathf.Max(a.armor,v.armor);s.turn=a.turn*v.commit;s.recovery=a.recovery*v.recover;
+            if(own && a.Travels && System.Array.Find(own.courses,c=>c.blow==a.id) is CreatureBody.Course went && went.way.Length==a.way.Length)s.way=went.way;
+            if(v.scale!=1 && s.Travels)s.way=s.way.Select(p=>new Vector3(p.x*v.scale,p.y*v.scale,p.z)).ToArray();
+            s.armor=Mathf.Max(a.armor,v.armor);s.turn=a.turn*v.commit;s.recovery=a.recovery*v.recover;s.drawn=v.recover;
             return s;
         }).ToArray();
-        d.sidePace=origin.sidePace*v.scale;d.backPace=origin.backPace*v.scale;
-        if(v.scale!=1 && origin.antics!=null)d.antics=origin.antics.Select(a=>new MonsterAntic{id=a.id,seconds=a.seconds,minimum=a.minimum*v.scale,maximum=a.maximum*v.scale,cooldown=a.cooldown,weight=a.weight,near=a.near,dodge=a.dodge,into=a.into,
+        d.sidePace=(own && own.side>0?own.side:origin.sidePace)*v.scale;d.backPace=(own && own.back>0?own.back:origin.backPace)*v.scale;
+        if(own && own.antics.Length>0)d.antics=own.antics;
+        if(v.scale!=1 && d.antics!=null)d.antics=d.antics.Select(a=>new MonsterAntic{id=a.id,seconds=a.seconds,minimum=a.minimum*v.scale,maximum=a.maximum*v.scale,cooldown=a.cooldown,weight=a.weight,near=a.near,dodge=a.dodge,into=a.into,
             way=a.way.Select(p=>new Vector3(p.x*v.scale,p.y*v.scale,p.z)).ToArray()}).ToArray();
         var spoils=new List<Harvest>(origin.harvest??new Harvest[0]);
         foreach(var s in v.spoils)
@@ -304,6 +310,7 @@ public sealed class CreatureVariant : MonoBehaviour
     Health quarry;
     bool rolled,lit;
     float shown=1,dazzleReady,nextSpark,nextMote;
+    bool own;
     public System.Random dice;
     public int Turned {get;private set;}
     public int Feints {get;private set;}
@@ -315,44 +322,35 @@ public sealed class CreatureVariant : MonoBehaviour
     public int Dazzled {get;private set;}
     public int Inflicted {get;set;}
     public int Pieces=>worn.Count;
+    // In a body made for it, with nothing hung on it.
+    public bool Own=>own;
     public float Shown=>shown;
     public bool Lit=>lit;
     double Roll()=>dice!=null?dice.NextDouble():UnityEngine.Random.value;
     static readonly int baseColor=Shader.PropertyToID("_BaseColor");
-    // How bright white is in a variant's own sheet of light (Art/Bestiary/forge/dress.py writes it so).
-    const float Burn=2;
-    // Some have the body they share painted over again in their own colours. Seen from far off it is the shared one, tinted.
-    bool Repaint(Material m)
-    {
-        if(!m.name.Contains("_Skin"))return false;
-        string at="World/Bestiary/Variants/"+char.ToUpperInvariant(rule.id[0])+rule.id.Substring(1)+"_Body_";
-        var colour=Resources.Load<Texture2D>(at+"Color");var mask=Resources.Load<Texture2D>(at+"Mask");var light=Resources.Load<Texture2D>(at+"Glow");
-        if(!colour)return false;
-        m.SetTexture("_BaseMap",colour);
-        if(mask){m.SetTexture("_MetallicGlossMap",mask);m.SetTexture("_OcclusionMap",mask);}
-        if(light){m.SetTexture("_EmissionMap",light);m.SetColor("_EmissionColor",Color.white*Burn);m.EnableKeyword("_EMISSION");}
-        return true;
-    }
+    // Where a hair ends in its sheet (BestiaryImport).
+    public const float HairCut=.45f;
     void Awake()
     {
         brain=GetComponent<MonsterBrain>();life=GetComponent<Health>();
         if(rule==null || !brain){enabled=false;return;}
         brain.voicePitch=rule.pitch;
         brain.Sturdy(rule.poise);
-        var figure=brain.Figure;
+        var figure=brain.Figure;own=CreatureBody.Of(rule.id) is CreatureBody body && brain.data.motion==body.motion;
         // Its hide first, then what it wears: the pieces stand in the creature's own space and are handed to their bones as they are.
         foreach(var r in figure.GetComponentsInChildren<Renderer>())
         {
             var mats=r.materials;
             foreach(var m in mats)
             {
-                if(!Repaint(m) && rule.tintStrength>0 && m.HasProperty(baseColor))m.SetColor(baseColor,Color.Lerp(m.GetColor(baseColor),rule.tint,rule.tintStrength));
+                // Without a body of its own it is its origin, tinted.
+                if(!own && rule.tintStrength>0 && m.HasProperty(baseColor))m.SetColor(baseColor,Color.Lerp(m.GetColor(baseColor),rule.tint,rule.tintStrength));
                 if(rule.fade>0)Sheer(m);
                 skins.Add(m);
             }
             r.materials=mats;
         }
-        foreach(var key in rule.pieces)
+        if(!own)foreach(var key in rule.pieces)
         {
             var piece=Resources.Load<GameObject>("Variants/"+key);
             string bone=key.Substring(key.IndexOf("__",StringComparison.Ordinal)+2);
@@ -376,7 +374,7 @@ public sealed class CreatureVariant : MonoBehaviour
             }
         }
         // Under a helmet or a hood there is no room for its own hair.
-        if(rule.id is "armored" or "trickster" && figure.GetComponentInChildren<BeastSway>() is BeastSway loose)loose.Tuck("Head");
+        if(!own && (rule.id is "armored" or "trickster") && figure.GetComponentInChildren<BeastSway>() is BeastSway loose)loose.Tuck("Head");
         transform.localScale*=rule.scale;
         if(rule.glowRange>0)
         {
@@ -387,13 +385,17 @@ public sealed class CreatureVariant : MonoBehaviour
         if(rule.guard>0 || rule.glareHurt!=1)life.Scale=Weigh;
         life.Died+=Fallen;
     }
+    static bool Hair(Material m)=>m.name.Contains("_Hair");
     static void Sheer(Material m)
     {
+        // Smoke comes and goes point by point (Shaders/BeastHide.shader): it stays among what is solid, and Alpha is all it needs.
+        if(m.IsKeywordEnabled("_BEAST_SMOKE"))return;
         m.SetFloat("_Surface",1);m.SetFloat("_Blend",0);
         m.SetOverrideTag("RenderType","Transparent");
         m.SetInt("_SrcBlend",(int)UnityEngine.Rendering.BlendMode.SrcAlpha);m.SetInt("_DstBlend",(int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
         m.SetInt("_ZWrite",1);
-        m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");m.DisableKeyword("_ALPHATEST_ON");
+        // Hair stays cut out: what is not hair must not stand in front of what is behind it.
+        m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");if(!Hair(m))m.DisableKeyword("_ALPHATEST_ON");
         m.renderQueue=(int)UnityEngine.Rendering.RenderQueue.Transparent;
     }
     // Front, and not itself striking or reeling: the plate takes it. In its hated light a shadow is only flesh.
@@ -492,6 +494,7 @@ public sealed class CreatureVariant : MonoBehaviour
     {
         if(!m || !m.HasProperty(baseColor))return;
         var c=m.GetColor(baseColor);c.a=a;m.SetColor(baseColor,c);
+        if(Hair(m) && !m.IsKeywordEnabled("_BEAST_SMOKE"))m.SetFloat("_Cutoff",HairCut*a);
     }
     void OnDestroy(){foreach(var m in skins)if(m)Destroy(m);}
 }

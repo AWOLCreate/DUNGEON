@@ -18,26 +18,96 @@ MonoBehaviour:
   aloft: 0
   motion: Scavenger
   flesh:
-  - bone: PalmR
-    at: {x: -0.0093, y: -0.0265, z: 0.0457}
-    radius: 0.05
-    part: 2
-  - bone: ToeL
-    at: {x: 0.1511, y: 0.1205, z: 0.1882}
-    radius: 0.252
-    part: 2
-  - bone: ShinR
-    at: {x: 0.0016, y: -0.2322, z: -0.1123}
-    radius: 0.05
-    part: 2
-  - bone: ShinL
-    at: {x: -0.2853, y: -0.1786, z: -0.128}
-    radius: 0.288
-    part: 2
+  - bone: Head
+    at: {x: -0.0019, y: 0.0342, z: 0.0235}
+    radius: 0.101
+    part: 1
+    over: Head>Neck
   - bone: ArmL
-    at: {x: 0.0016, y: 0.0235, z: -0.0127}
+    at: {x: -0.0099, y: -0.0441, z: -0.0262}
+    radius: 0.064
+    part: 2
+    over: ArmL>ElbowL
+  - bone: ElbowL
+    at: {x: -0.0259, y: -0.1065, z: 0.1296}
     radius: 0.05
     part: 2
+    over: ElbowL>PalmL
+  - bone: ElbowR
+    at: {x: 0.0221, y: -0.1065, z: 0.1296}
+    radius: 0.05
+    part: 2
+    over: ElbowR>PalmR
+  - bone: ShinR
+    at: {x: -0.0079, y: -0.0625, z: -0.0364}
+    radius: 0.055
+    part: 2
+    over: ShinR>FootR
+  - bone: ShinL
+    at: {x: 0.0181, y: 0.0215, z: -0.0084}
+    radius: 0.057
+    part: 2
+    over: 
+  - bone: ElbowR
+    at: {x: -0.0059, y: -0.0085, z: 0.0316}
+    radius: 0.047
+    part: 2
+    over: 
+  - bone: PalmR
+    at: {x: -0.0019, y: -0.0275, z: 0.0546}
+    radius: 0.047
+    part: 2
+    over: 
+  - bone: ShinR
+    at: {x: -0.0079, y: -0.2725, z: -0.1064}
+    radius: 0.047
+    part: 2
+    over: 
+  - bone: ShinR
+    at: {x: -0.0079, y: -0.1605, z: -0.0784}
+    radius: 0.035
+    part: 2
+    over: 
+  - bone: PalmL
+    at: {x: 0.0121, y: 0.0005, z: 0.0266}
+    radius: 0.035
+    part: 2
+    over: 
+  - bone: ThighR
+    at: {x: 0.0581, y: -0.2039, z: 0.1537}
+    radius: 0.065
+    part: 2
+    over: 
+  - bone: ToeR
+    at: {x: -0.0139, y: -0.0005, z: 0.0036}
+    radius: 0.022
+    part: 2
+    over: 
+  - bone: ShinL
+    at: {x: 0.0041, y: -0.2025, z: -0.0784}
+    radius: 0.035
+    part: 2
+    over: 
+  - bone: ElbowL
+    at: {x: 0.0021, y: 0.0055, z: 0.0036}
+    radius: 0.038
+    part: 2
+    over: 
+  - bone: ToeL
+    at: {x: -0.0179, y: -0.0005, z: -0.0104}
+    radius: 0.027
+    part: 2
+    over: 
+  - bone: FootL
+    at: {x: -0.0039, y: -0.0495, z: 0.0176}
+    radius: 0.035
+    part: 2
+    over: 
+  - bone: Chest
+    at: {x: -0.0019, y: 0.1352, z: 0.0569}
+    radius: 0.134
+    part: 0
+    over: 
   pitch: 1
   voice: 
   title: Dungeon Scavenger
@@ -874,21 +944,21 @@ MonoBehaviour:
   - after: Tumble
     on: 0
     next: Swing
-    at: 1.024
+    at: 0.991
     beat: 0.42
     weight: 1.2
     clip: Tumble_Swing
   - after: Tumble
     on: 0
     next: Kick
-    at: 1.024
+    at: 0.991
     beat: 0.36
     weight: 1
     clip: Tumble_Kick
   - after: Tumble
     on: 2
     next: Overhead
-    at: 1.024
+    at: 0.991
     beat: 0.72
     weight: 1
     clip: Tumble_hit_Overhead
