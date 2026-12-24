@@ -6,7 +6,7 @@ import sys, os, subprocess, pickle
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [os.path.join(HERE, '..', 'beasts'), HERE]
 import numpy as np, cv2
 from forge import *
-import ship, flow, whole
+import ship, flow, whole, sway, fire
 from travel import STEP
 def turnz(a): a = radians(a); return np.array([[cos(a), -sin(a), 0], [sin(a), cos(a), 0], [0, 0, 1.]])
 def heading(d): return degrees(atan2(d[0], -d[1]))
@@ -22,10 +22,12 @@ def slabs(n=512):
     for i in range(4):
         for j in range(-1, 4):
             x = j * q + (i % 2) * q // 2; k = .075 * (1 + .5 * (r.random() - .5)); w = lambda a: np.arange(a + 4, a + q - 4) % n; c[np.ix_(np.arange(i * q + 4, i * q + q - 4), w(x))] = np.array((1, .96, .9)) * k; hgt[np.ix_(np.arange(i * q + 4, i * q + q - 4), w(x))] = 1
-    g = cv2.GaussianBlur(r.random((n, n)).astype(np.float32), (0, 0), 6); g = (g - g.mean()) / g.std(); return c * (1 + .16 * g[..., None]) + .012
+    g = cv2.GaussianBlur(r.random((n, n)).astype(np.float32), (0, 0), 6); g = (g - g.mean()) / g.std(); return (c * (1 + .16 * g[..., None]) + .012) * .62
 def post():
     # Somebody to go for: a straw man of a man's height.
     z = np.array([0, .02, .05, .45, .85, .95, 1.1, 1.35, 1.46, 1.50, 1.56, 1.62, 1.70, 1.76, 1.78]); r = np.array([.0, .15, .13, .12, .16, .15, .17, .21, .13, .06, .075, .10, .10, .06, 0]); n = 24; a = np.arange(n) * 2 * pi / n; v = np.stack([np.outer(r, np.cos(a)), np.outer(r, np.sin(a)) * .72, np.repeat(z[:, None], n, 1)], -1).reshape(-1, 3).astype(np.float32); f = np.array([(i * n + j, i * n + (j + 1) % n, (i + 1) * n + (j + 1) % n, (i + 1) * n + j) for i in range(len(z) - 1) for j in range(n)]); f = np.concatenate([f[:, [0, 1, 2]], f[:, [0, 2, 3]]]).astype(np.int32); m = np.zeros_like(v); g = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]); [np.add.at(m, f[:, i], g) for i in range(3)]; return v, f, (m / np.maximum(np.linalg.norm(m, axis=1, keepdims=True), 1e-9)).astype(np.float32)
+# What a film is headed with where the module's own name is too short.
+TITLES = dict(armored='Armored Scavenger', trickster='Scavenger Trickster', alpha='Alpha Hollow Hound', shadow='Shadow Hound', ancient='Ancient Grave Brute', cursed='Cursed Grave Brute')
 class Room:
     def __init__(s, kind, dist):
         s.m, s.R, s.S, _, s.links = flow.book(kind); s.k = kind; s.p = np.zeros(2); s.h = 0.; s.t = np.array([0., -dist]); s.h = 0.; s.F = []; s.now = ('Guard', 0.) if 'Guard' in s.R.clips else ('Idle', 0.); s.was = None; s.go = None; s.strike = False
@@ -73,7 +75,9 @@ class Room:
 def film(kind, out, script, res=(640, 480), fps=24, part=None, lens=40):
     dist = 4.5
     if script[0] == '-': d, script = script.split(' ', 1); dist = float(d[1:])
-    A = Room(kind, dist); F = A.play(script, fps); b = pickle.load(open(f'/tmp/{kind}.pkl', 'rb')); q = ship.lighter(b, .3); b.v, b.n, b.t, b.f, b.w = q['v'], q['n'], q['uv'], q['f'], q['w']; b.tn = tangents(b.v, b.f, b.t); b.R = {k: (cv2.resize(x, None, fx=.5, fy=.5, interpolation=cv2.INTER_AREA) if x.dtype != bool else x) for k, x in b.R.items()}
+    A = Room(kind, dist); F = A.play(script, fps); b = pickle.load(open(f'/tmp/{kind}.pkl', 'rb'))
+    q = ship.lighter(b, .3); b.v, b.n, b.t, b.f, b.w = q['v'], q['n'], q['uv'], q['f'], q['w']; b.tn = tangents(b.v, b.f, b.t); b.R = {k: (cv2.resize(x, None, fx=.5, fy=.5, interpolation=cv2.INTER_AREA) if x.dtype != bool else x) for k, x in b.R.items()}
+    fire_ = fire.Burn(kind, b.B)
     # Where the camera looks: after the two of them, unhurried.
     mid = np.array([p + (t - p) * min(.4, .24 * (A.m.STAGE['wide'] * 1.15 + 1.5) / max(.1, np.linalg.norm(t - p))) for _, p, _, t, _, _ in F]); n = int(fps * .8); pad = np.concatenate([np.repeat(mid[:1], n, 0), mid, np.repeat(mid[-1:], n, 0)]); k = np.hanning(2 * n + 1); k /= k.sum(); mid = np.stack([np.convolve(pad[:, i], k, 'valid') for i in range(2)], 1); far = A.m.STAGE['wide'] * 1.15 + 1.5; fly = 1.45 if kind == 'bat' else 0.
     # And from where: across the line between them, coming round after it, so that neither hides the other.
@@ -84,12 +88,15 @@ def film(kind, out, script, res=(640, 480), fps=24, part=None, lens=40):
     col = slabs(); pv, pf, pn = post(); straw = Skin(np.full((4, 4, 3), (.20, .145, .075), np.float32), .85); stone = Skin(col, .78); size = far * 2.2; g = 24; ii, jj = np.meshgrid(np.arange(g + 1), np.arange(g + 1), indexing='ij'); gf = np.array([(i * (g + 1) + j, (i + 1) * (g + 1) + j, (i + 1) * (g + 1) + j + 1, i * (g + 1) + j + 1) for i in range(g) for j in range(g)]); gf = np.concatenate([gf[:, [0, 1, 2]], gf[:, [0, 2, 3]]]).astype(np.int32)
     tile = 2.; big = np.tile(col, (4, 4, 1)); stone = Skin(big, .78)
     ff = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{res[0]}x{res[1]}', '-r', str(fps), '-i', '-', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '19', out], stdin=subprocess.PIPE); lo, hi = part or (0, len(F))
-    for i in range(lo, min(hi, len(F))):
-        P, p, h, t, hit, say = F[i]; Z = turnz(h); o = np.array([*p, fly]); W = {k: (Z @ r, Z @ x + o) for k, (r, x) in P.items()}; c = np.array([*mid[i], .55 + .12 * A.m.STAGE['wide'] + fly * .6]); az = radians(turn[i] + 14); eye = c + unit((cos(az), sin(az), .42)) * far * 1.2
+    air = sway.Swing(b, floor=0.); air = air if air.C else None
+    for i in range(0, min(hi, len(F))):
+        P, p, h, t, hit, say = F[i]; Z = turnz(h); o = np.array([*p, fly]); W = {k: (Z @ r, Z @ x + o) for k, (r, x) in P.items()}; W = air.step(W, 1 / fps) if air else W; fire_.step(W, 1 / fps, hit or bool(say) and i + 8 < len(F) and any(q[4] for q in F[i:i + 8]))
+        if i < lo: continue
+        c = np.array([*mid[i], .55 + .12 * A.m.STAGE['wide'] + fly * .6]); az = radians(turn[i] + 14); eye = c + unit((cos(az), sin(az), .42)) * far * .92
         x0 = np.round(c[:2] / tile) * tile; L = b.look(W)
         for ox in (-1, 0, 1):          # nine sheets of stone, eight metres each
             for oy in (-1, 0, 1): v = np.stack([x0[0] + ox * 8 + (ii.ravel() / g - .5) * 8, x0[1] + oy * 8 + (jj.ravel() / g - .5) * 8, np.zeros((g + 1) ** 2)], 1).astype(np.float32); L.append((v, gf, np.tile(np.array((0, 0, 1), np.float32), (len(v), 1)), np.stack([ii.ravel() / g, jj.ravel() / g], 1).astype(np.float32), gf, stone))
         L.append(((pv + np.array([*t, 0], np.float32)).astype(np.float32), pf, pn, np.zeros((len(pv), 2), np.float32), pf, straw))
-        im = np.ascontiguousarray(studio(L, eye, c, lens=lens, res=res, light=STUDIO, back=(.012, .014, .017), shadows=1024, fog=far * 4.5, expose=1.45), np.uint8).copy(); cv2.putText(im, A.m.NAME, (14, 28), 0, .7, (240, 240, 240), 1, cv2.LINE_AA); cv2.putText(im, say, (14, res[1] - 16), 0, .5, (200, 215, 230), 1, cv2.LINE_AA); hit and cv2.circle(im, (res[0] - 22, 22), 8, (60, 120, 255), -1, cv2.LINE_AA); ff.stdin.write(im.tobytes())
+        im = np.ascontiguousarray(studio(L, eye, c, lens=lens, res=res, light=STUDIO, back=(.012, .014, .017), shadows=1024, fog=far * 4.5, expose=1.15), np.uint8).copy(); im = np.ascontiguousarray(fire_.draw(im, [(np.ascontiguousarray(x[0], np.float32), x[1]) for x in L if len(x[1]) != len(gf)], eye, c, lens=lens)).copy(); cv2.putText(im, TITLES.get(kind, A.m.NAME), (14, 28), 0, .7, (240, 240, 240), 1, cv2.LINE_AA); cv2.putText(im, say, (14, res[1] - 16), 0, .5, (200, 215, 230), 1, cv2.LINE_AA); hit and cv2.circle(im, (res[0] - 22, 22), 8, (60, 120, 255), -1, cv2.LINE_AA); ff.stdin.write(im.tobytes())
     ff.stdin.close(); ff.wait(); return len(F)
 if __name__ == '__main__': k, out, script, *r = sys.argv[1:]; print(k, film(k, out, script, part=tuple(map(int, r[:2])) if len(r) > 1 else None), 'frames')

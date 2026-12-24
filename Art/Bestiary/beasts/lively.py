@@ -29,9 +29,9 @@ class Life:
     def leap(s, n, src, far, high, frm=.5, fly=.42, out=(0., -.2), gather=.26, over=None, late=.02, lean=None, **f):
         # Through the air, and down on them with it.
         aa, q, r = s.S[src]['time']; t0 = frm * aa; a = max(gather + fly - late, aa - t0); L = a + q + r; g = a + late - fly; e = a + q; K = {0: (0, 0, 0), g: (0, -.06 * s.k, 0), a + late: (0, far, 0), e + .15: (0, far + .05, 0), L - .1: (out[0], far + .05 + out[1], 0)}; p = way(K, L); s.lay(n, [(0, s.guard, 0), (max(.02, a - (aa - t0) - .1), src, max(0, t0 - .1), 1., .18)], p, L, hops=[(g, a + late, high, .16 * s.k)], over=over, squat=.7, lean=s.lean if lean is None else lean); s.blow(n, src, a, p, L, **f)
-    def drive(s, n, src, far, back=0., out=(0., -.15), side=0., over=None, tail=0., hops=(), **f):
-        # A blow thrown while it walks right through it.
-        aa, q, r = s.S[src]['time']; L = aa + q + r + tail; e = aa + q; K = {0: (0, 0, 0), aa * .4: (0, -back, 0), aa: (side * .5, far * .45, 0), e: (side, far, 0), e + .1: (side, far + .08, 0), L - .08: (side + out[0], far + .08 + out[1], 0)}; p = way(K, L); s.lay(n, [(0, src, 0)], p, L, over=over, hops=hops); s.blow(n, src, aa, p, L, **f)
+    def drive(s, n, src, far, back=0., out=(0., -.15), side=0., over=None, tail=0., hops=(), by=.45, late=0., **f):
+        # A blow thrown while it walks right through it. by: how much of the way lies behind it when the blow begins to count; late: the blow starts that much after the steps.
+        aa, q, r = s.S[src]['time']; L = aa + q + r + tail; e = aa + q; K = {0: (0, 0, 0), aa * (.4 if by < .6 else .12): (0, -back, 0), aa: (side * .5, far * by, 0), e: (side, far, 0), e + .1: (side, far + .08, 0), L - .08: (side + out[0], far + .08 + out[1], 0)}; p = way(K, L); s.lay(n, [(0, s.guard, 0), (late, src, 0, 1., late)] if late else [(0, src, 0)], p, L, over=over, hops=hops); s.blow(n, src, aa, p, L, **f)
     def step(s, n, far=None, out=(0., 0.), begin=.45):
         # The blow it had, taken on the move: it steps in as it strikes, and off the line afterwards.
         o = s.S[n]; aa, q, r = o['time']; L = aa + q + r; e = aa + q; far = o.get('advance', 0) if far is None else far; base = s.R.clips[n]; K = {0: (0, 0, 0), aa * begin: (0, -.05 * s.k if far > .1 else 0, 0), aa + q * .5: (0, far, 0), e + .02: (0, far, 0), e + r * .42: (0, far, 0), L - .04: (out[0], far + out[1], 0)}; p = way(K, L); tread(s.R, n, base[1:3], p, L, lean=s.lean * .7, drag=.25); o['advance'] = round(far, 2)
@@ -103,7 +103,7 @@ def imp(R, S):
 def bones(R, S):
     s = Life(R, S, 3.1, .85)
     s.rush('Reel', 'Swing', 2.9, .72, frm=.42, bend=(.42, -.38), damage=12, minimum=1.9, cooldown=4.5, weight=1.1, turn=80, over={'Chest': {0: (0, 0, 0), .3: (6, 0, 12), .6: (4, 0, -13), .85: (0, 0, 0)}, 'Head': {0: (0, 0, 0), .3: (0, 0, -22), .6: (0, 0, 22), .9: (0, 0, 0)}}, note='falls toward you from one foot to the other, and swings as it arrives')
-    s.drive('Dervish', 'Whirl', 1.7, flank=False, damage=11, minimum=1.4, cooldown=6., weight=.7, blockable=True, note='the turning cut, walked forward')
+    s.drive('Dervish', 'Whirl', 1.7, by=.95, late=.05, advance=1.51, reach=3.26, flank=False, damage=11, minimum=1.4, cooldown=6., weight=.7, blockable=True, note='the turning cut, walked forward')
     s.steps((.24, -.08), .42)
     for n, g in (('ReelL', 1), ('ReelR', -1)): s.dash(n, {0: (0, 0, 0), .08: (0, 0, 0), .32: (.55 * g, .12, 0), .46: (.60 * g, .10, 0), .74: (1.15 * g, -.05, 0), .9: (1.12 * g, 0, 0)}, .94, run=False, near=1., far=4., cool=3.2, weight=1.2, into=('Thrust', 'Swing', 'Reap'), over={'Chest': {0: (0, 0, 0), .25: (6, 0, -14 * g), .55: (2, 0, 10 * g), .94: (0, 0, 0)}, 'Head': {0: (0, 0, 0), .25: (4, 0, 24 * g), .5: (0, 8, -20 * g), .94: (0, 0, 0)}})
     sh = {'Head': {}, 'Jaw': {}, 'Chest': {}}
@@ -115,7 +115,7 @@ def sword(R, S):
     s = Life(R, S, 2.9, 1.)
     s.rush('Onslaught', 'Thrust', 3.6, .80, frm=.35, damage=26, minimum=2.6, cooldown=6.5, weight=.9, armor=18, turn=70, push=2., stagger=1.1, note='shoulder down, point first, across the whole room')
     for n, g, src in (('CrossL', 1, 'Swing'), ('CrossR', -1, 'Reverse')): s.spring(n, src, g * .95, .55, high=.02, hop=.34, frm=.30, damage=17, minimum=.8, cooldown=3.6, weight=.6, turn=200, note='steps across the line and cuts from there')
-    s.drive('Tempest', 'Whirl', 1.9, flank=False, damage=18, minimum=1.7, cooldown=7., weight=.7, note='the great turn, carried forward')
+    s.drive('Tempest', 'Whirl', 1.9, by=.95, advance=1.68, reach=3.78, flank=False, damage=18, minimum=1.7, cooldown=7., weight=.7, note='the great turn, carried forward')
     s.steps((.24, -.06), .48)
     up = lambda L: {'Chest': {0: (0, 0, 0), L * .3: (-3, 4, 0), L: (0, 0, 0)}, 'Head': {0: (0, 0, 0), L * .5: (2, 0, 0), L: (0, 0, 0)}}
     for n, g in (('CircleL', 1), ('CircleR', -1)): s.dash(n, {0: (0, 0, 0), .1: (0, 0, 0), .45: (.62 * g, .05, 0), .6: (.72 * g, .05, 0), .98: (1.4 * g, .12, 0), 1.15: (1.42 * g, .12, 0)}, 1.2, run=False, near=1.4, far=4.5, cool=3.4, weight=1.3, into=('Thrust', 'Reap', 'CrossL', 'CrossR'), over=up(1.2))
@@ -136,7 +136,7 @@ def ogre(R, S):
     return s.gaits(1.05, .95)
 def spinner(R, S, k=1., big=False):
     s = Life(R, S, 3.4 if big else 4.6, .62 * k); d = (lambda a, b: b if big else a); q = k ** .8
-    s.rush('Skitter', 'Bite', 3.4 * q, d(.55, .72), frm=.40, bend=(.8 * q, -.6 * q), own=False, damage=d(12, 21), minimum=2.2 * q, cooldown=4.4, weight=1.1, turn=120, note='sideways and in, sideways and in')
+    s.rush('Skitter', 'Bite', 3.4 * q, d(.55, .72), frm=.40, bend=(d(.8, .55) * q, d(-.6, -.42) * q), own=False, damage=d(12, 21), minimum=2.2 * q, cooldown=4.4, weight=1.1, turn=120, over={'Core': {.5: (0, 0, 0), d(.9, 1.0): (-9, 0, 0), d(1.1, 1.2): (-9, 0, 0), d(1.4, 1.6): (0, 0, 0)}}, note='sideways and in, sideways and in')
     for n, g in (('SpringL', 1), ('SpringR', -1)): s.spring(n, 'Stab', g * 1.0 * q, .55 * q, high=.20 * k, hop=d(.26, .34), damage=d(9, 17), minimum=.8 * k, cooldown=3.4, weight=.6, note='hops round and stabs from there')
     s.leap('Drop', 'Slam', 2.1 * q, .55 * k, lean=.3, over={'Abdomen': {0: (0, 0, 0), .35: (22, 0, 0), .7: (16, 0, 0), 1.0: (0, 0, 0)}}, frm=.45, fly=d(.44, .56), damage=d(16, 29), minimum=1.8 * k, cooldown=6., weight=.8, note='up, and down on both forelegs')
     s.steps((.24 * q, -.12 * q), .40 * q)
@@ -148,7 +148,7 @@ def spinner(R, S, k=1., big=False):
     return s.gaits(d(2.2, 1.7), d(2.0, 1.5), period=d(.44, .56))
 def wings(R, S):
     s = Life(R, S, 4.6, .5, lean=1.5); dip = lambda *q: {'Body': {t: (0, 0, z) for t, z in q}}
-    s.rush('Swoop', 'Rake', 3.6, .72, frm=.30, bend=(1.1, .7), turned=(-10, -18), damage=8, minimum=2., cooldown=4., weight=1.1, turn=140, over={**dip((0, 0), (.35, .55), (.75, .10), (.95, -.35), (1.2, -.2), (1.6, 0)), 'Core': {0: (0, 0, 0), .3: (-14, 0, -30), .6: (24, 0, -18), .9: (0, 0, 0)}}, note='up over them and down out of the dark')
+    s.rush('Swoop', 'Rake', 3.6, .72, frm=.30, bend=(1.1, .7), turned=(-10, -18), damage=8, minimum=2., cooldown=4., weight=1.1, turn=140, over={'Body': {0: (0, 0, 0), .35: (0, 0, .55), .75: (0, -.10, .10), .95: (0, -.24, -.35), 1.2: (0, -.24, -.2), 1.6: (0, 0, 0)}, 'Core': {0: (0, 0, 0), .3: (-14, 0, -30), .6: (24, 0, -18), .9: (0, 0, 0)}}, note='up over them and down out of the dark')
     aa, q, r = S['Bite']['time']; a = .74; L = a + q + .85; p = way({0: (0, 0, 0), .1: (0, -.1, 0), a - .2: (.55, 1.7, 0), a + q * .5: (.62, 3.0, 0), a + q + .25: (.75, 4.4, 10), a + q + .5: (.5, 4.9, 100), L: (.2, 4.8, 180)}, L); s.lay('Flyby', [(0, 'Guard', 0), (.05, 'Run', 0, 1.6, .14), (a - .2, 'Bite', aa - .2, 1., .12), (a + q + .12, 'Run', 0, 1.6, .2)], p, L, over={**dip((0, 0), (.4, .25), (a, -.25), (a + .4, .2), (L, 0)), 'Core': {0: (0, 0, 0), .4: (8, 0, 14), a: (0, 0, 24), a + .4: (-10, 0, 40), L - .1: (0, 0, 0)}}); s.blow('Flyby', 'Bite', a, p, L, damage=7, reach=4., minimum=1.7, cooldown=4.5, weight=1., turn=60, radius=.55, note='bites in passing and is behind you')
     s.steps((.35, -.35), .6)
     for n, g in (('DartL', 1), ('DartR', -1)): s.dash(n, {0: (0, 0, 0), .05: (0, 0, 0), .4: (1.35 * g, .15, -10 * g), .7: (1.6 * g, .3, -22 * g)}, .72, run=False, near=.8, far=5., cool=2.2, weight=1.3, into=('Bite', 'Rake', 'Lunge'), over={**dip((0, 0), (.25, -.28), (.5, .25), (.72, 0)), 'Core': {0: (0, 0, 0), .2: (0, 0, 42 * g), .5: (-10, 0, -16 * g), .72: (0, 0, 0)}})
@@ -185,7 +185,7 @@ def mole(R, S):
     st = R.stance; f = lambda n, d: tuple(np.asarray(st.get(n, (0, 0, 0)), float)[:3] + np.asarray(d, float))
     s.act('Sniff', {'Croup': {.3: (-34, 0, 0), .95: (-34, 0, 0)}, 'Body': {.3: (0, -.06, .02), .95: (0, -.06, .02)}, 'Nape': {.3: (14, 0, 0), .5: (12, 18, 0), .8: (12, -18, 0)}, 'Skull': {.3: (16, 0, 0), .4: (8, 8, 0), .5: (18, 12, 0), .6: (8, 4, 0), .7: (18, -6, 0), .8: (8, -12, 0), .9: (16, -8, 0)}, 'Jaw': {.3: (4, 0, 0), .45: (12, 0, 0), .6: (2, 0, 0), .75: (12, 0, 0)}, 'FrillL': {.25: (0, 18, 14), .95: (0, 18, 14)}, 'FrillR': {.25: (0, -18, -14), .95: (0, -18, -14)}, **{f'Foot{a}': {.12: f(f'Foot{a}', (0, 0, 0)), .3: f(f'Foot{a}', (-.06 * g, .10, .52)), .55: f(f'Foot{a}', (-.08 * g, .02, .58)), .75: f(f'Foot{a}', (-.05 * g, .06, .52)), .98: f(f'Foot{a}', (-.05 * g, .05, .45))} for a, g in (('L', 1), ('R', -1))}}, 1.35, near=2.4, far=8., cool=13., weight=.9, into=('Spring', 'Weave'))
     s.hop('Away', (-.2, -1.5), .58, .22, near=0., far=1.8, cool=3.8, weight=1.1, when='near', into=('Spring',))
-    for n, g in (('RoundL', 1), ('RoundR', -1)): s.dash(n, {0: (0, 0, 0), .08: (0, 0, 12 * g), .3: (.8 * g, .15, 64 * g), .6: (2.3 * g, .9, 42 * g), .85: (2.9 * g, 2.1, -20 * g), 1.1: (2.6 * g, 2.7, -82 * g)}, 1.14, near=2.2, far=5.5, cool=6., weight=1.1, into=('Rake', 'Spring', 'Scythe'))
+    for n, g in (('RoundL', 1), ('RoundR', -1)): s.dash(n, {0: (0, 0, 0), .08: (0, 0, 12 * g), .3: (.8 * g, .15, 64 * g), .6: (2.3 * g, .9, 42 * g), .85: (2.9 * g, 2.1, -20 * g), 1.1: (2.6 * g, 2.7, -82 * g)}, 1.18, near=2.2, far=5.5, cool=6., weight=1.1, into=('Rake', 'Spring', 'Scythe'))
     return s.gaits(2.2, 2., period=.5)
 def engine(R, S):
     s = Life(R, S, 3.1, 1.2, lean=.8)

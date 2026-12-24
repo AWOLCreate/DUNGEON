@@ -32,6 +32,12 @@ public class MonsterStrike
     public AudioClip cue;
     public GameObject effect;
     public float Duration=>startup+active+recovery;
+    // How much longer than its clip a variant rests after it (CreatureVariants). The clip keeps time with the blow until it has struck.
+    [System.NonSerialized] public float drawn=1;
+    float Drawn=>drawn>0?drawn:1;
+    // How much of the clip passes in a second of the blow, and how much has passed after t seconds of it.
+    public float Pace=>1/(startup+active+recovery/Drawn);
+    public float Shown(float t)=>(t<=startup+active?t:startup+active+(t-startup-active)/Drawn)*Pace;
     public bool Eligible(bool armed)=>defense==Defense.Either || defense==(armed?Defense.WeaponOnly:Defense.UnarmedOnly);
 }
 
@@ -68,6 +74,8 @@ public struct Flesh
     public Vector3 at;
     public float radius;
     public BodyPart part;
+    // The region known by name that it takes the place of ("ShinL>FootL", "FrillL"); empty for one more.
+    public string over;
 }
 
 [CreateAssetMenu(menuName="Dungeon/Monster")]
@@ -167,6 +175,8 @@ public sealed class MonsterDefinition : ScriptableObject
     // steps carry it when they are played at their own speed (nought: it has none, and turns to walk).
     public MonsterAntic[] antics={};
     [Min(0)] public float weave,sidePace,backPace;
+    // How many times as fast as its clips were made for it goes over the ground: a variant is quicker than its origin, or larger.
+    [Min(.1f)] public float tread=1;
     public Harvest[] harvest;
 }
 

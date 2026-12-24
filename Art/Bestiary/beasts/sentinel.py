@@ -1,8 +1,9 @@
-# The Foundry Sentinel: a blast furnace taught to stand guard. A brick-lined barrel hooped in cast iron, two chimneys, a slit for eyes, fists cast in
-# one piece like steam hammers that it walks on. Three plates keep the fire in: breast and both shoulders. 2.6 m to the brow, 2.95 over the tall stack.
-import sys, os
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'forge'))
+# The Foundry Sentinel: one of Kista's blast furnaces, set on legs when the gates were lost. The furnace came first and is still all there: hearth, bosh, smoke box,
+# two flues, a steam dome. It stands on a cast bed and two pillars; a forged yoke lies over its crown and the arms hang from the ends of it like cranes.
+# Nothing on it is for show. Every ram runs from a lug on one part to a lug on the next (see RAMS and `Works`), every pipe from a flange to a flange.
+from biped import Steady
 from parts import *
+from rocks import flat_piece
 import mats
 from walker import *
 NAME = 'Sentinel'; B = {}
@@ -11,201 +12,345 @@ def pair(k, at, up):
     for q, sg in (('R', -1), ('L', 1)): B[k + q] = (V(*at) * (sg, 1, 1), up + q if up + q in B else up)
 J = lambda k: B[k][0]
 bone('Rig', (0, 0, 0)); bone('Croup', (0, .10, 1.16), 'Rig'); bone('Spine', (0, .0, 1.41), 'Croup'); bone('Withers', (0, -.11, 1.76), 'Spine'); bone('Core', (0, -.32, 1.84), 'Withers'); bone('Vent', (0, -.64, 1.82), 'Withers'); bone('PlateC', (0, -.60, 1.92), 'Withers'); bone('Nape', (0, -.27, 2.10), 'Withers'); bone('Skull', (0, -.43, 2.27), 'Nape')
-pair('Haunch', (.30, .10, 1.16), 'Croup'); pair('Calf', (.35, .05, .61), 'Haunch'); pair('Heel', (.35, .15, .13), 'Calf')
-pair('Yoke', (.36, -.12, 2.00), 'Withers'); pair('Plate', (.62, -.19, 2.25), 'Yoke'); pair('Shoulder', (.55, -.18, 2.05), 'Yoke'); pair('Fore', (.75, -.24, 1.45), 'Shoulder'); pair('Foot', (.80, -.39, .73), 'Fore'); pair('FistTip', (.80, -.41, .26), 'Foot')
-S_, E_, W_, H_, K_, A_ = (J(k + 'L') for k in ('Shoulder', 'Fore', 'Foot', 'Haunch', 'Calf', 'Heel')); MOUTH = V(0, -.50, 1.84)
-def stud(at, n, r=.006, h=.004, sides=6): return lathe([(r, -h * .3), (r * .88, h * .55), (r * .42, h * .95), (0, h)], at, n, 6)
+pair('Haunch', (.31, .10, 1.14), 'Croup'); pair('Calf', (.36, .05, .61), 'Haunch'); pair('Heel', (.36, .15, .13), 'Calf')
+pair('Yoke', (.36, -.12, 2.00), 'Withers'); pair('Plate', (.47, -.18, 2.30), 'Yoke'); pair('Shoulder', (.55, -.18, 2.05), 'Yoke'); pair('Fore', (.75, -.24, 1.45), 'Shoulder'); pair('Foot', (.80, -.39, .73), 'Fore'); pair('FistTip', (.80, -.41, .26), 'Foot')
+S_, E_, W_, H_, K_, A_ = (J(k + 'L') for k in ('Shoulder', 'Fore', 'Foot', 'Haunch', 'Calf', 'Heel')); MOUTH = V(0, -.525, 1.84)
+def hinge(a, b, c):
+    # The line a knee or an elbow turns about, and which way it stands out.
+    d = c - a; o = b - a; o = unit(o - unit(d) * (o @ unit(d))); return unit(np.cross(d, o)), o
+EA, EO = hinge(S_, E_, W_); KA, KO = hinge(H_, K_, A_); X_ = V(1, 0, 0)
+# Each ram: its name, the bone and the place it pushes from, the bone and the place it pushes on, how thick its cylinder is, the way its pins lie.
+RAMS = [('Lift', 'ShoulderL', lerp(S_, E_, .20) - EO * .165, 'ForeL', lerp(E_, W_, .175) - EO * .150, .050, EA), ('Thigh', 'Croup', V(.225, -.185, 1.20), 'HaunchL', lerp(H_, K_, .66) + V(-.03, -.225, 0), .046, X_),
+        ('Shin', 'HaunchL', lerp(H_, K_, .16) - KO * .250, 'CalfL', lerp(K_, A_, .27) - KO * .245, .050, KA), ('Ankle', 'CalfL', lerp(K_, A_, .34) + V(.0, -.245, 0), 'HeelL', V(.36, -.105, .150), .034, X_), ('Waist', 'Croup', V(.300, .285, 1.21), 'Withers', V(.385, .165, 1.70), .036, X_)]
+RAMS += [(n, other(a) if a[-1] == 'L' else a, p * (-1, 1, 1), other(b) if b[-1] == 'L' else b, q * (-1, 1, 1), r, ax * (1, -1, -1)) for n, a, p, b, q, r, ax in RAMS]; RAMS = [(n + 'LR'[i >= 5], *r) for i, (n, *r) in enumerate(RAMS)]
+STROKE = dict(Lift=(.62, .53), Thigh=(.66, .55), Shin=(.62, .54), Ankle=(.84, .64), Waist=(.88, .66))          # how much of the length is rod, how much is cylinder
+for n, a, p, b, q, r, ax in RAMS: bone(n[:-1] + 'Cyl' + n[-1], p, a); bone(n[:-1] + 'Rod' + n[-1], q, b)
+# ---- Ways of making ------------------------------------------------------------------------------------------------------------------
+def stud(at, n, r=.006, h=.004, sides=6): return lathe([(min(r, .0105), -h * .3), (0, h * 1.25)], at, n, 6)
 def axes(d, u=(1, 0, 0)): d = unit(d); x = np.asarray(u, float); x = unit(x - d * (x @ d)); return (x, np.cross(d, x), d)
-def moved(s, d):
-    d = np.asarray(d, float); s.P = [{**q, 'a': np.asarray(q['a'], float) + d, 'b': np.asarray(q['b'], float) + (d if q['kind'] == 0 else 0)} for q in s.P]; s.G = [(o, f, n, k, z, np.where(abs(lo) < 1e8, lo + d, lo), np.where(abs(hi) < 1e8, hi + d, hi)) for o, f, n, k, z, lo, hi in s.G]; return s
-def block(b, a, c, w0, w1, d0, d1, k=.022, round=.035, side=(1, 0, 0), chamfer=.30, ends=(.0, .0)):
-    # A casting between two joints: square in section with its corners struck off, w0 wide (and d0 deep) at the top, w1 (d1) at the bottom.
-    a, c = np.asarray(a, float), np.asarray(c, float); d = unit(c - a); L = np.linalg.norm(c - a); x, y, _ = axes(d, side); m = (a + c) / 2; s = Sculpt(.02).box(b, m, (max(w0, w1) + .02, max(d0, d1) + .02, L / 2), round, axes=(x, y, d))
-    for u, p, q in ((x, w0, w1), (y, d0, d1)):
-        for sg in (1, -1): n = unit(u * sg * L + d * (p - q)); s.under(a + u * sg * p, n, k, 2)
-    for sx in (1, -1):
-        for sy in (1, -1): p0 = a + x * sx * w0 * (1 - chamfer) + y * sy * d0; p1 = a + x * sx * w0 + y * sy * d0 * (1 - chamfer); p2 = c + x * sx * w1 * (1 - chamfer) + y * sy * d1; n = np.cross(p1 - p0, p2 - p0); n = n if n @ (x * sx + y * sy) > 0 else -n; s.under((p0 + p1) / 2, n, k * .7, 2)
-    return s
+def both(ps): return ps + [p.mirrored() for p in ps]
+def bolt(at, n, r=.026, h=.018, side=(1, 0, 0)): return lathe([(r * 1.12, -.004), (r * .98, h), (0, h * 1.05)], at, n, 6, side)
+def bolts(at, n, R, k, r=.016, h=.013, mat='steel', b=None, a0=0.): x = axes(n); return Piece('bolt', *joined(*[bolt(np.asarray(at, float) + (x[0] * cos(a) + x[1] * sin(a)) * R, n, r, h) for a in np.linspace(0, 2 * pi, k + 1)[:-1] + a0]), MAT[mat], b, dense=.8)
+def hits(P, seed, n=3, R=(.020, .050)):
+    # Where something has struck it: a few clear dents, each in its own place, and between them the metal is as true as it was made. -> how deep
+    r = np.random.default_rng(int(seed) * 13 + 5); d = np.zeros(len(P), np.float32)
+    for _ in range(n): c = P[int(r.integers(len(P)))]; a = r.uniform(*R); d = np.maximum(d, a * .24 * np.clip(1 - ((P - c) ** 2).sum(1) / (a * a), 0, 1) ** 2)
+    return d
+def dented(g, amp=.006, f=6., seed=0): m = abs(g.g) < .04; P = g.points()[m]; g.g[m] += .0004 * fbm(P * 60, 2, seed) + (hits(P, seed + len(P) % 89, int(round(amp * 500)), (.014, .034)) if amp > .0025 else 0); return g
+def cast(name, s, mat, faces, b, step=.0068, amp=.003, seed=0, **k): return Piece.of(name, dented(s.field(step), amp, 7, seed), MAT[mat], faces, b, **k)
+def turned_(name, prof, at, d, mat, b, sides=24, **k): return Piece(name, *lathe(prof, at, d, sides), MAT[mat], b, **k)
+def flange(r, w=.018, at=0., c=.004): return [(r - c, at - w), (r, at - w + c), (r, at + w - c), (r - c, at + w)]
+def bar(name, path, sec, mat, b, up=(0, 0, 1), dense=1., size=None):
+    # Forged to a section: sec is the outline (across, up) in order, path the way it runs; every arris stays an arris.
+    P = np.asarray(path, float); T = np.gradient(P, axis=0); T /= np.linalg.norm(T, axis=1, keepdims=True); U = np.asarray(up, float) - T * (T @ np.asarray(up, float))[:, None]; U /= np.linalg.norm(U, axis=1, keepdims=True); X = np.cross(T, U); s = np.asarray(sec, float); z = np.ones(len(P)) if size is None else np.asarray(size, float); ms = []; m = len(s)
+    ring = P[:, None] + X[:, None] * s[None, :, :1] * z[:, None, None] + U[:, None] * s[None, :, 1:] * z[:, None, None]; area = .5 * np.sum(s[:, 0] * np.roll(s[:, 1], -1) - np.roll(s[:, 0], -1) * s[:, 1])
+    for k in range(m):
+        e = s[(k + 1) % m] - s[k]; n2 = V(e[1], -e[0]) * np.sign(area); n2 /= np.linalg.norm(n2); N = X * n2[0] + U * n2[1]; v = np.concatenate([ring[:, k], ring[:, (k + 1) % m]]); L = len(P); i = np.arange(L - 1); ms.append((v.astype(np.float32), np.concatenate([np.stack([i, i + 1, i + L + 1], 1), np.stack([i, i + L + 1, i + L], 1)]).astype(np.int32), np.concatenate([N, N]).astype(np.float32)))
+    for j, sg in ((0, -1), (-1, 1)): v = np.concatenate([ring[j], P[j:j + 1] if j == 0 else P[-1:]]); i = np.arange(m); ms.append((v.astype(np.float32), np.stack([i, (i + 1) % m, np.full(m, m)], 1).astype(np.int32), np.repeat((T[j] * sg)[None], m + 1, 0).astype(np.float32)))
+    return flat_piece(name, ms, MAT[mat], b, dense)
+def boxed(w, h, c=.012): return [(-w + c, -h), (w - c, -h), (w, -h + c), (w, h - c), (w - c, h), (-w + c, h), (-w, h - c), (-w, -h + c)]
+def cog(at, ax, r, w, n, b, mat='steel', bore=.45, deep=.020, a0=0., arc=None):
+    # A wheel with teeth: rim, web and boss.
+    x = axes(ax); ms = []; at = np.asarray(at, float); a = np.linspace(0, 2 * pi, n + 1)[:-1] + a0; pt = lambda r_, t, z: at + (x[0] * cos(t) + x[1] * sin(t)) * r_ + x[2] * z; h = 2 * pi / n; out = [lathe([(r * bore, -w * .7), (r - deep * 1.4, -w * .7), (r - deep * 1.4, -w), (r - deep, -w), (r - deep, w), (r - deep * 1.4, w), (r - deep * 1.4, w * .7), (r * bore, w * .7)], at, ax, max(20, n))]
+    for t in a if arc is None else [t for t in a if arc[0] < (t + pi) % (2 * pi) - pi < arc[1]]:
+        v = [pt(r - deep - .003, t + s * h * .29, z) for z in (-w, w) for s in (-1, 1)] + [pt(r, t + s * h * .15, z) for z in (-w * .96, w * .96) for s in (-1, 1)]; f = [(0, 2, 6), (0, 6, 4), (1, 5, 7), (1, 7, 3), (4, 6, 7), (4, 7, 5), (0, 4, 5), (0, 5, 1), (2, 3, 7), (2, 7, 6)]; out.append((np.array(v, np.float32), np.array(f, np.int32)))
+    return Piece('cog', *joined(*out), MAT[mat], b, dense=.85)
+def pipe(name, pts, r, mat, b, n=20, sides=8): return Piece(name, *swept([(*p, r) for p in pts], sides, n=n), MAT[mat], b, dense=.9)
+def coupling(at, n, r, b, mat='brass', k=5): return [turned_('coupling', [(r * 1.2, -.012), (r * 2.0, -.012), (r * 2.05, -.006), (r * 2.05, .008), (r * 1.6, .011), (r * 1.35, .030), (r * 1.02, .034)], at, n, mat, b, 10), Piece('bolt', *joined(*[stud(np.asarray(at, float) + unit(n) * .008 + (axes(n)[0] * cos(a) + axes(n)[1] * sin(a)) * r * 1.68, n, .0075, .010) for a in np.linspace(0, 2 * pi, k + 1)[:-1]]), MAT['steel'], b, dense=.8)]
+# ---- The furnace ----------------------------------------------------------------------------------------------------------------------
 _core = {}
+def ringed(s, b, rows, k=.03): return s.limb(b, [(0, y, z, r, r * f) for z, y, r, f in rows], k, wide=(1, 0, 0))
 def core(b):
-    # What the iron is bolted to: rammed brick and cast stone, one block of it to a bone.
+    # What the iron is bolted to: rammed brick, round as a kiln.
     if b in _core: return _core[b]
-    if b == 'Croup': s = Sculpt(.03).box(b, (0, .10, 1.13), (.36, .205, .165), .06); [s.under((sg * .25, 0, .985), (sg * .75, 0, -.66), .03, 2) for sg in (1, -1)]; s.limb(b, [(0, .08, 1.20, .30, .22), (0, .05, 1.33, .285, .22)], .04)
-    if b == 'Spine': s = Sculpt(.03).limb(b, [(0, .06, 1.27, .285, .225), (0, .02, 1.41, .315, .25), (0, -.03, 1.58, .36, .29)], .03)
+    s = Sculpt(.02)
+    if b == 'Spine': ringed(s, b, [(1.455, -.03, .305, .92), (1.56, -.06, .330, .94), (1.64, -.075, .345, .95)]); s.under((0, 0, 1.425), (0, 0, -1), .012, 2); s.under((0, 0, 1.665), (0, 0, 1), .012, 2)
     if b == 'Withers':
-        # The furnace itself, as they are built: narrow at the foot, widest at the breast, corners struck off, heaped up behind the head.
-        s = Sculpt(.03).box(b, (0, -.13, 1.98), (.56, .385, .47), .06)
-        for sg in (1, -1): s.under((sg * .405, 0, 1.60), (sg * .86, 0, -.51), .05, 2); s.under((sg * .43, -.50, 1.9), (sg * .72, -.70, -.05), .035, 2); s.under((sg * .43, .24, 1.9), (sg * .72, .70, 0), .035, 2); s.under((sg * .30, 0, 2.31), (sg * .50, 0, .86), .06, 2)
-        s.under((0, -.415, 1.60), (0, -.90, -.44), .05, 2); s.under((0, .20, 1.60), (0, .88, -.47), .05, 2); s.under((0, -.40, 2.215), (0, -.48, .87), .07, 2); s.under((0, .16, 2.33), (0, .55, .83), .06, 2); s.box(b, (.50, -.16, 2.04), (.12, .155, .150), .05, .04, sym=True)
-        s.ball(None, MOUTH + V(0, .05, 0), (.215, .36, .205), .012, op=1)
-    if b == 'Nape': s = Sculpt(.03).limb(b, [(0, -.20, 2.12, .20, .17), (0, -.34, 2.24, .165, .155), (0, -.43, 2.33, .13, .13)], .03)
-    if b == 'ShoulderL': s = block(b, S_ - (E_ - S_) * .10, lerp(S_, E_, .96), .165, .118, .165, .120)
-    if b == 'ForeL': d = E_ - W_; s = block(b, lerp(E_, W_, .10), lerp(E_, W_, .93), .150, .222, .150, .215, chamfer=.38); s.ball(b, E_, .125, .03)
-    if b == 'HaunchL': s = block(b, H_ + V(0, 0, .02), lerp(H_, K_, 1.), .190, .118, .195, .120)
-    if b == 'CalfL': s = block(b, K_ + V(0, 0, .02), lerp(K_, A_, .98), .110, .165, .115, .175)
+        ringed(s, b, [(1.60, -.075, .335, .95), (1.72, -.09, .415, .97), (1.86, -.10, .470, .985), (2.00, -.10, .470, .985), (2.11, -.10, .415, .98), (2.16, -.10, .33, .98)], .02); s.under((0, 0, 1.585), (0, 0, -1), .012, 2); s.under((0, -.10, 2.205), (0, 0, 1), .05, 2); s.ball(None, MOUTH + V(0, .06, 0), (.205, .34, .200), .012, op=1)
     _core[b] = s; return s
 def courses(g, seed=0, tall=.074, long=.17):
     # Brickwork: courses round the block, every brick set a little in or out, the mortar long since burnt back.
-    near = abs(g.g) < .05; P = g.points()[near]; w = .006 * fbm(P * 9, 2, seed + 3); z = P[:, 2] + w; r = np.hypot(P[:, 0] - np.sign(P[:, 0]) * (.35 if False else 0), P[:, 1]) + 1e-6; row = np.floor(z / tall); u = np.where(np.abs(P[:, 0]) > .02 + 0 * r, 1, 1) * np.arctan2(P[:, 0], -P[:, 1] + .05) * .42; u = u + (row % 2) * long * .5; col = np.floor(u / long); e = np.minimum(np.abs(z / tall - row - .5) * -tall + tall * .5, np.abs(u / long - col - .5) * -long + long * .5)
+    near = abs(g.g) < .05; P = g.points()[near]; w = .006 * fbm(P * 9, 2, seed + 3); z = P[:, 2] + w; row = np.floor(z / tall); u = np.arctan2(P[:, 0], -P[:, 1] - .08) * .42; u = u + (row % 2) * long * .5; col = np.floor(u / long); e = np.minimum(np.abs(z / tall - row - .5) * -tall + tall * .5, np.abs(u / long - col - .5) * -long + long * .5)
     h = np.modf(np.abs(np.sin(row * 127.1 + col * 311.7 + seed) * 43758.55))[0]; g.g[near] += .011 * smooth(e, .010, .001) - .010 * (h - .4) + .0035 * fbm(P * 40, 3, seed); return g
 def iron(name, bd, region, off, thick, b, faces, mat='iron', rim=.008, rimw=.020, step=.0078, extra=None, **k): return Piece.of(name, plate(bd if isinstance(bd, Sculpt) else core(b), region, off, thick, step, rim, rimw, extra), MAT[mat], faces, b, **k)
-def both(ps): return ps + [p.mirrored() for p in ps]
-def rivets(bd, pts, off, b, r=.014, h=.010, mat='iron', sides=8):
-    P, N = (bd if isinstance(bd, Sculpt) else core(b)).on(np.array(pts, float), 9); return Piece('rivet', *joined(*[stud(p + n * off, n, r, h, sides) for p, n in zip(P, N)]), MAT[mat], b, dense=.8)
-def bolt(at, n, r=.026, h=.018, side=(1, 0, 0)): return joined(lathe([(r * 1.35, -.004), (r * 1.33, .005), (r * .9, .005)], at, n, 9, side), lathe([(r, .004), (r, h * .8), (r * .84, h), (0, h)], at, n, 6, side))
-def fist():
-    # The hand's own block: a wrist, a palm like an anvil, and the row of clevises the fingers hang from.
-    b = 'FootL'; x0 = W_[0]; s = Sculpt(.012).box(b, (x0, -.330, .375), (.185, .120, .215), .04); s.box(b, (x0, -.355, .555), (.215, .175, .070), .035, .02); [s.under((x0 + sg * .175, 0, .60), (sg * .75, 0, .66), .02, 2) for sg in (1, -1)]; s.under((0, -.49, .58), (0, -.72, .70), .02, 2); s.under((0, -.19, .58), (0, .72, .70), .02, 2); s.limb(b, [(x0, -.385, .74, .145, .145), (x0, -.365, .58, .165, .155)], .02, n=3)
-    for i in range(5): s.box(b, (x0 + FX[0] - .054 + .108 * i, -.500, .505), (.011, .062, .050), .010, .004)
-    s.box(b, (x0 - .200, -.375, .455), (.030, .070, .075), .014, .012); return s
-FX = (-.162, -.054, .054, .162)
-def digits():
-    # Four fingers and a thumb, every one of three forged links on pins, folded so the hand walks on its second knuckles; daylight between them.
-    out = []; b = 'FootL'; x0 = W_[0]
-    def finger(P, w, d, side=V(1, 0, 0)):
-        s = Sculpt(.006); pins = []
-        for i, (a, c) in enumerate(zip(P, P[1:])):
-            u = unit(c - a); L = np.linalg.norm(c - a); y = np.cross(u, side); y = unit(y); k = w * (1, .92, .86)[i]; t = d * (1, .92, .84)[i]; A = (side, y, u); m = (a + c) / 2
-            s.box(b, m, (k, t, L / 2 - d * .42), .010, .006, axes=A); s.limb(b, [(*(a - side * k * .52), t * 1.12), (*(a + side * k * .52), t * 1.12)], .007, n=2); sg = -1 if y @ V(0, -1, -.35) > 0 else 1; s.box(b, m - y * sg * t * .92, (k * .74, t * .22, L / 2 - d * .72), .008, .004, axes=A); s.limb(None, [(*(m - y * sg * t * 1.4 - u * L * .16), .0055), (*(m - y * sg * t * 1.4 + u * L * .16), .0055)], .003, op=1, n=2); pins.append((a, t * .62, k + .010))
-        s.ball(b, P[-1], (w * .80, d * .78, d * .78), .012); return s, pins
-    for i, x in enumerate(FX):
-        z = (.006, .000, .000, .010)[i]; X = x0 + x; g = 1. - .04 * (i in (0, 3)); P = [V(X, -.520, .500), V(X + x * .10, -.590, .285 + z), V(X + x * .12, -.475, .070 + z), V(X + x * .06, -.275, .085 + z), ]
-        s, pins = finger(P, .040 * g, .050 * g); s.box(b, P[2] + V(0, .10, -.028), (.036, .085, .030), .014, .010); s.under((0, 0, .004), (0, 0, -1), .010, 2); out.append(Piece.of(f'finger{i}', dented(s.field(.0058), .004, 8, i), MAT['fist'], 1250, b, dense=1.05)); out.append(Piece('knuckle', *joined(*[lathe([(0, -w), (r * .8, -w), (r, -w + .006), (r, w - .006), (r * .8, w), (r * .42, w), (r * .36, w + .006), (0, w + .006)], a, (1, 0, 0), 12) for a, r, w in pins]), MAT['steel'], b, dense=.9))
-    side = unit((.45, -.55, .75)); P = [V(x0 - .225, -.370, .470), V(x0 - .272, -.500, .375), V(x0 - .205, -.632, .300), V(x0 - .105, -.668, .262)]; s, pins = finger(P, .042, .046, unit(np.cross(np.cross(P[2] - P[0], (.3, -.2, 1)), P[2] - P[0]))); out.append(Piece.of('thumb', dented(s.field(.0058), .004, 8, 9), MAT['fist'], 1050, b, dense=1.05)); sd = unit(np.cross(np.cross(P[2] - P[0], (.3, -.2, 1)), P[2] - P[0])); out.append(Piece('knuckle', *joined(*[lathe([(0, -w), (r * .8, -w), (r, -w + .006), (r, w - .006), (r * .8, w), (0, w)], a, sd, 12) for a, r, w in pins]), MAT['steel'], b, dense=.9)); return out
-def dented(g, amp=.006, f=6., seed=0): m = abs(g.g) < .04; P = g.points()[m]; g.g[m] += amp * .5 * fbm(P * f, 2, seed) + amp * smooth(cells(P * f * 1.5, seed + 2)[0], .34, .0); return g
-def boot():
-    # Cast heel and arch; three hinged toes on one long pin, each with its own shoe plate.
-    b = 'HeelL'; s = Sculpt(.012); x = A_[0]; s.limb(b, [(x, .15, .20, .130, .135), (x, .14, .10, .145, .150)], .02, n=3); s.box(b, (x, .150, .055), (.138, .130, .052), .020); s.box(b, (x, .020, .092), (.150, .080, .062), .026, .02); s.box(b, (x, .000, .150), (.090, .075, .030), .016, .02, axes=((1, 0, 0), unit((0, 1, .45)), unit((0, -.45, 1))))
-    s.box(None, (x, .062, .012), (.2, .030, .022), .012, .008, op=1)
-    for i in (-1.5, -.5, .5, 1.5): s.box(b, (x + i * .098, -.070, .078), (.010, .050, .044), .012, .006)
-    s.box(b, (x, .305, .066), (.070, .055, .056), .020, .012); [s.box(b, (x + sg * .095, .275, .050), (.022, .045, .046), .014, .008) for sg in (1, -1)]; s.under((0, 0, .003), (0, 0, -1), .010, 2); return s
-def toes():
-    out = []; b = 'HeelL'; x = A_[0]
-    for i in (-1, 0, 1):
-        u = unit((.13 * i, -1, 0)); r = V(-u[1], u[0], 0); a = V(x + i * .100, -.080, .074); L = .185 + .025 * (i == 0); s = Sculpt(.008).box(b, a + u * L * .50 - V(0, 0, .010), (.037, L * .44, .052), .014, axes=(r, -u, (0, 0, 1))); s.limb(b, [(*(a - r * .018), .050), (*(a + r * .018), .050)], .008, n=2); s.box(b, a + u * L * .86 - V(0, 0, .022), (.043, .040, .044), .018, .010, axes=(r, -u, (0, 0, 1))); s.box(b, a + u * L * .40 + V(0, 0, .044), (.030, L * .24, .010), .006, .004, axes=(r, unit(-u + V(0, 0, .12)), unit(u * .12 + V(0, 0, 1)))); s.under(a + u * L * .92 + V(0, 0, .02), unit(u + V(0, 0, .9)), .014, 2); s.under((0, 0, .003), (0, 0, -1), .010, 2); out.append(Piece.of('toe', dented(s.field(.0058), .004, 8, 20 + i), MAT['fist'], 620, b))
-    out.append(Piece('knuckle', *lathe([(0, -.168), (.020, -.168), (.027, -.160), (.027, .160), (.020, .168), (0, .168)], (x, -.080, .074), (1, 0, 0), 12), MAT['steel'], b)); return out
-HD = V(0, -.095, -.085)
-def helm():
-    # A riveter's hood in iron: a brow like a lintel over one slit, a ridge down the middle, a grille where a mouth would be.
-    b = 'Skull'; s = Sculpt(.02); s.limb(b, [(0, -.27, 2.46, .150, .150), (0, -.36, 2.44, .155, .155)], .03, n=3, wide=(1, 0, 0)); s.box(b, (0, -.38, 2.37), (.145, .150, .120), .045); s.box(b, (0, -.430, 2.465), (.168, .135, .040), .018, .012, axes=((1, 0, 0), unit((0, 1, .10)), unit((0, -.10, 1)))); s.box(b, (0, -.47, 2.275), (.105, .085, .060), .022, .02, axes=((1, 0, 0), unit((0, 1, -.25)), unit((0, .25, 1))))
-    for sg in (1, -1): s.under((sg * .150, -.50, 2.36), (sg * .62, -.78, 0), .012, 2)
-    s.limb(b, [(0, -.22, 2.60, .014, .03), (0, -.36, 2.595, .018, .04), (0, -.52, 2.545, .016, .035), (0, -.580, 2.46, .014, .03)], .012, wide=(1, 0, 0)); s.box(None, (0, -.56, 2.388), (.128, .10, .0145), .006, .004, op=1); s.box(None, (0, -.43, 2.388), (.100, .10, .030), .01, .004, op=1)
-    for i in range(-3, 4): s.box(None, (i * .0265, -.58, 2.270), (.0070, .10, .036), .004, .003, op=1)
-    s.box(None, (0, -.42, 2.275), (.080, .08, .035), .01, .004, op=1); return moved(s, HD)
-def furnace():
-    # The hearth: a thick iron mouth, bars, and the coals packed behind them.
-    out = []; b = 'Withers'; r = np.random.default_rng(4); f = Sculpt(.01).ring(b, MOUTH + V(0, -.050, 0), .225, .034, (0, -1, .02)); f.ring(b, MOUTH + V(0, -.020, 0), .265, .020, (0, -1, .02), .012); out.append(Piece.of('mouth', dented(f.field(.007), .004), MAT['cast'], 1900, b))
+def rivets(bd, pts, off, b, r=.014, h=.010, mat='iron', sides=8): P, N = (bd if isinstance(bd, Sculpt) else core(b)).on(np.array(pts, float), 9); return Piece('rivet', *joined(*[stud(p + n * off, n, r, h, sides) for p, n in zip(P, N)]), MAT[mat], b, dense=.8)
+def hearth():
+    # A thick iron mouth, bars, and the coals packed behind them. All of it is there when the door is gone.
+    out = []; b = 'Withers'; r = np.random.default_rng(4); f = Sculpt(.01).ring(b, MOUTH + V(0, -.050, 0), .222, .036, (0, -1, .02)); f.ring(b, MOUTH + V(0, -.012, 0), .262, .022, (0, -1, .02), .012); out.append(cast('mouth', f, 'cast', 900, b, .007))
     for i, x in enumerate((-.135, -.068, 0, .068, .135)): h = sqrt(.222 ** 2 - x * x); out.append(Piece('bar', *swept([(x, MOUTH[1] - .035 + .010 * (i % 2), MOUTH[2] - h, .013), (x + .004 * (i - 2), MOUTH[1] - .046, MOUTH[2], .0125), (x, MOUTH[1] - .035 + .010 * (i % 2), MOUTH[2] + h, .013)], 8, n=5), MAT['cast'], b))
     out.append(Piece('bar', *swept([(-.215, MOUTH[1] - .058, MOUTH[2] - .045, .014), (0, MOUTH[1] - .066, MOUTH[2] - .055, .014), (.215, MOUTH[1] - .058, MOUTH[2] - .045, .014)], 8, (0, 0, 1), 7), MAT['cast'], b)); s = Sculpt(.004)
-    for i in range(52): a, q = r.uniform(0, 2 * pi), sqrt(r.uniform(0, 1)) * .185; z = q * sin(a); A = np.linalg.qr(r.normal(size=(3, 3)))[0]; s.box('Core', MOUTH + V(q * cos(a), .115 + .06 * z / .18 + r.uniform(-.02, .02), z), r.uniform(.026, .046, 3), .012, axes=A)
-    s.ball('Core', MOUTH + V(0, .22, 0), (.20, .12, .19), .01); out.append(Piece.of('coal', s.field(.0075), MAT['coal'], 1700, 'Core', dense=.8)); return out
-def _front(): return Sculpt(.02).limb('PlateC', [(0, .30, 1.60, .74, .74), (0, .36, 1.88, .955, .955), (0, .42, 2.20, .955, .955)], .02)
-def breast(bd):
-    # The plate over it: heater-shaped, hung on two lugs, five louvres to breathe through, the foundry's hammer raised above them.
-    c = V(0, -.60, 1.875); rg = Sculpt(.02).box('PlateC', c, (.300, .30, .275), .05); [rg.under((sg * .185, -.6, 1.66), (sg * .82, 0, -.57), .03, 2) for sg in (1, -1)]
-    for i in range(5): z = 1.735 + .042 * i; w = .150 - .012 * abs(i - 2) - .02 * (i == 0); rg.limb(None, [(-w, -.62, z, .30, .0115), (w, -.62, z, .30, .0115)], .004, op=1, wide=(0, 1, 0))
-    def relief(P, d, e):
-        x, z = P[:, 0], P[:, 2] - 2.030; top = np.maximum(np.maximum(x - .070, -x - .105), np.maximum(z - .036, .004 + .30 * np.maximum(0, -x - .055) - z)); waist = np.maximum(abs(x) - .026 - .5 * abs(z + .016) ** 1.0, abs(z + .016) - .026); foot_ = np.maximum(abs(x) - .062, abs(z + .044) - .012); h = np.minimum(np.minimum(top, waist), foot_); v = .011 * smooth(h, .004, -.004); hood = sum(.012 * smooth(abs(P[:, 2] - (1.735 + .042 * i + .0165)), .011, .002) * smooth(abs(x), .165, .150) for i in range(5)); return v + hood + .006 * smooth(abs(x), .02, .0) * smooth(P[:, 2], 1.70, 1.67) + .0015 * fbm(P * 14, 3, 5)
-    out = [iron('breast', _front(), rg, .0, .030, 'PlateC', 4200, 'plate', .010, .028, .0062, relief, dense=1.25)]; ed = []
-    for sg in (1, -1): ed += [(sg * .268, -.62, z) for z in np.linspace(1.80, 2.10, 5)] + [(sg * x, -.62, z) for x, z in ((.232, 1.725), (.180, 1.655))] + [(sg * x, -.62, 2.120) for x in (.065, .150, .225)]
-    out.append(rivets(_front(), [(x, y - .3, z) for x, y, z in ed], .030, 'PlateC', .0155, .012)); return out
-def lug(sg): p = V(sg * .215, -.535, 2.175); s = Sculpt(.008).box('Withers', p, (.034, .070, .034), .012, axes=((1, 0, 0), unit((0, 1, .30)), unit((0, -.30, 1)))); s.limb('Withers', [(p[0] - .046, p[1] - .045, p[2] - .008, .022), (p[0] + .046, p[1] - .045, p[2] - .008, .022)], .004); return Piece.of('lug', s.field(.006), MAT['cast'], 420, 'Withers')
-def hull(bd):
-    # Hooped like a barrel and shingled like a roof: each course of plate laps the one under it, the front left open for the hearth.
-    out = []; Z = (1.600, 1.725, 1.850, 1.975, 2.100)
-    for i, (a, b) in enumerate(zip(Z, Z[1:] + (2.52,))):
-        rg = Sculpt(.01).box('Withers', (0, -.05, (a + b) / 2 - .010), (.75, .70, (b - a) / 2 + .014), .006); rg.ball(None, MOUTH + V(0, -.05, .01), (.292, .30, .285), .01, op=1); rg.ball(None, (.62, -.17, 2.05), (.20, .205, .205), .01, sym=True, op=1); rg.limb(None, [(0, .1, a - .1, .0045, .6), (0, .1, b + .1, .0045, .6)], .002, op=1) if i % 2 else rg.limb(None, [(.19, .2, a - .1, .0045, .45), (.21, .2, b + .1, .0045, .45)], .002, op=1, sym=True)
-        out.append(iron(f'strake{i}', bd, rg, .004 + .008 * (i % 2), .018, 'Withers', 1350, 'iron', .006, .018, .0088, lambda P, d, e, i=i, a=a: .012 * smooth(P[:, 2], a + .075, a) + .0022 * fbm(P * 11, 3, i) - .006 * smooth(cells(P * 6., i + 20)[0], .22, .0)))
-        th = np.linspace(-2.35, 2.35, 27); out.append(rivets(bd, [(sin(t) * .9, .9 * cos(t) - .05, a + .030) for t in th if abs(sin(t) * .9) < .80], .030 + .008 * (i % 2), 'Withers', .0125, .009))
-    # Two forged hoops over the lot, bolted at the flanks.
-    for z, w in ((1.720, .027), (2.090, .025)):
-        rg = Sculpt(.006).box('Withers', (0, -.05, z), (.75, .70, w), .006); rg.ball(None, MOUTH + V(0, -.05, 0), (.300, .30, .292), .006, op=1); rg.ball(None, (.62, -.17, 2.05), (.20, .205, .205), .006, sym=True, op=1); out.append(iron('hoop', bd, rg, .034, .018, 'Withers', 800, 'cast', .0, .01, .0075)); P, N = core('Withers').on([(.9, .25, z), (-.9, .25, z), (.35, .9, z), (-.35, .9, z)], 9); out.append(Piece('bolt', *joined(*[bolt(p + n * .052, n, .022, .020) for p, n in zip(P, N)]), MAT['iron'], 'Withers'))
-    # Below: iron staves over the brick of the waist, a girdle, and an apron plate in front.
-    for i, t in enumerate(np.linspace(0, 2 * pi, 9)[:-1] + pi / 8): p, n = core('Spine').on([(sin(t) * .6, .03 - cos(t) * .6, 1.40)], 9); d = V(sin(t), -cos(t), 0); x = V(cos(t), sin(t), 0); rg = Sculpt(.006).box('Spine', p[0], (.026, .12, .135), .006, axes=(x, d, (0, 0, 1))); out.append(iron('stave', bd, rg, .002, .020, 'Spine', 300, 'cast', .0, .01, .008))
-    rg = Sculpt(.01).box('Croup', (0, .08, 1.225), (.6, .6, .045), .008); out.append(iron('girdle', bd, rg, .010, .026, 'Croup', 1500, 'cast', .007, .016, .0085)); out.append(rivets(bd, [(sin(t) * .8, .08 - cos(t) * .8, 1.225) for t in np.linspace(0, 2 * pi, 19)[:-1]], .036, 'Croup', .015, .011))
-    rg = Sculpt(.02).box('Croup', (0, -.2, 1.06), (.165, .25, .150), .03); [rg.under((sg * .10, -.2, .92), (sg * .80, 0, -.6), .02, 2) for sg in (1, -1)]; out.append(iron('apron', bd, rg, .014, .022, 'Croup', 1100, 'plate', .008, .020, .0075)); out.append(rivets(bd, [(sg * .125, -.5, z) for sg in (1, -1) for z in (1.17, 1.10, 1.03)], .036, 'Croup', .013, .010))
-    rg = Sculpt(.02).box('Croup', (0, .5, 1.07), (.185, .30, .145), .03); out.append(iron('seat', bd, rg, .014, .022, 'Croup', 1000, 'iron', .008, .020, .0085)); return out
-def stacks():
-    # Two chimneys raked back, one taller, soot down their sides; a steam dome, a valve wheel, and pipe between them.
-    out = []; b = 'Withers'
-    for sg, L, r, d in ((1, .66, .100, unit((.12, .34, 1))), (-1, .44, .090, unit((-.17, .40, 1)))):
-        p = V(sg * .235, .105, 2.17); q = [(r * 1.42, .0), (r * 1.42, .035), (r * 1.12, .055), (r * 1.02, .09), (r * .98, L * .36), (r * 1.13, L * .38), (r * 1.13, L * .43), (r * .97, L * .45), (r * .94, L * .78), (r * 1.0, L * .86), (r * 1.24, L * .95), (r * 1.30, L * .975), (r * 1.30, L), (r * 1.20, L * 1.008), (r * 1.02, L * .985), (r * .84, L * .90), (r * .78, L * .62), (r * .5, L * .50), (0, L * .48)]
-        out.append(Piece('stack', *lathe(q, p, d, 26), MAT['stack'], b, dense=1.)); x = axes(d); out.append(Piece('rivet', *joined(*[stud(p + d * h + (x[0] * cos(a) + x[1] * sin(a)) * rr, x[0] * cos(a) + x[1] * sin(a), .010, .008, 7) for h, rr, n in ((L * .405, r * 1.13, 10), (.018, r * 1.42, 8)) for a in np.linspace(0, 2 * pi, n + 1)[:-1]]), MAT['iron'], b, dense=.8))
-    dn = unit((0, .62, 1)); g, _ = core('Withers').on([V(0, .165, 2.6)], 9); g = g[0]; g, dn = core('Withers').on([V(0, .165, 2.40)], 9); g, dn = g[0], unit(dn[0] + V(0, 0, .4)); base = g + dn * .012
-    out.append(Piece('dome', *lathe([(.150, -.03), (.150, .026), (.142, .034), (.112, .036), (.106, .046), (.104, .095), (.086, .140), (.050, .166), (.020, .172), (.020, .200), (.030, .204), (.030, .218), (0, .224)], base, dn, 26), MAT['brass'], b)); ax_ = axes(dn); out.append(Piece('bolt', *joined(*[bolt(base + dn * .032 + (ax_[0] * cos(a) + ax_[1] * sin(a)) * .129, dn, .0105, .012) for a in np.linspace(0, 2 * pi, 11)[:-1]]), MAT['iron'], b, dense=.8))
-    c = V(0, .285, 1.93); n = unit((0, 1, .0)); x = axes(n); w = swept([(*(c + n * .065 + (x[0] * cos(a) + x[1] * sin(a)) * .092), .0125) for a in np.linspace(0, 2 * pi, 25)[:-1]], 8, n, closed=True); sp = [swept([(*(c + n * .062), .010), (*(c + n * .065 + (x[0] * cos(a) + x[1] * sin(a)) * .090), .008)], 6, n) for a in np.linspace(0, 2 * pi, 6)[:-1]]; hub = lathe([(.052, -.03), (.052, .012), (.030, .020), (.026, .050), (.030, .055), (.030, .078), (.012, .084), (0, .084)], c, n, 14); out.append(Piece('wheel', *joined(w, *sp, hub), MAT['brass'], b))
-    # Steam goes from the dome, over the shoulder of the boiler, and down into the waist: both ends run into a bolted flange.
-    lo, ln = core('Spine').on([(sg * .20, .6, 1.44) for sg in (1, -1)], 9)
-    for i, sg in enumerate((1, -1)):
-        q0 = base + dn * .075; e0, e1 = lo[i] + ln[i] * .03, ln[i]; out.append(Piece('pipe', *swept([(*(q0 + V(sg * .06, .01, 0)), .024), (*(q0 + V(sg * .150, .03, .005)), .024), (sg * .225, .315, 2.19, .024), (sg * .250, .345, 2.02, .024), (sg * .250, .335, 1.84, .024), (sg * .240, .310, 1.66, .024), (*(e0 + e1 * .055 + V(0, 0, .07)), .024), (*(e0 + e1 * .035), .024), (*(e0 - e1 * .05), .024)], 12, n=34), MAT['brass'], lambda v: (lambda k: {'Withers': k, 'Spine': 1 - k})(smooth(v[:, 2], 1.50, 1.70)))); x_ = axes(e1)
-        out.append(Piece('collar', *joined(lathe([(.058, -.03), (.058, .012), (.050, .018), (.034, .020), (.034, .034), (0, .036)], e0, e1, 14), *[bolt(e0 + e1 * .016 + (x_[0] * cos(a) + x_[1] * sin(a)) * .046, e1, .0065, .008) for a in np.linspace(0, 2 * pi, 6)[:-1]]), MAT['cast'], 'Spine')); u = unit(V(sg, .28, .05)); out.append(Piece('collar', *joined(lathe([(.044, -.012), (.044, .010), (.036, .016), (0, .018)], q0 + u * .098, u, 14)), MAT['cast'], b))
-        for z, y in ((1.93, .342), (1.68, .314)): out.append(Piece('collar', *lathe([(.034, -.016), (.037, -.012), (.037, .012), (.034, .016), (0, .017)], (sg * (.2505 if z > 1.8 else .2415), y, z), (0, 0, -1), 14), MAT['cast'], b)); out.append(Piece('clip', *swept([(sg * .245, y, z, .012, .006), (sg * .245, y - .09, z - .0, .012, .006)], 6, (0, 0, 1)), MAT['cast'], b))
+    for i in range(52): a, q = r.uniform(0, 2 * pi), sqrt(r.uniform(0, 1)) * .180; z = q * sin(a); A = np.linalg.qr(r.normal(size=(3, 3)))[0]; s.box('Core', MOUTH + V(q * cos(a), .115 + .06 * z / .18 + r.uniform(-.02, .02), z), r.uniform(.026, .046, 3), .012, axes=A)
+    s.ball('Core', MOUTH + V(0, .22, 0), (.19, .12, .18), .01); out.append(Piece.of('coal', s.field(.0075), MAT['coal'], 800, 'Core', dense=.8)); return out
+def mark(x, z, r):
+    # Kista's mark: a ring broken at the upper right, over a nail that points down. How far a place is from it.
+    a = np.arctan2(x, z); ring = np.maximum(np.abs(np.hypot(x, z) - r) - r * .16, -(np.abs(a - .72) - .26) * r); nail = np.maximum(np.maximum(np.abs(x) - r * .17 * np.clip((z + r * 2.4) / (r * 2.2), 0, 1), z - r * .62), -z - r * 2.4); head = np.maximum(np.abs(x) - r * .42, np.abs(z - r * .60) - r * .13); return np.minimum(np.minimum(ring, nail), head)
+def barrel():
+    # Three courses of plate lapped like tiles, closed by hoops with their ends bolted; a low crown; two forged uprights that take the weight of the yoke down past the fire.
+    out = []; bd = core('Withers'); Z = (1.655, 1.780, 1.925, 2.075); hole = lambda rg: rg.ball(None, MOUTH + V(0, -.05, .01), (.286, .30, .280), .01, op=1)
+    for i, (a, c) in enumerate(zip(Z, Z[1:] + (2.40,))):
+        rg = hole(Sculpt(.01).box('Withers', (0, -.05, (a + c) / 2 - .010), (.75, .70, (c - a) / 2 + .014), .006)); t = (.35, 1.9, .9, .1)[i]; [i < 3 and rg.limb(None, [(sin(t + q) * .2, -.1 + cos(t + q) * .2, (a + c) / 2, .0045, .20), (sin(t + q) * .8, -.1 + cos(t + q) * .8, (a + c) / 2, .0045, .20)], .002, op=1, wide=(cos(t + q), -sin(t + q), 0)) for q in (0, 2.1, 4.2)]
+        out.append(iron(f'strake{i}', bd, rg, .004 + .008 * (i % 2), .018, 'Withers', (620, 640, 640, 760)[i], 'iron', .006, .018, .0085, lambda P, d, e, i=i, a=a: .010 * smooth(P[:, 2], a + .060, a) - hits(P, i + 3, 3)))
+        th = np.linspace(-2.5, 2.5, 21); out.append(rivets(bd, [(sin(t) * .9, .9 * cos(t) - .1, a + .026) for t in th if abs(t) > .0], .028 + .008 * (i % 2), 'Withers', .0125, .009))
+    for z, w in ((1.700, .024), (2.100, .022)):
+        rg = hole(Sculpt(.006).box('Withers', (0, -.05, z), (.75, .70, w), .006)); out.append(iron('hoop', bd, rg, .034, .018, 'Withers', 520, 'steel', .0, .01, .0075))
+        p, n = bd.on([(.55, .75, z)], 9); p, n = p[0] + n[0] * .055, n[0]; t = unit(np.cross(n, (0, 0, 1))); [out.append(cast('lug', Sculpt(.004).box('Withers', p + t * q * .036, (.012, .026, w * .95), .005, axes=(t, n, (0, 0, 1))), 'steel', 64, 'Withers', .006)) for q in (1, -1)]; out.append(turned_('rod', [(0, -.075), (.020, -.075), (.020, -.055), (.010, -.053), (.010, .053), (.020, .055), (.020, .075), (0, .075)], p + n * .004, t, 'steel', 'Withers', 8))
+    # The bosh sits in a cast saucer; the saucer runs on balls in the bed.
+    out.append(iron('band', core('Spine'), Sculpt(.004).box('Spine', (0, 0, 1.560), (.6, .6, .016), .004), .003, .016, 'Spine', 700, 'cast', 0, .01, .0075)); out.append(turned_('saucer', [(.05, 1.372), (.285, 1.372), (.300, 1.380), (.312, 1.402), (.352, 1.418), (.360, 1.428), (.360, 1.452), (.350, 1.460), (.318, 1.462), (.310, 1.475), (.28, 1.475)], (0, -.02, 0), (0, 0, 1), 'cast', 'Spine', 40))
+    out.append(bolts((0, -.02, 1.460), (0, 0, 1), .337, 14, .012, .011, 'steel', 'Spine', .1)); return out
+def door():
+    # The breast plate is the furnace door: arched, hung from two straps on its left, barred on its right, five louvres to breathe through; the maker's mark cut over them.
+    b = 'PlateC'; front = Sculpt(.02); ringed(front, b, [(1.55, -.085, .41, .98), (1.72, -.09, .485, .98), (1.86, -.10, .535, .985), (2.02, -.10, .535, .985), (2.20, -.10, .50, .98)]); out = []
+    rg = Sculpt(.012).box(b, (0, -.60, 1.785), (.262, .30, .165), .03); rg.ball(b, (0, -.60, 1.900), (.262, .40, .235), .02); LV = [1.690 + .045 * i for i in range(5)]
+    for i, z in enumerate(LV): w = .150 - .010 * abs(i - 2); rg.limb(None, [(-w, -.62, z, .30, .0125), (w, -.62, z, .30, .0125)], .004, op=1, wide=(0, 1, 0))
+    def relief(P, d, e): h = mark(P[:, 0], P[:, 2] - 2.058, .041); hood = sum(.014 * smooth(P[:, 2] - z, .034, .012) * smooth(P[:, 2] - z, .010, .014) * smooth(np.abs(P[:, 0]), .175, .155) for z in LV); fr = smooth(np.abs(np.abs(e + .040)), .004, .001) * .003; return hood - .011 * smooth(h, .003, -.003) * 1. - fr - hits(P, 9, 2, (.025, .045))
+    out.append(iron('breast', front, rg, .0, .034, b, 2300, 'plate', .010, .026, .0060, relief, dense=1.3))
+    # Straps: forged, spade-ended, wrapped round pins that stand on the barrel.
+    for z in (1.758, 1.938):
+        P, N = front.on([(x, -.9, z + .004 * sin(9 * x)) for x in np.linspace(.300, -.150, 12)], 9); w = np.r_[1., 1., np.linspace(1.1, .8, 8), 1.25, .5]
+        out.append(bar('strap', P + N * .040, boxed(.0075, .024, .004), 'steel', b, (0, 0, 1), size=None)); out.append(Piece('bolt', *joined(*[bolt(p + n * .048, n, .0125, .012) for p, n in zip(P[[2, 5, 8, 10]], N[[2, 5, 8, 10]])]), MAT['steel'], b, dense=.8)); pn = P[0] + N[0] * .036 + V(.012, .006, 0)
+        out.append(turned_('knuckle', [(0, -.026), (.020, -.026), (.0215, -.022), (.0215, .022), (.020, .026), (0, .026)], pn, (0, 0, 1), 'steel', b, 12)); [out.append(turned_('knuckle', [(0, -.013), (.021, -.013), (.0225, -.010), (.0225, .010), (.021, .013), (0, .013)], pn + V(0, 0, q * .041), (0, 0, 1), 'cast', 'Withers', 12)) for q in (1, -1)]; out.append(turned_('pin', [(0, -.075), (.009, -.075), (.009, .062), (.015, .064), (.015, .074), (0, .078)], pn, (0, 0, 1), 'steel', 'Withers', 8))
+        s = Sculpt(.006).box('Withers', pn + V(.020, .055, 0), (.020, .055, .060), .008); out.append(cast('lug', s, 'cast', 64, 'Withers', .007))
+    p, n = front.on([(-.262, -.9, 1.88)], 9); p, n = p[0] + n[0] * .050, n[0]; t = unit(np.cross(n, (0, 0, 1))); out.append(bar('latch', [p - t * x * np.sign(t[0]) for x in (-.115, -.04, .04, .085)], boxed(.0085, .017, .004), 'steel', b)); out.append(turned_('bolt', [(.022, -.012), (.024, .012), (.018, .020), (0, .022)], p + t * .07 * np.sign(t[0]) * 1., n, 'steel', b, 10))
+    s = Sculpt(.005).box('Withers', p - t * np.sign(t[0]) * .070 - n * .030, (.018, .050, .034), .006, axes=(t, n, (0, 0, 1))); s.box(None, p - t * np.sign(t[0]) * .070 + n * .002, (.05, .0125, .0205), .003, .002, op=1, axes=(t, n, (0, 0, 1))); out.append(cast('lug', s, 'cast', 200, 'Withers', .006))
+    ed = [(sg * .235, -.9, z) for sg in (1, -1) for z in (1.655, 1.715)] + [(.236 * sin(a), -.9, 1.900 + .208 * cos(a)) for a in np.linspace(-1.25, 1.25, 9) if abs(a) > .33] + [(x, -.9, 1.642) for x in (-.14, -.05, .05, .14)]; out.append(rivets(front, ed, .036, b, .0125, .010)); return out
+def flues():
+    # The smoke goes out behind: a box over a hole in the barrel, two bends out of it, two stacks held to the yoke by clamps. The right one was shot away once and cut off level.
+    out = []; b = 'Withers'; bx = V(0, .430, 1.955); s = Sculpt(.012).box(b, bx, (.200, .085, .125), .022, .012); s.under(bx + V(0, .075, .105), unit((0, .6, 1)), .012, 2); s.box(b, bx - V(0, .070, 0), (.240, .020, .160), .008, .006); out.append(cast('smokebox', s, 'cast', 700, b, .0075, .004))
+    out.append(Piece('bolt', *joined(*[bolt(bx + V(x, -.050, z), (0, 1, 0), .012, .011) for x, z in [(sg * .222, q) for sg in (1, -1) for q in (-.12, -.04, .04, .12)] + [(q, -.142) for q in (-.12, 0, .12)]]), MAT['steel'], b, dense=.8))
+    # Its door: a brass maker's plate over a hatch with four dogs.
+    out.append(turned_('hatch', [(.088, -.006), (.092, .008), (.086, .014), (.078, .014), (.076, .020), (0, .022)], bx + V(0, .085, -.010), (0, 1, 0), 'plaque', b, 26)); out.append(Piece('lug', *joined(*[swept([(*(bx + V(cos(a) * .100, .088, -.010 + sin(a) * .100)), .013, .009), (*(bx + V(cos(a) * .062, .108, -.010 + sin(a) * .062)), .010, .008)], 6, (0, 1, 0)) for a in (.8, 2.35, 3.95, 5.5)]), MAT['steel'], b))
+    # Two stacks, laid in brick as the furnace's own were, square, held at the corners by iron bands; the tall one goes out in courses under its cap, the other was shot away once and
+    # stands as the shot left it.
+    for sg, p0, p1, hw, broken in ((1, V(.112, .435, 2.045), V(.215, .425, 2.715), .086, 0), (-1, V(-.112, .435, 2.045), V(-.170, .440, 2.440), .080, 1)):
+        g, d, A = chimney_(p0, p1, hw, 3 + broken, broken); L = np.linalg.norm(p1 - p0); out.append(Piece.of('stack', g, MAT['stack'], 1500 if not broken else 1050, b, dense=1.05))
+        for z in ((.055, .30, .47) if not broken else (.055, .235)): c = p0 + d * z; s = Sculpt(.003).box(b, c, (hw + .012, hw + .012, .017), .004, axes=A); s.box(None, c, (hw - .012, hw - .012, .05), .003, op=1, axes=A); out.append(cast('hoop', s, 'cast', 130, b, .0062, .001)); out.append(Piece('bolt', *joined(*[bolt(c + A[0] * x * hw * .55 + A[1] * y * (hw + .012), A[1] * y, .010, .009) for x in (1, -1) for y in (1, -1)]), MAT['steel'], b, dense=.8))
+        # Stayed to the yoke, so that a blow does not shake it down.
+        f = p0 + d * .30 - A[1] * (hw + .010); e = V(sg * .20, -.02, 2.335); out.append(bar('stay', [f, lerp(f, e, .5), e], boxed(.010, .016, .004), 'steel', b)); out.append(Piece('bolt', *bolt(e + V(0, 0, .018), (0, 0, 1), .014, .012), MAT['steel'], b))
     return out
-def drum(at, ax, r, w, b, mat='cast'):
-    # A trunnion: the pin a joint turns on, capped and bolted.
-    ax = unit(ax); m = [lathe([(0, -w), (r * .8, -w), (r, -w + .012), (r, w - .012), (r * .82, w), (r * .60, w), (r * .56, w - .012), (r * .36, w - .012), (r * .33, w + .010), (r * .22, w + .016), (0, w + .016)], at, ax, 15)]; x = axes(ax); m += [stud(np.asarray(at, float) + ax * (w - .002) + (x[0] * cos(a) + x[1] * sin(a)) * r * .70, ax, r * .10, .010, 6) for a in np.linspace(0, 2 * pi, 7)[:-1]]; return Piece('drum', *joined(*m), MAT[mat], b)
-def rod(a, c, r, b, r2=None): a, c = np.asarray(a, float), np.asarray(c, float); d = unit(c - a); L = np.linalg.norm(c - a); r2 = r2 or r * 1.7; return [Piece('rod', *lathe([(0, 0), (r, 0), (r, L), (0, L)], a, d, 12), MAT['steel'], b), Piece('sleeve', *lathe([(0, 0), (r2, 0), (r2, L * .46), (r2 * 1.22, L * .47), (r2 * 1.22, L * .53), (r * 1.1, L * .545)], a, d, 14), MAT['cast'], b)]
-def arm(bd):
-    out = []; b = 'ShoulderL'; d = unit(E_ - S_); Ax = axes(d, (0, 1, 0)); o = V(*Ax[1]) * (1 if Ax[1][0] > 0 else -1)
-    # Upper arm: channel irons over stone, two rams beside them.
-    for sg in (1, -1): rg = Sculpt(.01).box(b, lerp(S_, E_, .50) + o * .10 * sg, (.080, .11, .185), .014, axes=(V(0, 1, 0), o, d)); out.append(iron('channel', bd, rg, .004, .024, b, 420, 'iron', .010, .018)); out.append(rivets(bd, [lerp(S_, E_, t) + o * .4 * sg + V(0, y, 0) for t in (.30, .50, .70) for y in (-.055, .055)], .026, b, .0125, .010))
-    for y in (-1, 1): out += rod(lerp(S_, E_, .16) + V(0, y * .180, 0), lerp(S_, E_, 1.0) + V(0, y * .112, 0), .022, b)
-    out += [drum(E_ + V(0, 0, 0), o, .135, .165, 'ForeL'), drum(S_ + o * .02, (1, 0, -.1), .175, .13, b)]
-    # Forearm: a hammer's cylinder. Two shells, three bands, cooling fins where it runs hottest, twin guide rods to the collar.
-    b = 'ForeL'; d = unit(W_ - E_); x, y, _ = axes(d)
-    for sg in (1, -1): rg = Sculpt(.012).box(b, lerp(E_, W_, .60) + x * sg * .135, (.129, .30, .215), .02, axes=(x, y, d)); rg.limb(None, [(*(lerp(E_, W_, t) + x * sg * .4 + y * u), .018, .018) for t, u in ((.52, -.055), (.72, -.055))], .006, op=1, n=2); rg.limb(None, [(*(lerp(E_, W_, t) + x * sg * .4 + y * u), .018, .018) for t, u in ((.52, .055), (.72, .055))], .006, op=1, n=2); out.append(iron('vambrace', bd, rg, .004, .026, b, 1150, 'plate', .010, .024, .0075, lambda P, dd, e: .0022 * fbm(P * 12, 3, 8) - .008 * smooth(cells(P * 7, 31)[0], .24, 0)))
-    for t, w in ((.385, .020), (.845, .030)): rg = Sculpt(.006).box(b, lerp(E_, W_, t), (.4, .4, w), .006, axes=(x, y, d)); out.append(iron('band', bd, rg, .024, .020, b, 560, 'cast', 0, .01, .0075, dense=.9)); P, N = core('ForeL').on([lerp(E_, W_, t) + (x * cos(a) + y * sin(a)) * .5 for a in np.linspace(0, 2 * pi, 9)[:-1] + .39], 9); out.append(Piece('bolt', *joined(*[bolt(p + n * .043, n, .0145, .013) for p, n in zip(P, N)]), MAT['iron'], b, dense=.8))
-    fins = []
-    for i in range(5): t = .115 + .040 * i; r = .188 + .008 * i; fins.append(lathe([(.10, -.0075), (r, -.0075), (r + .006, -.003), (r + .006, .003), (r, .0075), (.10, .0075)], lerp(E_, W_, t), d, 26))
-    out.append(Piece('fin', *joined(*fins), MAT['cast'], b, dense=.8))
-    out.append(Piece('collar', *lathe([(.10, -.09), (.200, -.09), (.222, -.076), (.222, -.040), (.190, -.028), (.176, .030), (.196, .046), (.196, .076), (.15, .084), (0, .084)], W_, d, 28), MAT['cast'], 'FootL')); return out
+def chimney_(p0, p1, hw, seed, broken=0, step=.0068, tall=.058, long=.125):
+    L = float(np.linalg.norm(p1 - p0)); d = unit(p1 - p0); x = unit(V(1, 0, 0) - d * d[0]); y = np.cross(d, x); A = np.stack([x, y, d]); k = hw + .06; c = np.stack([p0 + A.T @ V(i, j, z) for i in (-k, k) for j in (-k, k) for z in (-.02, L + .04)]); lo, hi = c.min(0), c.max(0); n = np.ceil((hi - lo) / step).astype(int) + 1; P = np.stack(np.meshgrid(*[lo[i] + np.arange(n[i]) * step for i in range(3)], indexing='ij'), -1).astype(np.float32)
+    q = (P - p0.astype(np.float32)) @ A.T.astype(np.float32); u, v, z = q[..., 0], q[..., 1], q[..., 2]; row = np.floor(z / tall); top = np.floor(L / tall); out_ = np.where((row >= top - 3) & (broken == 0), (row - top + 3.5).clip(0, 2.) * .013, 0); au, av = np.abs(u), np.abs(v); side = au > av; s = np.where(side, v, u); h = lambda *w: np.modf(np.abs(np.sin(sum(a * b for a, b in zip(w, (127.1, 311.7, 74.7, 19.3))) + seed)) * 43758.55)[0]
+    col = np.floor(s / long + .5 * (row % 2) + .25); id_ = h(row, col, side * 2. + (u > 0) * side + (v > 0) * ~side); e = np.minimum(tall * .5 - np.abs((z / tall - row - .5) * tall), long * .5 - np.abs(((s / long + .5 * (row % 2) + .25) - col - .5) * long)); f = np.maximum(au, av) - hw - out_ + .007 * smooth(e, .009, .001) + .007 * (id_ - .5) + .022 * (id_ > .955) + .0012 * fbm(P.reshape(-1, 3) * 40, 2, seed).reshape(u.shape)
+    t = np.full(u.shape, L, np.float32)
+    if broken: ang = np.arctan2(v, u); t = L - tall * np.floor(2.2 + 2.6 * np.sin(ang + .8) + 1.3 * h(np.floor(ang * 2.5), 3.)) + tall * .15          # down by whole bricks
+    f = np.maximum(np.maximum(f, z - t), -z - .01); bore = np.minimum(hw - .034 - np.maximum(au, av), z - (t - .24)); return Grid(np.maximum(f, bore).astype(np.float32), lo.astype(np.float32), step), d, A
+def steam():
+    # What drives it: a dome on the crown with a valve that lifts, two copper mains to the shoulders, two to the hips, and a gauge that has stood at the red since.
+    out = []; b = 'Withers'; c = V(0, .165, 2.165); out.append(turned_('dome', [(.140, -.03), (.140, .020), (.132, .030), (.106, .034), (.098, .044), (.096, .100), (.082, .140), (.050, .164), (.026, .170), (.026, .186), (.034, .190), (.034, .200), (.018, .206), (.014, .232), (0, .234)], c, (0, .10, 1), 'brass', b, 26)); out.append(bolts(c + V(0, .003, .030), (0, .10, 1), .119, 10, .0095, .010, 'steel', b)); t = c + V(0, .020, .214); out.append(bar('lever', [t + V(-.030, 0, .0), t + V(.06, 0, .006), t + V(.130, .0, .010)], boxed(.006, .010, .003), 'steel', b)); out.append(turned_('weight', [(0, -.030), (.024, -.030), (.028, -.024), (.028, .010), (.012, .018), (0, .018)], t + V(.122, 0, -.012), (0, 0, 1), 'cast', b, 14))
+    for sg in (1, -1):
+        g = lambda *p: V(sg * p[0], p[1], p[2]); pts = [g(.075, .165, 2.225), g(.150, .185, 2.235), g(.300, .155, 2.200), g(.405, .080, 2.170), g(.445, .000, 2.165)]; out.append(pipe('pipe', pts, .021, 'copper', b)); out += coupling(pts[0], g(1, .1, .08), .021, b); out += coupling(pts[-1] + V(0, .012, 0), (0, 1, .1), .021, b)
+        pts = [g(.060, .235, 2.215), g(.130, .330, 2.185), g(.270, .390, 2.080), g(.345, .365, 1.920), g(.350, .330, 1.760), g(.310, .300, 1.600), g(.285, .275, 1.500)]; out.append(pipe('pipe', pts, .021, 'copper', lambda v: {'Withers': smooth(v[:, 2], 1.50, 1.74), 'Spine': 1 - smooth(v[:, 2], 1.50, 1.74)}, 26)); out += coupling(pts[0], g(.6, 1, .0), .021, b); out += coupling(g(.285, .272, 1.480), (0, .05, 1), .021, 'Spine')
+        for z, x, y in ((1.94, .344, .368), (1.72, .343, .322)): p, n = core(b).on([g(x, y, z)], 9); out.append(Piece('clip', *swept([(*(p[0] + n[0] * .02), .018, .006), (*(g(x, y, z) + n[0] * .024), .018, .006)], 6, (0, 0, 1)), MAT['cast'], b)); out.append(turned_('coupling', [(.022, -.016), (.0275, -.012), (.0275, .012), (.022, .016)], g(x, y, z), (0, .1, 1), 'cast', b, 12))
+    p, n = core(b).on([(-.42, -.62, 2.02)], 9); p, n = p[0], unit(n[0] + V(0, -.3, .15)); st = p + n * .060; out.append(pipe('pipe', [p, p + n * .05, st], .012, 'copper', b, 6, 8)); out.append(turned_('gauge', [(0, -.018), (.030, -.018), (.036, -.011), (.037, .009), (.034, .014), (.029, .015), (.028, .008)], st, n, 'cast', b, 18)); GAUGE[:] = [st + n * .009, *axes(n, (0, 0, 1))]; out.append(Piece('dial', *lathe([(.029, .0), (.0289, .001), (0, .0012)], st + n * .008, n, 18), MAT['dial'], b, dense=1.6)); return out
+GAUGE = [V(0, 0, 0), V(0, 0, 1), V(1, 0, 0), V(0, -1, 0)]
+def yoke():
+    # Forged in one heat: thick in the middle, a bearing at either end. It lies over the crown on the two uprights.
+    b = 'Withers'; path = curve([(-.475, -.165, 2.105), (-.36, -.140, 2.190), (-.18, -.075, 2.290), (0, -.050, 2.320), (.18, -.075, 2.290), (.36, -.140, 2.190), (.475, -.165, 2.105)], 25); z = 1. + .22 * np.cos(np.linspace(-pi / 2, pi / 2, 25)); I = [(-.070, -.062), (.070, -.062), (.070, -.038), (.030, -.026), (.030, .026), (.070, .038), (.070, .062), (-.070, .062), (-.070, .038), (-.030, .026), (-.030, -.026), (-.070, -.038)]; out = [bar('yoke', path, I, 'steel', b, (0, 0, 1), 1.1, z)]
+    for sg in (1, -1):
+        P = [V(sg * .470, -.045, 1.690), V(sg * .515, -.045, 1.860), V(sg * .505, -.055, 2.010), V(sg * .400, -.080, 2.150)]; q = curve(P, 11); out.append(bar('upright', q, boxed(.048, .018, .006), 'steel', b, (sg, 0, .3))); out.append(Piece('bolt', *joined(*[bolt(q[k] + V(sg * .018, 0, 0), (sg, 0, .1), .016, .014) for k in (1, 3, 5)]), MAT['steel'], b, dense=.8))
+        # Pillow block, its brass and the nuts that hold the cap down.
+        yb = 'YokeL' if sg > 0 else 'YokeR'; c = V(sg * .455, -.18, 2.05); s = Sculpt(.008).box(yb, c + V(0, 0, .01), (.048, .115, .125), .028, .010); s.box(yb, c + V(0, 0, .005), (.040, .160, .024), .010, .008); s.limb(None, [(*(c - V(.1, 0, 0)), .072), (*(c + V(.1, 0, 0)), .072)], .004, op=1); out.append(cast('block', s, 'cast', 420, yb, .0068)); out.append(turned_('bush', [(.050, -.054), (.074, -.054), (.077, -.048), (.077, .048), (.074, .054), (.050, .054)], c, (1, 0, 0), 'brass', yb, 22)); out.append(Piece('bolt', *joined(*[bolt(c + V(0, q * .138, .029), (0, 0, 1), .017, .018) for q in (1, -1)]), MAT['steel'], yb))
+        out.append(cog(c + V(-sg * .062, .172, .085), (1, 0, 0), .062, .026, 11, yb, 'steel', .3, .018)); out.append(turned_('pin', [(0, -.075), (.018, -.075), (.018, .040), (0, .044)], c + V(-sg * .040, .172, .085), (1, 0, 0), 'steel', yb, 10)); s = Sculpt(.006).box(yb, c + V(.0, .150, .080), (.016, .045, .036), .010, .008); out.append(cast('lug', s, 'cast', 64, yb))
+    return out
+# ---- Arms -----------------------------------------------------------------------------------------------------------------------------
+def eye_(s, b, at, ax, r, w, k=.010): ax = unit(ax); return s.limb(b, [(*(np.asarray(at, float) - ax * w), r), (*(np.asarray(at, float) + ax * w), r)], k, n=2)
+def disc(s, b, at, ax, r, w, k=.008):
+    # A short cylinder with flat ends.
+    t = Sculpt(.004); ax = unit(ax); at = np.asarray(at, float); t.limb(b, [(*(at - ax * (w + r)), r), (*(at + ax * (w + r)), r)], .004, n=2); t.under(at + ax * w, ax, .006, 2); t.under(at - ax * w, -ax, .006, 2); return t
+def pinned(at, ax, r, w, b, mat='steel'):
+    # A pin through a joint: a head, a washer, a castle nut with a split key.
+    ax = unit(ax); at = np.asarray(at, float); return [turned_('pin', [(0, -w - .030), (r * .8, -w - .030), (r * .95, -w - .022), (r * .95, -w - .005), (r * 1.35, -w - .004), (r * 1.35, -w), (r, -w), (r, w), (r * 1.35, w), (r * 1.30, w + .005), (r * .6, w + .006)], at, ax, mat, b, 10), Piece('bolt', *joined(lathe([(r * 1.08, .004), (r * 1.08, .024), (r * .92, .028), (r * .55, .028), (r * .5, .036), (0, .038)], at + ax * w, ax, 6)), MAT[mat], b)]
+def arm():
+    b = 'ShoulderL'; out = []; d = unit(E_ - S_); L = np.linalg.norm(E_ - S_)
+    # The upper arm is a rod off an engine: an eye round the shoulder pin, an I between, a fork at the elbow.
+    s = disc(None, b, S_ + V(.030, 0, 0), X_, .118, .062); y = unit(np.cross(d, X_)); x = unit(np.cross(y, d)); s.box(b, lerp(S_, E_, .45), (.064, .104, L * .34), .014, .020, axes=(x, y, d)); [s.box(None, lerp(S_, E_, .46) + x * sg * .076, (.030, .066, L * .25), .014, .006, op=1, axes=(x, y, d)) for sg in (1, -1)]
+    e = E_ - S_
+    for sg in (1, -1): c = E_ + EA * sg * .088; s.box(b, lerp(c, S_ + EA * sg * .055, .20), (.070, .024, .105), .010, .016, axes=(unit(np.cross(EA, d)), EA, d)); s.limb(b, [(*(c - EA * .012), .078), (*(c + EA * .012), .078)], .010, n=2)
+    for sg in (1, -1): s.under(E_ + EA * sg * .114, EA * sg, .004, 2)
+    s.box(None, E_ + d * .055, (.2, .064, .165), .008, .005, op=1, axes=(unit(np.cross(EA, d)), EA, d)); a = RAMS[0][2]; f_ = lerp(S_, E_, .22); s.box(b, lerp(a, f_, .45), (.046, .022, .070), .010, .012, axes=(EA, unit(np.cross(EA, unit(a - f_))), unit(a - f_))); out.append(cast('rodarm', s, 'steel', 1000, b, .0062, .0035, dense=1.1))
+    out += pinned(E_, EA, .040, .116, b); out.append(turned_('trunnion', [(0, -.115), (.056, -.115), (.056, .045), (.092, .047), (.096, .056), (.096, .074), (.088, .082), (.050, .084), (.046, .100), (.026, .104), (0, .104)], S_ + V(.030, 0, 0), X_, 'steel', b, 22)); out.append(bolts(S_ + V(.110, 0, 0), X_, .073, 6, .011, .012, 'steel', b)); out.append(cog(S_ + V(-.155, 0, 0), X_, .158, .024, 24, b, 'steel', .32, .018, .06))
+    out.append(turned_('bush', [(.040, -.064), (.060, -.064), (.062, -.060), (.062, .060), (.060, .064), (.040, .064)], E_, EA, 'brass', 'ForeL', 18))
+    # The forearm is a hammer: cylinder, two heads, four tie bolts, and the ram that ends in the fist.
+    b = 'ForeL'; d = unit(W_ - E_); L = np.linalg.norm(W_ - E_); s = disc(None, b, E_, EA, .082, .058); s.limb(b, [(*lerp(E_, W_, .03), .066, .054), (*lerp(E_, W_, .17), .086, .070)], .020, wide=np.cross(EA, d)); a = RAMS[0][4]; f = lerp(E_, W_, .175); n = unit(a - f); s.box(b, lerp(f, a, .62), (.044, .020, .065), .010, .010, axes=(EA, unit(np.cross(EA, n)), n)); s.limb(b, [(*lerp(E_, W_, .17), .10), (*lerp(E_, W_, .215), .105)], .014, n=2); out.append(cast('forehead', s, 'cast', 500, b, .0066))
+    P = lambda t: lerp(E_, W_, t); R = .114; out.append(turned_('cylinder', [(.06, .225 * L), (R + .034, .225 * L), (R + .038, .230 * L), (R + .038, .262 * L), (R + .034, .267 * L), (R, .270 * L), (R, .345 * L), (R + .010, .349 * L), (R + .010, .362 * L), (R, .366 * L), (R, .56 * L), (R + .010, .564 * L), (R + .010, .577 * L), (R, .581 * L), (R, .655 * L), (R + .034, .658 * L), (R + .038, .663 * L), (R + .038, .700 * L), (R + .030, .706 * L), (.078, .712 * L), (.070, .745 * L), (.064, .748 * L), (.060, .748 * L)], E_, d, 'iron', b, 20, dense=1.05)); x = axes(d); tie = [(x[0] * cos(a) + x[1] * sin(a)) * (R + .019) for a in np.arange(4) * pi / 2 + pi / 4]
+    out.append(Piece('rod', *joined(*[lathe([(0, .205 * L), (.010, .205 * L), (.010, .725 * L), (0, .725 * L)], E_ + t, d, 8) for t in tie]), MAT['steel'], b)); out.append(Piece('bolt', *joined(*[m for t in tie for m in (bolt(P(.704) + t, d, .0155, .016), bolt(P(.226) + t, -d, .0155, .014))]), MAT['steel'], b)); out.append(turned_('gland', [(.060, .742 * L), (.076, .742 * L), (.078, .748 * L), (.078, .768 * L), (.072, .774 * L), (.056, .776 * L)], E_, d, 'brass', b, 20))
+    # Steam for it: from the elbow's turning joint to the head of the cylinder.
+    q = -EO; h_ = P(.31) + EA * .098; pts = [E_ + EA * .150 + d * .02, E_ + EA * .165 + d * .09, P(.23) + EA * .170, P(.31) + EA * .150, h_]; out.append(pipe('pipe', pts, .0145, 'copper', b, 22, 9)); out += coupling(h_ + EA * .004, EA, .0145, b); out.append(turned_('coupling', [(0, -.012), (.026, -.012), (.028, .012), (.020, .020), (0, .020)], E_ + EA * .150, EA, 'brass', b, 12)); return out
+FX = (-.090, .0, .090)
 def hand():
-    out = [Piece.of('fist', dented(fist().field(.0066), .007, 6.5, 3), MAT['fist'], 2300, 'FootL', dense=1.05)]; x0 = W_[0]
-    # Knuckle pins, and an iron guard strapped over the back of the hand.
-    out += digits()
-    fb = fist(); rg = Sculpt(.012).box('FootL', (x0, -.36, .545), (.35, .35, .030), .008); out.append(iron('cuff', fb, rg, .004, .022, 'FootL', 850, 'plate', .007, .016, .0072)); out.append(Piece('bolt', *joined(*[bolt(p + n * .026, n, .020, .016) for p, n in zip(*fb.on([(x0 + a * .5, -.36 + c * .5, .545) for a, c in ((1, .15), (.4, 1), (-.4, 1), (-1, .15))], 9))]), MAT['iron'], 'FootL')); return out
-def leg(bd):
-    out = []; b = 'HaunchL'; d = unit(K_ - H_); x, y, _ = axes(d); out.append(drum(H_ + V(.10, 0, 0), (1, 0, 0), .165, .125, b))
-    rg = Sculpt(.02).box(b, lerp(H_, K_, .50) + V(0, -.12, 0), (.155, .13, .195), .035, axes=(x, y, d)); out.append(iron('cuisse', bd, rg, .008, .024, b, 950, 'plate', .010, .022)); rg = Sculpt(.02).box(b, lerp(H_, K_, .48) + V(.02, .14, 0), (.13, .12, .15), .03, axes=(x, y, d)); out.append(iron('hamplate', bd, rg, .008, .020, b, 560, 'iron', .008, .020)); out.append(rivets(bd, [lerp(H_, K_, t) + x * a * .35 + V(0, -.35, 0) for t in (.28, .50, .72) for a in (-.32, .32)], .032, b, .0135, .010))
-    b = 'CalfL'; d = unit(A_ - K_); x, y, _ = axes(d); out.append(drum(K_, (1, 0, 0), .118, .155, b)); kn = Sculpt(.02).ball(b, K_ + V(0, -.085, .005), (.115, .090, .120), .02); kn.under(K_ + V(0, -.045, 0), (0, 1, 0), .012, 2); kn.limb(b, [(*(K_ + V(0, -.16, .10)), .012), (*(K_ + V(0, -.182, 0)), .014), (*(K_ + V(0, -.155, -.10)), .012)], .014); out.append(Piece.of('poleyn', dented(kn.field(.0072), .004, 8), MAT['plate'], 700, b))
-    rg = Sculpt(.02).box(b, lerp(K_, A_, .58) + V(0, -.12, 0), (.145, .14, .165), .03, axes=(x, y, d)); out.append(iron('greave', bd, rg, .008, .026, b, 950, 'plate', .010, .022)); rg = Sculpt(.006).box(b, lerp(K_, A_, .80), (.4, .4, .020), .006, axes=(x, y, d)); out.append(iron('band', bd, rg, .030, .018, b, 480, 'cast', 0, .01, .0075)); out += rod(lerp(K_, A_, .22) + V(0, .185, 0), lerp(K_, A_, 1.02) + V(0, .160, .02), .019, b)
-    out.append(Piece.of('boot', dented(boot().field(.0066), .005, 7, 5), MAT['fist'], 1500, 'HeelL')); out += toes(); out.append(Piece('collar', *lathe([(.10, -.03), (.165, -.03), (.178, -.018), (.178, .018), (.165, .03), (.10, .03)], A_ + V(0, -.004, .095), unit(K_ - A_), 26), MAT['cast'], 'HeelL')); return out
-def pauldron():
-    # Three lames over a block-headed cap, each kicked out at its hem, the top one keeled; big as a shield, because it is one.
-    b = 'PlateL'; c = V(.625, -.18, 2.09); t = unit((.40, -.04, 1)); u = axes(t, (0, 1, 0)); y, x = u[0], u[1] * (1 if u[1][0] > 0 else -1); out = []; cap = Sculpt(.03).box(b, c - t * .02, (.300, .255, .215), .07, axes=(y, x, t))
-    for a, n in ((y, 1), (y, -1), (x, 1)): cap.under(c + a * n * .255 + t * .12, unit(a * n * .62 + t * .78), .05, 2)
-    for p in (1, -1): cap.under(c + y * p * .235 + x * .195, unit(y * p + x * 1.1 - t * .1), .035, 2)
-    for i, (lo, hi, off) in enumerate(((.045, .40, .030), (-.055, .085, .014), (-.150, -.015, .0))):
-        rg = Sculpt(.01).box(b, c + t * (lo + hi) / 2, (.5, .5, (hi - lo) / 2), .008, axes=(y, x, t)); rg = rg if i == 0 else rg.box(None, c - x * .5 - t * .1, (.6, .30 + .03 * i, .8), .01, op=1, axes=(y, x, t))
-        def ex(P, d, e, i=i, lo=lo): q = P - c; keel = .030 * smooth(abs(q @ y), .040, .014) * smooth(q @ t, .02, .10) if i == 0 else 0; return keel + .034 * smooth(q @ t, lo + .085, lo) + .0025 * fbm(P * 10, 3, 6 + i) - .008 * smooth(cells(P * 5.5, 12 + i)[0], .20, 0)
-        out.append(iron(f'lame{i}', cap, rg, off, .024, b, (2000, 1300, 1250)[i], 'plate', .009, .020, .0070, ex)); P = [c + t * (lo + .034) + (y * cos(a) + x * sin(a)) * .6 for a in np.linspace(-.35, pi + .35, 11)]; out.append(rivets(cap, P, off + .046, b, .0155, .012))
-    P, N = cap.on([c + t * .5 + y * a + x * .02 for a in (-.13, .13)], 9); out.append(Piece('bolt', *joined(*[bolt(p + n * .054, n, .030, .026) for p, n in zip(P, N)]), MAT['cast'], b)); return out
+    # No fist cast in one lump: a wrist, a palm with a face to strike with, three fingers and a thumb. Each finger is three forged links on pins, drawn shut by a rod along its back.
+    b = 'FootL'; out = []; x0, y0 = W_[0], W_[1]; d = unit(W_ - E_); out.append(turned_('ramrod', [(0, -.20), (.058, -.20), (.058, -.050), (.066, -.040), (.080, .0), (.060, .040), (0, .062)], W_, d, 'steel', 'ForeL', 18)); s = Sculpt(.008); out.append(turned_('socket', [(.058, -.104), (.086, -.104), (.092, -.097), (.092, -.074), (.084, -.068), (.084, -.044), (.108, -.030), (.114, -.018), (.114, .050), (.106, .062), (.05, .064)], W_, d, 'steel', b, 20)); s.box(b, (x0, y0 + .025, .640), (.105, .078, .040), .020, .020); s.box(b, (x0, y0 + .050, .465), (.138, .084, .150), .026, .020); s.box(b, (x0, y0 + .062, .300), (.122, .074, .035), .014, .010)
+    for sg in (1, -1): s.under((x0 + sg * .128, 0, .62), (sg * .8, 0, .6), .014, 2)
+    s.under((0, y0 + .118, .62), (0, .7, .7), .014, 2); s.under((0, y0 + .104, .325), (0, .72, -.7), .010, 2); [s.under((x0 + sg * .118, 0, .330), (sg * .75, 0, -.66), .010, 2) for sg in (1, -1)]; [s.under((x0 + sg * .118, y0 + .112, .46), (sg * .7, .7, 0), .010, 2) for sg in (1, -1)]
+    for i in range(4): s.box(b, (x0 - .135 + .090 * i, y0 - .062, .478), (.0075, .060, .050), .010, .006)
+    s.box(b, (x0 - .150, y0 + .010, .470), (.026, .060, .060), .014, .012); out.append(cast('palm', s, 'cast', 900, b, .0066, .004, 3)); rg = Sculpt(.01).box(b, (x0, y0 + .025, .625), (.35, .35, .022), .006); out.append(iron('cuff', s, rg, .002, .016, b, 420, 'steel', 0, .01, .0072))
+    def finger(P, w, t, side):
+        # Links that taper: flat sides, a boss at each pin, a pad of hard steel where it closes.
+        s = Sculpt(.006); pins = []
+        for i, (a, c) in enumerate(zip(P, P[1:])):
+            u = unit(c - a); L = np.linalg.norm(c - a); y = unit(np.cross(u, side)); m = (a + c) / 2; k = w * (1, .90, .80)[i]; h_ = t * (1, .90, .78)[i]; A = (side, y, u); s.box(b, m, (k, h_ * .86, L / 2 - t * .30), .008, .005, axes=A)
+            [s.box(None, m + side * q * k * 1.02, (k * .16, h_ * .38, L / 2 - t * .95), .004, .003, op=1, axes=A) for q in (1, -1)]; pins.append((a, k * 1.04, h_ * 1.08))
+        s.box(b, P[-1], (w * .66, t * .62, t * .52), .010, .010, axes=A); return s, pins
+    for i, x in enumerate(FX):
+        X = x0 + x; z = (.004, .0, .006)[i]; k = (.95, 1., .92)[i]; P = [V(X, y0 - .090, .480), V(X + x * .12, y0 - .186, .306 + z), V(X + x * .12, y0 - .110, .146 + z), V(X + x * .04, y0 + .028, .160 + z)]; s, pins = finger(P, .0375 * k, .049 * k, X_); s.under((0, 0, .003), (0, 0, -1), .008, 2); out.append(cast(f'finger{i}', s, 'steel', 420, b, .0056, .002, i, dense=1.05)); out.append(Piece('pin', *joined(*[lathe([(0, -w - .004), (r * .9, -w), (r * .9, w), (0, w + .004)], a, X_, 7) for a, w, r in pins]), MAT['steel'], b, dense=.8))
+        out.append(turned_('rod', [(0, 0), (.0095, 0), (.0095, .150), (.015, .152), (.015, .172), (0, .172)], V(X, y0 - .128, .605), unit(V(X + x * .05, y0 - .230, .360) - V(X, y0 - .128, .605)), 'steel', b, 8)); s2 = Sculpt(.004).box(b, (X, y0 - .090, .602), (.015, .052, .018), .006, .005); s2.box(b, (X + x * .06, y0 - .200, .395), (.013, .034, .024), .006, .004); out.append(cast('lug', s2, 'steel', 64, b, .0052, .001))
+    P = [V(x0 - .178, y0 + .000, .470), V(x0 - .212, y0 - .115, .372), V(x0 - .150, y0 - .225, .292), V(x0 - .062, y0 - .252, .262)]; sd = unit(np.cross(np.cross(P[2] - P[0], (.3, -.2, 1)), P[2] - P[0])); s, pins = finger(P, .037, .045, sd); out.append(cast('thumb', s, 'steel', 420, b, .0056, .002, 9, dense=1.05)); out.append(Piece('pin', *joined(*[lathe([(0, -w - .004), (r * .9, -w), (r * .9, w), (0, w + .004)], a, sd, 7) for a, w, r in pins]), MAT['steel'], b, dense=.8)); return out
+def splasher():
+    # The shoulder plate is the guard over the wheel: rolled round it, closed at the outer end, hung from the yoke by a hinge so that a lifted arm lifts it. Two leaves, the lower rides under the upper.
+    b = 'PlateL'; c = V(.60, -.18, 2.045); cap = Sculpt(.02).limb(b, [(c[0] - .60, c[1], c[2], .262), (c[0] + .60, c[1], c[2], .262)], .02, n=2); cap.under((.775, 0, 2.05), unit((1, 0, .20)), .060, 2); cap.under((.405, 0, 0), (-1, 0, 0), .01, 2); out = []; r3 = lambda a: V(0, sin(a), cos(a))
+    rg = Sculpt(.01).box(b, c + V(.0, 0, .185), (.5, .5, .170), .008); rg.under((0, 0, c[2] + .035), (0, 0, -1), .006, 2)
+    def ex(P, d, e): q = P - c; a = np.arctan2(q[:, 1], q[:, 2]); return .016 * smooth(np.abs(np.abs(a) - .02), .055, .030) * smooth(q[:, 2], .1, .2) + .016 * smooth(q[:, 2], .085, .035) - hits(P, 6, 4, (.030, .075))
+    out.append(iron('guard', cap, rg, .012, .026, b, 1200, 'plate', .008, .020, .0068, ex, dense=1.15)); rg = Sculpt(.01).box(b, c + V(0, 0, .0), (.5, .5, .085), .008); rg.box(None, c + V(-.12, 0, 0), (.255, .185, .3), .01, op=1); out.append(iron('leaf', cap, rg, -.006, .018, b, 620, 'plate', .008, .018, .0068, lambda P, d, e: .014 * smooth(P[:, 2] - c[2], -.045, -.085) - hits(P, 8, 2)))
+    # What carries it, and can be seen from below: two ribs bent inside the leaf, and from the pillow block two arms up to the pin it swings on.
+    for x in (.485, .700): R_ = .240 if x < .6 else .222; out.append(bar('rib', [V(x, c[1], c[2]) + r3(a) * R_ for a in np.linspace(-1.35, 1.35, 13)], boxed(.014, .011, .003), 'cast', b, (1, 0, 0)))
+    for q in (1, -1): out.append(bar('bracket', [V(.455, -.18 + q * .118, 2.085), V(.452, -.18 + q * .128, 2.190), J(b) + V(-.004, q * .116, .008), J(b) + V(.0, q * .116, .030)], boxed(.017, .010, .003), 'steel', 'YokeL', (1, 0, 0)))
+    P = [c + V(x, 0, 0) + r3(a) * .6 for a in np.linspace(-1.36, 1.36, 9) for x in (-.16,)] + [c + V(x, sg * .6, .075) for sg in (1, -1) for x in (-.06, .05, .15)] + [c + V(.6, sin(a) * .20, cos(a) * .20) for a in np.linspace(-1.2, 1.2, 7)]; out.append(rivets(cap, P, .044, b, .0135, .010)); h_ = J(b)
+    for q in (-.085, .085): out.append(turned_('knuckle', [(0, -.032), (.022, -.032), (.024, -.028), (.024, .028), (.022, .032), (0, .032)], h_ + V(0, q, .010), (0, 1, 0), 'steel', b, 12)); p = cap.on([h_ + V(.10, q, .3)], 9)[0][0]; out.append(bar('strap', [h_ + V(.006, q, .030), p + V(-.02, 0, .046), p + V(.05, 0, .046), p + V(.13, 0, .040)], boxed(.022, .007, .003), 'steel', b)); out.append(Piece('bolt', *joined(*[bolt(p + V(x, 0, .050), (0, 0, 1), .0125, .012) for x in (.0, .09)]), MAT['steel'], b))
+    out.append(turned_('knuckle', [(0, -.045), (.022, -.045), (.024, -.040), (.024, .040), (.022, .045), (0, .045)], h_ + V(0, 0, .010), (0, 1, 0), 'cast', 'YokeL', 12)); out.append(turned_('pin', [(0, -.135), (.011, -.135), (.011, .125), (.017, .127), (.017, .138), (0, .140)], h_ + V(0, 0, .010), (0, 1, 0), 'steel', 'YokeL', 8)); s = Sculpt(.006).box('YokeL', h_ + V(-.018, 0, -.060), (.018, .040, .075), .008, .008); out.append(cast('lug', s, 'cast', 64, 'YokeL')); return out
+# ---- Bed and pillars ------------------------------------------------------------------------------------------------------------------
+def bed():
+    # Everything stands on this casting: a saddle over the two hip pins, the ball race on top, the ash pit with its drop door underneath.
+    b = 'Croup'; out = []; s = Sculpt(.012).box(b, (0, .085, 1.205), (.255, .190, .085), .030, .020); s.box(b, (0, .085, 1.105), (.150, .165, .120), .030, .020); s.box(b, (0, -.105, 1.235), (.290, .030, .035), .010, .010); s.box(b, (0, .275, 1.225), (.330, .030, .040), .010, .010); disc_ = [s.limb(b, [(sg * .10, .10, 1.14, .125), (sg * .175, .10, 1.14, .112)], .018, n=2) for sg in (1, -1)]
+    for sg in (1, -1): s.box(b, (sg * .225, -.145, 1.200), (.030, .050, .032), .010, .010); s.box(b, (sg * .300, .285, 1.205), (.030, .030, .032), .010, .010); s.under((sg * .185, 0, 1.0), (sg, 0, -.4), .02, 2) if False else None
+    out.append(turned_('bedring', [(.16, 1.215), (.285, 1.220), (.318, 1.236), (.326, 1.262), (.326, 1.312), (.318, 1.322), (.24, 1.324)], (0, 0, 0), (0, 0, 1), 'cast', b, 40)); out.append(bolts((0, 0, 1.268), (0, 0, 1), .0, 0, b=b)) if False else None; s.box(None, (0, -.09, 1.09), (.098, .06, .078), .010, .006, op=1); out.append(cast('bed', s, 'cast', 1500, b, .0085, .005, 2))
+    out.append(turned_('race', [(.24, 1.318), (.330, 1.318), (.342, 1.324), (.342, 1.338), (.334, 1.344), (.316, 1.344), (.306, 1.336), (.296, 1.336), (.286, 1.344), (.24, 1.344)], (0, -.0, 0), (0, 0, 1), 'steel', b, 40)); out.append(Piece('ball', *joined(*[lathe([(.0165 * sin(a), -.0165 * cos(a)) for a in np.linspace(.8, pi, 3)], (sin(t) * .306, -cos(t) * .306, 1.353), (0, 0, 1), 5) for t in np.linspace(0, 2 * pi, 29)[:-1]]), MAT['steel'], b, dense=.7))
+    # The ash door hangs by its upper edge; what is behind it still glows.
+    s = Sculpt(.006).box(b, (0, -.098, 1.080), (.088, .010, .066), .006, .004, axes=(X_, unit((0, 1, -.12)), unit((0, .12, 1)))); [s.box(None, (x, -.10, 1.075), (.0065, .05, .034), .003, .002, op=1) for x in (-.05, -.025, 0, .025, .05)]; out.append(cast('ashdoor', s, 'iron', 620, b, .0052, .002)); out.append(Piece('ash', *lathe([(.062, 0), (.060, .012), (.04, .022), (0, .026)], (0, -.050, 1.080), (0, -1, .3), 12), MAT['coal'], b, dense=.6)); out.append(turned_('pin', [(0, -.100), (.011, -.100), (.011, .100), (0, .100)], (0, -.104, 1.152), X_, 'steel', b, 8)); out.append(bolts((0, .272, 1.232), (0, 1, 0), .0, 1, .02, .016, 'steel', b)); out.append(Piece('bolt', *joined(*[bolt((x, y, z), (0, sg, 0), .016, .014) for x in (-.24, -.12, .12, .24) for y, z, sg in ((-.135, 1.238, -1), (.306, 1.228, 1))]), MAT['steel'], b)); return out
+def leg():
+    # Two pillars, as a bridge has them: cast hollow, ribbed, flanged where they are bolted, with a fork above and an eye below.
+    b = 'HaunchL'; d = unit(K_ - H_); L = np.linalg.norm(K_ - H_); out = []; P = lambda t: lerp(H_, K_, t); x, y, _ = axes(d); s = disc(None, b, H_ + V(.015, 0, 0), X_, .150, .095); s.limb(b, [(*P(.10), .150, .155), (*P(.32), .160, .168), (*P(.70), .150, .155)], .03, n=3, wide=x)
+    for a in np.arange(8) * pi / 4 + pi / 8: r_ = x * cos(a) + y * sin(a); s.box(b, P(.47) + r_ * .162, (.014, .022, L * .175), .006, .008, axes=(np.cross(d, r_), r_, d))
+    for t, r in ((.26, .194), (.68, .188)): out.append(turned_('flange', [(.12, t * L - .017), (r - .004, t * L - .017), (r, t * L - .012), (r, t * L + .012), (r - .004, t * L + .017), (.12, t * L + .017)], H_, d, 'cast', b, 22)); out.append(bolts(P(t) - d * .017, -d, r - .020, 8, .0125, .012, 'steel', b, .2))
+    for sg in (1, -1): c = K_ + KA * sg * .104; s.box(b, c - d * .10, (.096, .030, .115), .012, .016, axes=(unit(np.cross(KA, d)), KA, d)); s.limb(b, [(*(c - KA * .012), .106), (*(c + KA * .012), .106)], .012, n=2)
+    [s.under(K_ + KA * sg * .136, KA * sg, .005, 2) for sg in (1, -1)]; s.box(None, K_ + d * .055, (.3, .070, .170), .008, .005, op=1, axes=(unit(np.cross(KA, d)), KA, d))
+    for i, k in ((1, 4), (2, 2)): p = RAMS[i][k]; f = P(.66 if i == 1 else .20); n = unit(p - f); s.box(b, lerp(f, p, .66), (.036, .024, .066), .010, .010, axes=(RAMS[i][6], unit(np.cross(RAMS[i][6], n)), n))
+    out.insert(0, cast('thigh', s, 'cast', 1300, b, .0078, .005, 4)); out += pinned(H_ + V(.015, 0, 0), X_, .060, .098, b); out += pinned(K_, KA, .052, .138, b); out.append(turned_('bush', [(.046, -.069), (.070, -.069), (.072, -.064), (.072, .064), (.070, .069), (.046, .069)], K_, KA, 'brass', 'CalfL', 18))
+    b = 'CalfL'; d = unit(A_ - K_); L = np.linalg.norm(A_ - K_); P = lambda t: lerp(K_, A_, t); x, y, _ = axes(d); s = disc(None, b, K_, KA, .096, .064); s.limb(b, [(*P(.06), .085, .090), (*P(.22), .150, .158), (*P(.50), .172, .178), (*P(.78), .166, .172)], .03, n=3, wide=x)
+    for a in np.arange(8) * pi / 4 + pi / 8: r_ = x * cos(a) + y * sin(a); s.box(b, P(.52) + r_ * .176, (.014, .022, L * .19), .006, .008, axes=(np.cross(d, r_), r_, d))
+    for sg in (1, -1): c = A_ + X_ * sg * .088; s.box(b, c - d * .06, (.026, .086, .085), .012, .016, axes=axes(d)); s.limb(b, [(*(c - X_ * .010), .080), (*(c + X_ * .010), .080)], .012, n=2)
+    [s.under(A_ + X_ * sg * .112, X_ * sg, .005, 2) for sg in (1, -1)]; s.box(None, A_ + d * .045, (.062, .3, .130), .008, .005, op=1, axes=axes(d))
+    for i, k, f in ((2, 4, .30), (3, 2, .34)): p = RAMS[i][k]; f = P(f); n = unit(p - f); s.box(b, lerp(f, p, .66), (.036, .024, .062), .010, .010, axes=(RAMS[i][6], unit(np.cross(RAMS[i][6], n)), n))
+    out.append(cast('shin', s, 'cast', 1300, b, .0078, .005, 6)); out += [turned_('flange', [(.12, t * L - .017), (R_ - .004, t * L - .017), (R_, t * L - .012), (R_, t * L + .012), (R_ - .004, t * L + .017), (.12, t * L + .017)], K_, d, 'cast', b, 22) for t, R_ in ((.235, .192), (.80, .206))]; out.append(bolts(P(.80) - d * .017, -d, .188, 10, .0125, .012, 'steel', b, .1)); out.append(bolts(P(.235) - d * .017, -d, .172, 8, .0125, .012, 'steel', b, .2)); out += pinned(A_, X_, .042, .114, b)
+    # A guard before the knee, on two brackets, the mark of some other machine still on it.
+    kn = Sculpt(.02).ball(b, K_ + V(0, -.02, .01), (.170, .170, .185), .02); rg = Sculpt(.01).box(b, K_ + V(0, -.19, .010), (.128, .12, .140), .030); rg.ball(b, K_ + V(0, -.19, .06), (.128, .2, .120), .02); out.append(iron('kneeguard', kn, rg, .006, .022, b, 620, 'plate', .009, .018, .0068, lambda P, d_, e: .016 * smooth(np.abs(P[:, 0] - K_[0]), .028, .010))); out.append(rivets(kn, [K_ + V(sg * .085, -.4, z) for sg in (1, -1) for z in (-.09, .0, .08)], .030, b, .0125, .010)); s = Sculpt(.005); [s.box(b, K_ + V(sg * .085, -.120, -.110), (.014, .070, .022), .005, .005) for sg in (1, -1)]; out.append(cast('lug', s, 'steel', 64, b, .0062, .001)); return out
+def foot():
+    # A bedplate that can walk: sole, instep, heel spur, three toes on one long pin.
+    b = 'HeelL'; x = A_[0]; out = []; s = Sculpt(.010); s.box(b, (x, .115, .058), (.200, .182, .056), .016, .010); s.box(b, (x, -.030, .064), (.212, .070, .058), .016, .016); s.box(b, (x, .125, .124), (.150, .138, .032), .018, .020); s.box(b, (x, .150, .120), (.054, .072, .050), .016, .016); s.limb(b, [(*(A_ - X_ * .044), .068), (*(A_ + X_ * .044), .068)], .012, n=2); [s.under(A_ + X_ * sg * .056, X_ * sg, .005, 2) for sg in (1, -1)] if False else None
+    s.box(b, (x, -.100, .118), (.032, .024, .038), .010, .014); [s.box(b, (x + sg * .105, .060, .098), (.012, .110, .026), .006, .010, axes=(X_, unit((0, 1, .10)), unit((0, -.10, 1)))) for sg in (1, -1)]; s.box(b, (x, .300, .050), (.090, .050, .046), .018, .014); [s.box(b, (x + i * .134, -.110, .062), (.0125, .048, .044), .012, .006) for i in (-1.5, -.5, .5, 1.5)]
+    s.under((0, 0, .003), (0, 0, -1), .008, 2); out.append(cast('sole', s, 'cast', 900, b, .0072, .005, 8)); out.append(Piece('bolt', *joined(*[bolt((x + sg * .172, y, .112), (0, 0, 1), .017, .015) for sg in (1, -1) for y in (.02, .12, .22)]), MAT['steel'], b))
+    out.append(turned_('pin', [(0, -.228), (.022, -.228), (.028, -.220), (.028, .220), (.022, .228), (0, .228)], (x, -.128, .066), X_, 'steel', b, 12))
+    for i in (-1, 0, 1):
+        u = unit((.10 * i, -1, 0)); r = V(-u[1], u[0], 0); a = V(x + i * .134, -.128, .066); L = .185 + .020 * (i == 0); s = Sculpt(.008).box(b, a + u * L * .50 - V(0, 0, .004), (.054, L * .46, .060), .012, .006, axes=(r, -u, (0, 0, 1))); s.limb(b, [(*(a - r * .020), .046), (*(a + r * .020), .046)], .010, n=2); s.under(a + u * L * .62 + V(0, 0, .052), unit(u * .55 + V(0, 0, 1)), .010, 2); s.box(b, a + u * L * .90 - V(0, 0, .026), (.058, .034, .040), .012, .010, axes=(r, -u, (0, 0, 1))); s.under((0, 0, .003), (0, 0, -1), .006, 2); out.append(cast(f'toe{i + 1}', s, 'steel', 360, b, .0062, .003, i + 3))
+    return out
+# ---- Rams -----------------------------------------------------------------------------------------------------------------------------
+def rams():
+    # Cylinder on one part, rod on the other, each turning on its own pin. The rod goes far enough in to be drawn out and pushed home.
+    out = []
+    for n, a, p, b, q, r, ax in RAMS:
+        if n[-1] == 'R': continue
+        L = np.linalg.norm(q - p); d = unit(q - p); ax = unit(ax - d * (ax @ d)); c, k = n[:-1] + 'Cyl' + n[-1], n[:-1] + 'Rod' + n[-1]; tl, mo = STROKE[n[:-1]]; mo = mo * L
+        out.append(turned_('ram', [(0, r * 1.0), (r * .82, r * 1.0), (r, r * 1.2), (r, L * .20), (r * 1.10, L * .205), (r * 1.10, L * .235), (r, L * .24), (r, mo - .040), (r * 1.18, mo - .037), (r * 1.20, mo - .030), (r * 1.20, mo - .010), (r * 1.12, mo - .002), (r * .70, mo), (r * .56, mo)], p, d, 'iron', c, 13)); out.append(turned_('gland', [(r * .50, mo - .003), (r * .84, mo - .003), (r * .86, mo), (r * .86, mo + .009), (r * .78, mo + .013), (r * .50, mo + .013)], p, d, 'brass', c, 12))
+        out.append(turned_('rod', [(0, -L * tl), (r * .48, -L * tl), (r * .48, -r * .9), (0, -r * .9)], q, d, 'steel', k, 12))
+        for o, bn, sg in ((p, c, 1), (q, k, -1)): s = Sculpt(.004).limb(bn, [(*(o - ax * .012), r * .84), (*(o + ax * .012), r * .84)], .004, n=2); s.limb(bn, [(*o, r * .5), (*(o + d * sg * r * 1.25), r * .56)], .006, n=2); s.under(o + ax * .016, ax, .003, 2); s.under(o - ax * .016, -ax, .003, 2); out.append(cast('rodeye', s, 'steel', 64, bn, .0052, .001))
+        for o, bn in ((p, a), (q, b)): out.append(turned_('pin', [(0, -.046), (r * .46, -.046), (r * .46, .046), (0, .046)], o, ax, 'steel', bn, 8)); m = [lathe([(r * .46, -.009), (r * .95, -.009), (r * .95, .009), (r * .46, .009)], o + ax * g * .028, ax, 11) for g in (1, -1)]; out.append(Piece('lug', *joined(*m), MAT['cast'], bn, dense=.8))
+    return both(out)
+# ---- Head -----------------------------------------------------------------------------------------------------------------------------
+HC = V(0, -.402, -.045)
 def head():
-    h = helm(); out = [Piece.of('helm', dented(h.field(.0052), .003, 9, 7), MAT['plate'], 3100, 'Skull', dense=1.4)]; out.append(Piece('eye', *swept([(x, -.462 + .10 * x * x * 6 + HD[1], 2.388 + HD[2], .020, .012) for x in np.linspace(-.105, .105, 9)], 8, (0, 0, 1)), MAT['eye'], 'Skull', dense=1.2)); out.append(Piece('throat', *swept([(x, -.455 + HD[1], 2.272 + HD[2], .030, .010) for x in np.linspace(-.075, .075, 5)], 8, (0, 0, 1)), MAT['throat'], 'Skull', dense=.8)); out.append(rivets(h, [(sg * x, y + HD[1], 2.465 + HD[2]) for sg in (1, -1) for x, y in ((.3, -.33), (.3, -.41), (.16, -.75), (.07, -.8))], 0, 'Skull', .011, .009))
-    g = Sculpt(.012); g.limb('Nape', [(.265 * sin(a), -.27 - .215 * cos(a), 2.155 + .06 * (1 - cos(a)) , .020, .058) for a in np.linspace(-2.2, 2.2, 25)], .006, wide=(1, 0, 0), n=49); out.append(Piece.of('gorget', dented(g.field(.0075), .003), MAT['iron'], 1500, 'Withers')); return out
+    # Not a helmet: the cowl over a spy-hole, with a hinged face. The mark stands on it, ring on the crown, nail down the front, and the two slits look out on either side of the nail.
+    b = 'Skull'; out = []; s = Sculpt(.012); s.box(b, HC + V(0, .0, 2.305), (.142, .136, .112), .020); [s.under(HC + V(sg * .142, 0, 2.30), (sg, 0, -.10), .010, 2) for sg in (1, -1)]; s.under(HC + V(0, .136, 2.30), (0, 1, -.10), .010, 2)
+    roof = Sculpt(.005).box(b, HC + V(0, 0, 2.48), (.156, .152, .066), .004); [roof.under(HC + V(sg * .166, 0, 2.434), unit((sg * .56, 0, 1)), .006, 2) for sg in (1, -1)]; [roof.under(HC + V(0, sg * .162, 2.434), unit((0, sg * .56, 1)), .006, 2) for sg in (1, -1)]; roof.under(HC + V(0, 0, 2.502), (0, 0, 1), .004, 2); out.append(cast('roof', roof, 'plate', 260, b, .0055, .004, 3, dense=1.3)); out.append(turned_('cap', [(.030, 2.496), (.030, 2.520), (.046, 2.524), (.044, 2.534), (0, 2.546)], HC, (0, 0, 1), 'cast', b, 10))
+    s.box(b, HC + V(0, -.128, 2.290), (.092, .022, .082), .012, .008); s.box(b, HC + V(0, -.158, 2.412), (.106, .022, .011), .006, .006, axes=(X_, unit((0, 1, .25)), unit((0, -.25, 1))))
+    for sg in (1, -1): s.box(None, HC + V(sg * .052, -.14, 2.338), (.0285, .08, .0105), .003, .003, op=1, axes=(unit((1, 0, -.12 * sg)), (0, 1, 0), unit((.12 * sg, 0, 1))))
+    s.ball(None, HC + V(0, -.02, 2.32), (.105, .108, .075), .006, op=1); [s.limb(None, [(x, -.40, z + HC[2], .0068), (x, -.60, z + HC[2], .0068)], .002, op=1) for z, xs in ((2.262, (-.055, -.033, .033, .055)), (2.240, (-.044, .044))) for x in xs]; out.append(cast('cowl', s, 'plate', 1700, b, .0050, .002, 7, dense=1.4))
+    nail = Sculpt(.006).limb(b, [(*(HC + V(0, -.163, 2.398)), .017, .016), (*(HC + V(0, -.160, 2.330)), .0135, .014), (*(HC + V(0, -.150, 2.215)), .005, .010)], .004, wide=X_); nail.box(b, HC + V(0, -.166, 2.398), (.034, .014, .010), .004, .003); out.append(cast('nail', nail, 'steel', 420, b, .0045, .0012, dense=1.3))
+    a = np.linspace(1.05, 1.05 + 2 * pi - .62, 18); c = HC + V(0, -.160, 2.470); out.append(Piece('ring', *swept([(*(c + V(sin(t) * .050, 0, cos(t) * .050)), .0125 * (1. + .10 * sin(5 * t)), .012) for t in a], 6, (0, 1, 0)), MAT['steel'], b, dense=1.2)); s = Sculpt(.005).box(b, c + V(0, .030, .0), (.016, .034, .016), .005, .006); out.append(cast('lug', s, 'steel', 64, b, .005, .001))
+    for z in (2.335, 2.250): out.append(turned_('knuckle', [(0, -.018), (.0105, -.018), (.012, -.014), (.012, .014), (.0105, .018), (0, .018)], HC + V(.100, -.124, z), (0, 0, 1), 'steel', b, 10))
+    out.append(Piece('rivet', *joined(*[stud(HC + V(x, -.151, z), (0, -1, 0), .0072, .006) for x in (-.080, .080) for z in (2.225, 2.300, 2.362)]), MAT['steel'], b, dense=.8)); out.append(Piece('eye', *swept([(x, HC[1] - .100 + 3.2 * x * x, 2.338 + HC[2], .022, .010) for x in np.linspace(-.090, .090, 9)], 8, (0, 0, 1)), MAT['eye'], b, dense=1.2)); out.append(Piece('throat', *swept([(x, HC[1] - .100, 2.250 + HC[2], .020, .008) for x in np.linspace(-.065, .065, 4)], 8, (0, 0, 1)), MAT['throat'], b, dense=.8))
+    # The neck: three rings that slide in one another on a cast seat.
+    d = unit(V(0, HC[1], 2.21) - V(0, -.355, 2.08)); o = V(0, -.355, 2.08)
+    for i, (r, z) in enumerate(((.158, .040), (.146, .078), (.134, .114))): out.append(turned_('neckring', [(r - .022, z - .026), (r - .002, z - .026), (r + .004, z - .020), (r + .004, z + .010), (r - .004, z + .018), (r - .022, z + .020)], o, d, 'iron' if i else 'cast', ('Withers', 'Nape', 'Skull')[i], 26))
+    out.append(turned_('seat', [(.10, -.05), (.186, -.05), (.190, -.03), (.190, .012), (.182, .020), (.10, .022)], o, d, 'cast', 'Withers', 28)); out.append(bolts(o + d * .020, d, .172, 10, .010, .010, 'steel', 'Withers'))
+    m = HC + V(0, 0, 2.27)          # a size larger than it was drawn: it is the face
+    for p in out:
+        if p.bone == b: p.v = (m + (p.v - m) * 1.13).astype(np.float32); p.hv = p.v if p.hv is p.v or len(p.hv) == len(p.v) and np.allclose(p.hv * 0, 0) and p.fine_faces == len(p.f) else (m + (p.hv - m) * 1.13).astype(np.float32)
+    return out
+BOLTS = []
+def apart(ps):
+    # Every small rivet a thing of its own, so that from a distance it can be left out; and a list of where all of them sit, for the rust that runs from under them.
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+    out = []; BOLTS.clear()
+    for p in ps:
+        if p.name.rstrip('0123456789') not in ('rivet', 'bolt', 'rivetL', 'rivetR', 'boltL', 'boltR') or not isinstance(p.bone, str): out.append(p); continue
+        e = np.concatenate([p.f[:, :2], p.f[:, 1:]]); n, own = connected_components(coo_matrix((np.ones(len(e), np.int8), (e[:, 0], e[:, 1])), shape=(len(p.v),) * 2), directed=False)
+        for i in range(n): BOLTS.append(p.v[own == i].mean(0))
+        if n < 2 or np.linalg.norm(np.ptp(p.v[own == 0], axis=0)) > .0325: out.append(p); continue
+        for i in range(n): k = own == i; to = np.cumsum(k) - 1; out.append(Piece(p.name, p.v[k], to[p.f[k[p.f[:, 0]]]], p.mat, p.bone, dense=p.dense, share=p.share))
+    return out
 def build(size=2048, fine=.0095, layout=True):
-    ps = []; bd = None
-    for k, n in (('Croup', 1500), ('Spine', 1700), ('Withers', 2600), ('Nape', 500), ('ShoulderL', 1000), ('ForeL', 600), ('HaunchL', 900), ('CalfL', 900)):
-        q = k[-1] != 'L'; g = core(k).field(fine); g = courses(g, len(ps)) if q else hewn(g, len(ps)); p = Piece.of('core' + k, g, MAT['brick' if q else 'stone'], n, k, dense=.85); ps += [p] if q else both([p])
-    ps += hull(bd) + furnace() + breast(bd) + [lug(1), lug(-1)] + stacks() + head() + both(arm(bd)) + both(hand()) + both(leg(bd)) + both(pauldron()); return Beast(NAME, B, hollow(ps), size, None, .02, 4) if layout else ps
-def hewn(g, seed): near = abs(g.g) < .05; P = g.points()[near]; a, b = cells(P * 7.5 + fbm(P * 4, 2, seed)[:, None] * .4, seed); g.g[near] += .012 * smooth(b - a, .10, .0) - .010 * (.4 - np.clip(a, 0, .7)) + .004 * fbm(P * 28, 3, seed); return g
+    ps = []
+    for k, n in (('Spine', 800), ('Withers', 1000)): ps.append(Piece.of('brick' + k, courses(core(k).field(fine), len(ps)), MAT['brick'], n, k, dense=.85))
+    ps += barrel() + hearth() + door() + flues() + steam() + yoke() + head() + bed() + both(arm()) + both(hand()) + both(splasher()) + both(leg()) + both(foot()) + rams()
+    ps = apart(ps); print('  ', sum(len(p.f) for p in ps), 'triangles', {k: sum(len(p.f) for p in ps if p.name.rstrip('0123456789') == k) for k in sorted({p.name.rstrip('0123456789') for p in ps})}); return Beast(NAME, B, hollow(ps), size, None, .02, 4) if layout else ps
+# ---- What it is made of ---------------------------------------------------------------------------------------------------------------
 def near(P): return np.linalg.norm((P - MOUTH) * (1, .8, 1), axis=1)
 def _heat(m, o, much=1.):
-    # Soot above every opening, scale and temper colours round the fire, rust run down from the lap of each plate.
-    P = m['P']; n = fbm(P * 13, 4, 7); d = near(P); front = smooth(P[:, 1], -.25, -.42); t = np.clip(smooth(d + n * .06, .40, .24) * front, 0, 1) * much; o['col'] = mix(o['col'], mix(srgb('6b4a3a'), srgb('3b4a66'), np.clip(smooth(d + n * .10, .30, .36), 0, 1)), t * .55); so = np.clip(smooth(P[:, 2], 2.10, 2.60) * (.55 + n) + smooth(d, .5, .2) * front * smooth(P[:, 2], 1.86, 2.05) * (.7 + n) + mats.grime(m, .7), 0, .9); so = so * (1 - .5 * mats.edge(m)); o['col'] = mix(o['col'], srgb('15120f'), so * .8); o['rough'] = np.clip(o['rough'] + so * .3, .1, .97); st = fbm(P * (34, 34, 3.2), 3, 9); r = np.clip(smooth(st, .18, .45) * smooth(m['ao'], 1.0, .55) * 1.3, 0, .7) * (1 - so); o['col'] = mix(o['col'], srgb('5a3220'), r * .75); o['metal'] = o['metal'] * (1 - r) * (1 - so * .7); o['rough'] = np.clip(o['rough'] + r * .3, .1, .97)
-    dust = np.clip(smooth(m['N'][:, 2], .45, .95) * (.35 + n) * (1 - so), 0, .45); o['col'] = mix(o['col'], srgb('8a8073'), dust); o['metal'] = o['metal'] * (1 - dust); o['rough'] = np.clip(o['rough'] + dust * .25, .1, .97); return o
+    # Everything has its cause. Soot stands above whatever the fire can get out of; scale and temper colours lie round it; rust begins under a rivet or in the lap of a seam and runs
+    # straight down from there; dust lies on what is level. Between them the metal is what it is.
+    P, N, ao = m['P'], m['N'], m['ao']; n, f = fbm(P * 13, 4, 7), fbm(P * 70, 3, 17); d = near(P); front = smooth(P[:, 1], -.30, -.48); e = mats.edge(m)
+    t = np.clip(smooth(d + n * .06, .42, .22) * front, 0, 1) * much; tc = mix(srgb('6a5636'), srgb('54403e'), smooth(d + n * .10, .30, .24)); tc = mix(srgb('33465e'), tc, smooth(d + n * .10, .37, .31)); o['col'] = mix(o['col'], tc, t * .40)
+    lick = lambda x0, half, z0, z1, y=-.3: smooth(np.abs(P[:, 0] - x0) + .05 * n, half, half * .45) * smooth(P[:, 2], z0 - .015, z0 + .02) * smooth(P[:, 2], z1 + .25 * (n + .3 * f), z0 + .03) * (P[:, 1] < y)
+    so = np.maximum.reduce([lick(0, .20, 1.86, 2.10) * .85, lick(0, .34, 1.63, 1.82, -.1) * .55, lick(0, .11, 1.13, 1.27, -.02) * .8, lick(0, .13, 2.27, 2.42, -.45) * .5, smooth(P[:, 1], .28, .40) * smooth(P[:, 2], 1.98, 2.14) * (.45 + n)]); so = np.clip(so + mats.grime(m, .55), 0, .92) * (1 - .5 * e); o['col'] = mix(o['col'], srgb('0f0d0c'), so * .85); o['rough'] = np.clip(o['rough'] + so * .35, .1, .97)
+    r = np.zeros(len(P), np.float32)
+    if BOLTS:
+        Q = np.array(BOLTS, np.float32); k = np.array((1, 1, .11), np.float32); D, i = cKDTree(Q * k).query((P + (0, 0, .055)) * k, k=3, distance_upper_bound=.022, workers=2)
+        for j in range(3): ok = i[:, j] < len(Q); c = Q[np.where(ok, i[:, j], 0)]; h1 = np.modf(np.abs(np.sin(c @ np.float32((127.1, 311.7, 74.7)))) * 4375.5)[0]; dz = c[:, 2] - P[:, 2]; h_ = np.hypot(P[:, 0] - c[:, 0], P[:, 1] - c[:, 1]) + .004 * f; ln = .025 + .13 * h1 ** 2; r = np.maximum(r, ok * smooth(h_, .0125 - .004 * np.clip(dz / ln, 0, 1), .004) * smooth(dz, -.012, .002) * smooth(dz, ln, ln * .35) * (.35 + .65 * h1))
+    lap = smooth(ao, .72, .38) * smooth(n + .6 * f, -.12, .22); st = fbm(P * (42, 42, 3.0), 3, 9); run = smooth(st, .22, .42) * smooth(ao, .95, .60) * smooth(np.abs(N[:, 2]), .8, .4); r = np.clip(np.maximum.reduce([r, lap * .8, run * .7]) * (1 - .8 * e), 0, .95) * (1 - so) * min(1., .45 + much); o['col'] = mix(o['col'], mix(srgb('7a4122'), srgb('3a2015'), np.clip(.5 + 1.2 * f + n, 0, 1)), r * .85); o['metal'] = o['metal'] * (1 - r) * (1 - so * .7); o['rough'] = np.clip(o['rough'] + r * .35, .1, .97); o['H'] = o['H'] + .0005 * r * f
+    dust = np.clip(smooth(N[:, 2], .60, 1.) * (.17 + .16 * n + .10 * f + .25 * smooth(ao, .95, .55)) * (1 - so), 0, .34); o['col'] = mix(o['col'], srgb('8a8073'), dust); o['metal'] = o['metal'] * (1 - dust); o['rough'] = np.clip(o['rough'] + dust * .25, .1, .97); md, mc = mats.mud(m, .16, '2a2018'); o['col'] = mix(o['col'], mc, md * .7); o['metal'] = o['metal'] * (1 - md * .8); o['rough'] = np.clip(o['rough'] + md * .2, .1, .97); return o
+def rolled(col, dark, bright, flake=.35):
+    # Plate from the rolls: even, drawn all one way, a skin of blue scale that has come off here and there in small islands; rubbed pale on its edges; a few long scores.
+    col, dark, bright = srgb(col), srgb(dark), srgb(bright)
+    def f(m):
+        P = m['P']; big, n, f_ = fbm(P * 4, 2, 1), fbm(P * 26, 4, 2), fbm(P * (150, 150, 26), 3, 3); e = mats.edge(m, .08, .6) * smooth(n + f_, -.35, .15); c = mix(col, dark, np.clip(.34 + .35 * big + .28 * f_ + mats.pit(m, .1, .7) * .4, 0, 1)); off = smooth(fbm(P * 17, 4, 8), .30, .37) * flake; c = mix(c, mix(bright, srgb('6b4a33'), .72), off * .55); sc = smooth(np.abs(fbm(P * (5, 9, 13), 2, 6)), .0045, .001) * smooth(fbm(P * 2.1, 2, 7), .10, .22); c = mix(c, bright, np.clip(e * .8 + sc * .5, 0, .9)); return dict(col=c, rough=np.clip(.50 + .10 * f_ + .16 * off - .20 * e, .22, .9), metal=np.clip(.92 - .3 * off, 0, 1), H=.00025 * f_ - .0005 * off - .0004 * sc)
+    return f
 def worn(f, much=1.): return lambda m: _heat(m, f(m), much)
+def castiron(m):
+    # Poured in sand and never dressed: black, matt, pocked, the grain of the mould on it; grey only where something has struck it.
+    P = m['P']; n, f, g = fbm(P * 16, 4, 2), fbm(P * 150, 3, 3), fbm(P * 340, 2, 4); pk = smooth(cells(P * 62, 5)[0], .24, .08) * smooth(n, -.1, .3); e = mats.edge(m, .12, .75) * smooth(n + .4 * f, -.2, .2); c = mix(srgb('302e2d'), srgb('191817'), np.clip(.45 + .7 * n + .3 * f, 0, 1)); c = mix(c, srgb('6a6762'), e * .75); r = smooth(fbm(P * 7, 4, 8) + .4 * n - e * .5, .26, .46) * .30; c = mix(c, mix(srgb('563220'), srgb('2f1c14'), np.clip(.5 + f + n, 0, 1)), r); return dict(col=c, rough=np.clip(.74 + .12 * f - .24 * e + .12 * r, .3, .97), metal=np.clip(.75 - r - .3 * pk + .2 * e, 0, 1), H=.0009 * f + .0005 * g - .0022 * pk + .0008 * n)
+def forged(m):
+    # Drawn under the hammer: the facets of the blows, blue-grey scale, bright where metal has slid on metal.
+    P = m['P']; q = P + .010 * np.stack([fbm(P * 20, 2, i) for i in (41, 42, 43)], 1); d1, d2 = cells(q * 30, 12); n, f = fbm(P * 28, 4, 2), fbm(P * 160, 3, 3); fc = np.clip(d1, 0, .7); e = mats.edge(m, .08, .6); c = mix(srgb('8b8d90'), srgb('55585e'), np.clip(.30 + .35 * n + .25 * f + .4 * fc + mats.pit(m, .1, .7) * .4, 0, 1)); c = mix(c, srgb('c4c4c2'), np.clip(e * .65, 0, .75)); r = smooth(fbm(P * 9, 4, 8) + (1 - m['ao']) * .5 - e * .5, .40, .62) * .6; c = mix(c, mix(srgb('6e4327'), srgb('3a2317'), np.clip(.5 + f + n, 0, 1)), r); return dict(col=c, rough=np.clip(.55 + .16 * n + .10 * f - .17 * e + .32 * r, .24, .95), metal=np.clip(.95 - r, 0, 1), H=.0014 * fc ** 2 + .0003 * f + .0006 * r * f)
+def green(f, col, much, k=0):
+    # What damp makes of copper: green in the corners and down from them.
+    def g(m): o = f(m); P = m['P']; n = fbm(P * 24, 4, 31 + k); w = np.clip(smooth(1.7 * n + (1 - m['ao']) * .9 + mats.pit(m, .05, .6) * .5 - mats.edge(m) * .8, .06, .46) * much, 0, 1); o['col'] = mix(o['col'], mix(srgb(col), srgb('24413a'), np.clip(.5 + 1.2 * n, 0, 1)), w * .85); o['metal'] = o['metal'] * (1 - w); o['rough'] = np.clip(o['rough'] + w * .4, .1, .97); o['H'] = o['H'] + .0006 * w; return o
+    return g
 def brickm(m):
-    P = m['P']; n, fine_ = fbm(P * 30, 4, 2), fbm(P * 130, 3, 3); big = fbm(P * 5, 3, 1); q = mats.pit(m, .02, .30); c = mix(srgb('8c4e36'), srgb('4a2c24'), np.clip(.35 + big * .9 + n * .5, 0, 1)); c = mix(c, srgb('b98a63'), np.clip(mats.edge(m, .06, .5) * .5 + smooth(fine_, .2, .5) * .15, 0, .7)); c = mix(c, srgb('2a211d'), np.clip(q * .8 + mats.grime(m, .8), 0, .92)); d = near(P); hot = smooth(d + n * .07, .56, .22) * (.25 + .75 * q) * np.clip(.7 + n * 1.2, 0, 1.4) * smooth(m['ao'], .15, .5) if False else smooth(d + n * .07, .50, .20) * (.20 + .80 * q) * np.clip(.7 + n * 1.2, 0, 1.4)
-    return dict(col=c, rough=np.clip(.88 + .08 * fine_, .5, .98), metal=0., H=.0022 * n + .0009 * fine_, glow=mix(srgb('ff3a08'), srgb('ff9a30'), np.clip(hot, 0, 1)) * (hot * 1.1)[:, None])
+    P = m['P']; n, fine_ = fbm(P * 30, 4, 2), fbm(P * 130, 3, 3); big = fbm(P * 5, 3, 1); q = mats.pit(m, .02, .30); c = mix(srgb('7c4632'), srgb('43281f'), np.clip(.35 + big * .9 + n * .5, 0, 1)); c = mix(c, srgb('a98059'), np.clip(mats.edge(m, .06, .5) * .5 + smooth(fine_, .2, .5) * .15, 0, .7)); c = mix(c, srgb('2a211d'), np.clip(q * .8 + mats.grime(m, .8), 0, .92)); d = near(P); hot = smooth(d + n * .07, .50, .20) * (.20 + .80 * q) * np.clip(.7 + n * 1.2, 0, 1.4) + .55 * q * smooth(P[:, 1], .0, -.30) * smooth(P[:, 2], 1.72, 1.52) * np.clip(.4 + 1.8 * n, 0, 1)
+    return dict(col=c, rough=np.clip(.88 + .08 * fine_, .5, .98), metal=0., H=.0022 * n + .0009 * fine_, glow=mix(srgb('ff3a08'), srgb('ff9a30'), np.clip(hot, 0, 1)) * (hot * .9)[:, None])
 def coalm(m):
-    P = m['P']; n, f = fbm(P * 26, 4, 2), fbm(P * 90, 3, 5); q = mats.pit(m, .0, .5); hot = np.clip(.45 + n * 1.3 + q * .7 - mats.edge(m, .15, .7) * .5, .05, 1.4); return dict(col=mix(srgb('1a1412'), srgb('6a3a24'), np.clip(hot * .5, 0, 1)), rough=.9, metal=0., H=.0015 * f, glow=mix(mix(srgb('b81800'), srgb('ff5a10'), np.clip(hot * 1.4, 0, 1)), srgb('ffc060'), np.clip(hot * 1.6 - 1.1, 0, 1)) * (hot * 1.7)[:, None])
-_fist = mats.metal('5f5c57', .40, .22, '211e1b', '50301c', .7, None, 1.5)
-def fistm(m):
-    # Bright where it lands, black where it never does.
-    o = _heat(m, _fist(m), 0.); P = m['P']; n = fbm(P * 24, 4, 6); w = np.clip(smooth(P[:, 2], .16, .01) * smooth(-m['N'][:, 2], .2, .8) + smooth(-m['N'][:, 1], .5, .9) * smooth(P[:, 2], .48, .2) * .55 + n * .5 - .1, 0, 1) * (P[:, 2] < .6); o['col'] = mix(o['col'], srgb('a8a29a'), w * .55); o['rough'] = np.clip(o['rough'] - w * .22, .2, 1); o['H'] = o['H'] - .0016 * smooth(cells(P * 34, 4)[0], .30, .05) * w; return o
-def stackm(m): o = worn(mats.metal('4a4643', .55, .14, '1c1a18', '50301e', .7, None, 1.5))(m); P = m['P']; k = smooth(P[:, 2] + .05 * fbm(P * 12, 3, 3), 2.40, 2.66); o['col'] = mix(o['col'], srgb('0d0b0a'), k * .8); o['metal'] = o['metal'] * (1 - k * .8); o['rough'] = np.clip(o['rough'] + k * .3, 0, .97); return o
-MAT = dict(brick=brickm, stone=mats.stone('5d564c', '26231f', '94897a', 1.2, .8), iron=worn(mats.metal('4b4a4e', .50, .16, '1d1b1b', '4e2e1c', .7, None, 1.5)), plate=worn(mats.metal('62636a', .30, .24, '262528', '56341f', .8, None, 1.7)), cast=worn(mats.metal('3a3837', .45, .12, '151312', '4a2a1a', .5, None, 1.4), .5), steel=mats.metal('9a9ca1', .15, .62, '3b3a3c', '5c4330', .3, None, 1.2), brass=worn(mats.metal('8f6b36', .22, .34, '33240f', '3b5144', .7, None, 1.5), .3), fist=fistm, stack=stackm, coal=coalm, eye=mats.plain('30140a', .5, 0, 'ff7a1c', 2.4), throat=mats.plain('2a120a', .6, 0, 'ff4a10', 1.1))
+    P = m['P']; n, f = fbm(P * 26, 4, 2), fbm(P * 90, 3, 5); q = mats.pit(m, .0, .5); hot = np.clip(.45 + n * 1.3 + q * .7 - mats.edge(m, .15, .7) * .5, .05, 1.4); return dict(col=mix(srgb('1a1412'), srgb('6a3a24'), np.clip(hot * .5, 0, 1)), rough=.9, metal=0., H=.0015 * f, glow=mix(mix(srgb('b81800'), srgb('ff5a10'), np.clip(hot * 1.4, 0, 1)), srgb('ffc060'), np.clip(hot * 1.6 - 1.1, 0, 1)) * (hot * 1.5)[:, None])
+def plaquem(m):
+    # The maker's plate: the mark, a rim, two lines of letters nobody can read now.
+    o = MAT['brass'](m); P = m['P']; x, z = -P[:, 0], P[:, 2] - 1.957; r = np.hypot(x, z); w = smooth(mark(x, z, .026), .0014, -.0004); w = np.maximum(w, smooth(np.abs(r - .068), .0022, .0010)); a = np.arctan2(x, z); let = smooth(np.abs(r - .053), .0062, .0050) * smooth(np.modf(np.abs(np.sin(np.floor(a * 26) * 91.7) * 437.5))[0] + .8 * fbm(P * 300, 2, 4), .35, .55) * smooth(np.abs(np.modf(a * 26 + 90)[0] - .5), .40, .30); w = np.clip(np.maximum(w, let), 0, 1) * (P[:, 1] > .53); o['col'] = mix(o['col'], srgb('17120c'), w * .85); o['metal'] = o['metal'] * (1 - .7 * w); o['H'] = o['H'] - .0022 * w; return o
+def stackm(m):
+    # Brick that has stood in smoke: dull red below, lime in the joints, black from the mouth down.
+    P = m['P']; n, f, big = fbm(P * 24, 4, 2), fbm(P * 120, 3, 3), fbm(P * 5, 3, 1); q = mats.pit(m, .02, .25); e = mats.edge(m, .06, .5); c = mix(srgb('8a5a44'), srgb('523529'), np.clip(.40 + big + .6 * n, 0, 1)); c = mix(c, srgb('b08a68'), e * .45); c = mix(c, mix(srgb('94897a'), srgb('544c42'), np.clip(.5 + f, 0, 1)), np.clip(q * 1.1, 0, .85)); top = np.where(P[:, 0] > 0, 2.72, 2.38); k = smooth(P[:, 2] + .09 * fbm(P * (16, 16, 5), 3, 3), top - .42, top - .06); c = mix(c, srgb('0f0d0c'), np.clip(k * .88 + .5 * smooth(m['ao'], .6, .2), 0, .94)); du = smooth(m['N'][:, 2], .5, .95) * .3; return dict(col=mix(c, srgb('6a655c'), du * (1 - k)), rough=np.clip(.90 + .06 * f, .6, .98), metal=0., H=.0016 * n + .0009 * f)
+def dialm(m):
+    P = m['P'] - GAUGE[0]; u, w = P @ GAUGE[1], P @ GAUGE[2]; r = np.hypot(u, w) / .029; a = np.arctan2(w, u); n = fbm(m['P'] * 60, 3, 1); c = mix(srgb('b7ab8c'), srgb('6e5c3f'), np.clip(.3 + n + r ** 4 * .6, 0, 1)); tick = smooth(np.abs((a / .42) % 1 - .5), .43, .47) * smooth(r, .66, .70) * smooth(r, .92, .88) * smooth(np.abs(a), 2.5, 2.4); nd = smooth(np.abs(u * sin(3.05) - w * cos(3.05)), .0018, .0009) * ((u * cos(3.05) + w * sin(3.05)) > -.006) * smooth(r, .80, .76); red = smooth(r, .74, .78) * smooth(r, .92, .88) * smooth(np.abs(a - 2.0), .42, .38); c = mix(c, srgb('7a1c10'), red * .8); cr = np.max([smooth(np.abs((u - .006) * sin(q) - (w + .009) * cos(q) + .0012 * n), .0007, .0002) * (((u - .006) * cos(q) + (w + .009) * sin(q)) > 0) for q in (.3, 1.5, 2.7, 4.2, 5.4)], 0); c = mix(c, srgb('2b241b'), np.clip(.55 + 1.2 * n + .4 * smooth(u, .0, -.02), .15, .92)); c = mix(c, srgb('cfcabb'), cr * .6)          # the glass starred, soot behind it, the hand fallen
+    return dict(col=mix(c, srgb('0c0a08'), np.clip(np.maximum(tick * .7, nd), 0, 1)), rough=.45, metal=0., H=np.zeros(len(P), np.float32))
+MAT = dict(brick=brickm, iron=worn(rolled('3b3a3e', '1d1c1f', '77767a', .25)), plate=worn(rolled('5b616b', '33363d', 'a3a7ad')), cast=worn(castiron, .5), steel=worn(forged, .2), brass=green(worn(mats.metal('8a6a34', .10, .40, '3a290f', '4a3a20', .6, None, 1.3), .2), '4f7a68', .7), copper=green(worn(mats.metal('6f3d28', .08, .38, '2a150c', '3a2015', .5, None, 1.2), .2), '5a8a78', .95, 3), stack=stackm, coal=coalm, dial=dialm, plaque=plaquem, eye=mats.plain('30140a', .5, 0, 'ff7a1c', 2.2), throat=mats.plain('2a120a', .6, 0, 'ff4a10', .8))
+# ---- Its blows ------------------------------------------------------------------------------------------------------------------------
+class Works(Steady):
+    # The rams are laid afresh for every frame: each cylinder points at the pin of its rod and each rod at the pin of its cylinder. A lifted arm lifts the guard above it.
+    def pose(s, c):
+        R, T = Rig.pose(s, c); at = lambda b, p: T[b] + R[b] @ (p - s.B[b][0])
+        for q, sg in (('L', 1), ('R', -1)):
+            y, p, u = 'Yoke' + q, 'Plate' + q, 'Shoulder' + q; d = R[y].T @ (R[u] @ unit(s.B['Fore' + q][0] - s.B[u][0])); a = max(0., d[2] + .35); R[p] = R[y] @ turn(np.asarray(c.get(p, (0, 0, 0)), float)) @ ry(-sg * min(.95, a * .95)); T[p] = at(y, s.B[p][0])
+        for n, a, p, b, q, r, ax in RAMS:
+            P, Q = at(a, p), at(b, q); d0, d = unit(q - p), unit(Q - P)
+            for k, o, w in ((n[:-1] + 'Cyl' + n[-1], P, a), (n[:-1] + 'Rod' + n[-1], Q, b)): R[k] = between(R[w] @ d0, d) @ R[w]; T[k] = o
+        return R, T
 STRIKES = dict(
     Piston=dict(socket='FistTipR', damage=17, reach=2.6, time=(.48, .14, .50), cooldown=.8, advance=.35, radius=.40, weight=1.4, stagger=.8, push=1.8, note='one fist straight out from the shoulder, quick for its size'),
     Hammerfall=dict(socket='FistTipL', damage=28, minimum=1.2, reach=2.7, time=(1.03, .10, .80), cooldown=2., advance=.45, radius=.45, weight=1.2, stagger=1.4, push=1.6, armor=20, note='the left fist right over its head and down'),
@@ -218,18 +363,18 @@ STRIKES = dict(
 SPEED = 3.1
 def rig():
     M = {'L': V(1, 1, 1), 'R': V(-1, 1, 1)}; limbs = {}
-    for q in 'LR': limbs['Foot' + q] = Limb('Shoulder' + q, 'Fore' + q, 'Foot' + q, grip=V(.80, -.43, 0) * M[q], blade='Yoke' + q, share=.42); limbs['Heel' + q] = Limb('Haunch' + q, 'Calf' + q, 'Heel' + q, grip=V(.35, -.02, 0) * M[q])
+    for q in 'LR': limbs['Foot' + q] = Limb('Shoulder' + q, 'Fore' + q, 'Foot' + q, grip=V(.80, -.43, 0) * M[q], blade='Yoke' + q, share=.42); limbs['Heel' + q] = Limb('Haunch' + q, 'Calf' + q, 'Heel' + q, grip=V(.36, -.02, 0) * M[q])
     st = {'Body': (0, .10, -.12), 'Croup': (10, 0, 0), 'Spine': (5, 0, 0), 'Withers': (7, 0, 0), 'Nape': (-6, 0, 0), 'Skull': (-12, 0, 0), 'FootL': (.02, -.16, 0), 'FootR': (-.02, -.02, 0), 'HeelL': (.04, .10, 0), 'HeelR': (-.04, .02, 0)}
-    R = Rig(B, limbs, [], 'Croup', st); k = 1.15; four = dict(HeelL=.0, FootL=.26, HeelR=.5, FootR=.76); bound = dict(HeelL=.0, HeelR=.14, FootL=.46, FootR=.60); Z3 = (0, 0, 0)
+    R = Works(B, limbs, [], 'Croup', st); k = 1.15; four = dict(HeelL=.0, FootL=.26, HeelR=.5, FootR=.76); bound = dict(HeelL=.0, HeelR=.14, FootL=.46, FootR=.60); Z3 = (0, 0, 0)
     dead = {'Body': (.05, .30, -.62), 'Croup': (46, 6, 8), 'Spine': (12, 0, 4), 'Withers': (14, 0, 6), 'Nape': (16, 14, 0), 'Skull': (14, 16, 10), 'FootL': (.18, -.62, .22), 'FootR': (-.10, -.30, .20), 'HeelL': (.10, .50, .21), 'HeelR': (-.12, .38, .20), 'FootL.turn': (-70, -20, 0), 'FootR.turn': (-62, 30, 0), 'HeelL.turn': (55, 14, 0), 'HeelR.turn': (50, -14, 0)}
     rest = {**{q: Z3 for q in st}, 'Body': (0, .06, -.07), 'Croup': (7, 0, 0), 'Withers': (5, 0, 0), 'Skull': (-2, 0, 0), 'FootL': (0, -.10, 0), 'FootR': (0, -.06, 0), 'HeelL': (.02, .06, 0), 'HeelR': (-.02, .06, 0)}
     w = Walker(R, STRIKES, SPEED, k, 'Croup', 'Skull', (four, .70, .10, 16, 1.02), (bound, .46, .15, 24, .66), ('FootL', 'FootR'), chest='Withers', neck='Nape', rest=rest, dead=dead, heavy=2., bob=.8, roll=.9, look=.9, spine=('Spine',), gallop=.45, droop=.5); w.common(); C, go, v = R.clip, w.go, w.v; o = lambda x, y, z: v('Body', (x, y, z)); step = w.step; fl = lambda *a: v('FootL', a or Z3); fr = lambda *a: v('FootR', a or Z3)
     a, q, e, L = w.T('Piston'); h = a + q * .55
-    go('Piston', {'Body': {a * .7: o(.03, .14, -.02), h: o(-.02, -.26, -.05), e + .06: o(-.02, -.28, -.06)}, 'Croup': {a * .7: (0, -14, 0), h: (4, 16, 0), e + .06: (4, 17, 0)}, 'Withers': {a * .7: (-4, -26, 4), h: (4, 24, -3), e + .06: (5, 26, -3)}, 'Nape': {a * .7: (0, 20, 0), h: (-4, -20, 0)}, 'Skull': {a * .7: (0, 18, 0), h: (-2, -18, 0)},
-        'FootR': {a * .22: fr(), a * .7: fr(.10, .52, 1.12), a - .04: fr(.10, .50, 1.18), h: fr(.52, -1.42, 1.26), e + .05: fr(.54, -1.44, 1.22), e + .22: fr(.26, -.50, .70), L - .05: fr()}, 'FootR.turn': {a * .25: Z3, a * .7: (-76, 0, 0), a - .04: (-84, 0, 0), h: (-90, 0, 14), e + .05: (-88, 0, 14), e + .25: (-40, 0, 0), L - .06: Z3}, 'HeelL': step('HeelL', a - .16, h, (0, -.24, 0), e + .22, .10, L - .02)})
+    go('Piston', {'Body': {a * .7: o(.03, .14, -.02), h: o(-.02, -.06, -.05), e + .06: o(-.02, -.08, -.06)}, 'Croup': {a * .7: (0, -14, 0), h: (4, 16, 0), e + .06: (4, 17, 0)}, 'Withers': {a * .7: (-4, -26, 4), h: (4, 24, -3), e + .06: (5, 26, -3)}, 'Nape': {a * .7: (0, 20, 0), h: (-4, -20, 0)}, 'Skull': {a * .7: (0, 18, 0), h: (-2, -18, 0)},
+        'FootR': {a * .22: fr(), a * .7: fr(.10, .52, 1.12), a - .04: fr(.10, .50, 1.18), h: fr(.52, -1.80, 1.24), e + .05: fr(.54, -1.82, 1.22), e + .22: fr(.26, -.50, .70), L - .05: fr()}, 'FootR.turn': {a * .25: Z3, a * .7: (-76, 0, 0), a - .04: (-84, 0, 0), h: (-90, 0, 14), e + .05: (-88, 0, 14), e + .25: (-40, 0, 0), L - .06: Z3}, 'HeelL': step('HeelL', a - .16, h, (0, -.24, 0), e + .22, .10, L - .02)})
     a, q, e, L = w.T('Hammerfall'); h = a + q * .8
     go('Hammerfall', {'Body': {a * .3: o(0, .08, -.10), a * .78: o(.03, .16, .06), a - .05: o(.03, .12, .08), h: o(-.02, -.24, -.14), e + .2: o(-.02, -.24, -.17)}, 'Croup': {a * .3: (6, 4, 0), a * .78: (-10, 8, 3), a - .05: (-10, 8, 3), h: (14, -8, -2), e + .2: (15, -8, -2)}, 'Spine': {a * .78: (-6, 0, 0), h: (8, 0, 0), e + .2: (8, 0, 0)}, 'Withers': {a * .3: (6, 8, 0), a * .78: (-16, 20, 10), a - .05: (-17, 20, 10), h: (16, -16, -5), e + .2: (17, -16, -5)}, 'Nape': {a * .78: (10, -14, 0), h: (-14, 12, 0), e + .2: (-14, 12, 0)}, 'Skull': {a * .78: (12, -14, 0), h: (-14, 8, 0)},
-        'FootL': {a * .16: fl(), a * .45: fl(.10, .10, 1.10), a * .78: fl(-.22, .40, 3.12), a - .05: fl(-.24, .52, 3.10), a + q * .35: fl(-.42, -1.05, 2.05), h: fl(-.44, -1.12, 0), e + .24: fl(-.44, -1.12, 0), e + .42: fl(-.30, -.60, .22), L - .06: fl()}, 'FootL.turn': {a * .2: Z3, a * .45: (-80, 0, 0), a * .78: (-168, 0, 0), a - .05: (-176, 0, 0), a + q * .35: (-92, 0, 0), h: Z3, e + .24: Z3}, 'HeelR': step('HeelR', a - .16, a + q * .5, (0, -.24, 0), e + .34, .10, L - .02)})
+        'FootL': {a * .16: fl(), a * .45: fl(.10, .10, 1.10), a * .78: fl(-.22, .40, 3.34), a - .05: fl(-.24, .46, 3.36), a + q * .35: fl(-.42, -1.48, 2.32), h: fl(-.44, -1.12, 0), e + .24: fl(-.44, -1.12, 0), e + .42: fl(-.30, -.60, .22), L - .06: fl()}, 'FootL.turn': {a * .2: Z3, a * .45: (-80, 0, 0), a * .78: (-168, 0, 0), a - .05: (-176, 0, 0), a + q * .35: (-92, 0, 0), h: Z3, e + .24: Z3}, 'HeelR': step('HeelR', a - .16, a + q * .5, (0, -.24, 0), e + .34, .10, L - .02)})
     a, q, e, L = w.T('ArmSweep'); m_ = a + q * .5
     go('ArmSweep', {'Body': {a * .7: o(.08, .10, -.03), m_: o(-.02, -.20, -.06), e: o(-.08, -.20, -.07), e + .1: o(-.08, -.18, -.07)}, 'Croup': {a * .7: (0, -22, 3), m_: (4, 8, 0), e: (4, 24, -3), e + .1: (4, 26, -3)}, 'Spine': {a * .7: (0, -10, 0), e: (0, 10, 0)}, 'Withers': {a * .7: (-4, -34, 6), m_: (6, 6, 0), e: (6, 36, -6), e + .1: (5, 40, -6)}, 'Nape': {a * .7: (0, 28, 0), m_: (-2, -6, 0), e: (-2, -26, 0)}, 'Skull': {a * .7: (0, 26, 0), m_: (-4, -6, 0), e: (-4, -24, 0)},
         'FootR': {a * .2: fr(), a * .7: fr(-.95, .62, .92), a - .04: fr(-1.0, .60, .96), a + q * .28: fr(-.80, -.90, .84), m_: fr(.42, -1.56, .78), e: fr(1.72, -.92, .82), e + .10: fr(1.84, -.60, .86), e + .30: fr(.8, -.40, .5), L - .06: fr()}, 'FootR.turn': {a * .22: Z3, a * .7: (-68, -62, 0), a - .04: (-72, -66, 0), a + q * .28: (-78, -24, 0), m_: (-78, 16, 0), e: (-76, 66, 0), e + .1: (-74, 78, 0), e + .34: (-30, 20, 0), L - .08: Z3}, 'HeelR': step('HeelR', a - .10, m_, (-.02, -.22, 0), e + .24, .10, L - .02)})
@@ -237,7 +382,7 @@ def rig():
     go('Bulwark', {'Body': {a * .8: o(0, .08, -.16), a + .12: o(0, -.22, -.12), a + .34: o(0, -.14, -.14), a + .56: o(0, -.30, -.12), e - .1: o(0, -.26, -.13), e + .12: o(0, -.10, -.10)}, 'Croup': {a * .8: (2, 0, 0), a + .12: (12, 0, 0), a + .56: (14, 0, 0), e: (12, 0, 0)}, 'Withers': {a * .8: (4, 0, 0), a + .12: (12, 3, 0), a + .56: (13, -3, 0), e: (12, 0, 0)}, 'Nape': {a * .8: (12, 0, 0), e: (12, 0, 0)}, 'Skull': {a * .8: (10, 0, 0), e: (8, 0, 0)}, **f('L', 1), **f('R', -1, .04), 'HeelL': step('HeelL', a * .5, a, (.06, -.26, 0), e + .1, .08, L - .12), 'HeelR': step('HeelR', a + .28, a + .50, (-.06, -.22, 0), e + .28, .08, L - .01)})
     a, q, e, L = w.T('Slam'); h = a + q * .7
     go('Slam', {'Body': {a * .25: o(0, .08, -.14), a * .74: o(0, .22, .08), a - .05: o(0, .20, .11), h: o(0, -.18, -.20), e + .16: o(0, -.18, -.24), e + .42: o(0, -.08, -.10)}, 'Croup': {a * .25: (6, 0, 0), a * .74: (-16, 0, 0), a - .05: (-18, 0, 0), h: (18, 0, 0), e + .16: (19, 0, 0)}, 'Spine': {a * .74: (-10, 0, 0), h: (10, 0, 0), e + .16: (10, 0, 0)}, 'Withers': {a * .25: (8, 0, 0), a * .74: (-20, 0, 0), a - .05: (-22, 0, 0), h: (18, 0, 0), e + .16: (20, 0, 0)}, 'Nape': {a * .74: (12, 0, 0), h: (-16, 0, 0)}, 'Skull': {a * .74: (18, 0, 0), h: (-18, 0, 0), e + .2: (-16, 0, 0)},
-        **{f'Foot{c}': {a * .2: v('Foot' + c), a * .45: v('Foot' + c, (s_ * -.10, -.20, 1.2)), a * .74: v('Foot' + c, (s_ * -.40, .42, 3.05)), a - .05: v('Foot' + c, (s_ * -.42, .54, 3.02)), a + q * .3: v('Foot' + c, (s_ * -.46, -1.0, 2.0)), h: v('Foot' + c, (s_ * -.46, -1.02, 0)), e + .28: v('Foot' + c, (s_ * -.46, -1.02, 0)), e + .46 + .08 * (s_ < 0): v('Foot' + c, (s_ * -.24, -.5, .18)), L - .12 + .08 * (s_ < 0): v('Foot' + c)} for c, s_ in (('L', 1), ('R', -1))}, **{f'Foot{c}.turn': {a * .24: Z3, a * .45: (-86, 0, 0), a * .74: (-166, 0, 0), a - .05: (-176, 0, 0), a + q * .3: (-92, 0, 0), h: Z3, e + .28: Z3} for c in 'LR'}})
+        **{f'Foot{c}': {a * .2: v('Foot' + c), a * .45: v('Foot' + c, (s_ * -.10, -.20, 1.2)), a * .74: v('Foot' + c, (s_ * -.40, .42, 3.34)), a - .05: v('Foot' + c, (s_ * -.42, .46, 3.36)), a + q * .3: v('Foot' + c, (s_ * -.46, -1.46, 2.30)), h: v('Foot' + c, (s_ * -.46, -1.02, 0)), e + .28: v('Foot' + c, (s_ * -.46, -1.02, 0)), e + .46 + .08 * (s_ < 0): v('Foot' + c, (s_ * -.24, -.5, .18)), L - .12 + .08 * (s_ < 0): v('Foot' + c)} for c, s_ in (('L', 1), ('R', -1))}, **{f'Foot{c}.turn': {a * .24: Z3, a * .45: (-86, 0, 0), a * .74: (-166, 0, 0), a - .05: (-176, 0, 0), a + q * .3: (-92, 0, 0), h: Z3, e + .28: Z3} for c in 'LR'}})
     # Vent: planted on both fists, drawn back like a bellows, then everything it has through the louvres.
     a, q, e, L = w.T('Vent'); shake = lambda t: {} if not a < t < e else {'Withers': V(1.4 * sin(t * 62), 1.0 * sin(t * 47), 0), 'Skull': V(1.6 * sin(t * 55), 0, 1.2 * sin(t * 39)), 'Body': V(.004 * sin(t * 70), .006 * sin(t * 58), 0), 'PlateC': V(3. * abs(sin(t * 50)), 0, 0)}
     C('Vent', L, {'Body': {a * .8: o(0, .22, .0), a + .10: o(0, -.16, -.12), e: o(0, -.20, -.14), e + .3: o(0, 0, -.04)}, 'Croup': {a * .8: (-8, 0, 0), a + .1: (4, 0, 0), e: (4, 0, 0)}, 'Withers': {a * .8: (-14, 0, 0), a + .1: (2, 0, 0), a + .35: (2, 7, 0), e: (3, -7, 0), e + .3: (14, 0, 0)}, 'Nape': {a * .8: (10, 0, 0), a + .1: (-16, 0, 0), e: (-16, 0, 0), e + .3: (10, 0, 0)}, 'Skull': {a * .8: (10, 0, 0), a + .1: (-20, 0, 0), e: (-20, 0, 0), e + .3: (12, 0, 0)}, 'FootL': step('FootL', a * .15, a * .55, (.20, -.14, 0), e + .30, .10, L - .08), 'FootR': step('FootR', a * .4, a * .85, (-.20, -.26, 0), e + .42, .10, L - .01), 'PlateC': {a * .9: Z3, a + .1: (-5, 0, 0), e: (-5, 0, 0), e + .1: Z3}}, shake)

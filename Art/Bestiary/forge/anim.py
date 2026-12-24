@@ -4,6 +4,7 @@
 import numpy as np
 from math import *
 from scipy.interpolate import PchipInterpolator
+from scipy.ndimage import gaussian_filter1d
 FPS = 30
 V = lambda *a: np.array(a, float)
 def rx(a): c, s = cos(a), sin(a); return np.array([[1, 0, 0], [0, c, -s], [0, s, c]])
@@ -25,8 +26,9 @@ class Limb:
     # follow: how much of the leg's swing the cannon takes up; fold: how far (degrees) it folds as the leg is drawn all the way up.
     # lock: (bone, place, turn): the hand holds a place on what that bone carries, unless '<limb>.free' lets it go (0..1).
     # toe: a joint in front of the grip that stays flat on the ground while the heel comes up. floor: a hand is never put lower than this.
+    # haft: (a place on it, its direction): what the hand is closed round. The hand rolls round it rather than let the wrist fold double.
     # space: the bone whose frame the target lives in (None: the ground). blade: a bone above that swings along, and its share.
-    def __init__(s, *chain, grip=None, follow=.45, fold=60, space=None, blade=None, share=.35, toe=None, pole=None, floor=None, lock=None): s.lock = lock; s.c, s.grip, s.follow, s.fold, s.space, s.blade, s.share, s.toe, s.pole, s.floor = chain, grip, follow, fold, space, blade, share, toe, pole, floor
+    def __init__(s, *chain, grip=None, follow=.45, fold=60, space=None, blade=None, share=.35, toe=None, pole=None, floor=None, lock=None, haft=None): s.lock = lock; s.haft = haft; s.c, s.grip, s.follow, s.fold, s.space, s.blade, s.share, s.toe, s.pole, s.floor = chain, grip, follow, fold, space, blade, share, toe, pole, floor
 
 
 class Rig:
@@ -52,10 +54,24 @@ class Rig:
             p = T[l.space] + R[l.space] @ (g0 + o - s.B[l.space][0]); p[2] = p[2] if l.floor is None or p[2] > l.floor * 1.6 else l.floor + max(0, p[2] - l.floor * .4) / 1.2 * .6 if p[2] > l.floor * .4 else l.floor; return g0, p
         return g0, g0 + o
     def solve(s, n, l, c, R, T, A):
-        J = [s.B[b][0] for b in l.c]; up = s.B[l.c[0]][1]; Rp = R[up]; g0, g = s.goal(n, l, c, R, T); F = turn(c.get(n + '.turn', (0, 0, 0))); F = (R[l.space] if l.space else np.eye(3)) @ F; e = g + F @ (J[-1] - g0)
+        # A body that spins: which way a knee or an elbow points is told from a share of the body's turn, and a share of a turn leaps as the turn
+        # passes half a circle. So the spin is taken off first, the limb is solved for a body that never faces away, and the spin is put back.
+        y = float(np.ravel(c.get(s.root, (0, 0, 0)))[1]); a = (y + 180) % 360 - 180; spin = y - (a if abs(a) <= 90 else copysign(180, a) - a)
+        if abs(spin) < 1e-6: return s.solve_(n, l, c, R, T, A)
+        Z = rz(radians(spin)).T; c2 = dict(c); R2, T2 = {k: Z @ x for k, x in R.items()}, {k: Z @ x for k, x in T.items()}
+        if n + '.pull' in c: c2[n + '.pull'] = Z @ np.asarray(c[n + '.pull'], float)
+        if not l.space: g0 = s.B[l.c[-1]][0] if l.grip is None else np.asarray(l.grip, float); c2[n] = Z @ (g0 + np.asarray(c.get(n, (0, 0, 0)), float)[:3]) - g0; t = np.array(c.get(n + '.turn', (0, 0, 0)), float); t[1] -= spin; c2[n + '.turn'] = t
+        s.solve_(n, l, c2, R2, T2, Z @ A)
+        for b in l.c: R[b], T[b] = Z.T @ R2[b], Z.T @ T2[b]
+        T[n + '.wants'] = Z.T @ T2[n + '.wants']
+    def solve_(s, n, l, c, R, T, A):
+        J = [s.B[b][0] for b in l.c]; up = s.B[l.c[0]][1]; Rp = R[up]; g0, g = s.goal(n, l, c, R, T); g = g + np.asarray(c.get(n + '.pull', 0.), float); F = turn(c.get(n + '.turn', (0, 0, 0))); F = (R[l.space] if l.space else np.eye(3)) @ F; e = g + F @ (J[-1] - g0)
         if l.lock:
-            b, at, Q = l.lock; fr = min(1, max(0, float(np.ravel(c.get(n + '.free', 0.))[0]))); q = T[b] + R[b] @ (at - s.B[b][0]); G = R[b] @ Q; e = q + (e - q) * fr; F = part(F @ G.T, fr) @ G
+            b, at, Q = l.lock; at = at + s.along * float(np.ravel(c[n + '.slide'])[0]) if n + '.slide' in c else at; fr = min(1, max(0, float(np.ravel(c.get(n + '.free', 0.))[0]))); q = T[b] + R[b] @ (at - s.B[b][0]); G = R[b] @ Q; e = q + (e - q) * fr; F = part(F @ G.T, fr) @ G
+        rl = c.get(n + '.roll')
+        if rl is not None and l.haft: h = l.haft[0] - J[-1]; F2 = F @ axis(l.haft[1], radians(float(np.ravel(rl)[0]))); e = e + F @ h - F2 @ h; F = F2
         rest = J[-1] - J[0]; now = e - A
+        T[n + '.wants'] = e
         if len(l.c) == 4:
             full = sum(np.linalg.norm(b - a) for a, b in zip(J, J[1:])); sw = between(rest, now); k = max(-.4, min(1, (np.linalg.norm(rest) - np.linalg.norm(now)) / np.linalg.norm(rest))); side = unit(np.cross(J[2] - J[1], J[1] - J[0])); sg = 1 if (axis(side, .3) @ (J[2] - J[3]) - (J[2] - J[3])) @ (J[0] - J[3]) < 0 else -1; C = part(sw, l.follow) @ axis(side, radians(l.fold) * k * sg) @ part(turn(c.get(n + '.shin', (0, 0, 0))), 1.); C = part(F, .5) @ C; hk = e + C @ (J[2] - J[3])
         else: C, hk = F, e
@@ -66,6 +82,8 @@ class Rig:
         if sp is not None and np.any(sp): b1 = axis(hk - A, radians(float(np.ravel(sp)[0]))) @ b1
         ax = unit(hk - A); b1 = unit(b1 - ax * (b1 @ ax)); x = (a * a - b * b + D * D) / (2 * D); h = sqrt(max(0, a * a - x * x)); K = A + ax * x + b1 * h; nrm0 = np.cross(d0, bend); nrm = np.cross(ax, b1)
         R[l.c[0]] = frame(K - A, nrm) @ frame(J[1] - J[0], nrm0).T; T[l.c[0]] = A; R[l.c[1]] = frame(hk - K, nrm) @ frame(J[2] - J[1], nrm0).T; T[l.c[1]] = K
+        tw = c.get(n + '.twist')
+        if tw is not None: R[l.c[1]] = R[l.c[1]] @ axis(J[2] - J[1], radians(float(np.ravel(tw)[0])))
         if len(l.c) == 4: R[l.c[2]], T[l.c[2]] = C, hk; R[l.c[3]] = F; T[l.c[3]] = hk + C @ (J[3] - J[2])
         else: R[l.c[2]], T[l.c[2]] = F, hk
     # ---- Clips ---------------------------------------------------------------------------------------------------------------------
@@ -80,13 +98,47 @@ class Rig:
             t = sorted(q); y = np.stack([q[a] for a in t])
             if loop and len(t) > 2: t2 = [a - length for a in t[:-1]] + t + [a + length for a in t[1:]]; y = np.concatenate([y[:-1], y, y[1:]]); C[k] = PchipInterpolator(t2, y, axis=0)(ts)
             else: C[k] = PchipInterpolator(t, y, axis=0)(np.clip(ts, t[0], t[-1])) if len(t) > 1 else np.repeat(y, n, 0)
-        F = []
+        F = []; Cs = []
         for i, t in enumerate(ts):
             c = {k: x[i] * s.gain.get(k, 1.) for k, x in C.items()}
             if layer:
                 for k, x in layer(t / length if loop else t).items(): c[k] = np.asarray(c.get(k, 0.)) + np.asarray(x, float)
-            F.append(s.pose(c))
+            Cs.append(c)
+        F = [s.pose(c) for c in Cs]
+        for l in sorted((n for n, l in s.limbs.items() if l.haft), key=lambda n: s.limbs[n].lock is not None):
+            r, q = s.roll(l, F, loop)
+            if np.any(r) or np.any(q):
+                for c, x, y in zip(Cs, r, q): c[l + '.roll'], c[l + '.twist'] = x, y
+                F = [s.pose(c) for c in Cs]
+        for n, l in s.limbs.items():
+            if l.lock and l.haft: F = s.join(n, l, Cs, F, loop)
         Rs = np.stack([[f[0][k] for k in s.names] for f in F]); Ts = np.stack([[f[1][k] for k in s.names] for f in F]); s.sway(Rs, Ts, loop, swing); s.clips[name] = (length, Rs, Ts, loop); return s
+    def join(s, n, l, Cs, F, loop, slide=.06, most=.24):
+        # Two hands on one haft: where the second cannot reach its place it slides up the haft, and the first comes in by what is still wanting.
+        lead = next(k for k, o in s.limbs.items() if o.c[-1] == l.lock[0]); s.along = unit(s.limbs[lead].haft[1]); ease = lambda x: gaussian_filter1d(np.pad(x, ((6, 6), (0, 0)), mode='wrap' if loop else 'edge'), 1.2, axis=0)[6:-6]; pull = np.zeros((len(F), 3)); hold = np.array([1 - min(1, max(0, float(np.ravel(c.get(n + '.free', 0.))[0]))) for c in Cs])[:, None]
+        short = lambda: np.stack([T[l.c[-1]] - T[n + '.wants'] for _, T in F]) * hold
+        m = short(); far = np.linalg.norm(m, axis=1, keepdims=True)
+        if far.max() < .004: return F
+        up = ease(np.minimum(far * 1.2, slide))
+        for c, q in zip(Cs, up): c[n + '.slide'] = q
+        for _ in range(5):
+            F = [s.pose(c) for c in Cs]; pull = pull + short() * 1.05; d = np.linalg.norm(pull, axis=1, keepdims=True); p = ease(pull * np.minimum(1, most / np.maximum(d, 1e-9)))
+            for c, q in zip(Cs, p): c[lead + '.pull'] = q
+        return [s.pose(c) for c in Cs]
+    def roll(s, n, F, loop, near=45, far=95):
+        # How far a hand has to roll round what it holds, frame by frame, so that the wrist bends no more than it must, and how far the
+        # forearm turns along with it (degrees). A wrist that is easy is left alone. Either way round will do from upside down, but it stays
+        # the way it began, and it is never sudden.
+        l = s.limbs[n]; J = [s.B[b][0] for b in l.c]; f = unit(J[-1] - J[-2]); M = np.stack([R[l.c[-2]].T @ R[l.c[-1]] for R, _ in F]); X = lambda a: np.array([[0, -a[2], a[1]], [a[2], 0, -a[0]], [-a[1], a[0], 0]]); step = lambda x: np.clip(x, 0, 1) ** 2 * (3 - 2 * np.clip(x, 0, 1))
+        def settle(best, w, lean):
+            # The turn that takes the shortest way round, in each stretch of time that asks for one.
+            best = np.unwrap(best); out = np.zeros(len(F)); on = np.flatnonzero(w > 0)
+            for g in np.split(on, np.flatnonzero(np.diff(on) > 1) + 1):
+                if len(g): m = (best[g] * w[g]).sum() / w[g].sum(); out[g] = np.degrees(best[g] - 2 * pi * round(m / (2 * pi) - lean)) * w[g]
+            q = np.pad(out, 6, mode='wrap' if loop else 'edge'); return gaussian_filter1d(q, 2)[6:-6]
+        side = .12 if n[-1] == 'R' else -.12; out = np.zeros(len(F))
+        if l.haft: a = unit(l.haft[1]); bend = np.degrees(np.arccos(np.clip(np.einsum('i,nij,j->n', f, M, f), -1, 1))); out = settle(np.arctan2(np.einsum('i,nij,j->n', f, M, X(a) @ f), np.einsum('i,nij,j->n', f, M, f - a * (a @ f))), step((bend - near) / (far - near)), side); M = M @ np.stack([axis(a, radians(x)) for x in out])
+        t = np.arctan2(-np.einsum('nij,ji->n', M, X(f)), np.trace(M, axis1=1, axis2=2) - np.einsum('i,nij,j->n', f, M, f)); return out, settle(t, step((np.abs(np.degrees(t)) - 25) / 60), 0) * .7
     def sway(s, Rs, Ts, loop, much=1.):
         # Each hanging joint is a weight on a spring pulled along by what carries it. spring: (bone, tip, pull, drag, weight, share)
         if not s.springs: return

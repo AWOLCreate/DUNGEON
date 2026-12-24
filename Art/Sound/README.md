@@ -19,6 +19,8 @@ This folder rebuilds cues as shaped noise and resonances (no samples, no downloa
   struck and scraped bodies, air), beasts.py the creatures and their variants, iron.py the Iron Colossus's blows. `python3 Art/Sound/Beasts/make.py [names]` writes them
   into Resonance, replacing older ones in place. Each attack is two sounds, the wind-up (HoundBite) and the blow let go (HoundBiteHit); MonsterSound.cs plays them.
   They replace what hounds.py, creatures.py, hollowdeep.py and recorded.py made for these creatures: running those again would overwrite them.
+- Beasts/steps.py: reads off each creature's own movements when its feet and its falls meet the floor, and writes steps.json, by which beasts.py times them. After changing
+  movements: steps.py, then make.py.
 - Beasts/make_bosses.py: the Sovereign, the Sea Bishop and the Drowned Cathedral, 173 sounds (sovereign.py, bishop.py, cathedral.py, on deep.py). Every sound stands under a
   description of what happens in it; ACTIONS.md collects them. They replace, take for take and second for second, what king.py and Art/Cathedral/Sound/cues.py made: running
   those again would overwrite them. The music (Art/Cathedral/Sound/music.py) is untouched.

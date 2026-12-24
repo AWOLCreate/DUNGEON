@@ -103,6 +103,9 @@ def under(up, i, z):
         if i == z: return True
     return False
 def linked(R, S, l):
+    # The joining clip with no joint leaping in it (steady.py).
+    import steady, types; c = joined(R, S, l); r = types.SimpleNamespace(names=R.names, B=R.B, limbs=R.limbs, root=R.root, clips={'c': c}); steady.steady(r, say=False); steady.soften(r, most=55, say=False); n = r.clips['c']; return n if n[2][:, :, 2].min() > c[2][:, :, 2].min() - .02 else c          # not at the price of going through the floor
+def joined(R, S, l):
     # The joining clip of a link; one that would dip into the floor is made again without its speed.
     A, B = l['after'], l['next']; ta = l['at'] / .34 * R.clips['Parried'][0] if A == 'Parried' else l['at']; floor = min(float(R.clips[A][2][:, :, 2].min()), float(R.clips[B][2][:, :, 2].min())) - .03
     for carry in ((-.2,) if l['on'] == 'block' else (1., .5)) + (0.,):
@@ -116,7 +119,7 @@ RECOIL = .22      # seconds after a parry at which it comes back
 def book(kind, m=None, R=None):
     # Every link of a creature with its moment, its clip and what it is allowed to reach.
     import importlib
-    import whole; R, m = (R, m) if R else whole.body(kind.lower(), m); S = m.STRIKES; D = STRINGS[m.NAME]; out = []; seen = set()
+    import whole; R, m = (R, m) if R else whole.body(kind.lower(), m); S = m.STRIKES; D = STRINGS[getattr(m, 'BASE', m.NAME).capitalize()]; out = []; seen = set()
     for l in D['links']:
         l = dict(l); A, B = l['after'], l['next']; assert B in S and (A in S or A == 'Parried'), l; key = (A, l['on'], B); l['held'] = key in seen; seen.add(key); a, q, _r = S[A]['time'] if A in S else (0, 0, 0)
         # a guard stops it as it lands; otherwise it runs out first. Turned aside, it is thrown back and comes again from there.

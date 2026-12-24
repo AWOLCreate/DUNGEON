@@ -1,0 +1,7 @@
+// node contents.mjs file.fbx [folder]: names and lengths of the clips and meshes in a file, as three.js reads them; with a folder, the points of every mesh at rest too (metres).
+import fs from 'fs'; import path from 'path';
+const at = process.env.THREE || '/tmp/three/node_modules/three'; globalThis.window = globalThis; globalThis.document = { createElementNS: () => ({ style: {} }) }; console.warn = () => {};
+const { FBXLoader } = await import(at + '/examples/jsm/loaders/FBXLoader.js'); const [file, out] = process.argv.slice(2); const buf = fs.readFileSync(file);
+const g = new FBXLoader().parse(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength), ''); const meshes = {}, bones = [], mats = {};
+g.traverse(o => { if (o.isBone) bones.push(o.name); if (!o.isMesh) return; const q = o.geometry, p = q.attributes.position; meshes[o.name] = (q.index ? q.index.count : p.count) / 3; mats[o.name] = [].concat(o.material).map(m => m.name); if (out) { const a = q.index ? Float32Array.from(q.index.array, i => i) : null; fs.writeFileSync(path.join(out, o.name + '.pos'), Buffer.from(Float32Array.from(p.array, x => x * .01).buffer)); if (a) fs.writeFileSync(path.join(out, o.name + '.idx'), Buffer.from(Uint32Array.from(q.index.array).buffer)); } });
+console.log(JSON.stringify({ meshes, mats, bones: bones.length, clips: Object.fromEntries(g.animations.map(a => [a.name, a.duration])) }));

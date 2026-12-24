@@ -67,8 +67,8 @@ public static partial class PhaseIIITest
             var m=row[i];var v=m.GetComponent<CreatureVariant>();
             if(ids[i]==""){bodies&=!v && m.Life.maxHealth==plain[tribes[i]].hp && Mathf.Approximately(m.transform.localScale.x,1);continue;}
             var rule=rules.For(ids[i]);
-            bodies&=v && v.rule==rule && v.Pieces==rule.pieces.Length && m.Life.maxHealth==defs[ids[i]].hp && m.Life.CurrentHealth==defs[ids[i]].hp && Mathf.Approximately(m.transform.localScale.x,rule.scale) && m.data==defs[ids[i]] && m.name==rule.title;
-            seen+=$"{rule.title} {m.Life.maxHealth} hp wearing {v.Pieces}; ";
+            bodies&=v && v.rule==rule && (v.Own?v.Pieces==0:v.Pieces==rule.pieces.Length) && m.Life.maxHealth==defs[ids[i]].hp && m.Life.CurrentHealth==defs[ids[i]].hp && Mathf.Approximately(m.transform.localScale.x,rule.scale) && m.data==defs[ids[i]] && m.name==rule.title;
+            seen+=$"{rule.title} {m.Life.maxHealth} hp {(v.Own?"in a body of its own":$"wearing {v.Pieces}")}; ";
         }
         CombatLabCheck.Capture(p.playerCamera,"Hunt/Variants_Scavengers",arena+new Vector3(-7.4f,.8f,0),-20,2.6f);
         CombatLabCheck.Capture(p.playerCamera,"Hunt/Variants_Hounds",arena+new Vector3(-1.3f,.7f,0),-20,3.2f);
@@ -223,7 +223,7 @@ public static partial class PhaseIIITest
         var eyes=shade.GetComponentsInChildren<Renderer>().FirstOrDefault(r=>r.name.StartsWith("ShadowEyes"));
         var hide=shade.GetComponentsInChildren<SkinnedMeshRenderer>().FirstOrDefault();
         float hideAlpha=hide?hide.sharedMaterial.GetColor("_BaseColor").a:-1;
-        bool eyesStay=eyes && eyes.sharedMaterial.color.a>.99f && eyes.sharedMaterial.IsKeywordEnabled("_EMISSION");
+        bool eyesStay=sv.Own?shade.GetComponent<BeastFire>() is BeastFire burn && burn.Stays>0:eyes && eyes.sharedMaterial.color.a>.99f && eyes.sharedMaterial.IsKeywordEnabled("_EMISSION");
         CombatLabCheck.Capture(p.playerCamera,"Hunt/Variants_ShadowDark",shade.transform.position+Vector3.up*.6f,150,1.6f);
         int inDark=Hit(shade,Vector3.back*2,20);
         yield return null;

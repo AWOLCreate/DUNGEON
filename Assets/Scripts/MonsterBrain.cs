@@ -525,7 +525,7 @@ public sealed partial class MonsterBrain : MonoBehaviour
         {
             if(move.flank!=flanks || hand!=0 && move.side!=0 && move.side!=hand || range<move.minimum || range>move.reach || reuse.TryGetValue(move,out float until) && until>Time.time)continue;
             if(move.advance>0 && !Free(transform.forward,Mathf.Min(move.advance,Mathf.Max(0,range-Size-.6f))))continue;
-            if(!Open(move))continue;
+            if(!Uncluttered(move))continue;
             float w=move.weight*(move==priorMove?.14f:1);
             if(w>0 && Random.value*(total+=w)<w)choice=move;
         }
@@ -719,7 +719,7 @@ public sealed partial class MonsterBrain : MonoBehaviour
         if(Owned && State!=HuntState.Dead)return;
         if(Committed)
         {
-            if(Joined!=null)PoseLinked();else motion.Play(Strike.id,AttackTime/Strike.Duration);
+            if(Joined!=null)PoseLinked();else motion.Play(Strike.id,Strike.Shown(AttackTime));
             var at=motion.Point(Strike.socket);
             if(State==HuntState.Active && Target && Target.TryGetComponent<CombatController>(out var foe))
             {
@@ -761,7 +761,7 @@ public sealed partial class MonsterBrain : MonoBehaviour
         {
             float ratio=Velocity.magnitude/data.speed;
             string gait=Gait(ratio,out float pace);
-            motion.Play(gait,-1,Mathf.Clamp(pace>0?Velocity.magnitude/pace:ratio>.58f?ratio*1.25f:ratio*2.75f,.65f,1.65f));
+            motion.Play(gait,-1,Mathf.Clamp(pace>0?Velocity.magnitude/pace:Footfall(ratio),.65f,1.9f));
         }
         else if(Target && Vector3.Angle(transform.forward,Flat(last-Pos))>38)
             motion.Play(Vector3.Dot(transform.right,last-Pos)>0?"TurnRight":"TurnLeft");

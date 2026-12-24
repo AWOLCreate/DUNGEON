@@ -7,6 +7,10 @@ import mats
 def lying(body, rows, lift=0., turns=9):
     # Rows of places brought down onto a surface, and held off it by this much.
     P = np.asarray(rows, float); p, n = body.on(P.reshape(-1, 3), turns); l = np.broadcast_to(np.asarray(lift, float), P.shape[:2]).reshape(-1, 1); return (p + n * l).reshape(P.shape), n.reshape(P.shape)
+def needs(m, *names):
+    # These were cut to bodies that have since been made anew; the files they made stay in the game for want of anything better, and cannot be made again on these.
+    gone = [k for k in names if not hasattr(m, k)]
+    if gone: raise SystemExit(f'{m.__name__}.py has no {", ".join(gone)} any more: this set of worn pieces belongs to an older body. The variant has a body of its own now (beasts/, run.py); nothing was written.')
 class Beaten:
     # A body with its surface moved in and out (metres, by place), so that sheet laid over it is bent and not thickened.
     def __init__(s, body, by): s.body, s.by = body, by
@@ -22,7 +26,7 @@ def bell(at, r, axis=(0, 0, 1)): return lathe([(0, -1.05), (.35, -1.02), (.72, -
 
 # ---- The Scavenger in plate ------------------------------------------------------------------------------------------------------
 def armored():
-    import scavenger as S; h, J, bd = S.h, S.J, S.body(); HA = np.array(S.HA); out = {k: [] for k in ('ScavHelm__Head', 'ScavPlate__Chest', 'ScavPauldronL__ArmL', 'ScavPauldronR__ArmR')}
+    import scavenger as S; needs(S, 'h', 'J', 'body', 'HA'); h, J, bd = S.h, S.J, S.body(); HA = np.array(S.HA); out = {k: [] for k in ('ScavHelm__Head', 'ScavPlate__Chest', 'ScavPauldronL__ArmL', 'ScavPauldronR__ArmR')}
     steel, black, brass = mats.metal('8a8985', .55, .42), mats.metal('4b4a4c', .70, .34, '1d1c1e'), mats.metal('a8803c', .12, .5, '3a2a12', '3f4a2c'); lea = mats.leather('33241a', '140d09', '7d5f42'); lining = mats.cloth('5b4a37', '211a12', '87745a', dirt=.8)
     put = lambda k, n, m, mat, **q: out[k].append(Piece(n, *m, mat, k.split('__')[1], **q)); make = lambda k, n, g, mat, f, **q: out[k].append(Piece.of(n, g, mat, f, k.split('__')[1], **q))
     # A man's helmet on a goblin: slots hacked for the ears, the face cut away for the nose, and the crown laid open by the one blow that killed its first owner. The crest stands out of the cut.
@@ -66,7 +70,7 @@ def armored():
 
 # ---- The Trickster ---------------------------------------------------------------------------------------------------------------
 def trickster():
-    import scavenger as S; h, J, bd = S.h, S.J, S.body(); HA = np.array(S.HA); out = {k: [] for k in ('TrickHood__Head', 'TrickMantle__Chest', 'TrickCapeL__ArmL', 'TrickCapeR__ArmR')}; rn = np.random.default_rng(4)
+    import scavenger as S; needs(S, 'h', 'J', 'body', 'HA'); h, J, bd = S.h, S.J, S.body(); HA = np.array(S.HA); out = {k: [] for k in ('TrickHood__Head', 'TrickMantle__Chest', 'TrickCapeL__ArmL', 'TrickCapeR__ArmR')}; rn = np.random.default_rng(4)
     def motley(m):       # two colours meeting down the middle, lozenges worn into both, patches
         P = m['P']; a, b = mats.cloth('3b3050', '14101f', '64587a', dirt=1.)(m), mats.cloth('6b5120', '271b0a', '937a48', dirt=1.)(m); s = np.sin(P[:, 0] * 62 + P[:, 2] * 40 + fbm(P * 9, 2, 5) * .5) * np.sin(P[:, 0] * 62 - P[:, 2] * 40); k = smooth(s * np.where(P[:, 0] > 0, 1, -1) + .0, -.05, .05); return {q: mix(a[q], b[q], k) if np.ndim(a[q]) else a[q] for q in a}
     violet, ochre, black, rope, brass, feather, bone_ = mats.cloth('3b3050', '14101f', '64587a', dirt=.9), mats.cloth('6b5120', '271b0a', '937a48', dirt=.9), mats.cloth('2c2a30', '100f12', '57535c'), mats.cloth('8d774f', '3a2d1a', 'b8a274', 1500, .5), mats.metal('b08a42', .06, .6, '3a2a12', '3f4a2c'), mats.plain('16151b', .42), mats.bone('c8bd9e', '5a4a30')
@@ -153,7 +157,7 @@ def shadow():
     import hound as H; h, J = H.h, H.J; K = 'ShadowEyes__Skull'; out = {k: [] for k in (K, 'ShadowMane__Withers', 'ShadowRags__Croup', 'ShadowTail__Plume', 'ShadowHeelL__HockL', 'ShadowHeelR__HockR')}; put = lambda n, m, mat, **q: out[K].append(Piece(n, *m, mat, 'Skull', **q)); sk = Sculpt(.02); H.head(sk); cold = srgb('a8ecff'); C0 = H.EYE
     def fire(m):          # white at the heart, blue where it thins
         P = m['P'] * (np.sign(m['P'][:, :1]) * (1, 0, 0) + (0, 1, 1)); d = np.linalg.norm(P - C0, axis=1); n = fbm(P * 90, 3, 2); k = np.clip(1.2 - d / .055 + n * .12, .02, 1.2); return dict(col=np.tile(srgb('0b1418'), (len(P), 1)), rough=.4, glow=mix(srgb('2f8fd0') * .9, cold * 2.4, smooth(k, .35, 1.0)) * (.35 + k)[:, None])
-    # Each eye burns: an almond of light set in the socket, a slit in it, and the light drawn back off it like breath in the cold. Two lesser pairs open behind.
+    # Each eye burns: an almond of light set in the socket, a slit in it, and the light drawn back off it like breath in the cold.
     for sg in (1, -1):
         m1 = V(sg, 1, 1); c = C0 * m1; o = unit(H.HF * .5 + V(sg * .8, 0, 0)); side = unit(H.HF * .85 - V(sg * .5, 0, 0) - H.HU * .35); up = np.cross(o, side); up = up if up[2] > 0 else -up
         g = 9; Q = np.zeros((g, 5, 3))
@@ -165,7 +169,6 @@ def shadow():
             p = c + o * .0110 - side * .015 + up * .003 * a; pts = []
             for t in np.linspace(0, 1, 8): q = p - H.HF * L * t + V(sg * .010 * sin(pi * t), 0, 0) + H.HU * (b * t + .006 * sin(5 * t + i)); s0, n0 = sk.on([q]); hold = sk.at([q])[0]; q = q + n0[0] * max(0, .0045 - hold); pts.append((*q, w * (1 - t) ** .8 * (1 + .35 * sin(9 * t + i)) + .0002, (w * (1 - t) ** .8 + .0002) * .55))
             put('wisp', swept(pts, 6, H.HU, 16), fire)
-        for i, (f, x, u, z) in enumerate(((.045, .058, .046, .0062), (.012, .056, .058, .0046))): q, n = sk.on([h(sg * x, f, u)]); q, n = q[0], n[0]; s1 = unit(H.HF - n * (H.HF @ n)); u1 = np.cross(n, s1); Q = np.array([[q + n * (.0030 - .0018 * a * a) + s1 * a * z * 1.5 + u1 * b * z * .62 * (1 - a * a) ** .7 for b in np.linspace(-1, 1, 4)] for a in np.linspace(-1, 1, 7)]); put('lesser', orient(sheet(Q, .0016)), fire, dense=2.)
     # What it is made of comes away from it: a mane that streams like smoke off a wick, rags of it off the hips, a tail twice as long that divides, and the heels trailing.
     bd = H.hide(False); rn = np.random.default_rng(21); j = lambda k=1.: k * rn.uniform(-1, 1)
     def smoke(at):
@@ -193,7 +196,7 @@ def rock(b, at, r, seed, flat=.62, up=(0, 0, 1), step=.011):
     for i in range(9): d = unit(g.normal(0, 1, 3)); R = r * (flat if abs(d @ u) > .6 else 1); s.under(np.asarray(at) + d * R * g.uniform(.66, .86), d, r * .10, 2)
     f = s.field(step); n = abs(f.g) < .05; P = f.points()[n]; f.g[n] += .010 * fbm(P * 9, 4, seed) * (r / .15) + .003 * fbm(P * 32, 3, seed + 1); return f
 def ancient():
-    import brute as R; J, bd = R.J, R.body(); keys = ('AncientCairnL__ArmL', 'AncientCairnR__ArmR', 'AncientCrown__Head', 'AncientSpine__Chest'); out = {k: [] for k in keys}; g = np.random.default_rng(12)
+    import brute as R; needs(R, 'J', 'body'); J, bd = R.J, R.body(); keys = ('AncientCairnL__ArmL', 'AncientCairnR__ArmR', 'AncientCrown__Head', 'AncientSpine__Chest'); out = {k: [] for k in keys}; g = np.random.default_rng(12)
     st = mats.stone('7b7a68', '33342c', 'aeab95', 1.2, .8, None, '55682c', .5); men = mats.stone('8a8778', '3d3c35', 'bcb8a6', 1.5, 1., None, '4f6129', .5); root = mats.wood('4a3a28', '191109', (0, 0, 1), '84704f', 1.6)
     def lich(m): n = fbm(m['P'] * 40, 4, 2); return dict(col=mix(srgb('4c5628'), srgb('1c2410'), np.clip(.45 + n - m['cv'] * .5, 0, 1)[:, None]), rough=.95, H=.003 * n)
     def soil(m): n = fbm(m['P'] * 22, 4, 7); t = np.clip(m['N'][:, 2] * 1.2 - .1 + n, 0, 1); return dict(col=mix(srgb('2a2218') * (1 + n)[:, None], srgb('46521f') * (.8 + n)[:, None], t), rough=.96, H=.004 * n)
@@ -238,7 +241,7 @@ def shard(at, d, L, w, seed, sides=6, twist=0.):
     [quad([P[-1][i], P[-1][(i + 1) % sides], tip]) for i in range(sides)]; [quad([P[0][(i + 1) % sides], P[0][i], at - d * L * .10]) for i in range(sides)]; return np.array(v, np.float32), np.array(F, np.int32)
 FAN = (((-.06, .22, 2.40), (-.10, .55, 1), .72, .082), ((.16, .20, 2.38), (.30, .45, 1), .56, .070), ((-.30, .18, 2.32), (-.62, .45, 1), .54, .066), ((.36, .16, 2.28), (.80, .40, 1), .40, .054), ((.04, .36, 2.18), (.05, 1.0, .80), .58, .072), ((-.24, .36, 2.02), (-.45, 1.1, .55), .46, .060), ((.24, .36, 1.94), (.50, 1.1, .50), .42, .056), ((-.05, .40, 1.72), (-.08, 1.2, .30), .36, .052), ((.17, .36, 1.52), (.30, 1.2, .15), .24, .040))
 def cursed():
-    import brute as R; J, bd = R.J, R.body(); keys = ('CursedShards__Chest', 'CursedBrand__Head'); out = {k: [] for k in keys}; g = np.random.default_rng(6); vio = srgb('b46bff')
+    import brute as R; needs(R, 'J', 'body'); J, bd = R.J, R.body(); keys = ('CursedShards__Chest', 'CursedBrand__Head'); out = {k: [] for k in keys}; g = np.random.default_rng(6); vio = srgb('b46bff')
     put = lambda k, n, m, mat, **q: out[k].append(Piece(n, *m, mat, k.split('__')[1], **q))
     def glass(root, L):   # lit from its root: runes of brighter light inside, dark at the edges
         def f(m):
@@ -287,7 +290,7 @@ def alpha_hide(m):
 def shadow_hide(m):
     # Soot: not one black but three. Dull as a flue on the back, a wet sheen where the skin is bare, ash on what bone shows; and it thins to nothing at the feet.
     P, c = m['P'], m['col']; g = _grey(c); n, w = fbm(P * 9, 4, 5), fbm(P * 30, 3, 6); bone = smooth(g[:, 0], .16, .34); wet = smooth(n, .05, .25) * (1 - bone); low = smooth(P[:, 2], .30, .02); vein = smooth(abs(fbm(P * 13, 3, 8)), .022, .0) * smooth(n, -.1, .2)
-    k = np.clip(g * .16, 0, .05) * V(.85, .95, 1.25) + .0035; k = mix(k, g * V(.30, .34, .40), bone * .8 * (1 - low)); k = k * (1 - .6 * low)[:, None] * (1 + w)[:, None]; return dict(col=k, rough=np.clip(.88 - .52 * wet - .20 * bone + .15 * w, .22, 1), glow=_burn(m, '7fd0ff') + srgb('2f7fc0') * (.05 * vein * (1 - bone))[:, None])
+    k = np.clip(g * .16, 0, .05) * V(.85, .95, 1.25) + .0035; k = mix(k, g * V(.72, .78, .86), bone * .9 * (1 - low)); k = k * (1 - .6 * low)[:, None] * (1 + w)[:, None]; import hound as H; old = smooth(np.linalg.norm(P * (np.sign(P[:, :1]) * (1, 0, 0) + (0, 1, 1)) - H.EYE, axis=1), .0165, .0135); k = k * (1 - old)[:, None] + .0012 * old[:, None]; return dict(col=k, rough=np.clip(.93 - .26 * wet - .12 * bone + .15 * w, .4, 1), glow=(1 - old)[:, None] * _burn(m, '7fd0ff') + srgb('2f7fc0') * (.05 * vein * (1 - bone))[:, None])
 def ancient_hide(m):
     # Weathered: pale and dry where rain runs, moss on everything that faces up, black in the joints.
     P, N, c = m['P'], m['N'], m['col']; g = _grey(c); n, w = fbm(P * 3.2, 4, 5), fbm(P * 17, 4, 6); up = np.clip(N[:, 2] * 1.1 + n * .9 + w * .5, 0, 1) * smooth(P[:, 2], .5, 1.5); run = smooth(fbm(P * (9, 9, 1.1), 3, 7), .02, .22) * (1 - abs(N[:, 2])); lich = smooth(fbm(P * 8, 4, 9), .17, .25); stone = smooth(np.abs(c - g).max(1) / np.maximum(g[:, 0], .01), .30, .16)          # leather, horn and rust keep their own

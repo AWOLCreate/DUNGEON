@@ -105,6 +105,7 @@ public sealed class FxBeast : MonoBehaviour
         TryGetComponent(out digger);TryGetComponent(out crawler);TryGetComponent(out mimic);TryGetComponent(out sentinel);
         if(digger)dug=digger.Now;if(crawler)landed=crawler.LandedAt;if(mimic)hid=mimic.Disguised;if(sentinel)slept=sentinel.Dormant;
         dead=b.Life.IsDead;enraged=b.Enraged;
+        BeastFire.Kindle(b);
     }
     void OnDestroy(){Fx.Forget(this);Fx.Forget(eyes);}
     bool Hunting=>brain.enabled && brain.Target && brain.State is not (HuntState.Stalk or HuntState.Ambush or HuntState.Flee);
