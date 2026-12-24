@@ -98,7 +98,7 @@ public sealed class BeastFire : MonoBehaviour
             var at=g.bone.TransformPoint(g.at);var r=g.told;float much=r.much*When(r.when)*all*(r.stays?1:low)*(.86f+.14f*Mathf.Sin(clock*9+i*2.4f)*Mathf.Sin(clock*5.3f+i));
             if(r.kind==(int)Sort.Glint)much*=Mathf.Pow(Mathf.Max(0,Mathf.Sin(clock*1.3f+g.seed*20)),10);
             if(r.kind>1){if(much>.02f)Card(at,right*(r.width*.5f*scale),over*(r.tall*.5f*scale),g.hue,much,g.seed,r.kind);continue;}
-            var p=g.line;float seg=r.tall*scale/(Rows-1);var way=g.bone.TransformDirection(g.way);
+            var p=g.line;float seg=r.tall*scale/(Rows-1),most=Mathf.Min(Bend,1.8f*seg/Mathf.Max(1e-4f,r.width*Wide*scale));var way=g.bone.TransformDirection(g.way);
             // A leap takes the flame along: most of it at the root, less towards the tip, so that it streams behind and is not torn off.
             var went=cold?Vector3.zero:at-g.was;g.was=at;for(int j=1;j<Rows;j++)p[j]+=went*(1-.45f*j/(Rows-1f));p[0]=at;
             for(int k=0,turns=cold?20:1;k<turns;k++)
@@ -106,16 +106,18 @@ public sealed class BeastFire : MonoBehaviour
                 {
                     if(cold && k==0)p[j]=at;
                     float u=j/(Rows-1f),up=Mathf.SmoothStep(0,1,u/.7f);var d=Vector3.Lerp(way,Vector3.up,up);d=d.sqrMagnitude>1e-6f?d.normalized:Vector3.up;
-                    p[j]+=(p[j-1]+d*seg-p[j])*(1-Mathf.Exp(-dt*(30-17*u)));var e=p[j]-p[j-1];float l=Mathf.Min(e.magnitude,seg*1.12f);
-                    // It bends, it does not fold: each piece leaves the one before it by no more than so much.
-                    var on=j>1?p[j-1]-p[j-2]:way;if(e.sqrMagnitude>1e-10f && on.sqrMagnitude>1e-10f)p[j]=p[j-1]+Vector3.RotateTowards(on.normalized,e.normalized,j>1?Bend:2*Bend,0)*l;
-
+                    p[j]+=(p[j-1]+d*seg-p[j])*(1-Mathf.Exp(-dt*(30-17*u)));var e=p[j]-p[j-1];float l=Mathf.Min(e.magnitude,seg);
+                    // It bends, it does not fold: each piece leaves the one before it by no more than so much, and a broad one by less, or its inner
+                    // edge would run back over itself and show as dark straight rays.
+                    var on=j>1?p[j-1]-p[j-2]:way;if(e.sqrMagnitude>1e-10f && on.sqrMagnitude>1e-10f)p[j]=p[j-1]+Vector3.RotateTowards(on.normalized,e.normalized,j>1?most:2*most,0)*l;
                 }
             if(much<.02f)continue;
             int first=places.Count;float half=r.width*.5f*Wide*scale;var hue=g.hue;hue.a=much;float what=r.kind+Mathf.Clamp(r.tall/Mathf.Max(.01f,r.width),0,99)*.01f;var last=Vector3.zero;
             for(int j=0;j<Rows;j++)
             {
-                var t=p[Mathf.Min(j+1,Rows-1)]-p[Mathf.Max(j-1,0)];var side=Vector3.Cross(t,p[j]-seen);side=side.sqrMagnitude>1e-10f?side.normalized*half:right*half;if(Vector3.Dot(side,last)<0)side=-side;last=side;
+                var t=p[Mathf.Min(j+1,Rows-1)]-p[Mathf.Max(j-1,0)];var side=Vector3.Cross(t,p[j]-seen);side=side.sqrMagnitude>1e-10f?side.normalized*half:right*half;if(Vector3.Dot(side,last)<0)side=-side;
+                // From row to row the edge turns by less than would carry it back over itself, however the smoke is bent and from wherever it is seen.
+                if(j>0)side=Vector3.RotateTowards(last,side,.85f*(p[j]-p[j-1]).magnitude/Mathf.Max(1e-4f,half),0);last=side;
                 Add(p[j]-side,hue,new Vector4(-Wide,j/(Rows-1f),g.seed,what));Add(p[j]+side,hue,new Vector4(Wide,j/(Rows-1f),g.seed,what));
                 if(j<Rows-1){int a=first+j*2;faces.Add(a);faces.Add(a+1);faces.Add(a+3);faces.Add(a);faces.Add(a+3);faces.Add(a+2);}
             }

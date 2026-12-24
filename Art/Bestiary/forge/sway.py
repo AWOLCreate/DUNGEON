@@ -108,11 +108,27 @@ def hang(b, kind, rigid=None):
             if c['kind'] != 'C': continue
             p, q = b.B[a][0], b.B[e][0]; d = min(float(np.linalg.norm(x - p - np.clip(((x - p) @ (q - p)) / ((q - p) @ (q - p)), 0, 1) * (q - p))) for x in (b.B[n][0] for n in c['bones'][1:])); c['clear'].append((i, round(min(r + .008, d * .97), 4)))
     print(f'  {kind}: {len(chains)} chains, {n} bones,', {k: sum(c["kind"] == k for c in chains) for k in RULE}, flush=True); return b
-def told(b): return dict(hard=[dict(a=a, b=c) for a, c, r in b.sway['hard']], chains=[dict(kind=c['kind'], root=c['root'], bones=c['bones'], firm=c['firm'], beside=-1 if c['beside'] is None else c['beside'], hard=[i for i, r in c['clear']], clear=[r for i, r in c['clear']]) for c in b.sway['chains']])
+def told(b): return dict(hard=[dict(a=a, b=c) for a, c, r in b.sway['hard']], chains=[dict(kind=c['kind'], root=c['root'], bones=c['bones'], firm=c['firm'], beside=-1 if c['beside'] is None else c['beside'], hard=[i for i, r in c['clear']], clear=[r for i, r in c['clear']], far=[round(float(x), 4) for f in c.get('far', ()) for x in f]) for c in b.sway['chains']])
 def _to(a, b):
     v = np.cross(a, b); c = a @ b
     if c < -.9999: return np.eye(3)
     K = np.array([[0, -v[2], v[1]], [v[2], 0, -v[0]], [-v[1], v[0], 0]]); return np.eye(3) + K + K @ K / (1 + c)
+FLOOR = .02          # how far above the floor the middle of a lock or a strip stops
+def over(p, d, l, floor):
+    # The way d from p, but not into the floor.
+    if l < 1e-5 or p[2] + d[2] * l >= floor: return d
+    up = min(1., (floor - p[2]) / l); f = np.array([d[0], d[1], 0.]); n = np.linalg.norm(f); return (f / n if n > 1e-4 else np.array([1., 0, 0])) * sqrt(1 - up * up) + np.array([0, 0, up])
+def reach(b):
+    # The outermost hairs of every lock: (which of its bones, where from it). The game keeps them out of the floor (BeastSway.Press).
+    g = getattr(b, 'pelt', None); k = np.arange(20) + .5; z = 1 - k / 10; a = k * 2.39996; D = np.stack([np.cos(a) * np.sqrt(1 - z * z), np.sin(a) * np.sqrt(1 - z * z), z], 1)
+    for c in b.sway['chains']:
+        c['far'] = []
+        if g is None or c['kind'] not in 'HS': continue
+        ix = [b.names.index(n) for n in c['bones']]; W = np.asarray(g.w)[:, ix]; s = np.flatnonzero(W.sum(1) > .6)
+        if not len(s): continue
+        X = np.asarray(g.v, float)[s]
+        for i in sorted(set((X @ D.T).argmax(0).tolist())): j = int(W[s[i]].argmax()); c['far'].append((j, *(X[i] - np.asarray(b.B[c['bones'][j]][0], float))))
+    return b
 class Swing:
     # The rule itself. step(pose, dt) -> the pose with the loose bones in it.
     def __init__(s, *bodies, floor=0.): s.C = [(b, c) for b in bodies for c in b.sway['chains']]; s.hard = bodies[0].sway['hard']; s.p = None; s.floor = floor; s.t = 0.; s.off = np.cumsum([0] + [len(b.sway['chains']) for b in bodies]); s.B = {}; [s.B.update(b.B) for b in bodies]
@@ -136,10 +152,10 @@ class Swing:
                     for hi, r in c['clear']:
                         a, e, _ = s.hard[hi]; pa, pe = T[a], T[e]; t = np.clip(((x - pa) @ (pe - pa)) / ((pe - pa) @ (pe - pa)), 0, 1); o = x - pa - t * (pe - pa); d = np.linalg.norm(o)
                         if d < r: x = x + o / max(d, 1e-6) * (r - d)
-                    if x[2] < s.floor + .012: x[2] = s.floor + .012; Q[j][:2] += (x[:2] - Q[j][:2]) * .5
+                    if x[2] < s.floor + FLOOR: x[2] = s.floor + FLOOR; Q[j][:2] += (x[:2] - Q[j][:2]) * .5
                     d = x - P[j - 1]; d = d / max(np.linalg.norm(d), 1e-9); g = aim / l; co = d @ g
                     if co < cos(radians(most)): side = d - g * co; side /= max(np.linalg.norm(side), 1e-9); d = g * cos(radians(most)) + side * sin(radians(most))
-                    P[j] = P[j - 1] + d * l; Rk = _to(g, d) @ Rk
+                    d = over(P[j - 1], d, l, s.floor + FLOOR); P[j] = P[j - 1] + d * l; Rk = _to(g, d) @ Rk
             for i, (b, c) in enumerate(s.C):          # strips of one cloth stay beside each other
                 if c['beside'] is None: continue
                 g = int(np.searchsorted(s.off, i, 'right') - 1); o = s.off[g] + c['beside']
@@ -148,8 +164,13 @@ class Swing:
                     l = np.linalg.norm(s.B[c['bones'][j]][0] - s.B[s.C[o][1]['bones'][j]][0]); d = s.p[i][j] - s.p[o][j]; n_ = np.linalg.norm(d); t = np.clip(n_, l * .7, l * 1.15); e = d / max(n_, 1e-9) * (t - n_) * .5; s.p[i][j] += e; s.p[o][j] -= e
         for i, (b, c) in enumerate(s.C):
             ns = c['bones']; Rk = s.root[i][0]
+            for j in range(1, len(ns)): d = s.p[i][j] - s.p[i][j - 1]; l = np.linalg.norm(d); s.p[i][j] = s.p[i][j - 1] + over(s.p[i][j - 1], d / max(l, 1e-9), l, s.floor + FLOOR) * l
             for j in range(len(ns) - 1): aim = Rk @ (s.B[ns[j + 1]][0] - s.B[ns[j]][0]); d = s.p[i][j + 1] - s.p[i][j]; Rk = _to(aim / np.linalg.norm(aim), d / max(np.linalg.norm(d), 1e-9)) @ Rk; out[ns[j]] = (Rk, s.p[i][j].copy())
             out[ns[-1]] = (Rk, s.p[i][-1].copy())
+            for lap in range(4 if c.get('far') else 0):          # a lock is broader than its bones: what of it would lie in the floor lifts all of it
+                at = out[ns[0]][1]; X = [out[ns[int(f[0])]][1] + out[ns[int(f[0])]][0] @ np.array(f[1:]) for f in c['far']]; x = min(X, key=lambda x: x[2]); w = x - at; l = np.linalg.norm(w)
+                if x[2] >= s.floor + FLOOR - .01 or l < .01: break
+                M = _to(w / l, over(at, w / l, l, s.floor + FLOOR)); out.update({n: (M @ out[n][0], at + M @ (out[n][1] - at)) for n in ns})
         return out
 if __name__ == '__main__':
     sys.path[:0] = [HERE, os.path.join(HERE, '..', 'beasts')]

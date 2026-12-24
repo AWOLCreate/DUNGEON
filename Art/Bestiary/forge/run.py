@@ -48,7 +48,7 @@ def main(kind, what, *rest):
     if what == 'move': st = dict(m.STAGE); anim.strip(b, R, rest[0].split(','), out, n=int(rest[1]) if len(rest) > 1 else 8, clay=False, **st); return say(out)
     if what == 'check': anim.reaches(R, m.STRIKES, getattr(m, 'FRONT', .35)); low = anim.lowest(b, R); print('through the floor:', {k: v for k, v in low.items() if v[0] < -.03} or 'nothing', '| off it:', {k: v for k, v in low.items() if v[1] > .05} or 'nothing'); return say('checked')
     if what == 'ship':
-        sway_book(m.NAME, sway.told(b)); ship.ship(b, R, m.STRIKES, m.NAME); ship.readback(b, R, m.NAME); say('shipped'); pictures(kind, m, b, R, say)
+        sway_book(m.NAME, sway.told(sway.reach(b))); ship.ship(b, R, m.STRIKES, m.NAME); ship.readback(b, R, m.NAME); say('shipped'); pictures(kind, m, b, R, say)
         'still' in rest or (film(kind, R, os.path.join(ship.SHOWN, kind, 'moves.mp4')), say('film'))
 if __name__ == '__main__':
     n = 0 if len(sys.argv) < 3 or sys.argv[2] not in HEAVY else 2 if sys.argv[1].capitalize() in forge.BIG and sys.argv[2] in ('paint', 'ship') else 1

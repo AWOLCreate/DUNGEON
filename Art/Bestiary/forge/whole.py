@@ -1,7 +1,8 @@
 # A creature with everything it can do: its own clips, what beasts/lively.py makes of them, and nothing of it under the floor.
 import os, sys, pickle, importlib, hashlib
+import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [os.path.join(HERE, '..', 'beasts'), HERE]
-import ground, lively, steady
+import ground, lively, steady, played
 WORK = os.environ.get('BESTIARY_WORK', '/tmp')          # where painted bodies and finished moves are kept while working
 # What is meant to be out of sight: folded into the chest, under the ground, up on the ceiling.
 def made_of(kind):
@@ -17,7 +18,7 @@ FLOOR = dict(bat=-1.45)
 UNFOLD = dict(mimic=('Reveal', 'Settle'))
 def body(kind, m=None, b=None, say=False):
     # -> (its rig, its module). Kept, as long as nothing it is made from has changed.
-    m = m or importlib.import_module(kind); src = [os.path.join(HERE, f) for f in ('anim.py', 'travel.py', 'ground.py', 'flow.py', 'steady.py', 'whole.py')] + made_of(kind); skin = f'{WORK}/{kind}.pkl'; key = hashlib.md5((''.join(open(f).read() for f in sorted(src)) + str(os.path.getmtime(skin))).encode()).hexdigest(); keep = f'{WORK}/{kind}_moves.pkl'
+    m = m or importlib.import_module(kind); src = [os.path.join(HERE, f) for f in ('anim.py', 'travel.py', 'ground.py', 'flow.py', 'steady.py', 'played.py', 'whole.py')] + made_of(kind); skin = f'{WORK}/{kind}.pkl'; key = hashlib.md5((''.join(open(f).read() for f in sorted(src)) + str(os.path.getmtime(skin))).encode()).hexdigest(); keep = f'{WORK}/{kind}_moves.pkl'
     if os.path.exists(keep):
         try: k, clips, ways, antics, strikes, pace, weave = pickle.load(open(keep, 'rb'))
         except Exception: k = None
@@ -33,6 +34,14 @@ def body(kind, m=None, b=None, say=False):
         if not deep: break
         ground.settle(R, b, names=deep, say=False, **low); steady.quiet(R, say=False)
     for n in UNFOLD.get(like, ()): ground.settle(R, b, names=[n], reach=0, say=False, floor=-.045)
+    # Nor in the game's own pictures, which come at another pace. What is worse for it, a joint or a whole clip, is left as it was.
+    was = dict(R.clips); held = ground.depth(R, b, low['floor']); played.even(R, say=say); steady.quiet(R, say=False); now = ground.depth(R, b, low['floor']); deep = [k for k, v in now.items() if v < min(-.025, held[k] - .005)]
+    if deep: ground.settle(R, b, names=deep, say=False, **low); steady.quiet(R, say=False); now = ground.depth(R, b, low['floor'])
+    import jumps
+    for k in {k for k in deep if now[k] < min(-.03, held[k] - .01)}: R.clips[k] = was[k]
+    for k in {j[0] for j in jumps.jumps(R)}:
+        L, Rs, Ts, loop = R.clips[k]; R.clips[k] = (L, *steady.put(R, Rs, Ts, {j[1]: steady.local(R, was[k][1], j[1]) for j in jumps.jumps(R) if j[0] == k}, np.ones(len(Rs), bool)), loop)
+        if any(j[0] == k for j in jumps.jumps(R)): R.clips[k] = was[k]
     if say: print('  lowest after all of it, cm:', {k: round(100 * v) for k, v in ground.depth(R, b, low['floor']).items() if v < -.03} or 'nothing under', flush=True)
     from travel import Way, told; R.paths = {n: Way(told(R, n)) for n in R.paths}
     pickle.dump((key, R.clips, R.paths, R.antics, m.STRIKES, R.pace, R.weave), open(keep, 'wb')); return R, m
