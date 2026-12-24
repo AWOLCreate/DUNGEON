@@ -65,7 +65,7 @@ public static partial class PhaseXCreatures
     {
         MonsterStrike S(string id,string socket,int damage,float hit,float active,float rest,float radius,bool guard,float push,float armor,float reach)=>new()
             {id=id,socket=socket,damage=damage,startup=hit,active=active,recovery=rest,radius=radius,blockable=guard,clash=guard?1.4f:0,defense=guard?Defense.Either:Defense.None,
-            push=push,stagger=1,armor=armor,armorFrom=0,reach=reach,turn=0,advance=0,cooldown=0,weight=0,opening=1.2f,cue=ColossusCue(id)};
+            push=push,stagger=1,armor=armor,armorFrom=0,reach=reach,turn=0,advance=0,cooldown=0,weight=0,opening=1.2f};
         // The seven he no longer uses stay in the data, as they were, so that nothing which names them is lost.
         MonsterStrike Old(string id,string socket,int damage,float reach,float startup,float active,float recovery,float radius,Defense defense,float armor)
         {var m=Move(id,socket,damage,reach,startup,active,recovery,radius,1,defense,0,0,armor,0);m.weight=0;m.turn=0;return m;}
@@ -97,8 +97,6 @@ public static partial class PhaseXCreatures
             Old("ColossusOverdrive","ClawTip",30,4.6f,3.3f,.25f,2.45f,1.6f,Defense.Either,50),
             Old("ColossusLastFurnace","HammerTip",50,24,6.4f,.3f,1.3f,2,Defense.None,120)};
     }
-    // One short groan of the machinery gathering, for every blow: what tells them apart is what the body does.
-    static AudioClip ColossusCue(string id)=>AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Resources/Resonance/Colossus/ColossusGather_"+(id.Length%3)+".wav");
     [System.Serializable] sealed class ClipTable{public ColossusClip[] clips;}
     // ---- His book of moves (Resources/World/Hollowdeep/Creatures/ColossusMoves), from the table of the encounter and the
     // root travel written beside the clips (Art/PhaseX/Hollowdeep/Creatures/Colossus/clips.json). ----

@@ -107,7 +107,7 @@ public sealed partial class MonsterBrain
     {
         Antic=a;Antics++;tired[a]=Time.time+a.seconds+a.cooldown;along=0;stride=1;
         Enter(HuntState.Caper);
-        if(a.seconds>1)Voice("Alert",.3f);
+        Capering(a);
     }
     // Out of the way of a blow it has seen coming, if it has anywhere to go.
     bool Dodge(float range)

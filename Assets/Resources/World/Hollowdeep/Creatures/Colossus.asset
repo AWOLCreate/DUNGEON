@@ -172,7 +172,7 @@ MonoBehaviour:
     defense: 3
     blockable: 0
     flank: 0
-    cue: {fileID: 8300000, guid: bf7bbb50d30765c4097f45974c705e26, type: 3}
+    cue: {fileID: 0}
     effect: {fileID: 0}
   - id: ColossusSweep
     socket: HammerTip
@@ -199,7 +199,7 @@ MonoBehaviour:
     defense: 0
     blockable: 1
     flank: 0
-    cue: {fileID: 8300000, guid: b2af89a5e31267f49b3cfe78cdd3fe3b, type: 3}
+    cue: {fileID: 0}
     effect: {fileID: 0}
   - id: ColossusRake
     socket: ClawTip
@@ -226,7 +226,7 @@ MonoBehaviour:
     defense: 0
     blockable: 1
     flank: 0
-    cue: {fileID: 8300000, guid: e69e90d256f3b4d4cb67f9ce5cedebf1, type: 3}
+    cue: {fileID: 0}
     effect: {fileID: 0}
   - id: ColossusStompL
     socket: FootL
@@ -253,7 +253,7 @@ MonoBehaviour:
     defense: 3
     blockable: 0
     flank: 0
-    cue: {fileID: 8300000, guid: bf7bbb50d30765c4097f45974c705e26, type: 3}
+    cue: {fileID: 0}
     effect: {fileID: 0}
   - id: ColossusStompR
     socket: FootR
@@ -280,7 +280,7 @@ MonoBehaviour:
     defense: 3
     blockable: 0
     flank: 0
-    cue: {fileID: 8300000, guid: bf7bbb50d30765c4097f45974c705e26, type: 3}
+    cue: {fileID: 0}
     effect: {fileID: 0}
   - id: ColossusFaultline
     socket: HammerTip
@@ -307,7 +307,7 @@ MonoBehaviour:
     defense: 3
     blockable: 0
     flank: 0
-    cue: {fileID: 8300000, guid: bf7bbb50d30765c4097f45974c705e26, type: 3}
+    cue: {fileID: 0}
     effect: {fileID: 0}
   - id: ColossusAdvance
     socket: ForeL
@@ -334,7 +334,7 @@ MonoBehaviour:
     defense: 0
     blockable: 1
     flank: 0
-    cue: {fileID: 8300000, guid: e69e90d256f3b4d4cb67f9ce5cedebf1, type: 3}
+    cue: {fileID: 0}
     effect: {fileID: 0}
   - id: ColossusCharge
     socket: HammerTip
@@ -361,7 +361,7 @@ MonoBehaviour:
     defense: 3
     blockable: 0
     flank: 0
-    cue: {fileID: 8300000, guid: bf7bbb50d30765c4097f45974c705e26, type: 3}
+    cue: {fileID: 0}
     effect: {fileID: 0}
   - id: ColossusBoots
     socket: FootL
@@ -388,7 +388,7 @@ MonoBehaviour:
     defense: 0
     blockable: 1
     flank: 0
-    cue: {fileID: 8300000, guid: b2af89a5e31267f49b3cfe78cdd3fe3b, type: 3}
+    cue: {fileID: 0}
     effect: {fileID: 0}
   - id: ColossusHook
     socket: HammerTip
@@ -415,7 +415,7 @@ MonoBehaviour:
     defense: 0
     blockable: 1
     flank: 0
-    cue: {fileID: 8300000, guid: e69e90d256f3b4d4cb67f9ce5cedebf1, type: 3}
+    cue: {fileID: 0}
     effect: {fileID: 0}
   - id: ColossusPiston
     socket: HammerTip
@@ -442,7 +442,7 @@ MonoBehaviour:
     defense: 3
     blockable: 0
     flank: 0
-    cue: {fileID: 8300000, guid: bf7bbb50d30765c4097f45974c705e26, type: 3}
+    cue: {fileID: 0}
     effect: {fileID: 0}
   - id: ColossusRing
     socket: HammerTip
@@ -469,7 +469,7 @@ MonoBehaviour:
     defense: 0
     blockable: 1
     flank: 0
-    cue: {fileID: 8300000, guid: e69e90d256f3b4d4cb67f9ce5cedebf1, type: 3}
+    cue: {fileID: 0}
     effect: {fileID: 0}
   - id: ColossusCrosscut
     socket: HammerTip
@@ -496,7 +496,7 @@ MonoBehaviour:
     defense: 0
     blockable: 1
     flank: 0
-    cue: {fileID: 8300000, guid: b2af89a5e31267f49b3cfe78cdd3fe3b, type: 3}
+    cue: {fileID: 0}
     effect: {fileID: 0}
   - id: ColossusVault
     socket: HammerTip
@@ -523,7 +523,7 @@ MonoBehaviour:
     defense: 3
     blockable: 0
     flank: 0
-    cue: {fileID: 8300000, guid: b2af89a5e31267f49b3cfe78cdd3fe3b, type: 3}
+    cue: {fileID: 0}
     effect: {fileID: 0}
   - id: ColossusBackdraft
     socket: ClawTip
@@ -550,7 +550,7 @@ MonoBehaviour:
     defense: 0
     blockable: 1
     flank: 0
-    cue: {fileID: 8300000, guid: bf7bbb50d30765c4097f45974c705e26, type: 3}
+    cue: {fileID: 0}
     effect: {fileID: 0}
   - id: ColossusAssembly
     socket: HammerTip

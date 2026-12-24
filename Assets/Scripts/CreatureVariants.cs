@@ -334,7 +334,7 @@ public sealed class CreatureVariant : MonoBehaviour
     {
         brain=GetComponent<MonsterBrain>();life=GetComponent<Health>();
         if(rule==null || !brain){enabled=false;return;}
-        brain.voicePitch=rule.pitch;
+        brain.voicePitch=rule.pitch;brain.calls=Calls(rule);
         brain.Sturdy(rule.poise);
         var figure=brain.Figure;own=CreatureBody.Of(rule.id) is CreatureBody body && brain.data.motion==body.motion;
         // Its hide first, then what it wears: the pieces stand in the creature's own space and are handed to their bones as they are.
@@ -441,10 +441,13 @@ public sealed class CreatureVariant : MonoBehaviour
         if(lamp && !Fx.On && Time.time>=nextMote){nextMote=Time.time+.9f;HuntCue.Burst(transform.position+Vector3.up*brain.data.height*.7f,rule.glow,2);}
         was=state;
     }
+    // "AlphaHound": the names its own calls go by (Art/Sound/Beasts).
+    static string Calls(VariantDefinition v)=>string.IsNullOrEmpty(v.id)?"":char.ToUpperInvariant(v.id[0])+v.id.Substring(1)+v.tribe;
     void Rally(Health target)
     {
-        var s=AudioCuePlayer.Play(brain.data.tribe+"Alert",transform.position+Vector3.up,Bus.Voices,.9f,false,60);
-        if(s)s.pitch*=.55f;
+        string own=Calls(rule)+"Alert";bool has=AudioCuePlayer.Has(own);
+        var s=AudioCuePlayer.Play(has?own:brain.data.tribe+"Alert",transform.position+Vector3.up,Bus.Voices,.9f,false,60);
+        if(s)s.pitch*=has?.85f:.55f;
         FxBeast.Howl(brain);
         Stimulus.Emit(transform.position+Vector3.up,transform,NoiseKind.Shout);
         foreach(var peer in MonsterBrain.Living)

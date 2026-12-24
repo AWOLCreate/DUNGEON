@@ -96,8 +96,11 @@ public sealed class MonsterDefinition : ScriptableObject
     [Min(.1f)] public float pitch=1;
     // Whose voice and footfall it has, when not its body's own (a cue prefix: "Burrower").
     public string voice="";
-    public string Voice=>string.IsNullOrEmpty(voice)?(bodyName??=Body.ToString()):voice;
-    [System.NonSerialized] string bodyName;
+    // Its own kind's, once there are sounds under that name (Art/Sound/Beasts): then it borrows nobody's, and needs no pitch to tell it apart.
+    public bool OwnVoice=>AudioCuePlayer.Has((kindName??=tribe.ToString())+"Alert") && AudioCuePlayer.Has(kindName+"Step");
+    public float VoicePitch=>OwnVoice?1:pitch;
+    public string Voice=>OwnVoice?kindName:string.IsNullOrEmpty(voice)?(bodyName??=Body.ToString()):voice;
+    [System.NonSerialized] string bodyName,kindName;
     public string title;
     public GameObject prefab;
     public AnimationClip[] clips;

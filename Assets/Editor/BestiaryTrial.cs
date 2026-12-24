@@ -13,6 +13,7 @@ using Object=UnityEngine.Object;
 //   -executeMethod BestiaryTrial.Look  [-who Hound,alpha,...] [-out <folder>]   a sheet to each: four sides at rest, four blows at the moment they land
 //   -executeMethod BestiaryTrial.Fight [-who ...] [-out <folder>]              every blow called up, then left to fight, then killed: snaps, slides, hair and cloth, fire
 //   -executeMethod BestiaryTrial.Close [-who ...] [-out <folder>]              what it is made of, by a torch before and behind it; its three distance models; hit, dying, gone
+//   -executeMethod BestiaryTrial.Sound [-who ...] [-out <folder>]              what is heard of it, and when: every blow, a fight, its death; <who>_sound.txt for Art/Sound/Beasts/heard.py
 // Prints "BEAST PASS/FAIL ..." and "BEAST trial N checks, M failures".
 [InitializeOnLoad]
 public static class BestiaryTrial
@@ -31,6 +32,7 @@ public static class BestiaryTrial
     public static void Fight()=>Begin("fight");
     public static void Floor()=>Begin("floor");
     public static void Close()=>Begin("close");
+    public static void Sound()=>Begin("sound");
     static void Begin(string mode)
     {
         Directory.CreateDirectory(Out);SessionState.SetString(Key,mode);SessionState.SetInt("Kista.Seed",7);SessionState.SetInt("Kista.Force",-1);SessionState.SetString("Dungeon.Modifiers.Force","none");
@@ -43,7 +45,7 @@ public static class BestiaryTrial
         frame=Time.frameCount;
         try
         {
-            Time.captureFramerate=30;if(started==0)started=Time.realtimeSinceStartup;
+            Time.captureFramerate=mode=="sound"?60:30;if(started==0)started=Time.realtimeSinceStartup;
             if(Time.realtimeSinceStartup-started>900)throw new TimeoutException("the trial ran out of time");
             job??=Trial(mode);if(job.MoveNext())return;
         }
@@ -146,7 +148,7 @@ public static class BestiaryTrial
         var torch=new GameObject("Trial torch").AddComponent<Light>();torch.type=LightType.Point;torch.color=new Color(1,.72f,.42f);torch.range=14;torch.intensity=float.Parse(Arg("-torch","9"));torch.shadows=LightShadows.Soft;torch.transform.SetParent(eye.transform,false);torch.transform.localPosition=new Vector3(-.9f,.7f,1.2f);carried=torch.transform;
         foreach(var who in Who)
         {
-            var run=(mode=="look"?Sheet(who):mode=="floor"?Stand(who):mode=="close"?Near(who):Bout(who)).GetEnumerator();
+            var run=(mode=="look"?Sheet(who):mode=="floor"?Stand(who):mode=="close"?Near(who):mode=="sound"?Hear(who):Bout(who)).GetEnumerator();
             while(true){bool more;try{more=run.MoveNext();}catch(Exception e){Debug.LogException(e);Ok(false,who+" threw "+e.Message);break;}if(!more)break;yield return run.Current;}
         }
     }
@@ -249,6 +251,76 @@ public static class BestiaryTrial
         foreach(var _ in Wait(7))yield return null;if(beast)Shoot(3,2);
         Ok(pink<.0005f,$"{who}: nothing of it is drawn in the pink of a broken shader ({pink*100:0.00}% at most)");
         sheet.Apply();File.WriteAllBytes($"{Out}/{who}_close.png",sheet.EncodeToPNG());Object.DestroyImmediate(sheet);
+    }
+
+    // ---- What is heard of it, and when
+    // Each line: E <doing> <seconds into the blow, the fight or the death> <cue> <clip> <volume> <pitch> <metres away>; B <blow> <startup> <active> <duration>; G <doing> <seconds>
+    // when its body stops falling <how fast it fell>.
+    static IEnumerable Hear(string who)
+    {
+        foreach(var _ in Bring(who))yield return null;
+        var inv=System.Globalization.CultureInfo.InvariantCulture;var book=new System.Text.StringBuilder();var heard=new List<(float t,string key,AudioClip clip,AudioSource s,float real)>();string doing="";float zero=0;
+        string own=beast.data.tribe.ToString();var borrowed=new HashSet<string>();
+        void Ear(string key,Bus bus,AudioSource s)
+        {
+            if(bus!=Bus.Attacks && bus!=Bus.Voices && bus!=Bus.Footfalls && bus!=Bus.Movement && bus!=Bus.Combat)return;
+            heard.Add((Time.time-zero,key,s.clip,s,Time.realtimeSinceStartup));book.AppendLine(string.Format(inv,"E {0} {1:0.000} {2} {3} {4:0.0000} {5:0.000} {6:0.00}",doing,Time.time-zero,key,s.clip.name,s.volume,s.pitch,Vector3.Distance(s.transform.position,eye.transform.position)));
+            if(!key.StartsWith(own) && !(beast && beast.calls.Length>0 && key.StartsWith(beast.calls)))borrowed.Add(key);
+        }
+        void Sit(){var h=me.transform.position+Vector3.up*1.6f;See(h,beast.transform.position+Vector3.up*(beast.data.aloft+beast.data.height*.5f));}
+        // How the body as a whole goes down: the middle of its bones.
+        var bones=beast.Figure.GetComponentsInChildren<Transform>().Where(t=>!t.GetComponent<Renderer>() && !t.name.StartsWith("Sw") && !t.name.StartsWith("Sv")).ToArray();var falls=new List<(float t,float v)>();float hi=0,now=0,most=0;
+        void Weigh(bool first=false){float y=bones.Average(t=>t.position.y);if(first){hi=y;now=most=0;falls.Clear();return;}now=(y-hi)/Mathf.Max(1e-4f,Time.deltaTime);hi=y;if(now<most)most=now;else if(most<-.25f && now>=most*.3f){falls.Add((Time.time-zero,-most));most=0;}else if(now>0)most=0;}
+        AudioCuePlayer.Played+=Ear;MonsterBrain.Linking=false;
+        var noWind=new List<string>();var noBlow=new List<string>();var off=new List<string>();var never=new List<string>();
+        try
+        {
+            foreach(var m in beast.data.attacks.ToArray())
+            {
+                doing="between";for(float until=Time.time+4;(beast.Committed || beast.State is HuntState.Caper or HuntState.Stagger or HuntState.Flinch) && Time.time<until;){Sit();Glance();yield return null;}
+                life.ConfigureState(100000,100000,false);float r=Mathf.Clamp(Mathf.Lerp(m.minimum,m.reach,.6f),beast.Size+.7f,m.reach);
+                beast.transform.SetPositionAndRotation(spot,face);Put(Ground(spot+face*Vector3.forward*r),spot);
+                if(m.flank){var side=beast.transform.rotation*new Vector3(m.side==1?-1:1,0,-.6f).normalized;Put(Ground(spot+side*Mathf.Min(r,m.reach-.2f)),spot);}
+                Reuse.Clear();yield return null;heard.Clear();doing=m.id;zero=Time.time;Weigh(true);
+                if(!beast.Ambush(life,m.id)){never.Add(m.id);continue;}
+                if(m.flank)beast.transform.rotation=face;
+                book.AppendLine(string.Format(inv,"B {0} {1:0.000} {2:0.000} {3:0.000}",m.id,m.startup,m.active,m.Duration));zero=Time.time-beast.AttackTime;float opened=-1;
+                while(beast.Committed && beast.Strike==m){Sit();Glance();if(opened<0 && beast.State==HuntState.Active)opened=Time.time-zero;yield return null;Weigh();}
+                foreach(var f in falls)book.AppendLine(string.Format(inv,"G {0} {1:0.000} {2:0.00}",m.id,f.t,f.v));
+                var wind=heard.Where(h=>h.key==own+m.id || h.key==m.id).ToArray();var blow=heard.Where(h=>h.key==own+m.id+"Hit" || h.key==m.id+"Hit").ToArray();
+                if(wind.Length!=1)noWind.Add($"{m.id} x{wind.Length}");else if(Mathf.Abs(wind[0].t)>.05f)off.Add($"{m.id} wind-up at {wind[0].t:0.00} s");
+                if(opened<0 && blow.Length==0)Note($"{who}: {m.id} was a feint, or was broken off");else if(blow.Length!=1)noBlow.Add($"{m.id} x{blow.Length}");else if(Mathf.Abs(blow[0].t-m.startup)>.05f)off.Add($"{m.id} blow at {blow[0].t:0.00} of {m.startup:0.00} s");
+                if(wind.Length==1 && wind[0].clip.length/wind[0].s.pitch>m.startup+.35f)off.Add($"{m.id} wind-up sounds {wind[0].clip.length:0.00} s, blow after {m.startup:0.00}");
+            }
+            MonsterBrain.Linking=true;
+            Ok(never.Count==0,$"{who}: each of its {beast.data.attacks.Length} blows can be thrown"+(never.Count>0?" (not "+string.Join(", ",never)+")":""));
+            Ok(noWind.Count==0,$"{who}: every blow is heard winding up, once"+(noWind.Count>0?" (not "+string.Join(", ",noWind)+")":""));
+            Ok(noBlow.Count==0,$"{who}: every blow is heard as it is let go, once"+(noBlow.Count>0?" (not "+string.Join(", ",noBlow)+")":""));
+            Ok(off.Count==0,$"{who}: and each at its moment"+(off.Count>0?" (not "+string.Join("; ",off)+")":""));
+            // Left to itself: linked blows come in part way.
+            beast.transform.SetPositionAndRotation(spot,face);Put(Ground(spot+face*Vector3.forward*3),spot);heard.Clear();doing="fight";zero=Time.time;var goal=spot;float next=0;var rng=new System.Random(5);int was=beast.Follows,joined=0;var lateLinks=new List<string>();
+            for(float until=Time.time+20;Time.time<until;)
+            {
+                if(life.CurrentHealth<50000)life.ConfigureState(100000,100000,false);
+                if(Time.time>next){next=Time.time+1.5f;goal=Ground(spot+Quaternion.Euler(0,(float)rng.NextDouble()*360,0)*Vector3.forward*(1+(float)rng.NextDouble()*2.4f));}
+                var to=goal-me.transform.position;to.y=0;if(to.magnitude>.3f)me.GetComponent<CharacterController>().Move(to.normalized*2.6f*Time.deltaTime+Vector3.down*Time.deltaTime);
+                Sit();Glance();yield return null;
+                if(beast.Follows>was)
+                {
+                    was=beast.Follows;var n=beast.Strike;if(n==null)continue;var h=heard.LastOrDefault(x=>x.key==own+n.id || x.key==n.id);
+                    if(h.s && Time.time-zero-h.t<.1f && h.s.isPlaying){joined++;float lag=beast.AttackTime-(Time.time-zero-h.t)-(h.s.time/h.s.pitch-(Time.realtimeSinceStartup-h.real));if(Mathf.Abs(lag)>.15f)lateLinks.Add($"{n.id} {lag:0.00} s");}
+                }
+            }
+            Ok(lateLinks.Count==0,$"{who}: a blow grown out of another is heard from where it takes over ({joined} heard)"+(lateLinks.Count>0?" (not "+string.Join(", ",lateLinks.Distinct().Take(8))+")":""));
+            var said=heard.Select(h=>h.key).GroupBy(k=>k).OrderByDescending(g=>g.Count()).Select(g=>$"{g.Key} {g.Count()}").ToArray();Note($"{who} heard in 20 s: {string.Join(", ",said)}");
+            // Hurt, then killed.
+            doing="hurt";zero=Time.time;beast.Life.ConfigureState(1000,1000,false);beast.Life.Invulnerable=false;beast.Life.TakeDamage(1);foreach(var _ in Wait(.6f))yield return null;
+            doing="Death";heard.Clear();zero=Time.time;Weigh(true);beast.Life.TakeDamage(9999999);for(float until=Time.time+4;Time.time<until;){if(beast)Sit();Glance();yield return null;Weigh();}
+            falls.RemoveAll(f=>f.t<.15f);foreach(var f in falls)book.AppendLine(string.Format(inv,"G Death {0:0.000} {1:0.00}",f.t,f.v));
+            Ok(heard.Count(h=>h.key.EndsWith("Death"))==1,$"{who}: its death is heard once ({string.Join(", ",heard.Select(h=>$"{h.key} at {h.t:0.00}"))}); its body stops falling at {string.Join(", ",falls.Select(f=>$"{f.t:0.00} s ({f.v:0.0} m/s)"))}");
+            Note($"{who} borrows: {string.Join(", ",borrowed.OrderBy(x=>x))}");
+        }
+        finally{AudioCuePlayer.Played-=Ear;MonsterBrain.Linking=true;File.WriteAllText($"{Out}/{who}_sound.txt",book.ToString());}
     }
 
     // ---- A fight, measured frame by frame

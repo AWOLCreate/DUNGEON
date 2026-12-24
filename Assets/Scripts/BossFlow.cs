@@ -191,7 +191,9 @@ public sealed partial class MonsterBrain
         if(next==null || next==Strike || !enabled || !Life || Life.IsDead || !Target || Strike==null || State is not (HuntState.Active or HuntState.Recovery))return false;
         StopWarning();Enter(HuntState.Prepare);Strike=priorMove=next;attempts++;
         began=Time.time-enter;resolved.Clear();reuse[next]=began+next.Duration+next.cooldown;
-        warning=AudioCuePlayer.Play(next.id,Eye,Bus.Attacks,.64f,false,25,next.cue);
+        // The blow is already so far into its wind-up, and so is its sound: heard from the start it would warn late.
+        warning=SoundWindUp(next,enter);
+        if(warning && warning.clip)warning.time=Mathf.Clamp(enter,0,warning.clip.length-.05f);
         if(next.defense==Defense.None)AudioCuePlayer.Play("Warning",Eye,Bus.Attacks,.41f,false,27);
         if(!Owned){Ease(next.id,blend);motion.Play(next.id,enter/next.Duration,1,.0001f);previous=motion.Point(next.socket);}
         return true;

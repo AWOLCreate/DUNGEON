@@ -219,7 +219,7 @@ public sealed class Deepcrawler : MonoBehaviour
         if(!who.GetComponent<PlayerAttack>() && !brain.Feud)return;
         FlurryStages++;
         who.ReceiveHit(new CombatImpact(transform,who.transform.position+Vector3.up*.9f,"Flurry","Pierce",flurry.damage,.15f,1,flurry,to.normalized,BodyPart.Body,1));
-        AudioCuePlayer.Play("Flurry",transform.position+Vector3.up*.4f,Bus.Attacks,.35f);
+        if(!AudioCuePlayer.Has("DeepcrawlerFlurryHit"))AudioCuePlayer.Play("Flurry",transform.position+Vector3.up*.4f,Bus.Attacks,.35f);
     }
     void StartRetreat()
     {

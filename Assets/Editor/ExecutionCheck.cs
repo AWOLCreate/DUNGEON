@@ -625,7 +625,7 @@ public static partial class PhaseIIITest
         int litPx=0;float gain=0,redGain=0;
         if(lightOn!=null)for(int i=0;i<lightOff.Length;i++){float d=(lightOn[i].r*.3f+lightOn[i].g*.59f+lightOn[i].b*.11f)-(lightOff[i].r*.3f+lightOff[i].g*.59f+lightOff[i].b*.11f);if(d>.02f){litPx++;gain+=d;redGain+=lightOn[i].r-lightOff[i].r;}}
         if(litPx>0){gain/=litPx;redGain/=litPx;}
-        Ex(heardCues.Contains("Lunge") && litPx>40 && gain>.04f && redGain>gain,
+        Ex((heardCues.Contains("HoundLunge") || heardCues.Contains("Lunge")) && litPx>40 && gain>.04f && redGain>gain,
             $"secondary cues: the Hound's own sounds at the launch ({string.Join(", ",heardCues.Distinct())}, played muted), {pulsePeaks} pulse peaks sampled live in the last 30% of the wind-up (frame-limited; the full pattern is the next line), the silhouette brightens: {litPx} pixels of the rendered body light up by {gain:F2} in luminance ({redGain:F2} in red) with its crimson rim");
         Ex(accentSeen && accentGap<.15f,$"the striking limb carries the accent through the wind-up (socket {lunge.socket}, {(accentGap<1e9f?accentGap:-1):F3} m from the joint)");
         {
