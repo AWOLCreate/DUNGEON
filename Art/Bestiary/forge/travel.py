@@ -37,8 +37,12 @@ def mixed(a, b, w, up):
     if w >= 1: return b
     (r, t), (q, s) = loc(*a, up), loc(*b, up); return glob(np.stack([flow.rot(flow.vec(y @ x.T) * w) @ x for x, y in zip(r, q)]), t * (1 - w) + s * w, up)
 def pace(rig, name, legs=None):
-    # How fast a gait's feet go by under it when it is played at its own speed.
-    L, Rs, Ts, _ = rig.clips[name]; f = feet(rig)[0]; i = rig.names.index(rig.limbs[f].c[-1]); y = np.diff(Ts[:, i, 1]) * (len(Rs) - 1) / L; z = Ts[:-1, i, 2]; m = (z < z.min() + .04 * np.ptp(z) + 1e-4) & (y > 0); return float(np.percentile(y[m], 75)) if m.any() else float(np.percentile(y, 90))
+    # How fast a gait's feet go by under it when it is played at its own speed: the first foot's, or, if that one is carried clear of the floor (the front of the Deepcrawler), what most of those on the floor do.
+    L, Rs, Ts, _ = rig.clips[name]
+    def by(f):
+        i = rig.names.index(rig.limbs[f].c[-1]); y = np.diff(Ts[:, i, 1]) * (len(Rs) - 1) / L; z = Ts[:-1, i, 2]; m = (z < z.min() + .04 * np.ptp(z) + 1e-4) & (y > 0); return float(np.percentile(y[m], 75)) if m.any() else float(np.percentile(y, 90))
+    up = lambda f: float(Ts[:, rig.names.index(rig.limbs[f].c[-1]), 2].min()) - float(rig.B[rig.limbs[f].c[-1]][0][2]); first, *more = feet(rig)          # how far over where it stands it stays, at its lowest
+    return by(first) if up(first) < .2 else float(np.median([by(f) for f in more if up(f) < .03]))
 def splice(rig, L, parts, path=None):
     # parts: (when it begins, clip, moment of the clip, [speed, how long it takes to come in]). speed 'ground': as fast as the path goes.
     N, ix, up, rest = tree(rig); n = max(2, round(L * FPS) + 1); ts = np.linspace(0, L, n); run = np.zeros(n); stretch = np.ones(n); out = None; parts = sorted(parts, key=lambda p: p[0]); v = np.linalg.norm(np.gradient(path(ts)[:, :2], ts, axis=0), axis=1) if path is not None else ts * 0

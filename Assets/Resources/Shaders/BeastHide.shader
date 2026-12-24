@@ -128,9 +128,9 @@ Shader "Dungeon/Beast Hide"
                 half round_=saturate(.35-dot(n,l)*.65),straight=pow(saturate(dot(v,-l)),5);return colour*(reach*(round_*round_*.55+straight*.9*round_));
             }
             // Facets and nails must not sparkle at a distance.
-            half Settle(half smooth,half3 n)
+            half Settle(half slick,half3 n)
             {
-                half3 a=ddx(n),b=ddy(n);half v=min(.18,.25*(dot(a,a)+dot(b,b)));half r=1-smooth;r*=r;return 1-sqrt(sqrt(saturate(r*r+v)));
+                half3 a=ddx(n),b=ddy(n);half v=min(.18,.25*(dot(a,a)+dot(b,b)));half r=1-slick;r*=r;return 1-sqrt(sqrt(saturate(r*r+v)));
             }
             half4 Frag(Vary i,bool front:SV_IsFrontFace):SV_Target
             {
@@ -144,7 +144,7 @@ Shader "Dungeon/Beast Hide"
                 #endif
                 half3 side=i.tangent.w*cross(plain,i.tangent.xyz);
                 half3 n=normalize(i.tangent.xyz*bump.x+side*bump.y+plain*bump.z),v=GetWorldSpaceNormalizeViewDir(i.at);
-                half much=m.b,metal=m.r*_Metallic,smooth=m.a*_Smoothness,open=lerp(1,m.g,_OcclusionStrength),nv=saturate(dot(n,v));half3 base=c.rgb*_BaseColor.rgb;
+                half much=m.b,metal=m.r*_Metallic,slick=m.a*_Smoothness,open=lerp(1,m.g,_OcclusionStrength),nv=saturate(dot(n,v));half3 base=c.rgb*_BaseColor.rgb;
 
                 SurfaceData s=(SurfaceData)0;s.alpha=1;s.normalTS=half3(0,0,1);s.specular=lerp(half3(.04,.04,.04),base,metal);
                 #if defined(_EMISSION)
@@ -154,12 +154,12 @@ Shader "Dungeon/Beast Hide"
                     // Dark in the middle, where the eye looks deep into it, and pale along its edges, where the way through is short. The edge is lit by what
                     // lights the creature; in the dark it is dark.
                     half edge=pow(1-nv,_EdgePower)*_Edge*much*open;base=lerp(base,_EdgeColor.rgb*_BaseColor.rgb,edge);
-                    smooth=lerp(smooth,_Gloss,much);metal*=1-much;s.specular=lerp(s.specular,_Shine.xxx,much);
+                    slick=lerp(slick,_Gloss,much);metal*=1-much;s.specular=lerp(s.specular,_Shine.xxx,much);
                 #elif defined(_BEAST_SMOKE)
                     // Smoke has no side: it takes light from everywhere, and shines a little of itself where it is neither root nor tip.
-                    n=normalize(lerp(n,v,.6*much));smooth*=1-much;s.specular*=1-.8*much;half along=i.uv.y;s.emission+=_SmokeColor.rgb*(much*(.25+3*along*(1-along))*(1.2-c.a)*_BaseColor.a);
+                    n=normalize(lerp(n,v,.6*much));slick*=1-much;s.specular*=1-.8*much;half along=i.uv.y;s.emission+=_SmokeColor.rgb*(much*(.25+3*along*(1-along))*(1.2-c.a)*_BaseColor.a);
                 #endif
-                s.albedo=base*(1-metal);s.smoothness=Settle(saturate(smooth),n);s.occlusion=open;
+                s.albedo=base*(1-metal);s.smoothness=Settle(saturate(slick),n);s.occlusion=open;
 
                 InputData inputData=(InputData)0;inputData.positionWS=i.at;inputData.positionCS=i.clip;inputData.normalWS=n;inputData.viewDirectionWS=v;inputData.tangentToWorld=half3x3(i.tangent.xyz,side,plain);
                 #if defined(MAIN_LIGHT_CALCULATE_SHADOWS)

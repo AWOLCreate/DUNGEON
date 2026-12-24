@@ -1,6 +1,6 @@
 # Does anything come off that was grown on? Two bodies of a mesh that lie on each other over a good stretch at rest (a wing's skin on its arm, a plate on
 # its strap) may slide, but may not leave each other. For every such pair: how far nine in ten of their touching points have parted, in every clip.
-#   python3 forge/apart.py bat hound ...      the worst pairs, against the creature's size.   BestiaryImport.Whole_ does the same in Unity, with the same limits.
+#   python3 forge/apart.py bat hound ...      the worst pairs, against the creature's size.   BestiaryImport.Holds does the same in Unity, with the same limits.
 import os, sys
 from forge import *
 import afar, whole

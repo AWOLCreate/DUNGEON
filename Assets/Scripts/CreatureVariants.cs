@@ -328,22 +328,8 @@ public sealed class CreatureVariant : MonoBehaviour
     public bool Lit=>lit;
     double Roll()=>dice!=null?dice.NextDouble():UnityEngine.Random.value;
     static readonly int baseColor=Shader.PropertyToID("_BaseColor");
-    // How bright white is in a variant's own sheet of light (Art/Bestiary/forge/dress.py writes it so).
-    const float Burn=2;
     // Where a hair ends in its sheet (BestiaryImport).
     public const float HairCut=.45f;
-    // Some have the body they share painted over again in their own colours. Seen from far off it is the shared one, tinted.
-    bool Repaint(Material m)
-    {
-        if(!m.name.Contains("_Skin"))return false;
-        string at="World/Bestiary/Variants/"+char.ToUpperInvariant(rule.id[0])+rule.id.Substring(1)+"_Body_";
-        var colour=Resources.Load<Texture2D>(at+"Color");var mask=Resources.Load<Texture2D>(at+"Mask");var light=Resources.Load<Texture2D>(at+"Glow");
-        if(!colour)return false;
-        m.SetTexture("_BaseMap",colour);
-        if(mask){m.SetTexture("_MetallicGlossMap",mask);m.SetTexture("_OcclusionMap",mask);}
-        if(light){m.SetTexture("_EmissionMap",light);m.SetColor("_EmissionColor",Color.white*Burn);m.EnableKeyword("_EMISSION");}
-        return true;
-    }
     void Awake()
     {
         brain=GetComponent<MonsterBrain>();life=GetComponent<Health>();
@@ -357,7 +343,8 @@ public sealed class CreatureVariant : MonoBehaviour
             var mats=r.materials;
             foreach(var m in mats)
             {
-                if(!own && !Repaint(m) && rule.tintStrength>0 && m.HasProperty(baseColor))m.SetColor(baseColor,Color.Lerp(m.GetColor(baseColor),rule.tint,rule.tintStrength));
+                // Without a body of its own it is its origin, tinted.
+                if(!own && rule.tintStrength>0 && m.HasProperty(baseColor))m.SetColor(baseColor,Color.Lerp(m.GetColor(baseColor),rule.tint,rule.tintStrength));
                 if(rule.fade>0)Sheer(m);
                 skins.Add(m);
             }

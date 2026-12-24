@@ -1,39 +1,51 @@
 # From the new bodies into the game: state of the work
 
-Nothing here has been opened in Unity. C# was compiled against stubs only.
+Nothing here has been opened in Unity. C# was compiled against stubs only; the two shaders (`BeastFlame`, `BeastHide`) were compiled nowhere.
 
-## Done
+## The export, one command
 
-- **Motion** (`forge/steady.py quiet`, `ground.py depth`, `whole.py`, `travel.py tread`, `beasts/{mimic,deepcrawler,lively,biped,arachnid,armored,trickster}.py`): no joint turns more than 40 degrees alone in one frame in any clip of the 19; Reveal and Settle stay above the floor; StrafeL/R close. Checks: `forge/jumps.py`, `forge/lands.py`.
-- **Import** (`Assets/Editor/BestiaryImport.cs`): hair material, 3 or 6 renderers, one hide and one hair to each distance, texture sizes and packing. The six variants get `Resources/World/Bestiary/Own/<Id>.prefab` and `.asset` (`CreatureBody.cs`) and a pose bank beside them.
-- **Variants** (`CreatureVariants.cs`): use their own body where there is one, the old way where there is none. `MonsterStrike.drawn`: a variant that rests longer after a blow no longer strikes late (Ancient's Sweep and Quake).
-- **Fire** (`forge/fires.py`, `BeastFire.cs`): moved to the new bodies.
-- **Hit areas** (`forge/hits.py`, `MonsterVolumes.cs`, `HollowdeepCreatures.cs`).
-- **Pictures**: `forge/picture.py` is our own copy of `studio`.
+    python3 forge/export.py              all 19: model, sheets, blows, swings, reading back, pictures, joining clips, hit areas; then fires and the cost table
+                                         stopped half way? the same again: what is done and unchanged is left alone
+    python3 forge/export.py hound bat    only these          --again  also what is done          --state  who is done
+    python3 forge/proof.py               does everything exported agree with itself
+    python3 forge/report.py              REPORT.md
 
-## How to do the exports again
+Four small creatures or two large ones run at a time (`turn.py`), each with two threads and 1 to 2 GB; all 19 took 19 minutes. It needs the painted bodies in `/tmp/<kind>.pkl` (`run.py <kind> paint`) or in the folder `BESTIARY_WORK`. Logs and marks of what is done lie in `/tmp/exported`. `BESTIARY_OUT=/tmp/x` sends everything to a scratch folder.
 
-    python3 forge/run.py <kind> ship still     (all 19; two at once at most)
-    python3 forge/flow.py <Name>               (Hound, Alpha, ...)
-    python3 forge/hits.py ; python3 forge/fires.py
-    python3 forge/ledger.py                    (the table in OVERHAUL.md)
+Other checks: `forge/jumps.py` (joints that leap), `forge/lands.py` (blows that touch), `forge/apart.py` (bodies that come away from each other).
 
-Then in Unity: Dungeon > Bestiary > Import everything.
+## What the game side does
 
-## State at hand-over
+- **Materials.** `Resources/Shaders/BeastHide.shader`: crystal (Crystalback, Cursed), light through thin skin (Bat, Burrower), dithered smoke with a little light (the Shadow Hound's hair). One mesh, one material: the blue of `_Mask.png` says point by point how much is the other thing (`ship.other`, `ship.vapour`). Figures in `BestiaryImport.Look`. Opaque or cut out, never blended. Missing or broken shader: URP Lit, as all others wear.
+- **Hair.** A creature may have none (Scavenger, Armored, Trickster, Skeleton, Knight, Mimic, all Brutes, Crystalback, Sentinel). Export takes its old hair sheets away, import the old material.
+- **Distance models.** Middle: `forge/afar.py`, half of the near one: every closed body thinned by itself, small rigid parts built plainer, what is under 1.25 % of the size left out; crystals always stay and are set back on their seat. Far: `ship.far`.
+- **Hit areas.** `forge/hits.py`; an old named area that stood in the air beside the body is moved onto it (`over` in flesh.json, `Flesh.over`, `MonsterVolumes.Bind`), its part and damage unchanged.
+- **A limb torn off.** `BestiaryImport.Holds` bends every clip and fails if two parts that touch at rest come further apart than 14 % of the creature's size (worst in order: 10 %; a Bat's wing torn on purpose: 53 %).
+- **Fires.** `forge/fires.py`, on the new bodies; eyes stand just in front of the socket, so that they are seen. `BeastFire`: nothing changes while time stands still (it used to go out for a held hit); after a jump of more than 2 m in a frame flames start afresh.
+- **Variants without a body of their own** (only if `Own/<Id>.prefab` is missing): the origin tinted, with the old worn pieces, which do not fit the new bodies well. The repainted hides `Variants/*_Body_*` are for older layouts and no longer used. `beasts/worn.py` says so and stops if somebody wants to make the old pieces again.
 
-All 19 exported, read back in place, joining clips written, fires, hit areas and table done. REPORT.md is **not** written again (`python3 forge/report.py` does it; tried into another place, it runs).
+The old question of the Spider's and the Burrower's fire (seen in 70 and 43 % of frames): those bodies had only fires that burn while they strike; that was the share of time they struck. No fault. The Sentinel's 1.8 m: a ribbon of smoke .7 m long on a flue half a metre above its topmost bone, measured from the bones. The flues are lower now and the smoke shorter.
 
-Open:
+How fast the Deepcrawler's feet go by was read from its first pair of legs, which it now carries in the air (.5 for 1.8 m/s walking, .9 for 4.0 running). `travel.pace` now asks the feet on the floor; its clips were made again. The other 18 are unaffected.
 
-- Sentinel's Turnabout misses a man on its right (needs its figure `side` = 1); Broodmother's Skitter ends 2 to 3 cm short of a standing man at 4 to 6 m.
-- Far copies (LOD2) are 9 to 14 thousand triangles, not a tenth. Trickster, Armored and Crystalback have 14 thousand and still show small dark patches (hood, helmet, between the plates); the Mimic loses pieces of its fingers.
-- Sentinel's middle copy is 79 % of the near one.
-- Sheets of the old bodies that nothing loads any more: `{Bat,Broodmother,Burrower,Mimic,Scavenger,Spider}_{Skin,Far}_Glow.jpg`. The worn pieces under `Resources/World/Bestiary/Variants` serve only where an own body is missing.
+## The last export (24 December)
 
-## Before the last export (in work; everything here is prepared, nothing exported)
+All 19 written, read back within 0.1 mm in every clip; `proof.py`: all in order. No jumps in any joint; nothing more than 2.3 cm under the floor but Burrow, Erupt, Hang, Drop, Descend, which are meant to be. Middle copies 50 %, far ones 11 to 24 %. Hit areas reach 90 % (Cursed) to 97 % of the flesh. Damage, reach and times the same as before for all 19. 502 MB in all, the largest file 16 MB. Standing free in the far copies: 26 of the Sentinel's 646 small parts by up to 8 cm (a thousandth of its surface), three of the Mimic's, one stone each of the Ancient and the Cursed; no crystal of the Crystalback.
 
-- Look: `Assets/Resources/Shaders/BeastHide.shader` (crystal, thin skin, smoke), chosen in `BestiaryImport.Look`; without it everything is URP Lit as before. The blue channel of `_Mask.png` says how much of a point is crystal, thin skin or smoke (`ship.other`).
-- Middle copies `forge/afar.py` (half of the full mesh), far ones in `ship.far`; hit areas `forge/hits.py` (`over` moves a named region onto the flesh); check of torn limbs `forge/apart.py` and `BestiaryImport.Holds`.
-- Creatures without a hair mesh are accepted by `ship.py` and the importer.
-- `BESTIARY_OUT=/tmp/x` sends everything `ship.py` writes to a scratch folder.
+## In Unity, in this order
+
+1. Dungeon > Bestiary > Import everything. All lines BESTIARY must pass; look first for "has the shader for what it is made of".
+2. Shaders: Crystalback, Cursed, Bat, Burrower, Shadow Hound next to a torch: no pink; crystal dark inside with pale edges; wing glows with the torch behind it; smoke soft and without shimmer (no temporal smoothing is on: if the grain shows, raise `_Thin`, lower `_Turn.y`).
+3. Bestiary trial: names of clips, hit areas, fires, flicker of joints, landing of blows.
+4. Change of distance models while walking away from Sentinel, Trickster, Cursed, Mimic.
+5. A fight with each: fires at the eyes, hit flash and death fade on the five with the new shader, variants in their own bodies.
+6. Frame rate with six creatures and torches.
+
+## Open
+
+- Sentinel's Turnabout misses a man on its right (needs its figure `side` = 1). Knight's Tempest now walks in later (`by=.95`): it misses a man who stands still by 3 cm at 2.5 m, 15 cm at 3 m (6 cm and more before).
+- The red warning shell (`UnblockableGlow`) leaves out `*_Hair_LOD*`, so that cards of hair and smoke are not painted red.
+- Far copies are 9 to 14 thousand triangles, not a tenth; small dark patches remain on them close to.
+- In Vault the Sentinel's smoke was not measured again.
+
+Taken away on 24 December, used by nothing: `{Bat,Broodmother,Burrower,Mimic,Scavenger,Spider}_{Skin,Far}_Glow.jpg` and `Variants/{Alpha,Ancient,Cursed,Shadow}_Body_*`. Their `.meta` files in the project on the PC go too.

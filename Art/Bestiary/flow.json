@@ -4002,7 +4002,7 @@
     "after": "Scuttle",
     "on": "any",
     "next": "BodySweep",
-    "at": 1.354,
+    "at": 1.387,
     "beat": 0.54,
     "weight": 1.0,
     "clip": "Scuttle_BodySweep"
@@ -4011,7 +4011,7 @@
     "after": "Scuttle",
     "on": "miss",
     "next": "Snip",
-    "at": 1.354,
+    "at": 1.387,
     "beat": 0.42,
     "weight": 1.0,
     "clip": "Scuttle_miss_Snip"
@@ -4020,7 +4020,7 @@
     "after": "Scuttle",
     "on": "hit",
     "next": "Flurry",
-    "at": 1.354,
+    "at": 1.387,
     "beat": 0.46,
     "weight": 1.0,
     "clip": "Scuttle_hit_Flurry"
@@ -4853,7 +4853,7 @@
     "after": "Flyby",
     "on": "any",
     "next": "Wheel",
-    "at": 1.01,
+    "at": 0.909,
     "beat": 0.4,
     "weight": 1.0,
     "clip": "Flyby_Wheel"
@@ -4862,7 +4862,7 @@
     "after": "Flyby",
     "on": "miss",
     "next": "Swoop",
-    "at": 1.01,
+    "at": 0.909,
     "beat": 0.7,
     "weight": 1.0,
     "clip": "Flyby_miss_Swoop"
@@ -4871,7 +4871,7 @@
     "after": "Flyby",
     "on": "hit",
     "next": "Rake",
-    "at": 1.01,
+    "at": 0.909,
     "beat": 0.46,
     "weight": 1.0,
     "clip": "Flyby_hit_Rake"
@@ -7049,7 +7049,7 @@
     "after": "Sweep",
     "on": "any",
     "next": "Stomp",
-    "at": 1.138,
+    "at": 1.071,
     "beat": 0.6,
     "weight": 0.7,
     "clip": "Sweep_Stomp"
@@ -7058,7 +7058,7 @@
     "after": "Sweep",
     "on": "any",
     "next": "Gore",
-    "at": 1.138,
+    "at": 1.071,
     "beat": 0.72,
     "weight": 1.0,
     "clip": "Sweep_Gore"
@@ -7067,7 +7067,7 @@
     "after": "Sweep",
     "on": "hit",
     "next": "Crush",
-    "at": 1.138,
+    "at": 1.071,
     "beat": 0.74,
     "weight": 1.0,
     "clip": "Sweep_hit_Crush"
@@ -7175,7 +7175,7 @@
     "after": "Quake",
     "on": "any",
     "next": "Sweep",
-    "at": 1.008,
+    "at": 0.907,
     "beat": 0.6,
     "weight": 1.0,
     "clip": "Quake_Sweep"
@@ -7184,7 +7184,7 @@
     "after": "Quake",
     "on": "hit",
     "next": "Stomp",
-    "at": 1.008,
+    "at": 0.907,
     "beat": 0.7,
     "weight": 1.0,
     "clip": "Quake_hit_Stomp"

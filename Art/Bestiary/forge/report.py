@@ -1,29 +1,28 @@
-# python3 report.py     writes ../REPORT.md: what was made, how it was looked at, what it scored and what is still unproven.
-# Figures are read from moves.json, flow.json, flesh.json, sway.json and Fires.json. The totals are an independent reviewer's, given to the bodies
-# before the overhaul (overhaul/OVERHAUL.md, or overhaul/*.md for what each is now).
+# python3 report.py     writes ../REPORT.md: what was made, how it was looked at and what is still unproven.
+# Figures are read from moves.json, flow.json, flesh.json, sway.json and Fires.json. What was wrong with each body, what was done and what is weak: overhaul/*.md.
 import os, json
 A = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'); J = lambda n: json.load(open(f'{A}/{n}.json')); moves, flow, flesh, sway = map(J, 'moves flow flesh sway'.split())
 fires = {b['name']: b for b in json.load(open(f'{A}/../../Assets/Resources/World/Bestiary/Fires.json'))['beasts']}
-# name: title, the reviewer's total before the last repairs, direction, put right since that review, still short
+# name: title, what it is
 K = {
- 'Hound': ('Hollow Hound', 80, 'A wolfhound that starved in the dark: the flank rotted open to bare ribs, violet fire where the entrails were.', 'Heel pads joined into the foot; mane and ruff swing.', ''),
- 'Scavenger': ('Dungeon Scavenger', 81.5, 'A wiry, hunched goblin wearing what adventurers left behind; its club was a table leg.', 'Hair, scarf and rags swing.', 'The vest\'s armhole looks ragged when both arms are overhead.'),
- 'Skeleton': ('Crypt Skeleton', 75.5, 'Buried with a sword and up again; ribs missing where the wound went in, a cold green fire behind the rest.', 'Cloth now hangs from the belt, folded over it, and swings.', ''),
- 'Knight': ('Grave Knight', 74.5, 'Buried in his harness: blackened plate, brass gone green, a great helm lit from inside.', 'Thigh plates and rivets no longer come away from the leg; cloak and tabards fly.', ''),
- 'Brute': ('Grave Brute', 79, 'A hill-ogre walled up so long that the churchyard grew into it: slate hide, headstones, coffin boards.', 'Belt, bosses and chain give way where the thigh rises.', ''),
- 'Spider': ('Grave Spider', 80, 'Long, low and hairy, with a skull\'s face in pale down across its back.', 'Bristles hold to the skin in every pose.', 'The knees are plain.'),
- 'Broodmother': ('Broodmother', 80, 'The Grave Spider a century on: horned, flanks full of eggs, her last brood riding on her back.', 'Bristles hold to the skin in every pose.', 'Her face is too like the spider\'s.'),
- 'Bat': ('Gloom Bat', 76.5, 'Leaf-nosed, all ears and mouth, wings worn to lace, 1.6 m across.', 'New coat of 820 broad, flat tufts lying close to the body; the ruff stirs.', ''),
- 'Mimic': ('Mimic', 86, 'A treasure chest something has moved into; shut, it can pass for the dungeon\'s own chest.', 'Threads of spit and glints added.', 'A few plank slivers. One eye stalk shifts about 5 cm in its slam.'),
- 'Crystalback': ('Crystalback', 80.5, 'Rhinoceros in front, armored tail behind, a hide of fitted basalt, five crystal clusters.', 'Crystals no longer float in the middle and far copies, where thinning had eaten their feet; they were also repainted with cloudy bases.', ''),
- 'Burrower': ('Burrower', 81.5, 'Blind and pale: a mole\'s shoulders, a naked rat\'s skin, a horn shovel for a brow.', 'Frills and feelers swing.', 'The brow shield is rather like a board.'),
- 'Sentinel': ('Foundry Sentinel', 77.5, 'A blast furnace taught to stand guard; it walks on fists cast like steam hammers.', 'Far copy made solid again; real furnace fire and smoke.', 'The heaviest near copy of all.'),
- 'Deepcrawler': ('Deepcrawler', 77, 'A cave centipede three meters long with the ceiling grown onto its back.', 'Side spurs set into the plate.', '')}
-# The variants: whole creatures of their own since the overhaul, with their origin's blows. name: title, total before, whose blows, what it is
-V = {'Armored': ('Armored Scavenger', 77, 'Scavenger', 'A heavier build under looted plate: helm, breastplate, pauldrons.'), 'Trickster': ('Scavenger Trickster', 78.5, 'Scavenger', 'Lean and quick, hood and mantle, gaits of its own.'), 'Alpha': ('Alpha Hollow Hound', 81, 'Hound', 'All shoulder, horned, a mane down its back, amber eyes.'), 'Shadow': ('Shadow Hound', 79, 'Hound', 'Long and black, its hind part going up in rags of smoke, blue light in the ribs.'), 'Ancient': ('Ancient Grave Brute', 80, 'Brute', 'Dressed masonry with an arch over its back; two dim eyes.'), 'Cursed': ('Cursed Grave Brute', 80, 'Brute', 'A Grave Brute that rune-glass has broken open from the left.')}
+ 'Hound': ('Hollow Hound', 'A wolf that starved in the dark and went on hunting; its right flank has rotted through, and what moves it smoulders behind the ribs.'),
+ 'Scavenger': ('Dungeon Scavenger', 'Small, bent and clever, in a dead man\'s shirt, with everything it means to trade on its back and a blackthorn root for a club.'),
+ 'Skeleton': ('Crypt Skeleton', 'A warden of Kista\'s crypts, killed by a thrust under the left arm and buried with honour. Every bone is a bone of its own.'),
+ 'Knight': ('Grave Knight', 'Captain of the crypt guard, buried in his harness and still in it: plate over mail over padding, a winding cloak and a great sword.'),
+ 'Brute': ('Grave Brute', 'A cairn that got up: greywacke boulders round a packed core, bent under the coffin lid it was buried beneath.'),
+ 'Spider': ('Grave Spider', 'A hunter, not a weaver: long, low and black, with an ash-grey band of down over eyes and jaws.'),
+ 'Broodmother': ('Broodmother', 'A thick high shield on short strong legs round a swollen belly; her silk holds three egg sacs and somebody who came down here before you.'),
+ 'Bat': ('Gloom Bat', 'A spear-nosed hunter grown to the size of a hound, 1.65 m across: a heavy chest, the rest thin bone with skin drawn over it.'),
+ 'Mimic': ('Mimic', 'Shut, it is the dungeon\'s own coffer. Open, it is one animal that has grown into a box and holds it from inside.'),
+ 'Crystalback': ('Crystalback', 'A beast built to push, roofed in slate it grows itself; the mineral it eats stands along its spine in beds of crystal.'),
+ 'Burrower': ('Burrower', 'A wedge pushed from behind: a horny blind skull, two great shoulders, two spades, and a pair of ribbed membranes it listens with.'),
+ 'Sentinel': ('Foundry Sentinel', 'One of Kista\'s blast furnaces, set on legs when the gates were lost. Every ram and pipe runs from one part to the next.'),
+ 'Deepcrawler': ('Deepcrawler', 'A centipede of the cracks, nearly three metres long, with slate grown into its back.')}
+# The variants, with their origin's blows. name: title, whose blows, what it is
+V = {'Armored': ('Armored Scavenger', 'Scavenger', 'A heavier build under looted plate.'), 'Trickster': ('Scavenger Trickster', 'Scavenger', 'Lean and quick, in a patched hood and mantle, with gaits of its own.'), 'Alpha': ('Alpha Hollow Hound', 'Hound', 'What a Hollow Hound becomes if it eats for thirty years: a third heavier before, its head low under a boss of horn.'), 'Shadow': ('Shadow Hound', 'Hound', 'Black-grey, its hind part going up in smoke, blue light deep in the chest and in the eyes.'), 'Ancient': ('Ancient Grave Brute', 'Brute', 'It fell asleep against one of Kista\'s gates and got up in what is left of it: pillar drums, a lintel, a mural crown.'), 'Cursed': ('Cursed Grave Brute', 'Brute', 'A Grave Brute that something has seeded: the left side has broken open in violet mineral.')}
 T = lambda x: ' / '.join(f'{int(t):,}' for t in x); KIND = 'flame smoke light spark glint'.split()
 def main():
-    n = sum(len(moves[k]['strikes']) for k in K); links = sum(len(flow[k]['links']) for k in K); antics = sum(len(moves[k]['antics']) for k in K); marks = [x[1] for x in [*K.values(), *V.values()]]
+    n = sum(len(moves[k]['strikes']) for k in K); links = sum(len(flow[k]['links']) for k in K); antics = sum(len(moves[k]['antics']) for k in K); tris = [moves[k]['triangles'] for k in [*K, *V]]
     chains = lambda k: len(sway.get(k, {}).get('chains', [])); ribbons = sum(len(b.get('ribbons', [])) for b in fires.values())
     fx = lambda k: ', '.join(sorted({KIND[r['kind']] for r in fires[k]['ribbons']})) if k in fires and fires[k].get('ribbons') else 'sparks' if k in fires else 'none'
     o = [f'''# Bestiary delivery report
@@ -32,26 +31,19 @@ Every ordinary enemy of the game remade: 13 creatures and 6 variants, each in a 
 
 ## Where it stands
 
-- **Completed:** models, textures, skeletons, animations, three levels of detail each, moving attacks, swinging hair and cloth, fire and light effects, hit areas, and the Unity import step.
-- **Seen in pictures and film:** each creature from several sides, at game distance and in its attacks. The pictures come from this project's own renderer, not from Unity.
-- **Checked by measurement:** every exported body was read back with a second, independent reader and matched the source to 0.00 mm. Reach and floor contact were measured frame by frame.
-- **Untested:** nothing has been opened in Unity. The import step and the game scripts were only checked for coding errors. The fire shader could not be compiled here at all. Look in the game's light, feel, difficulty and frame rate are unproven.
-- **Not approved:** waiting for your review.
+- **Completed:** models, textures, skeletons, animations, three levels of detail each, moving attacks, swinging hair and cloth, fire and light, materials for crystal, thin skin and smoke, hit areas, and the Unity import step.
+- **Seen in pictures:** each creature from several sides, at game distance and in its attacks (`renders/<kind>/`). The pictures come from this project's own renderer, not from Unity.
+- **Checked by measurement:** every exported body was read back with a second, independent reader and matched its source within 0.1 mm in every clip; clips, joining clips, blow times, textures and hit areas were compared with each other (`forge/proof.py`). Damage, reach and times of the thirteen are what they were.
+- **Untested:** nothing has been opened in Unity. The game scripts were only checked for coding errors, and the two shaders (`BeastFlame`, `BeastHide`) could not be compiled here at all. Look in the game's light, feel, difficulty and frame rate are unproven.
 
-## Scores
-
-An independent reviewer scored all 19 against your standard before the overhaul. The totals ran from {min(marks):g} to {max(marks):g}, so **none of them reached your 90**. The faults it named are listed under each creature, with what has been repaired since. Nobody has scored them again after those repairs.
-
-What holds the marks down everywhere: the surfaces are made of an even net of triangles that follows the form, not of hand-laid loops, and some pieces have open edges that can be seen from inside.
-
-| Creature | Total before the overhaul | Triangles, near / middle / far | Attacks | Links | Swinging strands | Effects |
-|---|---|---|---|---|---|---|''']
-    o += [f'| {x[0]} | {x[1]:g} | {T(moves[k]["triangles"])} | {len(moves[k]["strikes"])} | {len(flow[k]["links"])} | {chains(k) or "none"} | {fx(k.lower())} |' for k, x in [*K.items(), *V.items()]]
+| Creature | Triangles, near / middle / far | Attacks | Links | Swinging strands | Effects |
+|---|---|---|---|---|---|''']
+    o += [f'| {x[0]} | {T(moves[k]["triangles"])} | {len(moves[k]["strikes"])} | {len(flow[k]["links"])} | {chains(k) or "none"} | {fx(k.lower())} |' for k, x in [*K.items(), *V.items()]]
     o += ['\n## Creatures\n']
-    for k, (t, s, d, fix, short) in K.items():
-        m = moves[k]; o += [f'### {t}\n\n{d}\n', f'- **Attacks:** ' + ', '.join(q['id'] for q in m['strikes']), f'- **Movements between attacks:** ' + ', '.join(q['id'] for q in m['antics']), f'- **Bones:** {m["bones"]}. **Hit areas added:** {len(flesh[k]["flesh"])}', f'- **Repaired since the review:** {fix}'] + ([f'- **Still short:** {short}'] if short else []) + [f'- **Files:** source `Art/Bestiary/beasts/{k.lower()}.py`, model `Assets/Resources/World/Bestiary/{k}.fbx`, textures `{k}_Skin_*`, pictures `Art/Bestiary/renders/{k.lower()}/`\n']
-    o += ['## Variants\n\nWhole creatures with a body, a skeleton and clips of their own. They have the blows, times and figures of the creature they come from; what sets them apart in a fight is their rule in `CreatureVariants`. Without their own prefab the game falls back to the old way: the origin\'s body, dressed and tinted.\n']
-    o += [f'- **{t}** (a {of}\'s blows): {d} Source `Art/Bestiary/beasts/{k.lower()}.py`, model `Assets/Resources/World/Bestiary/{k}.fbx`, prefab `Own/{k}` once imported.' for k, (t, _, of, d) in V.items()]
+    for k, (t, d) in K.items():
+        m = moves[k]; o += [f'### {t}\n\n{d}\n', f'- **Attacks:** ' + ', '.join(q['id'] for q in m['strikes']), f'- **Movements between attacks:** ' + ', '.join(q['id'] for q in m['antics']), f'- **Bones:** {m["bones"]}. **Hit areas added:** {len(flesh[k]["flesh"])}', f'- **What was done and what is still weak:** `overhaul/{k.lower()}.md`'] + [f'- **Files:** source `Art/Bestiary/beasts/{k.lower()}.py`, model `Assets/Resources/World/Bestiary/{k}.fbx`, textures `{k}_Skin_*`, pictures `Art/Bestiary/renders/{k.lower()}/`\n']
+    o += ['## Variants\n\nWhole creatures with a body, a skeleton and clips of their own. They have the blows, times and figures of the creature they come from; what sets them apart in a fight is their rule in `CreatureVariants`. Without their own prefab the game falls back to its origin\'s body, tinted and with the old worn pieces, which no longer fit well.\n']
+    o += [f'- **{t}** (a {of}\'s blows): {d} Source `Art/Bestiary/beasts/{k.lower()}.py`, model `Assets/Resources/World/Bestiary/{k}.fbx`, prefab `Own/{k}` once imported.' for k, (t, of, d) in V.items()]
     o += [f'''
 ## Attacks that move
 
@@ -63,14 +55,15 @@ What holds the marks down everywhere: the surfaces are made of an even net of tr
 
 ## Hair, cloth and fire
 
-- **Hair and cloth:** short chains of bones that lag, swing and settle, driven by the creature's own motion and stopped by the body and the floor. {sum(chains(k) for k in K)} strands on the thirteen, {sum(chains(k) for k in V)} on the variants. Creatures with nothing loose on them (Spider, Broodmother, Mimic, Crystalback, Sentinel, Deepcrawler) have none.
-- **Fire and light:** drawn by one custom shader from layered noise, with no picture files: flames, smoke, cold light, sparks and crystal glints. {ribbons} ribbons on {len(fires)} creatures; they stream behind a creature that runs, flare in its attacks and die with it. The Scavengers, the Mimic and the two spiders have none.
+- **Hair and cloth:** short chains of bones that lag, swing and settle, driven by the creature's own motion and stopped by the body and the floor. {sum(chains(k) for k in K)} strands on the thirteen, {sum(chains(k) for k in V)} on the variants. Creatures with nothing loose on them have none (table above).
+- **Fire and light:** drawn by one custom shader from layered noise, with no picture files: flames, smoke, cold light, sparks and crystal glints. {ribbons} ribbons on {len(fires)} creatures; they stream behind a creature that runs, flare in its attacks and die with it. The Scavenger, the Armored, the Trickster, the Mimic and the two spiders have none.
 
 ## Changes to the game's scripts
 
 - `BeastSway` (new) swings the hair and cloth; `BeastFire` (new) and `BeastFlame.shader` (new) draw the fire; `FxBeast` lights it.
 - `MonsterStrings` and `MonsterLively` (new) link the attacks and move the creatures between them; `MonsterBrain`, `MonsterMotion` and `MonsterDefinition` carry it.
-- Hit areas cover the new bodies: 87% to 100% of each can be hit (`MonsterVolumes`).
+- Hit areas cover the new bodies: 90% to 97% of each can be hit (`MonsterVolumes`); where an old named area stood in the air beside the new body it was moved onto it.
+- `BeastHide.shader` (new): crystal on the Crystalback and the Cursed Brute, light through the Bat's wings and the Burrower's frills, dithered smoke on the Shadow Hound. Without it the import uses the ordinary shader.
 - The Mimic shows the real chest until it reveals itself (`Mimic`); variants stand in bodies of their own (`CreatureBody`, `CreatureVariants`).
 
 ## Known limits shared by all

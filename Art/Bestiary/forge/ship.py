@@ -21,7 +21,10 @@ def lighter(b, share, sparse=0, small=0, turn=.35):
     want = int(len(b.f) * share)
     f = b.f[keep]; _, first, same = np.unique(np.round(b.v * 1e5).astype(np.int64), axis=0, return_index=True, return_inverse=True); same = same.ravel(); v = np.ascontiguousarray(b.v[first], np.float32); g = np.ascontiguousarray(same[f], np.int32); w = np.ascontiguousarray(f, np.int32); lock = np.zeros(len(v), np.uint8); guard = np.ones(len(v), np.float32)
     whole_g, whole_w = g.copy(), w.copy(); left = C.thin(ptr(v), ctypes.c_long(len(v)), ptr(g), ptr(w), ctypes.c_long(len(g)), ptr(lock), ptr(guard), ctypes.c_long(want), ctypes.c_float(turn)); w = w[:left]; g = g[:left]; ok = (g[:, 0] != g[:, 1]) & (g[:, 1] != g[:, 2]) & (g[:, 0] != g[:, 2]); w = entire(v, whole_g, whole_w, g[ok], w[ok]); u = np.unique(w); r = np.full(len(b.v), -1); r[u] = np.arange(len(u)); return dict(v=b.v[u], n=b.n[u], uv=b.t[u], f=r[w].astype(np.int32), w=b.w[u])
-def lod(b, i): return afar.middle(b, say=True) if i == 1 else dict(v=b.v, n=b.n, uv=b.t, f=b.f, w=b.w)          # the third is far()
+def lod(b, i):
+    # The two lighter copies are made once in a run and kept with the body.
+    if i == 1 and '_middle' not in b.__dict__: b._middle = afar.middle(b, say=True)
+    return b._middle if i == 1 else dict(v=b.v, n=b.n, uv=b.t, f=b.f, w=b.w)          # the third is far()
 LINED = dict(Trickster=14000, Armored=14000, Crystalback=14000)          # cloth and plate lying close over a body: with fewer the inside comes through
 def far(b, most=0, size=512):
     # The copy for a distance is a skin of its own: thinned as one surface, without the seams of the near one's layout, laid out again and
@@ -105,13 +108,13 @@ def ways(rig):
 def put(book, J):
     # Numbers of a list on one line: ways are long.
     import re, fcntl
-    with open('/tmp/moves.lock', 'w') as lk: fcntl.flock(lk, fcntl.LOCK_EX); A = json.load(open(book)) if os.path.exists(book) else {}; A.update(J); open(book, 'w').write(re.sub(r'\[[-\d.,\s]+\]', lambda m: '[' + ','.join(m.group(0)[1:-1].split()).replace(',,', ', ') + ']', json.dumps(A, indent=1)))
+    with open('/tmp/moves.lock', 'w') as lk: fcntl.flock(lk, fcntl.LOCK_EX); A = json.load(open(book)) if os.path.exists(book) else {}; A.update(J); t = book + '.new'; open(t, 'w').write(re.sub(r'\[[-\d.,\s]+\]', lambda m: '[' + ','.join(m.group(0)[1:-1].split()).replace(',,', ', ') + ']', json.dumps(A, indent=1))); os.replace(t, book)
 def restate(name, strikes, rig):
     # The figures of the blows alone; clips and bodies stay as they are.
     book = os.path.join(HOME, 'moves.json'); J = json.load(open(book)); put(book, {name: {**J[name], 'strikes': told(strikes, rig), **ways(rig)}})
 def ship(b, rig, strikes, name=None, out=None):
     name = name or b.name; out = out or GAME; os.makedirs(out, exist_ok=True); M = {}; tri = []
-    fb = far(b); near = [lod(b, 0), lod(b, 1), dict(v=fb.v, n=fb.n, uv=fb.t, f=fb.f, w=fb.w, mat=name + '_Far')]
+    fb = b._far = far(b); near = [lod(b, 0), lod(b, 1), dict(v=fb.v, n=fb.n, uv=fb.t, f=fb.f, w=fb.w, mat=name + '_Far')]
     for i, m in enumerate(near): M[f'{name}_LOD{i}'] = m; tri.append(len(m['f']))
     p = getattr(b, 'pelt', None)          # its hair, if it has any made of strands (pelt.py): a mesh and a sheet of their own at every distance
     for i, (share, wider) in enumerate(((1, 1), (.5, 1.5), (.18, 2.6))) if p is not None else ():
@@ -130,7 +133,7 @@ def distance(b, name, out, at=(0, 0, .5), wide=1.9, eye=(-3, -2, 1.2), res=(600,
     # The three copies side by side, near, and again at the size they are used.
     ims = []
     for i in range(3):
-        if i == 2: c = far(b)
+        if i == 2: c = b.__dict__.get('_far') or far(b)
         else: m = lod(b, i); c = object.__new__(Beast); c.__dict__.update(b.__dict__); c.v, c.n, c.t, c.f, c.w = m['v'], m['n'], m['uv'], m['f'], m['w']; c.tn = tangents(c.v, c.f, c.t)
         ims.append(cv2.putText(view(c, eye, at, wide, res=res).copy(), f'LOD{i}  {len(c.f)}', (10, 22), 0, .6, (255, 255, 255), 1, cv2.LINE_AA)); ims.append(view(c, eye, at, wide, res=res, clay='form'))
     cv2.imwrite(out, sheet_of(ims[::2] + ims[1::2], 3))

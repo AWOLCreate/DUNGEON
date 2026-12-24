@@ -61,27 +61,29 @@ Lead and art direction: Agent 1. Organic: Agent 2. Humanoid: Agent 3. Heavy: Age
 
 Each specialist keeps `overhaul/<kind>.md`: the original faults one by one, what was done about each, what remains. This table is the summary.
 
+On 23 December the person saw the second versions of all 19 and said: "I like these models, ignore the grading". The second review was stopped half way (`overhaul/QA-2a.md`, `QA-2b.md`); 90 was not awarded to anything by a reviewer.
+
 | Creature | Agent | Model | Textures | Rig | Animation | Unity | Performance | QA | Approved |
 |---|---|---|---|---|---|---|---|---|---|
-| Hollow Hound | 2 | to do | to do | to do | to do | to do | to do | to do | no |
-| Alpha Hound | 2 | to do | to do | to do | to do | to do | to do | to do | no |
-| Shadow Hound | 2 | to do | to do | to do | to do | to do | to do | to do | no |
-| Burrower | 2 | to do | to do | to do | to do | to do | to do | to do | no |
-| Gloom Bat | 2 | to do | to do | to do | to do | to do | to do | to do | no |
-| Dungeon Scavenger | 3 | to do | to do | to do | to do | to do | to do | to do | no |
-| Armored Scavenger | 3 | to do | to do | to do | to do | to do | to do | to do | no |
-| Trickster Scavenger | 3 | to do | to do | to do | to do | to do | to do | to do | no |
-| Crypt Skeleton | 3 | to do | to do | to do | to do | to do | to do | to do | no |
-| Grave Knight | 3 | to do | to do | to do | to do | to do | to do | to do | no |
-| Grave Brute | 4 | to do | to do | to do | to do | to do | to do | to do | no |
-| Ancient Brute | 4 | to do | to do | to do | to do | to do | to do | to do | no |
-| Cursed Brute | 4 | to do | to do | to do | to do | to do | to do | to do | no |
-| Crystalback | 4 | to do | to do | to do | to do | to do | to do | to do | no |
-| Foundry Sentinel | 4 | to do | to do | to do | to do | to do | to do | to do | no |
-| Grave Spider | 5 | to do | to do | to do | to do | to do | to do | to do | no |
-| Broodmother | 5 | to do | to do | to do | to do | to do | to do | to do | no |
-| Deepcrawler | 5 | to do | to do | to do | to do | to do | to do | to do | no |
-| Mimic | 5 | to do | to do | to do | to do | to do | to do | to do | no |
+| Hollow Hound | 2 | done | done | done | done | to be checked | done | first round 64, then reworked | yes, 23 Dec |
+| Alpha Hound | 2 | done | done | done | done | to be checked | done | first round 69, then reworked | yes, 23 Dec |
+| Shadow Hound | 2 | done | done | done | done | to be checked | done | first round 68, then reworked | yes, 23 Dec |
+| Burrower | 2 | done | done | done | done | to be checked | done | first round 69, then reworked | yes, 23 Dec |
+| Gloom Bat | 2 | done | done | done | done | to be checked | done | first round 64, then reworked | yes, 23 Dec |
+| Dungeon Scavenger | 3 | done | done | done | done | to be checked | done | first round 73, then reworked | yes, 23 Dec |
+| Armored Scavenger | 3 | done | done | done | done | to be checked | done | first round 78, then reworked | yes, 23 Dec |
+| Trickster Scavenger | 3 | done | done | done | done | to be checked | done | first round 74, then reworked | yes, 23 Dec |
+| Crypt Skeleton | 3 | done | done | done | done | to be checked | done | first round 71, then reworked | yes, 23 Dec |
+| Grave Knight | 3 | done | done | done | done | to be checked | done | first round 72, then reworked | yes, 23 Dec |
+| Grave Brute | 4 | done | done | done | done | to be checked | done | first round 73, then reworked | yes, 23 Dec |
+| Ancient Brute | 4 | done | done | done | done | to be checked | done | first round 77, then reworked | yes, 23 Dec |
+| Cursed Brute | 4 | done | done | done | done | to be checked | done | first round 66, then reworked | yes, 23 Dec |
+| Crystalback | 4 | done | done | done | done | to be checked | done | first round 78, then reworked | yes, 23 Dec |
+| Foundry Sentinel | 4 | done | done | done | done | to be checked | done | first round 79, then reworked | yes, 23 Dec |
+| Grave Spider | 5 | done | done | done | done | to be checked | done | first round 73, then reworked | yes, 23 Dec |
+| Broodmother | 5 | done | done | done | done | to be checked | done | first round 78, then reworked | yes, 23 Dec |
+| Deepcrawler | 5 | done | done | done | done | to be checked | done | first round 73, then reworked | yes, 23 Dec |
+| Mimic | 5 | done | done | done | done | to be checked | done | first round 77, then reworked | yes, 23 Dec |
 
 <!-- figures -->
 ## What each one costs
@@ -90,25 +92,25 @@ Written by `forge/ledger.py`. Bones: those the clips move, and those that only s
 
 | Creature | Thousand triangles, near / middle / far | Budget | Middle and far against near | Bones | Materials | Draws | Hide sheet | Sheets, MB of video memory | Model + joining clips, MB | Sheets on disk, MB |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Hound | 53.4 / 25.7 / 11.1 | 40 to 60 | 48% / 21% | 37 + 111 | 3 | 2 + fire | 2048 | 23 | 8.1 + 4.4 | 9.6 |
-| Alpha | 61.5 / 30.0 / 11.6 | 40 to 60, **over** | 49% / 19% | 37 + 126 | 3 | 2 + fire | 2048 | 23 | 8.7 + 4.4 | 9.6 |
-| Shadow | 58.7 / 27.8 / 10.9 | 40 to 60 | 47% / 19% | 37 + 173 | 3 | 2 + fire | 2048 | 23 | 8.9 + 4.4 | 9.9 |
-| Scavenger | 58.4 / 34.5 / 9.8 | 40 to 60 | 59% / 17% | 37 + 46 | 3 | 2 | 2048 | 18 | 7.5 + 2.8 | 8.5 |
-| Armored | 57.8 / 33.1 / 13.8 | 40 to 60 | 57% / 24% | 37 + 42 | 3 | 2 | 2048 | 18 | 7.6 + 2.8 | 9.0 |
-| Trickster | 57.3 / 33.5 / 14.0 | 40 to 60 | 59% / 24% | 37 + 50 | 3 | 2 | 2048 | 18 | 7.7 + 2.8 | 8.3 |
-| Skeleton | 59.9 / 30.2 / 8.9 | 40 to 60 | 50% / 15% | 32 + 48 | 3 | 2 + fire | 2048 | 21 | 6.4 + 1.9 | 8.5 |
-| Bat | 55.9 / 29.2 / 10.2 | 40 to 60 | 52% / 18% | 34 + 69 | 3 | 2 + fire | 2048 | 20 | 6.5 + 1.9 | 9.1 |
-| Spider | 60.0 / 31.1 / 12.5 | 40 to 60, **over** | 52% / 21% | 45 + 0 | 3 | 2 | 2048 | 18 | 8.2 + 4.1 | 7.9 |
-| Knight | 69.6 / 35.7 / 12.0 | 50 to 70 | 51% / 17% | 32 + 48 | 3 | 2 + fire | 2048 | 21 | 7.5 + 3.1 | 8.4 |
-| Burrower | 54.0 / 26.9 / 10.9 | 50 to 70 | 50% / 20% | 28 + 8 | 3 | 2 + fire | 2048 | 20 | 6.5 + 2.5 | 9.0 |
-| Mimic | 67.2 / 37.3 / 8.9 | 50 to 70 | 56% / 13% | 29 + 0 | 2 | 1 | 4096 | 49 | 7.4 + 3.5 | 15.3 |
-| Deepcrawler | 69.9 / 37.9 / 9.5 | 50 to 70 | 54% / 14% | 122 + 0 | 3 | 2 + fire | 4096 | 52 | 16.6 + 9.9 | 13.7 |
-| Brute | 83.9 / 47.6 / 8.9 | 60 to 90 | 57% / 11% | 35 + 54 | 2 | 1 + fire | 4096 | 52 | 8.2 + 2.9 | 14.9 |
-| Ancient | 84.9 / 49.7 / 9.1 | 60 to 90 | 59% / 11% | 35 + 64 | 2 | 1 + fire | 4096 | 52 | 8.3 + 3.0 | 16.5 |
-| Cursed | 77.1 / 49.1 / 12.6 | 60 to 90 | 64% / 16% | 35 + 52 | 2 | 1 + fire | 4096 | 52 | 8.2 + 3.0 | 16.6 |
-| Crystalback | 70.7 / 41.4 / 14.3 | 60 to 90 | 59% / 20% | 30 + 0 | 2 | 1 + fire | 4096 | 52 | 7.3 + 2.3 | 17.8 |
-| Sentinel | 89.9 / 70.6 / 10.7 | 60 to 90 | 79% / 12% | 47 + 0 | 2 | 1 + fire | 4096 | 52 | 10.8 + 3.6 | 20.5 |
-| Broodmother | 85.7 / 48.1 / 12.2 | 60 to 90 | 56% / 14% | 46 + 0 | 3 | 2 | 4096 | 50 | 10.3 + 4.8 | 16.1 |
+| Hound | 58.3 / 29.1 / 11.5 | 40 to 60 | 50% / 20% | 37 + 124 | 3 | 2 + fire | 2048 | 23 | 8.6 + 4.4 | 9.3 |
+| Alpha | 59.7 / 29.9 / 11.5 | 40 to 60 | 50% / 19% | 37 + 141 | 3 | 2 + fire | 2048 | 23 | 8.6 + 4.4 | 8.9 |
+| Shadow | 57.8 / 28.9 / 11.0 | 40 to 60 | 50% / 19% | 37 + 164 | 3 | 2 + fire | 2048 | 23 | 8.8 + 4.4 | 10.1 |
+| Scavenger | 58.9 / 29.4 / 9.8 | 40 to 60 | 50% / 17% | 37 + 27 | 2 | 1 | 2048 | 17 | 7.4 + 2.8 | 8.2 |
+| Armored | 59.8 / 29.9 / 13.6 | 40 to 60 | 50% / 23% | 37 + 38 | 2 | 1 | 2048 | 17 | 7.7 + 2.8 | 8.7 |
+| Trickster | 58.3 / 29.1 / 13.8 | 40 to 60 | 50% / 24% | 37 + 32 | 2 | 1 | 2048 | 17 | 7.7 + 2.8 | 8.0 |
+| Skeleton | 59.9 / 30.0 / 8.9 | 40 to 60 | 50% / 15% | 32 + 52 | 2 | 1 + fire | 2048 | 20 | 6.6 + 1.9 | 8.5 |
+| Bat | 59.9 / 30.0 / 11.0 | 40 to 60 | 50% / 18% | 34 + 66 | 3 | 2 + fire | 2048 | 20 | 6.8 + 1.9 | 8.0 |
+| Spider | 59.5 / 29.8 / 12.1 | 40 to 60 | 50% / 20% | 45 + 0 | 3 | 2 | 2048 | 18 | 8.0 + 4.1 | 8.2 |
+| Knight | 69.1 / 34.6 / 11.7 | 50 to 70 | 50% / 17% | 32 + 60 | 2 | 1 + fire | 2048 | 20 | 7.6 + 3.1 | 8.2 |
+| Burrower | 60.8 / 30.4 / 10.9 | 50 to 70 | 50% / 18% | 28 + 6 | 3 | 2 + fire | 2048 | 20 | 7.0 + 2.5 | 8.2 |
+| Mimic | 69.8 / 34.9 / 9.6 | 50 to 70 | 50% / 14% | 44 + 0 | 2 | 1 | 2048 | 17 | 8.6 + 4.8 | 8.9 |
+| Deepcrawler | 66.7 / 33.3 / 8.7 | 50 to 70 | 50% / 13% | 122 + 0 | 3 | 2 + fire | 4096 | 52 | 16.2 + 9.9 | 14.0 |
+| Brute | 82.2 / 41.1 / 8.8 | 60 to 90 | 50% / 11% | 35 + 54 | 2 | 1 + fire | 4096 | 52 | 8.0 + 2.9 | 16.5 |
+| Ancient | 81.2 / 40.6 / 9.2 | 60 to 90 | 50% / 11% | 35 + 46 | 2 | 1 + fire | 4096 | 52 | 7.9 + 3.0 | 18.0 |
+| Cursed | 79.2 / 39.6 / 10.4 | 60 to 90 | 50% / 13% | 35 + 52 | 2 | 1 + fire | 4096 | 52 | 8.0 + 3.0 | 19.8 |
+| Crystalback | 75.6 / 37.8 / 13.7 | 60 to 90 | 50% / 18% | 30 + 0 | 2 | 1 + fire | 4096 | 52 | 7.4 + 2.3 | 18.7 |
+| Sentinel | 81.8 / 40.9 / 11.8 | 60 to 90 | 50% / 14% | 47 + 0 | 2 | 1 + fire | 4096 | 52 | 9.5 + 3.6 | 21.2 |
+| Broodmother | 84.1 / 42.4 / 12.1 | 60 to 90 | 50% / 14% | 46 + 0 | 3 | 2 | 4096 | 50 | 10.0 + 4.8 | 16.3 |
 
-All nineteen loaded at once: 633 MB of video memory for sheets; 458 MB on disk.
+All nineteen loaded at once: 596 MB of video memory for sheets; 457 MB on disk.
 <!-- end of figures -->
