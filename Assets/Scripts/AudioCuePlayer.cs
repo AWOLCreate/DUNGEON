@@ -93,7 +93,8 @@ public sealed class AudioCuePlayer : MonoBehaviour
             if(clip.loadState==AudioDataLoadState.Unloaded && !clip.LoadAudioData())Debug.LogError("Could not preload "+clip.name);
             b.clips.Add(clip);
         }
-        // Unity raises every take to full peak on import, so takes of one cue came out up to 8 dB apart; each take's
+        // Takes of one cue can lie several dB apart (Unity plays them as they are in the file: its import setting
+        // 'normalize' does nothing without force to mono); each take's
         // correction to its cue's median (Art/Sound/trim.py) is applied as it plays.
         if(Resources.Load<TextAsset>("Resonance/Trims") is {} trimText)
             foreach(var line in trimText.text.Split('\n'))
