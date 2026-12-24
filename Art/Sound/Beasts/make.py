@@ -18,7 +18,7 @@ def jobs():
     out = []
     for name in KINDS:
         for c in CALLS: out.append((name, 'call', c, name + c, 3, LOUD[c], 0))
-        out.append((name, 'call', 'Step', name + 'Step', KINDS[name].steps + 1, LOUD['Step'], 0)); out.append((name, 'call', 'Dodge', name + 'Dodge', 3, LOUD['Dodge'], 0))
+        out.append((name, 'call', 'Step', name + 'Step', KINDS[name].steps + 1, KINDS[name].loud.get('Step', LOUD['Step']), 0)); out.append((name, 'call', 'Dodge', name + 'Dodge', 3, LOUD['Dodge'], 0))
         for a in MOVES[name]['antics']:
             if hasattr(KINDS[name], a['id']): out.append((name, 'call', a['id'], name + a['id'], 2, LOUD['antic'], a['seconds']))
         for m in MOVES[name]['strikes']:
@@ -26,6 +26,8 @@ def jobs():
         for cue, c in NAMED.get(name, {}).items(): out.append((name, 'named', c, cue, 3, LOUD['named'], 0))
     for name in VARIANTS:
         for c in CALLS: out.append((name, 'call', c, name + c, 3, LOUD[c], 0))
+        for m in [m for k in KINDS if issubclass(VARIANTS[name], KINDS[k]) for m in MOVES[k]['strikes'] if m['id'] in VARIANTS[name].own]:
+            out.append((name, 'wind', m['id'], name + m['id'], 2, LOUD['wind'], m['startup'])); out.append((name, 'blow', m['id'], name + m['id'] + 'Hit', 3, LOUD['blow'], m['active']))
     for cue, (make, takes, loud) in iron.CUES.items(): out.append(('Colossus', 'iron', None, cue, takes, loud, 0))
     return out
 

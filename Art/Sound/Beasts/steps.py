@@ -8,6 +8,7 @@ import importlib, json, os, sys
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); BEASTS = os.path.abspath(os.path.join(HERE, '../../Bestiary'))
 sys.path[:1] = [os.path.join(BEASTS, 'beasts'), os.path.join(BEASTS, 'forge')]          # not from here: Art/Cathedral has a kit.py of its own
+OWN = dict(Ancient=('AncientBrute', ('Smash', 'Quake')))          # variants whose own bodies strike at other times than their kin's
 NEAR = .05; LATE = .02          # a foot counts as down this close to its floor (metres), and stands that much later (seconds)
 
 def rig(kind):
@@ -42,13 +43,13 @@ def table(R, moves):
         feet = [[round(a + LATE, 2), h] for a, h in downs(R, k, False)]
         if 'startup' not in m: out[k] = dict(feet=feet); continue
         su, end = m['startup'], m['startup'] + m['active']; o = dict(feet=[f for f in feet if f[0] < su], after=[[round(a - su, 2), h] for a, h in feet if su <= a <= end + .12])
-        heavy = [(h, a) for a, h in downs(R, k, False) + downs(R, k, True) if su + .01 < a <= end + .1 and h > .4]
-        if heavy: o['land'] = round(max(heavy)[1] - su + LATE, 2)
+        heavy = [(h, a) for a, h in downs(R, k, False) + downs(R, k, True) if su - .04 < a <= end + .1 and h > .4]
+        if heavy: o['land'] = max(0, round(max(heavy)[1] - su + LATE, 2))
         out[k] = o
     return out
 
 if __name__ == '__main__':
     p = os.path.join(HERE, 'steps.json'); moves = json.load(open(os.path.join(BEASTS, 'moves.json'))); out = json.load(open(p)) if os.path.exists(p) else {}
-    for kind in sys.argv[1:] or [k for k in moves if os.path.exists(os.path.join(BEASTS, 'beasts', k.lower() + '.py')) and k not in ('Alpha', 'Shadow', 'Armored', 'Trickster', 'Ancient', 'Cursed')]:
-        R = rig(kind); out[kind] = table(R, moves[kind]); print(kind, 'meets the floor as it dies at', falls(R, 'Death'), flush=True)
+    for kind in sys.argv[1:] or [k for k in moves if os.path.exists(os.path.join(BEASTS, 'beasts', k.lower() + '.py')) and (k in OWN or k not in ('Alpha', 'Shadow', 'Armored', 'Trickster', 'Cursed'))]:
+        R = rig(kind); name, few = OWN.get(kind, (kind, None)); out[name] = {k: v for k, v in table(R, moves[kind]).items() if few is None or k in few}; print(kind, 'meets the floor as it dies at', falls(R, 'Death'), flush=True)
     open(p, 'w', newline='\n').write('{\n' + ',\n'.join(json.dumps(k) + ': {\n' + ',\n'.join('  ' + json.dumps(c) + ': ' + json.dumps(v) for c, v in o.items()) + '\n}' for k, o in out.items()) + '\n}\n')
