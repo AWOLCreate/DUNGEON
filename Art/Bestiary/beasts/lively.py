@@ -185,7 +185,7 @@ def mole(R, S):
     st = R.stance; f = lambda n, d: tuple(np.asarray(st.get(n, (0, 0, 0)), float)[:3] + np.asarray(d, float))
     s.act('Sniff', {'Croup': {.3: (-34, 0, 0), .95: (-34, 0, 0)}, 'Body': {.3: (0, -.06, .02), .95: (0, -.06, .02)}, 'Nape': {.3: (14, 0, 0), .5: (12, 18, 0), .8: (12, -18, 0)}, 'Skull': {.3: (16, 0, 0), .4: (8, 8, 0), .5: (18, 12, 0), .6: (8, 4, 0), .7: (18, -6, 0), .8: (8, -12, 0), .9: (16, -8, 0)}, 'Jaw': {.3: (4, 0, 0), .45: (12, 0, 0), .6: (2, 0, 0), .75: (12, 0, 0)}, 'FrillL': {.25: (0, 18, 14), .95: (0, 18, 14)}, 'FrillR': {.25: (0, -18, -14), .95: (0, -18, -14)}, **{f'Foot{a}': {.12: f(f'Foot{a}', (0, 0, 0)), .3: f(f'Foot{a}', (-.06 * g, .10, .52)), .55: f(f'Foot{a}', (-.08 * g, .02, .58)), .75: f(f'Foot{a}', (-.05 * g, .06, .52)), .98: f(f'Foot{a}', (-.05 * g, .05, .45))} for a, g in (('L', 1), ('R', -1))}}, 1.35, near=2.4, far=8., cool=13., weight=.9, into=('Spring', 'Weave'))
     s.hop('Away', (-.2, -1.5), .58, .22, near=0., far=1.8, cool=3.8, weight=1.1, when='near', into=('Spring',))
-    for n, g in (('RoundL', 1), ('RoundR', -1)): s.dash(n, {0: (0, 0, 0), .08: (0, 0, 12 * g), .3: (.8 * g, .15, 64 * g), .6: (2.3 * g, .9, 42 * g), .85: (2.9 * g, 2.1, -20 * g), 1.1: (2.6 * g, 2.7, -82 * g)}, 1.14, near=2.2, far=5.5, cool=6., weight=1.1, into=('Rake', 'Spring', 'Scythe'))
+    for n, g in (('RoundL', 1), ('RoundR', -1)): s.dash(n, {0: (0, 0, 0), .08: (0, 0, 12 * g), .3: (.8 * g, .15, 64 * g), .6: (2.3 * g, .9, 42 * g), .85: (2.9 * g, 2.1, -20 * g), 1.1: (2.6 * g, 2.7, -82 * g)}, 1.18, near=2.2, far=5.5, cool=6., weight=1.1, into=('Rake', 'Spring', 'Scythe'))
     return s.gaits(2.2, 2., period=.5)
 def engine(R, S):
     s = Life(R, S, 3.1, 1.2, lean=.8)

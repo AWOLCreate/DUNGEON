@@ -7,14 +7,15 @@ import mats
 
 
 # ---- Surfaces: cloth, leather, iron and wood by where they are worn, not by noise -------------------------------------------------------------------
-def fabric(col, dark, light, weave=900., dirt=.6, wet=None, patch=None, twill=False, stain='1e1812'):
-    # Threads both ways, faded where the light and the rubbing were, dirty in the folds, wet and black toward the hem (wet: height below which).
-    col, dark, light, stain = map(srgb, (col, dark, light, stain))
+def fabric(col, dark, light, weave=900., dirt=.6, wet=None, patch=None, twill=False, stain='1e1812', kind=None, fade=1.):
+    # Cloth: threads both ways, faded where the light and the rubbing were, dirty in the folds, wet and black toward the hem (wet: height below which).
+    # The threads are real ones (mats.threads): finer than the sheet can hold they are left out, so nothing beats or crawls. kind: linen, sack or wool.
+    col, dark, light, stain = map(srgb, (col, dark, light, stain)); kind = kind or ('wool' if twill else 'sack' if weave <= 620 else 'linen'); size = 1.31 / weave
     def f(m):
-        P, N, cv = m['P'], m['N'], m['cv']; T = np.stack([-N[:, 1], N[:, 0], 0 * N[:, 0]], 1); T /= np.maximum(np.linalg.norm(T, axis=1, keepdims=True), 1e-6); a = np.arctan2(P[:, 0], P[:, 1] - .04) * .12; u, v = (a if True else 0) * weave * 2, (P[:, 2] + .3 * P[:, 1]) * weave * 1.6; s = np.sin(u + (v if twill else 0)) ; t = np.sin(v); th = np.maximum(s, 0) ** .5 * .5 + np.maximum(t, 0) ** .5 * .5; n, big = fbm(P * 26, 4, 2), fbm(P * 5, 3, 1); slub = fbm(P * (30, 30, 420), 2, 4)
-        c = mix(col, dark, np.clip(.30 + .8 * big + .2 * n, 0, 1)); c = mix(c, light, np.clip(smooth(cv, .05, .6) * .55 + smooth(N[:, 2], .3, .9) * .25 + .20 * slub, 0, .8)); g = np.clip((1.0 - m['ao']) * 1.1 * dirt + smooth(-cv, .1, .7) * .5 * dirt + smooth(fbm(P * 7, 3, 7), .12, .42) * dirt * .45, 0, .85); c = mix(c, stain, g); r = .90 - .04 * n
+        P, N, cv = m['P'], m['N'], m['cv']; n, big = fbm(P * 26, 4, 2), fbm(P * 5, 3, 1); th, H = mats.threads(m, size, kind); wool = kind == 'wool'
+        c = mix(col, dark, np.clip(.30 + .8 * big + .2 * n, 0, 1)); worn = smooth(cv, .05, .6) * .55 + smooth(N[:, 2], .3, .9) * .25 * fade; c = mix(c, light, np.clip(worn + .10 * th, 0, .8)); g = np.clip((1.0 - m['ao']) * 1.1 * dirt + smooth(-cv, .1, .7) * .5 * dirt + smooth(fbm(P * 7, 3, 7), .12, .42) * dirt * .45, 0, .85); c = mix(c, stain, g); r = (.95 if wool else .90) - .04 * n
         if wet is not None: w = smooth(P[:, 2] + .05 * n, wet, wet - .10); c = mix(c, c * .45 + stain * .15, w * .85); r = r - .22 * w
-        return dict(col=c * (.86 + .22 * th)[:, None], rough=np.clip(r, .4, .98), H=.00026 * th + .0004 * n + .00012 * slub)
+        return dict(col=c * np.clip(1 + .30 * th, .6, 1.3)[:, None], rough=np.clip(r, .4, .98), H=H + .0004 * n)
     return f
 def tanned(col, dark, light, grease=.4, grain=1., cracks=.6, floor=None):
     # Hide with a grain; rubbed pale and smooth on edges, black with grease where it is handled, cracked where it bends.
@@ -27,7 +28,7 @@ def forged(col='7b7873', dark='3a3836', rust='6a3b1f', much=.45, shine=.42, seam
     # Iron that was good once: dull planes, bright edges, long scratches; rust begins in the seams, under rivets and below them, and is not metal any more.
     col, dark, rust = map(srgb, (col, dark, rust))
     def f(m):
-        P, N, cv = m['P'], m['N'], m['cv']; k = 1 / fine; n, big, low = fbm(P * 34 * k, 4, 2), fbm(P * 7 * k, 3, 1), fbm(P * 150 * k, 3, 3); run = fbm(P * (60, 60, 9) * k, 3, 4); d = np.clip(smooth(-cv, .08, .7) * .8 + (1.0 - m['ao']) * 1.15, 0, 1.3); e = smooth(cv, .12, .8); r = np.clip(smooth(d * .85 + big * .55 + run * .55 + n * .25 - e * .55, .95 - much, 1.18 - much), 0, 1); film = np.clip(smooth(d * .6 + big * .7 + n * .4, .55 - much, .95 - much) * .55, 0, .6)
+        P, N, cv = m['P'], m['N'], m['cv']; k = 1 / fine; n, big, low = fbm(P * 34 * k, 4, 2), fbm(P * 7 * k, 3, 1), fbm(P * 150 * k, 3, 3); run = fbm(P * (60, 60, 9) * k, 3, 4); d = np.clip(smooth(-cv, .08, .7) * .8 + (1.0 - m['ao']) * 1.15, 0, 1.3); e = smooth(cv, .12, .8); r = np.clip(smooth(d * 1.05 + big * .30 + run * .38 + n * .20 + low * .06 - e * .55, .86 - much, 1.30 - much), 0, 1) ** 1.25; film = np.clip(smooth(d * .8 + big * .5 + run * .3 + n * .3, .45 - much, 1.05 - much) * .55, 0, .6)          # soft, out of the seams and running down from them
         s1 = smooth(abs(fbm(P * np.array((18, 210, 260)) * k, 2, 5)), .022, .004) * smooth(fbm(P * 8 * k, 2, 15), .0, .25); s2 = smooth(abs(fbm(P * np.array((240, 40, 150)) * k, 2, 6)), .018, .003) * smooth(fbm(P * 8 * k, 2, 16), .05, .3); sc = np.maximum(s1, s2) * (1 - r); c = mix(col, dark, np.clip(.36 + .7 * big + .35 * n + d * .35, 0, .95)); c = mix(c, rust * .55 + dark * .4, film); c = mix(c, np.minimum(col * 1.7, .72), np.clip(e * .85 * (1 - r) + sc * .5, 0, 1)); rc = mix(rust * 1.25, rust * .30, np.clip(.45 + n * .9 + low * .4, 0, 1)); dents = fbm(P * 24 * k, 2, 9)
         return dict(col=mix(c, rc, r), rough=np.clip(mix(.70 - shine * .60 + .20 * n + .12 * film - .10 * e + .05 * sc, .93, r), .30, .97), metal=np.clip(1 - r * 1.2 - film * .35, 0, 1), H=r * (.00050 * n + .00035 * low) * fine - .00014 * sc + .0009 * hammer * dents * fine)
     return f
@@ -46,7 +47,9 @@ def ringed(col='6e6b65', dark='201e1c', rust='5a331c', f=430., R=.16, y0=.03, mu
     # Mail: rows of rings, every row half a ring aside of the last; black with oil and dirt between them, brown where it stayed wet.
     base = forged(col, dark, rust, much, .40)
     def g(m):
-        P = m['P']; a = np.arctan2(P[:, 0], P[:, 1] - y0) * R; u, v = a * f, (P[:, 2] + .25 * P[:, 1]) * f * 1.15; k = np.floor(v / pi); x, z = ((u + (k % 2) * pi / 2) % pi) / pi - .5, (v % pi) / pi - .5; r = np.hypot(x * 1.05, z); q = smooth(abs(r - .36), .17, .05); o = base(m); o['col'] = o['col'] * (.16 + 1.05 * q)[:, None]; o['metal'] = o['metal'] * (.25 + .75 * q); o['rough'] = np.clip(o['rough'] + .25 * (1 - q), .2, .97); o['H'] = o['H'] + .0016 * q; return o
+        P = m['P']; f_ = min(f, pi / (4.2 * max(mats.texel(m), 1e-5))); a = np.arctan2(P[:, 0], P[:, 1] - y0) * R; u, v = a * f_, (P[:, 2] + .25 * P[:, 1]) * f_ * 1.15;          # (no ring smaller than the sheet can draw)
+        k = np.floor(v / pi); x, z = ((u + (k % 2) * pi / 2) % pi) / pi - .5, (v % pi) / pi - .5; r = np.hypot(x * 1.05, z); q = smooth(abs(r - .36), .17, .05); o = base(m)
+        old = smooth(fbm(P * 23, 3, 62), -.15, .35); q = q * (.62 + .38 * old) * np.clip(.85 + .5 * fbm(P * 260, 2, 61), .5, 1.1); o['col'] = o['col'] * (.16 + 1.05 * q)[:, None]; o['metal'] = o['metal'] * (.25 + .75 * q); o['rough'] = np.clip(o['rough'] + .25 * (1 - q), .2, .97); o['H'] = o['H'] + .0016 * q; return o
     return g
 
 
@@ -132,20 +135,83 @@ def lean(pieces, k=.6, least=90, spare=()):
             if len(f) > 8: u, f = np.unique(f, return_inverse=True); p.v, p.f = v[u], f.reshape(-1, 3).astype(np.int32); p.n = p.hn[cKDTree(p.hv).query(p.v, workers=-1)[1]]
         b += len(p.f)
     print(f'  small things thinned: {a} to {b}', flush=True); return pieces
-def drape(top, out, long, cols=22, rows=15, n=5., deep=.020, thick=.0035, ragged=.35, tears=3, seed=0, flare=.25, fall=(0, 0, -1), away=.10, pinch=.35, hem_=None):
-    # Cloth hanging from a line: folds are pressed small where it is held and open as they fall, each its own width; the hem uneven, torn in a few places.
-    # top: places it hangs from; out: which way is out of the body there (one, or one for each). Returns the mesh, and the hem as (places, downward).
-    r = np.random.default_rng(seed); T = curve(np.asarray(top, float), cols); O = np.asarray(out, float); O = curve(O, cols) if O.ndim == 2 else np.broadcast_to(O, T.shape); O = O / np.linalg.norm(O, axis=1, keepdims=True); s = np.linspace(0, 1, cols); fall = unit(fall); mid = T.mean(0)
-    warp = s + .06 * np.sin(2 * pi * s * 1.7 + r.uniform(0, 6)) + .03 * np.sin(2 * pi * s * 3.1 + r.uniform(0, 6)); ph = r.uniform(0, 6.3); f1 = np.cos(2 * pi * n * warp + ph); f1 = np.sign(f1) * np.abs(f1) ** .75; f2 = np.cos(2 * pi * n * .5 * warp + ph * 1.7); ln = np.broadcast_to(np.asarray(long, float), cols) if np.ndim(long) == 0 else np.interp(s, np.linspace(0, 1, len(long)), long); ln = ln * (1 - ragged * .25 * np.convolve(np.pad(r.random(cols), 1, mode='edge'), [.25, .5, .25], 'valid') - ragged * .12 * r.random(cols))
-    for _ in range(tears): c = r.uniform(.08, .92); ln = ln * (1 - ragged * r.uniform(.5, 1.) * np.clip(1 - np.abs(s - c) / r.uniform(.05, .10), 0, 1))
-    u = np.linspace(0, 1, rows)[:, None]; W = (T - mid) - np.outer((T - mid) @ fall, fall); P = T[None] + (u * ln[None])[..., None] * fall + (u ** 1.1)[..., None] * W[None] * flare + O[None] * (away * u ** .8 * ln[None])[..., None]; amp = deep * (pinch + (1 - pinch) * u ** .7); P = P + O[None] * (amp * (f1 * .75 + f2 * .35)[None])[..., None] + np.gradient(T, axis=0)[None] / np.maximum(np.linalg.norm(np.gradient(T, axis=0), axis=1), 1e-9)[None, :, None] * (amp * .5 * np.sin(2 * pi * n * warp + ph)[None])[..., None]
-    P = P + O[None] * (.006 * np.sin(u * 7 + 3 * s[None] + ph) * u)[..., None]; th = np.full((rows, cols), thick); th[-1] *= .55; m = orient(sheet(P, th)); dn = P[-1] - P[-2]; return m, (P[-1] - dn * .12, dn / np.maximum(np.linalg.norm(dn, axis=1, keepdims=True), 1e-9))
+def drape(top, out, long, cols=22, rows=15, n=5., deep=.020, thick=.0035, ragged=.35, tears=3, seed=0, flare=.25, fall=(0, 0, -1), away=.10, pinch=.35, hem_=None, folds=None, threads=0., bundle=2, slits=()):
+    # Cloth hanging from a line. It falls in a few heavy folds, no two alike: each begins where the cloth is held, leans to one side, widens and dies away;
+    # between them the cloth lies nearly flat. The hem is one long uneven line with torn notches in it.
+    # top: places it hangs from; out: which way is out of the body there (one, or one for each). folds: (where along the top 0..1, half its width, how
+    # high in shares of deep, where down it begins 0..1, how far it drifts sideways); left out, about n * .6 of them are made. threads: how long the loose
+    # threads of the hem are: they are part of the mesh and hang on its own last points. slits: (where, how far up 0..1), torn open.
+    # Returns the mesh, and the hem as (places, downward).
+    r = np.random.default_rng(seed); T = curve(np.asarray(top, float), cols); O = np.asarray(out, float); O = curve(O, cols) if O.ndim == 2 else np.broadcast_to(O, T.shape); O = O / np.linalg.norm(O, axis=1, keepdims=True); s = np.linspace(0, 1, cols); fall = unit(fall); mid = T.mean(0); g1 = lambda k: sum(r.uniform(-1, 1) / (i + 1) * np.sin(2 * pi * (i + 1) * k * s + r.uniform(0, 6)) for i in range(3))
+    ln = np.broadcast_to(np.asarray(long, float), cols) if np.ndim(long) == 0 else np.interp(s, np.linspace(0, 1, len(long)), long); ln = ln * (1 + ragged * (.14 * g1(1.1) + .07 * g1(3.3)))
+    for _ in range(tears): c, w = r.uniform(.08, .92), r.uniform(.035, .09); x = (s - c) / w; ln = ln * (1 - ragged * r.uniform(.45, .95) * np.clip(1 - np.abs(np.where(x > 0, x, x * 2.2)), 0, 1) ** .8)
+    for c, d in slits: ln = ln * (1 - d * np.clip(1 - np.abs(s - c) / .035, 0, 1))
+    u = np.linspace(0, 1, rows)[:, None]; W = (T - mid) - np.outer((T - mid) @ fall, fall); P = T[None] + (u * ln[None])[..., None] * fall + (u ** 1.1)[..., None] * W[None] * flare + O[None] * (away * u ** .8 * ln[None])[..., None]
+    if folds is None:
+        k = max(2, int(round(n * .6))); w = r.uniform(.45, 1.6, k); gap = r.uniform(.5, 1.5, k); e = np.cumsum(w + gap) - w / 2 - gap / 2; full = (w + gap).sum(); folds = [(x / full, .5 * y / full * 1.35, .55 + .55 * y, r.uniform(0, .30) if i % 2 else 0., r.uniform(-.09, .09)) for i, (x, y) in enumerate(zip(e, w))]
+    amp = np.zeros((rows, cols)); side = np.zeros((rows, cols))
+    for i, (c, w, h, u0, dr) in enumerate(folds):
+        lean_ = 1.55 if i % 2 else .62; x = s[None] - c - dr * u; q = w * (.55 + .45 * u ** .8); x = np.where(x > 0, x / (q * lean_), x / (q / lean_)); b = np.exp(-x ** 2 * 1.4); d = h * (pinch + (1 - pinch) * u ** .7) * (smooth(u, u0 - .02, u0 + .30) if u0 > 0 else 1); amp = amp + d * b; side = side + d * b * x * (.6 if lean_ > 1 else -.6)
+    amp = amp - .28 * amp.mean(1, keepdims=True) + .10 * np.sin(5 * s[None] + 4 * u + seed) * u; Tn = np.gradient(T, axis=0); Tn = Tn / np.maximum(np.linalg.norm(Tn, axis=1, keepdims=True), 1e-9); P = P + O[None] * (deep * amp)[..., None] - Tn[None] * (deep * .55 * side)[..., None]
+    P = P + O[None] * (.005 * np.sin(u * 6 + 3 * s[None] + seed) * u)[..., None]; th = np.full((rows, cols), thick); th[-1] *= .55; m = sheet(P, th); dn = P[-1] - P[-2]; dn = dn / np.maximum(np.linalg.norm(dn, axis=1, keepdims=True), 1e-9); hem = np.arange((rows - 1) * cols, rows * cols)
+    if threads: m = joined(orient(m), tassels((P[-1], dn), threads, thick, seed, bundle, steep=1.2, root=m[0][hem]))
+    else: m = orient(m)
+    return m, (P[-1] - dn * np.linalg.norm(P[-1] - P[-2], axis=1, keepdims=True) * .12, dn)
+def pushed(m, body, off, turns=4, thick=0., grid=None):
+    # Cloth or mail laid over a body: whatever would lie closer to it than off is brought out to there. thick: of a sheet(), so that its
+    # outer side stays outside the inner one; grid: rows * columns of it, where threads were added.
+    v = np.array(m[0], float); h = grid or len(v) // 2; off = np.array(np.broadcast_to(np.asarray(off, float), len(v)))
+    if thick: a, b = np.asarray(body.at(v[:h])).mean(), np.asarray(body.at(v[h:2 * h])).mean(); off[slice(0, h) if a > b else slice(h, 2 * h)] += thick; off[2 * h:] += thick * (a > b)
+    for _ in range(turns):
+        d = np.asarray(body.at(v)).ravel() - off; k = d < 0
+        if not k.any(): break
+        e = 1e-3; g = np.stack([(np.asarray(body.at(v[k] + a * e)).ravel() - np.asarray(body.at(v[k] - a * e)).ravel()) for a in np.eye(3)], 1); g /= np.maximum(np.linalg.norm(g, axis=1, keepdims=True), 1e-9); v[k] -= g * d[k][:, None]
+    return v.astype(np.float32), m[1]
+def gripped(h, hold, a, radii, thumb):
+    # Fingers of bare bone closed on a haft through hold: every joint's bone lies against it. radii: how far each of the three bones' middles stay from its middle.
+    # thumb: (along the haft, how far from it, angle about it) for its three later joints. Angle 0 is the way the knuckles point, 90 out of the palm.
+    X = unit(a); D = unit(h.d - X * (h.d @ X)); P = np.cross(X, D); P = P if P @ h.p > 0 else -P; out = []
+    for f in h.fingers:
+        L = [np.linalg.norm(q - p) for p, q in zip(f, f[1:])]; q = f[0] - hold; x = q @ X; u = V(q @ D, q @ P, 0)[:2]; pts = [f[0]]
+        for l, r in zip(L, radii): R = np.linalg.norm(u); r = min(r, R * .985); t = atan2(u[1], u[0]) + acos(r / R); u = u + l * np.array([-sin(t), cos(t)]); pts.append(hold + X * x + D * u[0] + P * u[1])
+        out.append(pts)
+    h.fingers = out; h.thumb = [h.thumb[0]] + [hold + X * x + (D * cos(radians(t)) + P * sin(radians(t))) * r for x, r, t in thumb]; h.hold = hold
+def tassels(edge, long, thick=.003, seed=1, bundle=2, r=.0008, steep=9., root=None, wild=.20, every=None):
+    # Loose threads of a hem as real thin things in the body's own mesh: twisted ends, a few of them long, some still holding a scrap of the weave. Each
+    # begins inside the cloth. root: points of the cloth they are tied to (then they move with it whatever moves it); every: else, how far apart they stand.
+    g = np.random.default_rng(seed + 77); P, D = np.asarray(edge[0], float), np.asarray(edge[1], float); T = np.gradient(P, axis=0); T = T / np.maximum(np.linalg.norm(T, axis=1, keepdims=True), 1e-9)
+    if root is None and every: L = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]); k = max(2, int(L[-1] / every)); x = (np.arange(k) + g.uniform(.2, .8, k)) / k * L[-1]; at = lambda A: np.stack([np.interp(x, L, A[:, i]) for i in range(3)], 1); P, D, T = at(P), at(D), at(T)
+    out = []
+    for i in range(len(P)):
+        if abs(T[i][2]) > steep: continue
+        for j in range(bundle):
+            d = unit(D[i] + T[i] * g.normal(0, wild) + unit(np.cross(T[i], D[i])) * g.normal(0, wild * .6)); s = unit(np.cross(d, np.cross(T[i], D[i]) + 1e-6)); l = long * g.uniform(.35, 1.) * (1.7 if g.random() < .12 else 1); flat = g.random() < .28; w = r * (g.uniform(1.9, 3.0) if flat else g.uniform(.8, 1.3)); h = r * (.6 if flat else 1.); o = P[i] if root is None else np.asarray(root[i], float); a = o - D[i] * .004; n_ = np.cross(s, d); bend = s * g.normal(0, .30) + V(0, 0, -.55); b = o + d * l * .45 + T[i] * g.uniform(-.3, .3) * r * 4; e = b + unit(d + bend) * l * .6
+            v = np.array([o if root is not None else a + n_ * h, a - s * w - n_ * h * .5, a + s * w - n_ * h * .5, b + n_ * h * .8, b - s * w * .8 - n_ * h * .5, b + s * w * .8 - n_ * h * .5, e]); f = [(0, 1, 4), (0, 4, 3), (1, 2, 5), (1, 5, 4), (2, 0, 3), (2, 3, 5), (3, 4, 6), (4, 5, 6), (5, 3, 6)]; out.append(orient((v.astype(np.float32), np.array(f, np.int32))))
+    return joined(*out) if out else (np.zeros((0, 3), np.float32), np.zeros((0, 3), np.int32))
 def fringe(edge, long, wide, cell, name, seed=1, every=.75, steep=1.1, **k):
     # Threads hanging out of a hem that drape() gave. steep: where a tear runs more upright than this no threads hang.
     P, D = edge; L = np.linalg.norm(np.diff(P, axis=0), axis=1); s = np.concatenate([[0], np.cumsum(L)]); n = max(1, int(round(s[-1] / (wide * every)))); u = (np.arange(n) + .5) / n * s[-1]; pick = lambda A: np.stack([np.interp(u, s, A[:, i]) for i in range(3)], 1); at, d, T = pick(P), pick(D), pick(np.gradient(P, axis=0)); T -= d * (T * d).sum(1, keepdims=True) / np.maximum((d * d).sum(1, keepdims=True), 1e-9); T /= np.maximum(np.linalg.norm(T, axis=1, keepdims=True), 1e-9); d /= np.maximum(np.linalg.norm(d, axis=1, keepdims=True), 1e-9); g = np.gradient(P, axis=0); g /= np.maximum(np.linalg.norm(g, axis=1, keepdims=True), 1e-9); q = np.interp(u, s, np.abs(g[:, 2])) < steep; at, d, T = at[q], d[q], T[q]; return cards(at, d, np.cross(T, d), T, long, wide, cell, name, seed, **k)
 def edgeloop(body, off, rows, down, n=60):
     # Places round a limb or trunk where a garment ends, for its loose threads: a closed line of guesses laid on the surface and lifted.
     q = curve(np.asarray(rows, float), n); p, d = body.on(q, 9); return p + d * off, np.broadcast_to(np.asarray(down, float), p.shape).copy()
+def hung(m, at, thing):
+    # Something small tied to one point of a cloth: one of its own points is that point, so that it swings with it. Goes into the cloth's own mesh.
+    v = np.array(thing[0], np.float32); w = np.asarray(m[0], np.float32); q = w[np.linalg.norm(w - at, axis=1).argmin()]; f = np.asarray(thing[1]); own = np.arange(len(v))
+    while True:          # every part of it is tied, a loop as well as what hangs in it
+        lo = own[f].min(1); new = own.copy(); np.minimum.at(new, f.ravel(), np.repeat(lo, 3)); new = new[new]
+        if (new == own).all(): break
+        own = new
+    for part in np.unique(own[f.ravel()]): k = np.flatnonzero(own == part); v[k[np.linalg.norm(v[k] - q, axis=1).argmin()]] = q
+    return joined(m, (v, thing[1]))
+def also(cloth, other, centres, r):
+    # The paint of a cloth that carries small things (hung): within r of these places the other material.
+    C = np.atleast_2d(np.asarray(centres, float))
+    def f(m):
+        a, b = cloth(m), other(m); k = np.linalg.norm(m['P'][:, None] - C[None], axis=2).min(1) < r; n = len(k); o = {}
+        for q in set(a) | set(b):
+            x, y = [np.asarray(d.get(q, 0.), np.float32) for d in (a, b)]; nd = max(x.ndim, y.ndim); full = lambda z: np.broadcast_to(z, (n, 3) if nd == 2 else (n,)); o[q] = np.where(k[:, None] if nd == 2 else k, full(y), full(x)).astype(np.float32)
+        return o
+    return f
 def around(c, X, Y, r, n=17, wob=0., seed=0):
     g = np.random.default_rng(seed); return [np.asarray(c, float) + np.asarray(X, float) * cos(a) * r + np.asarray(Y, float) * sin(a) * r + np.cross(X, Y) * wob * g.normal() for a in np.linspace(0, 2 * pi, n)]
 

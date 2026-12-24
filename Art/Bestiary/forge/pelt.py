@@ -8,7 +8,7 @@
 #                 mass that follows its outline (body=.6 covers with few cards and shows no gaps from afar; back= is the older plain mat). roots=.05: how
 #                 unevenly they begin.
 #   grow          swirl=.5, patch=.06: neighbouring locks turn aside together, up to that many radians, in patches of that many metres, so that a coat
-#                 is not combed one way. uneven=.2: how much lengths differ. close=.004: no lock stands farther off the skin than that (lies flat).
+#                 is not combed one way. uneven=.2: how much lengths differ. sink=.004: how deep the root lies under the skin (less for short hair). close=.004: no lock stands farther off the skin than that (lies flat).
 #   nap           a short coat that lies flat, for skulls, cheeks, brows, hands: nap(body, box, n, way, long=.018, wide=.010, keep=...) with NAP as its
 #                 cell: fur_sheet(dict(nap=dict(NAP, root=.., mid=.., tip=..), clump=...)).
 #   hairs         the same painted: hairs(P, N, way, long=.018, wide=.0024) -> (height 0-1, tone -1 to 1, 0 at a hair's root to 1 at its tip) for each point
@@ -26,13 +26,13 @@ def scatter(body, box, n, keep=None, apart=.0, seed=1, turns=8):
             if not out[i]: got.append(i); out[q] = True
         P, N = P[got], N[got]
     return P[:n], N[:n]
-def grow(body, P, N, way, long, wide, lift=.30, droop=.35, curl=.15, segs=4, cols=2, cell='clump', name='lock', clear=.0015, arch=.22, seed=1, tip=.55, turn=.0, swirl=.0, patch=.06, uneven=.20, close=None):
+def grow(body, P, N, way, long, wide, lift=.30, droop=.35, curl=.15, segs=4, cols=2, cell='clump', name='lock', clear=.0015, arch=.22, seed=1, tip=.55, turn=.0, swirl=.0, patch=.06, uneven=.20, close=None, sink=.004):
     # Cards rooted at P in a skin facing N. way(P, N) -> which way the hair lies there (it is laid flat to the skin). long, wide: metres, one figure or
     # one a card. lift: how far it stands up at the root; droop: how much its weight pulls it; curl: how it wanders sideways; tip: its width at the end
     # (share of the root's); arch: how much it is bowed across; turn: how far a card may be rolled about its own line (radians).
     r = np.random.default_rng(seed); n = len(P); P = np.asarray(P, float); N = np.asarray(N, float); L = np.broadcast_to(np.asarray(long, float), n) * r.uniform(1 - uneven * 1.1, 1 + uneven * .9, n); W = np.broadcast_to(np.asarray(wide, float), n) * r.uniform(.82, 1.15, n); d = np.asarray(way(P, N), float); d = d / np.maximum(np.linalg.norm(d, axis=1, keepdims=True), 1e-9); d = d - N * (d * N).sum(1, keepdims=True); steep = np.clip(1 - np.linalg.norm(d, axis=1, keepdims=True) * 2, 0, 1); d = d + ((0, 0, -1.) + N * N[:, 2:]) * steep; d /= np.maximum(np.linalg.norm(d, axis=1, keepdims=True), 1e-6)
     if swirl: a = np.clip(fbm(P / patch, 2, seed=seed + 11) * 2.4 + r.normal(0, .22, n), -1, 1)[:, None] * swirl; d = d * np.cos(a) + np.cross(N, d) * np.sin(a)
-    s0 = np.cross(d, N); bend = r.uniform(-1, 1, n)[:, None] * curl; d = d + N * lift * r.uniform(.7, 1.3, n)[:, None]; d /= np.linalg.norm(d, axis=1, keepdims=True); p = P - N * .004 - d * .06 * L[:, None]; line = [p]; dirs = [d]; step = L[:, None] / segs
+    s0 = np.cross(d, N); bend = r.uniform(-1, 1, n)[:, None] * curl; d = d + N * lift * r.uniform(.7, 1.3, n)[:, None]; d /= np.linalg.norm(d, axis=1, keepdims=True); p = P - N * sink - d * .06 * L[:, None]; line = [p]; dirs = [d]; step = L[:, None] / segs
     for i in range(segs):
         u = (i + .5) / segs; d = d + s0 * bend / segs * 1.6 + np.array((0, 0, -1.)) * droop / segs * (.35 + 1.3 * u); d /= np.linalg.norm(d, axis=1, keepdims=True); p = p + d * step
         if body is not None:          # it lies on the skin, never in it

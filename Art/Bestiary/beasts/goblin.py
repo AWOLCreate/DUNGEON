@@ -22,9 +22,10 @@ class Part:
     def axes(s): return tuple(s.R[:, i] for i in range(3))
 class Face:
     # Places on the head: to its left, out of the face, up; in metres of a head .205 high.
-    def __init__(s, at, k=1., R=None): s.at, s.k = np.asarray(at, float), k; R = np.eye(3) if R is None else R; s.X, s.F, s.U = R @ V(1, 0, 0), R @ FORWARD, R @ UPWARD; s.R = R
-    def __call__(s, x, f, u, *r): p = s.at + (s.X * x + s.F * f + s.U * u) * s.k; return (*p, *(np.array(r) * s.k)) if r else p
-    def back(s, P): q = (np.asarray(P, float) - s.at) / s.k; return q @ s.X, q @ s.F, q @ s.U
+    # warp makes another skull of the same head: x, f: (at which height, how much wider / further out), u: (written height, real height).
+    def __init__(s, at, k=1., R=None, warp=None): s.at, s.k = np.asarray(at, float), k; R = np.eye(3) if R is None else R; s.X, s.F, s.U = R @ V(1, 0, 0), R @ FORWARD, R @ UPWARD; s.R = R; w = warp or {}; s.w = {q: np.array(w.get(q, d), float).T for q, d in (('x', [(0, 1), (1, 1)]), ('f', [(0, 1), (1, 1)]), ('u', [(-1, -1), (1, 1)]))}
+    def __call__(s, x, f, u, *r): x, f, u = x * np.interp(u, *s.w['x']), f * np.interp(u, *s.w['f']), np.interp(u, *s.w['u']); p = s.at + (s.X * x + s.F * f + s.U * u) * s.k; return (*p, *(np.array(r) * s.k)) if r else p
+    def back(s, P): q = (np.asarray(P, float) - s.at) / s.k; u = np.interp(q @ s.U, s.w['u'][1], s.w['u'][0]); return (q @ s.X) / np.interp(u, *s.w['x']), (q @ s.F) / np.interp(u, *s.w['f']), u
     @property
     def axes(s): return s.X, -s.F, s.U
 
@@ -32,8 +33,11 @@ class Face:
 class Goblin:
     # joints: what differs from JOINTS (a name for both sides, or with its L or R). hip, chest, head: how those parts are turned. broad, deep: the
     # trunk against the plain one's. arm, leg: how heavy the limbs. gut: the belly. skull: the head's size. torn: the ear that is half gone. grip: finger curls of the right hand.
-    def __init__(s, joints=None, hip=(8, 0, 0), chest=(27, 0, 0), head=(0, 0, 0), seat=(0, .046, .022), crane=(0, -.076, .046), broad=1., deep=1., arm=1., leg=1., gut=1., skull=1., hand=1.16, torn=-1, way=(-.085, -.505, .275), haft=.0155, loose=(26, 38, 34), left=(-.25, -.75, .45), ears=1.12, out=(.52, -.82, .18), sack=(.02, .20, .90), tall=1.):
+    def __init__(s, joints=None, hip=(8, 0, 0), chest=(27, 0, 0), head=(0, 0, 0), seat=(0, .046, .022), crane=(0, -.076, .046), broad=1., deep=1., arm=1., leg=1., gut=1., skull=1., hand=1.16, torn=-1, way=(-.085, -.505, .275), haft=.0155, loose=(26, 38, 34), left=(-.25, -.75, .45), ears=1.12, out=(.52, -.82, .18), sack=(.02, .20, .90), tall=1., face=None):
         s.q = dict(broad=broad, deep=deep, arm=arm, leg=leg, gut=gut, skull=skull, torn=torn, ears=ears); j = {}; s.haft = haft
+        # face: what makes it another one's face. warp: the skull (Face); nose: its line from root to lip; wing, bridge: how broad it is; brow: how far each of
+        # the five places of the brow is raised, inner to outer; browr: how heavy; eye: radius of the eyeball; lid: how far the upper lid hangs.
+        s.face = {**dict(warp=None, nose=None, wing=1., bridge=1., brow=(0, 0, 0, 0, 0), browr=1., eye=.0128, lid=0., scars=True), **(face or {})}
         # seat: how far the hips stand from the plain place; crane: from the root of the neck to the skull. Shoulders and hip joints ride on the parts they grow from.
         Rh, Rc, Rf = turn3(*hip), turn3(*chest), turn3(*head); joints = dict(joints or {}); j['Hip'] = V(*joints.pop('Hip', V(*JOINTS['Hip']) + V(*seat))); s.hip = Part(JOINTS['Hip'], j['Hip'], Rh, (broad * .5 + .5, deep, 1)); j['Chest'] = V(*joints.pop('Chest', s.hip(*JOINTS['Chest']))); s.chest = c = Part(JOINTS['Chest'], j['Chest'], Rc, (broad, deep, tall)); j['Neck'] = c(*JOINTS['Neck']); j['Head'] = V(*joints.pop('Head', j['Neck'] + V(*crane)))
         for g, q in ((1, 'L'), (-1, 'R')):
@@ -43,7 +47,7 @@ class Goblin:
             if k in j: j[k] = V(*a)
             else: j[k + 'L'], j[k + 'R'] = V(*a), V(*a) * (-1, 1, 1)
         s.j = j
-        s.h = h = Face(j['Head'], skull, Rf); B = s.B = {}
+        s.h = h = Face(j['Head'], skull, Rf, s.face['warp']); B = s.B = {}
         def b(k, at, up): B[k] = (np.asarray(at, float), up)
         b('Rig', (0, 0, 0), None); b('Hip', j['Hip'], 'Rig'); b('Chest', j['Chest'], 'Hip'); b('Neck', j['Neck'], 'Chest'); b('Head', j['Head'], 'Neck'); b('Jaw', h(0, .010, .020), 'Head'); s.ear = {}
         for g, q in ((1, 'L'), (-1, 'R')):
@@ -94,11 +98,11 @@ class Goblin:
         g.limb('Neck', [(*h(0, .045, -.040), .013 * k), (*h(0, .012, -.052), .014 * k), (*lerp(h(0, .0, -.05), c(0, -.036, .93), .5), .013 * k), (*c(0, -.034, .930), .012 * k)], .014); g.ball('Neck', h(0, .008, -.064), (.010, .012, .013), .010)
         for sg in (1, -1): g.limb('Neck', [(*h(sg * .012, .070, -.050), .0042), (*h(sg * .014, .034, -.064), .0055), (*lerp(h(sg * .014, .0, -.05), c(sg * .016, -.036, .93), .55), .0050), (*c(sg * .016, -.034, .930), .004)], .010)
     def head(s, g):
-        h, q = s.h, s.q; k = h.k; A = h.axes; X, F, U = h.X, h.F, h.U; ball = lambda b, at, r, jn, **o: g.ball(b, at, np.asarray(r, float) * k, jn, axes=A, **o); limb = lambda b, p, jn, **o: g.limb(b, [h(*x) for x in p], jn, wide=o.pop('wide', X), **o)
+        h, q, y = s.h, s.q, s.face; k = h.k; A = h.axes; X, F, U = h.X, h.F, h.U; ball = lambda b, at, r, jn, **o: g.ball(b, at, np.asarray(r, float) * k, jn, axes=A, **o); limb = lambda b, p, jn, **o: g.limb(b, [h(*x) for x in p], jn, wide=o.pop('wide', X), **o)
         ball('Head', h(0, .002, .072), (.0665, .088, .0560), .02); ball('Head', h(0, .050, .061), (.0550, .046, .0400), .03); ball('Head', h(0, -.056, .060), (.049, .036, .043), .025)
         limb('Head', [(0, .050, .054, .052, .044), (0, .074, .026, .045, .036), (0, .086, .004, .037, .028)], .025); limb('Head', [(0, -.030, .030, .046, .036), (0, .020, .010, .044, .030)], .025)
         for sg in (1, -1):
-            limb('Head', [(sg * .004, .0985, .0605, .0110), (sg * .020, .1030, .0640, .0125), (sg * .040, .0965, .0715, .0130), (sg * .058, .0770, .0715, .0120), (sg * .066, .0480, .0600, .0100)], .022)          # brow: one heavy bar, lower in the middle
+            limb('Head', [(sg * x_, f_, u_ + r_, w_ * y['browr']) for (x_, f_, u_, w_), r_ in zip(((.004, .0985, .0605, .0110), (.020, .1030, .0640, .0125), (.040, .0965, .0715, .0130), (.058, .0770, .0715, .0120), (.066, .0480, .0600, .0100)), y['brow'])], .022)          # brow: one heavy bar, lower in the middle
             limb('Head', [(sg * .032, .0900, .0225, .0100), (sg * .050, .0800, .0265, .0140), (sg * .064, .0540, .0345, .0120), (sg * .0690, .0220, .0420, .0090), (sg * .067, -.006, .0450, .0090)], .018); limb('Head', [(sg * .048, .0700, .0180, .0180, .0120), (sg * .0480, .0680, -.0040, .0200, .0105), (sg * .0440, .0660, -.0260, .0180, .0110)], .020, wide=F); limb('Head', [(sg * .052, .0400, .0150, .026, .012), (sg * .049, .0380, -.0140, .026, .012)], .022, wide=F)          # and the lean cheek under it          # cheekbone and its arch
             ball(None, h(sg * .084, .034, .070), (.016, .036, .028), .026, op=1); limb('Head', [(sg * .056, .006, .096, .020, .010), (sg * .060, .020, .064, .020, .010), (sg * .060, .030, .040, .012, .008)], .028, wide=F)          # temple, and the muscle in it
             limb('Head', [(sg * .066, .034, .034, .014, .009), (sg * .066, .024, .010, .019, .012), (sg * .059, .012, -.018, .016, .011)], .012, wide=F)          # what closes the jaw
@@ -107,8 +111,9 @@ class Goblin:
         for sg in (1, -1): limb('Jaw', [(sg * .064, .006, .012, .010, .009), (sg * .0615, .008, -.016, .015, .010), (sg * .055, .026, -.034, .015, .012), (sg * .041, .064, -.042, .013, .013), (sg * .019, .090, -.045, .013, .012), (0, .096, -.046, .013, .012)], .020, wide=F, n=21)
         limb('Jaw', [(0, .018, -.028, .046, .015), (0, .065, -.036, .036, .013), (0, .098, -.040, .022, .012)], .018); limb('Jaw', [(sg_ * .007, .100, -.048, .0125) for sg_ in (-1, 0, 1)], .016)
         # nose: broken once, thick at the root, its tip hanging over the lip
-        limb('Head', [(0, .094, .064, .0120), (-.001, .110, .055, .0110), (.0018, .1265, .043, .0115), (.0024, .1370, .028, .0115), (.0014, .1400, .015, .0116), (.0010, .1330, .0045, .0085), (0, .118, .002, .0070)], .013, n=25); limb('Head', [(0, .100, .044, .016, .012), (0, .112, .024, .017, .012), (0, .112, .010, .018, .010)], .014); ball('Head', h(.0022, .1260, .0475), (.0105, .0100, .0085), .009)
-        for sg in (1, -1): ball('Head', h(sg * .0135, .1200, .0115), (.0090, .0125, .0090), .007); ball(None, h(sg * .0090, .1265, .0030), (.0044, .0075, .0050), .0035, op=1); g.line([h(sg * .016, .118, .022), h(sg * .0215, .117, .010), h(sg * .019, .115, .001)], .004, .0022, sym=False)
+        nz = y['nose'] or [(0, .094, .064, .0120), (-.001, .110, .055, .0110), (.0018, .1265, .043, .0115), (.0024, .1370, .028, .0115), (.0014, .1400, .015, .0116), (.0010, .1330, .0045, .0085), (0, .118, .002, .0070)]; bw, wg = y['bridge'], y['wing']; limb('Head', nz, .013 if not y['nose'] else .010, n=25); y['nose'] and limb('Head', [(a * .6, f_ - d_, u_ + z_, r_ * q_) for (a, f_, u_, r_), d_, z_, q_ in zip(nz[1:6], (.012, .017, .020, .021, .022), (0, 0, 0, .001, .006), (1.10, 1.25, 1.3, 1.3, 1.2))], .012, n=17); limb('Head', [(0, .100, .044, .016 * bw, .012), (0, .112, .024, .017 * bw, .012), (0, .112, .010, .018 * bw, .010)], .014); y['nose'] or ball('Head', h(.0022, .1260, .0475), (.0105, .0100, .0085), .009)
+        nx, nf = nz[4][0], nz[4][1] - .1400
+        for sg in (1, -1): ball('Head', h(nx + sg * .0135 * wg, .1200 + nf * .6, .0115), V(.0090, .0125, .0090) * (.4 + .6 * wg), .007); ball(None, h(nx + sg * .0090 * wg, .1265 + nf * .6, .0030), V(.0044, .0075, .0050) * (.4 + .6 * wg), .0035, op=1); g.line([h(nx + sg * .016 * wg, .118 + nf * .5, .022), h(nx + sg * .0215 * wg, .117 + nf * .4, .010), h(nx + sg * .019 * wg, .115, .001)], .004, .0022, sym=False)
         # lips over the mouth, then the mouth cut between them
         limb('Head', [(sg * x, f, u, r) for sg, l in ((1, 1), (-1, 1)) for x, f, u, r in ()] or [(-.0475, .0760, -.0070, .0080), (-.030, .1020, -.0052, .0092), (0, .1150, -.0056, .0092), (.030, .1020, -.0052, .0092), (.0475, .0760, -.0070, .0080)], .014, n=21)
         limb('Jaw', [(-.0455, .0740, -.0230, .0075), (-.028, .0965, -.0262, .0085), (0, .1050, -.0275, .0090), (.028, .0965, -.0262, .0085), (.0455, .0740, -.0230, .0075)], .012, n=21)
@@ -117,24 +122,24 @@ class Goblin:
         limb('Jaw', [(0, .040, -.0235, .022, .006), (0, .075, -.0225, .020, .006), (.002, .0980, -.0215, .012, .0045)], .006)
         # lids, thick, the upper one hanging; bags; the folds a face like this has, and no others
         for sg in (1, -1):
-            limb('Head', [(sg * .0165, .0935, .0440, .0036), (sg * .0230, .0965, .0500, .0050), (sg * .0315, .0955, .0525, .0056), (sg * .0405, .0890, .0510, .0052), (sg * .0470, .0790, .0455, .0038)], .006, n=17); limb('Head', [(sg * .0165, .0930, .0430, .0032), (sg * .0230, .0945, .0398, .0040), (sg * .0315, .0930, .0382, .0044), (sg * .0405, .0870, .0392, .0040), (sg * .0470, .0785, .0440, .0034)], .006, n=17)
+            ld, eg = y['lid'], (y['eye'] - .0128) * 1.; limb('Head', [(sg * .0165, .0935 + eg, .0440, .0036), (sg * .0230, .0965 + eg, .0500 - ld * .6 + eg * .8, .0050), (sg * .0315, .0955 + eg, .0525 - ld + eg, .0056), (sg * .0405, .0890 + eg, .0510 - ld + eg * .8, .0052), (sg * .0470, .0790 + eg, .0455 - ld * .7, .0038)], .006, n=17); limb('Head', [(sg * .0165, .0930, .0430, .0032), (sg * .0230, .0945, .0398, .0040), (sg * .0315, .0930, .0382, .0044), (sg * .0405, .0870, .0392, .0040), (sg * .0470, .0785, .0440, .0034)], .006, n=17)
             for pts, w, d in (([(.018, .108, .034), (.032, .104, .030), (.047, .092, .034)], .005, .0024), ([(.0185, .121, .010), (.032, .107, .002), (.0480, .086, -.010), (.049, .072, -.028)], .006, .0030), ([(.052, .088, .046), (.062, .072, .040)], .004, .0016), ([(.053, .087, .052), (.064, .072, .054)], .004, .0016), ([(.004, .118, .076), (.006, .113, .088)], .006, .0030), ([(.050, .078, .012), (.056, .056, -.010), (.050, .050, -.030)], .010, .0024)): g.line([h(sg * x, f, u) for x, f, u in pts], w * k, d * k, sym=False)
         for u, f, d in ((.090, .102, .0018), (.102, .092, .0014)): g.line([h(-.048, f - .026, u - .004), h(-.02, f, u + .002), h(.01, f + .001, u - .002), h(.046, f - .024, u + .001)], .006, d, sym=False)
         # what has happened to it: a dent and a long scar over the left brow, a lump behind
-        g.line([h(.030, .098, .104), h(.034, .114, .078), h(.036, .112, .066)], .005, .0036, sym=False); g.line([h(.044, .092, .026), h(.050, .084, .006), h(.049, .076, -.008)], .004, .0026, sym=False); ball('Head', h(-.026, -.022, .112), (.024, .026, .014), .035)
-        for x, f, u, r in ((-.050, .087, .012, .0048), (.022, .115, .030, .0032), (-.012, .140, .030, .0034), (.024, .108, -.040, .0042)): ball('Head', h(x, f, u), (r,) * 3, .004)
+        if y['scars']: g.line([h(.030, .098, .104), h(.034, .114, .078), h(.036, .112, .066)], .005, .0036, sym=False); g.line([h(.044, .092, .026), h(.050, .084, .006), h(.049, .076, -.008)], .004, .0026, sym=False); ball('Head', h(-.026, -.022, .112), (.024, .026, .014), .035)
+        for x, f, u, r in ((-.050, .087, .012, .0048), (.022, .115, .030, .0032), (-.012, .140, .030, .0034), (.024, .108, -.040, .0042))[:4 if not y['nose'] else 1]: ball('Head', h(x, f, u), (r,) * 3, .004)
         for sg, Q in ((1, 'L'), (-1, 'R')): s.earshape(g, sg, Q)
     def earshape(s, g, sg, Q):
-        # A leaf of gristle rolled round its edge, laid back; one of them is torn off half way.
-        e, d, w, n = s.ear[Q]; L = .158 * s.q['ears'] * s.h.k; k = s.h.k; P = lambda t, v=0., o=0.: e + d * L * t + w * v * k + n * o * k - s.h.U * .012 * k * max(0, t - .35) ** 1.5 * 3; torn = sg == s.q['torn']; E, T = 'Ear' + Q, 'EarTip' + Q; W = lambda t: float(np.interp(t, [-.1, 0, .12, .30, .50, .70, .88, 1.], [.014, .0195, .0255, .0275, .0235, .0155, .0080, .002]))
-        end = .56 if torn else 1.
+        # A leaf of gristle rolled round its edge, laid back; one of them was torn long ago and healed: a slanting stump with a deep notch in it.
+        e, d, w, n = s.ear[Q]; L = .158 * s.q['ears'] * s.h.k; k = s.h.k; P = lambda t, v=0., o=0.: e + d * L * t + w * v * k + n * o * k - s.h.U * .012 * k * max(0, t - .35) ** 1.5 * 3; torn = sg == s.q['torn']; E, T = 'Ear' + Q, 'EarTip' + Q; W = lambda t: float(np.interp(t, [-.1, 0, .12, .30, .50, .70, .88, 1.], [.014, .0195, .0255, .0275, .0235, .0155, .0080, .002])) * (1 - .62 * smooth(np.array([t]), .34, .72)[0] if torn else 1)
+        end = .72 if torn else 1.
         for a, b, bn in ((-.08, .50, E), (.46, end, T)): t = np.linspace(a, b, 7); g.limb(bn, [(*P(x), max(W(x), .003) * k, (.0105 - .013 * x if x < .5 else .0040) * k) for x in t], .006, wide=w, n=13)
         t = np.linspace(.06, min(end, .86), 7); g.limb(None, [(*P(x, .001, .0075), max(W(x) - .0075, .002) * k, .0060 * k) for x in t], .003, op=1, wide=w, n=13)          # the hollow of it
         for v in (1, -1):
             t = np.linspace(-.04, .52, 7); g.limb(E, [(*P(x, v * (W(x) - .002), .0030), .0046 * k) for x in t], .004, n=13); t = np.linspace(.50, end, 6); g.limb(T, [(*P(x, v * max(W(x) - .002, 0), .0022), .0036 * k) for x in t], .004, n=11)
         g.limb(E, [(*P(-.02, -.004, .006), .0070 * k), (*P(.14, -.010, .006), .0056 * k), (*P(.30, -.006, .004), .0036 * k)], .006); g.ball(E, P(.00, -.012, .010), (.0060 * k,) * 3, .006)
         cut = lambda t, v, r, o=0.: g.ball(None, P(t, v, o), r * k, .0015, op=1)
-        if torn: [cut(*a) for a in ((.66, .024, .0190), (.60, .008, .0090), (.63, -.006, .0120), (.56, -.018, .0100), (.60, -.030, .0110), (.35, .034, .0080))]
+        if torn: [cut(*a) for a in ((.735, .009, .0075), (.70, .016, .0060), (.52, .026, .0075), (.485, .021, .0050), (.33, -.0315, .0085), (.36, -.0235, .0050), (.60, -.0175, .0045))]
         else: [cut(*a) for a in ((.43, .033, .0100), (.48, .035, .0110), (.70, -.020, .0065), (.27, -.019, .0032))]
     def arm(s, g, Q):
         a, e, w = s.J('Arm' + Q), s.J('Elbow' + Q), s.J('Palm' + Q); z = s.q['arm']; A, E = 'Arm' + Q, 'Elbow' + Q; sg = 1 if Q == 'L' else -1; H = s.HL if Q == 'L' else s.HR; c = s.chest
@@ -194,7 +199,7 @@ class Goblin:
         hd = g.copy(); hd.under(s.seam, -na, .002, 2); lo, hi = h(0, 0, 0) - .24 * k, h(0, 0, 0) + .24 * k; out.append(Piece.of('head', hd.field(.0021, 0, (lo, hi)), skin, faces[1], s.headweights(g), dense=1.45))
         for Q, H in (('L', s.HL), ('R', s.HR)):
             e, p = J('Elbow' + Q), J('Palm' + Q); d = unit(p - e); c = lerp(e, p, cut); X = unit(np.cross(d, H.p)); m = g.copy(); m.box(None, c + d * .13, (.10, .10, .13), .004, 0, axes=(X, np.cross(d, X), d), op=2); q = c + d * .13; out.append(Piece.of('hand' + Q, m.field(.0021, 0, (q - .165, q + .165)), skin, faces[2], [b for b in s.B if b in ('Elbow' + Q, 'Palm' + Q, 'Thumb' + Q) or b.startswith('Digit' + Q)], dense=1.2))
-        out.append(Piece('eye', *joined(*[orb(c_, l, .0128 * k, 18, 11) for c_, l in zip(s.eyes()[0], s.eyes()[1])]), eye, 'Head', dense=1.6)); out += [Piece('tooth', *m, tooth, b) for b, m in s.teeth()] + [Piece('nail', *m, nail, b) for b, m in s.nails()]; return out
+        out.append(Piece('eye', *joined(*[orb(c_, l, s.face['eye'] * k, 18, 11) for c_, l in zip(s.eyes()[0], s.eyes()[1])]), eye, 'Head', dense=1.6)); out += [Piece('tooth', *m, tooth, b) for b, m in s.teeth()] + [Piece('nail', *m, nail, b) for b, m in s.nails()]; return out
     def eyes(s): h = s.h; return [h(.0310, .0835, .0455), h(-.0310, .0835, .0455)], [h.F + h.X * .10 - h.U * .02, h.F - h.X * .10 - h.U * .02]
     def teeth(s, seed=5):
         # Not one of them straight, some gone, two lower dogs that show with the mouth shut. Each stands in its gum.

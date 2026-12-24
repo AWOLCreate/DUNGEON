@@ -14,7 +14,7 @@ D = Dog(B, pitch=14., g=.92, bone=1.02, paw=1.0, cage=CAGE, loin=(.046, .040), b
 h, J = D.h, D.J
 _bites = [(-1, .93, -.006, .008), (-1, .56, -.024, .008), (1, .74, .015, .006), (1, .36, -.028, .005)]
 def hide(cut=True): return D.hide(_bites, long=.104)
-COAT = dict(mask='8a8173', back='726a5e', side='3f3831', pale='2b2622', leg='241f1b', deep='141110', skin='4a3e3a', blush='6b5850', meat='34180f', crust='160c09', bone='85765a', ember='6a35a8', mud='2e2822')
+COAT = dict(mask='8a8173', back='726a5e', side='3f3831', pale='2b2622', leg='241f1b', deep='141110', skin='4a3e3a', blush='6b5850', meat='34180f', crust='160c09', bone='7f745f', ember='6a35a8', mud='2e2822')
 # The keeper's collar: iron-bound leather, buckled when it was a young dog and never let out. It has worn the neck bare, and a yard of broken chain is still on it.
 _NC, _NA = V(0, -.330, .640), unit((0, -.955, .300)); _NX = V(1, 0, 0); _NZ = np.cross(_NA, _NX); _NZ = _NZ * np.sign(_NZ[2])
 def _round(P): q = P - _NC; return q @ _NA, np.hypot(q[:, 0], q @ _NZ)          # along the neck from the collar's plane, and out from its middle
@@ -36,7 +36,7 @@ def iron_stuff(m): P = m['P']; n = fbm(P * 70, 4, seed=4); g = fbm(P * 300, 3, s
 def build(size=2048, fine=.0024, layout=True):
     body = hide(); g = D.flay(D.face(D.rot(D.under(D.drape(body.field(fine)))))); one = lambda n, L, mat, thin=False: [Piece(n, *q, mat, b, thin=thin) for b, q in L]; skin = D.hide_stuff(COAT, bald=.42)
     hd = Piece.of('hide', g, skin, 22500, body); hd.bone = D.carrier(hd, body); rb, lg, tg = D.bare_ribs(broken=[(6, .46, .66)]), D.lights(), D.tongue()
-    ps = [hd, Piece.of('ribs', rb.field(.0018), lambda m: bone_stuff(m, '75664e', '1f150f'), 3400, rb), Piece.of('lights', lg.field(.0025), lights_stuff('7a3cc0', .40), 1300, lg), Piece('eye', *D.eyes(), eye_stuff(D, '7d7668', '8a4fd0', .7, blind=-1), 'Skull', dense=1.6), Piece.of('tongue', tg.field(.002), tongue_stuff, 420, tg)] + one('tooth', D.teeth(), tooth_stuff) + one('claw', D.claws(), claw_stuff)
+    ps = [hd, Piece.of('ribs', rb.field(.0018), rib_mat(D, '7a6d58', '1f150f'), 3400, rb), Piece.of('lights', lg.field(.0025), lights_stuff('7a3cc0', .40), 1300, lg), Piece('eye', *D.eyes(), eye_stuff(D, '7d7668', '8a4fd0', .9, blind=-1, pupil=.945, burn=.8), 'Skull', dense=1.6), Piece('lid', *D.lids(hd.v), lid_stuff(), 'Skull', dense=1.5), Piece.of('tongue', tg.field(.002), tongue_stuff, 420, tg)] + one('tooth', D.teeth(), tooth_stuff) + one('claw', D.claws(), claw_stuff)
     st, ir, ch = collar(body); st = Piece('collar', *st, strap_stuff, dense=1.2); st.bone = D.carrier(st, body); w = st.bone(st.v); own = lambda P: (lambda i: {k: np.full(1, x[i].mean()) for k, x in w.items() if x[i].mean() > .02})(cKDTree(st.v).query(P, k=8)[1]); fix = lambda v, P: {k: np.full(len(v), x[0], np.float32) for k, x in own(P).items()}; low = st.v[st.v[:, 2].argmin()]; ps += [st, Piece('buckle', *ir, iron_stuff, lambda v: {k: x[cKDTree(st.v).query(v)[1]] for k, x in w.items()}), Piece('chain', *ch, iron_stuff, lambda v: fix(v, low))]
     return Beast(NAME, B, ps, size, body, .012, 8) if layout else ps
 def pelt():

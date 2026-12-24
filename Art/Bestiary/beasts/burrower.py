@@ -151,10 +151,10 @@ def carrier(p, sk, sigma=.022, spread=7):
         near = (A.astype(int) @ A.astype(int)) > 0; D = sk.owners(v, names); D[:, ix['Skull']] = np.minimum(D[:, ix['Skull']], D[:, ix['Jaw']]); D[:, ix['Jaw']] = 1e3; b = D.argmin(1); D = np.where(near[b], D, 1e3); w = np.exp(-(D - D.min(1, keepdims=True)) / sigma); w /= w.sum(1, keepdims=True); w = even(v, p.f, w, spread, .3); j = jawness(v) * w[:, ix['Skull']]; w[:, ix['Jaw']] = j; w[:, ix['Skull']] -= j; w[w < .01] = 0; return {k: w[:, i] for k, i in ix.items() if w[:, i].any()}
     return f
 # ---- The hearing membranes -------------------------------------------------------------------------------------------------------------
-RAYS = 7; ARC = np.radians(V(-64, -36, -18, 8, 27, 53, 73)); LONG = V(.165, .235, .250, .300, .278, .272, .190); LEN = {1: LONG * V(1, 1, .96, 1, 1.04, .70, 1), -1: LONG * V(.9, .62, 1, .94, 1, 1.03, .8)}; HANG = V(.055, .040, .062, .030, .045, .020, .034)          # each side has lost the end of one rib
+RAYS = 7; ARC = np.radians(V(-64, -36, -18, 8, 27, 53, 73)); LONG = V(.165, .235, .250, .300, .278, .272, .190); LEN = {1: LONG * V(1, 1, .96, 1, 1.04, .70, 1), -1: LONG * V(.9, .62, 1, .94, 1, 1.03, .8)}; HANG = V(.075, .085, .120, .105, .135, .095, .070)          # each side has lost the end of one rib
 def _ray(a, l, v, k=0.):
     # A rib of gristle: out of the cuff behind the ear, back along the neck, its end curling outward.
-    d = unit(V(.60 * cos(a) + .10, .62 + .12 * k, .86 * sin(a) + .10)); side = V(.72, -.30, 0); g_ = np.interp(a, ARC, HANG); return J('FrillL') + V(.030 * cos(a), .012, .062 * sin(a)) + d * l * v + unit(side) * .050 * v * v - V(0, 0, g_) * v * v * (l / .28) + V(.006, .010, .012) * sin(v * 7 + a * 5) * v
+    d = unit(V(.60 * cos(a) + .10, .62 + .12 * k, .86 * sin(a) + .10)); side = V(.72, -.30, 0); g_ = np.interp(a, ARC, HANG); return J('FrillL') + V(.030 * cos(a), .012, .062 * sin(a)) + d * l * v + unit(side) * .050 * v * v - V(0, 0, g_) * max(v, 0) ** 2.4 * (l / .28) + V(.008, .014, .012) * sin(v * 6 + a * 5) * v
 def cuff(s):
     # The gristle and muscle they are spread by: part of the head, not something stuck on it.
     O = J('FrillL'); s.limb('Skull', [(*(O + V(.012 * cos(a) - .012, -.006, .078 * sin(a))), .024, .028) for a in np.linspace(-1.45, 1.45, 7)], .024, sym=True, n=13); s.muscle('Nape', O + (.000, -.010, -.035), (.215, -.53, .930), .040, .026, k=.022); s.muscle('Nape', O + (-.02, -.005, .055), (.130, -.54, 1.130), .040, .024, k=.022)
@@ -163,10 +163,10 @@ def fan(sg):
     M = V(sg, 1, 1); cols = (RAYS - 1) * 5 + 1; rows = 9; P = np.zeros((rows, cols, 3)); T = np.zeros((rows, cols)); tear = {11: .74, 12: .40, 13: .58, 14: .84, 22: .80, 3: .82, 27: .66, 28: .74} if sg > 0 else {6: .70, 7: .52, 8: .66, 17: .88, 18: .46, 19: .74, 27: .80, 2: .78}; LONG_ = LEN[sg]
     for j in range(cols):
         u = j / 5; i = min(RAYS - 2, int(u)); w = u - i; a = lerp(ARC[i], ARC[i + 1], w); l = lerp(LONG_[i], LONG_[i + 1], w) * (1 - (.16 + .10 * ((i * 5 + (sg > 0)) % 3)) * sin(pi * w)) * tear.get(j, 1.)
-        for k in range(rows): v = k / (rows - 1); p = _ray(a, l, .02 + .98 * v) - V(.60, -.20, 0) * .020 * sin(pi * w) * sin(pi * min(1, v * .85)); P[k, j] = p; T[k, j] = .0070 * (1 - v) + .0026
+        for k in range(rows): v = k / (rows - 1); p = _ray(a, l, .02 + .98 * v) - V(.60, -.20, 0) * .034 * sin(pi * w) * sin(pi * min(1, v * .85)) - V(0, 0, .020) * sin(pi * w) * v * v; P[k, j] = p; T[k, j] = .0070 * (1 - v) + .0026
     rays = []
     for i, (a, l) in enumerate(zip(ARC, LONG_)):
-        n = 11; q = [_ray(a, l * 1.045, v) for v in np.linspace(-.04, 1, n)]; rays.append(swept([(*p, (.0125 * (1 - v) + .0030) * (1.28 if k in (4, 7) else 1.)) for k, (p, v) in enumerate(zip(q, np.linspace(0, 1, n)))], 7))
+        n = 11; q = [_ray(a, l * 1.045, v) for v in np.linspace(-.04, 1, n)]; rays.append(swept([(*p, (.0105 * (1 - v) ** 1.3 + .0022) * (1.28 if k in (4, 7) else 1.)) for k, (p, v) in enumerate(zip(q, np.linspace(0, 1, n)))], 7))
     b = 'FrillL' if sg > 0 else 'FrillR'; m = orient(sheet(P * M, T)); r = joined(*rays); r = (r[0] * M, r[1] if sg > 0 else r[1][:, ::-1]); return [Piece('fan', *m, fanm, b, dense=1.2, thin=True), Piece('ray', *r, raym, b)]
 # ---- Horn and tooth --------------------------------------------------------------------------------------------------------------------
 def spade(q, w, d, l, bow=.030, tip=.013, wear=.42):
@@ -239,8 +239,8 @@ def stonem(m):
     P, N, cv, ao = m['P'], m['N'], m['cv'], m['ao']; n, fi = fbm(P * 30, 4, 2), fbm(P * 160, 3, 3); mort = smooth(((P - STONE[0]) @ STONE[3]) + .006 * n, .012, .022); c = mix(srgb('8a8984'), srgb('55544f'), np.clip(.45 + n * .9 - cv * .5, 0, 1)); c = mix(c, srgb('b8ae9b') * (1 + .3 * fi)[:, None], mort); c = mix(c, srgb('40342a'), np.clip((1 - ao) * 1.2, 0, .9)); return dict(col=c, rough=.92, H=.0012 * n + .0010 * fi)
 def rootm(m): P, ao = m['P'], m['ao']; n = fbm(P * 60, 4, 3); return dict(col=mix(mix(srgb('6e5a44'), srgb('3a2c20'), np.clip(.5 + n, 0, 1)), srgb('1e1610'), np.clip((1 - ao) * 1.1, 0, .85)), rough=.88, H=.0010 * n)
 def clawm(m):
-    P = m['P']; n, g = fbm(P * 30, 4, 2), fbm(P * (220, 12, 220), 3, 5); lo = smooth(P[:, 2], .075, .012); c = mix(srgb('4a3e31'), srgb('85745b'), np.clip(.40 + g * .45 + n * .4, 0, 1)); c = mix(c, srgb('a39277'), lo * np.clip(.65 + g * .5, 0, 1)); s_ = smooth(np.abs(fbm(P * (300, 16, 60), 3, 7)), .04, .0); c = mix(c, srgb('b5a68c'), s_ * lo * .5); dirt = np.clip((1 - m['ao']) * 1.1 + smooth(n, .05, .4) * .4, 0, 1); return dict(col=mix(c, srgb('33271c'), dirt * .8), rough=np.clip(.50 + .15 * n - .14 * lo + .25 * dirt, .2, .95), H=.0006 * g - .0004 * s_)
-def toothm(m): P = m['P']; n, g = fbm(P * 40, 3, 2), fbm(P * (180, 180, 25), 3, 5); d = np.clip((1 - m['ao']) * 1.2 + n * .4, 0, 1); return dict(col=mix(mix(srgb('75603c'), srgb('94856a'), np.clip(.5 + g, 0, 1)), srgb('3a2614'), d * .8), rough=.34 + .2 * d, H=.0003 * g)
+    P = m['P']; n, g = fbm(P * 30, 4, 2), fbm(P * (70, 9, 9), 3, 5); lo = smooth(P[:, 2], .075, .012); c = mix(srgb('4a3e31'), srgb('85745b'), np.clip(.40 + g * .30 + n * .3, 0, 1)); c = mix(c, srgb('a39277'), lo * np.clip(.65 + g * .3, 0, 1)); s_ = smooth(np.abs(fbm(P * (150, 8, 8), 2, 7)), .03, .0); c = mix(c, srgb('b5a68c'), s_ * lo * .25); dirt = np.clip((1 - m['ao']) * 1.1 + smooth(n, .05, .4) * .4, 0, 1); return dict(col=mix(c, srgb('33271c'), dirt * .8), rough=np.clip(.50 + .15 * n - .14 * lo + .25 * dirt, .2, .95), H=.0004 * g - .0002 * s_)
+def toothm(m): P = m['P']; n, g = fbm(P * 40, 3, 2), fbm(P * (180, 180, 25), 3, 5); d = np.clip((1 - m['ao']) * 1.2 + n * .4, 0, 1); return dict(col=mix(mix(srgb('8a7650'), srgb('b3a484'), np.clip(.5 + g, 0, 1)), srgb('3a2614'), d * .8), rough=.34 + .2 * d, H=.0003 * g)
 def _own(P): return P * np.where(P[:, :1] > 0, 1, -1) * (1, 0, 0) + P * (0, 1, 1)
 def _along(P):
     # On a membrane: how far out from its root, and how near a rib.
@@ -257,7 +257,7 @@ def raym(m): P = m['P']; r, _ = _along(P); n = fbm(P * 50, 3, 2); c = mix(srgb('
 def pelt():
     bd = body(); ALL = ((-.56, -.62, .32), (.56, .80, 1.26)); core = lambda P, N: smooth(coat(P, N), .30, .75); rim = lambda P, N: (coat(P, N) > .06) * .9
     long = lambda P: np.interp(P[:, 2], (.40, .70, 1.0, 1.2), (.105, .150, .125, .090)); k = dict(swirl=.45, patch=.09, uneven=.35)
-    plan = [dict(box=ALL, n=900, apart=.021, long=lambda P: long(P) * .62, wide=.040, cell='short_d', lift=.10, droop=.15, segs=2, cols=1, keep=rim, **k), dict(box=ALL, n=760, apart=.024, long=long, wide=.034, cell='clump_d', lift=.17, droop=.30, segs=3, cols=1, keep=core, **k), dict(box=ALL, n=420, apart=.030, long=lambda P: long(P) * 1.15, wide=.026, cell='wisp_l', lift=.24, droop=.42, segs=3, cols=1, keep=core, **k),
+    plan = [dict(box=ALL, n=1500, apart=.015, long=lambda P: long(P) * .58, wide=.027, cell='short_d', lift=.10, droop=.15, segs=2, cols=1, keep=rim, **k), dict(box=ALL, n=1150, apart=.018, long=long, wide=.024, cell='clump_d', lift=.17, droop=.30, segs=3, cols=1, keep=core, **k), dict(box=ALL, n=560, apart=.025, long=lambda P: long(P) * 1.15, wide=.019, cell='wisp_l', lift=.24, droop=.42, segs=3, cols=1, keep=core, **k),
         dict(box=((-.12, .86, .44), (.12, 1.46, .80)), n=60, apart=.026, long=.060, wide=.014, cell='wisp_l', lift=.35, droop=.1, segs=2, cols=1, keep=lambda P, N: np.ones(len(P)), **k)]
     out = []
     for i, q in enumerate(plan):
@@ -268,9 +268,9 @@ def pelt():
         for f in (.300, .345, .390):
             for u in (-.024, -.046):
                 p, n = bd.on(h(sg * .16, f, u)[None]); [(P.append(p[0]), N.append(n[0]), D_.append(unit(n[0] + HF * .45 + V(*r.normal(0, .16, 3)) + V(0, 0, .12)))) for _ in range(2)]
-    D_ = np.array(D_); out.append(_pelt.grow(None, np.array(P), np.array(N), lambda P, N: D_, .24, .0085, lift=1.6, droop=.35, curl=.25, segs=5, cols=1, cell='whisk', name='whisker', tip=.5, seed=44))
+    D_ = np.array(D_); out.append(_pelt.grow(None, np.array(P), np.array(N), lambda P, N: D_, .22, .0050, lift=1.6, droop=.35, curl=.25, segs=5, cols=1, cell='whisk', name='whisker', tip=.5, seed=44))
     cs = {}
-    for t, (a, b, c) in (('_d', ('16110d', '3a2f26', '67594a')), ('_l', ('241c16', '5d4e40', 'a08f7a'))): h_ = dict(root=a, mid=b, tip=c, vary=.42); cs['clump' + t] = dict(n_=2, share=1.3, n=90, tips=4, body=.62, ragged=.45, thick=(2.8, 1.3), **h_); cs['short' + t] = dict(n_=2, share=1., n=64, tips=5, gather=.3, body=.55, ragged=.5, roots=.10, thick=(2.7, 1.3), **h_); cs['wisp' + t] = dict(n_=1, share=.8, n=28, tips=3, gather=.7, ragged=.5, body=.30, thick=(2.8, 1.3), **h_)
+    for t, (a, b, c) in (('_d', ('1c1612', '43372d', '6f6050')), ('_l', ('241c16', '5d4e40', 'a08f7a'))): h_ = dict(root=a, mid=b, tip=c, vary=.42); cs['clump' + t] = dict(n_=2, share=1.3, n=90, tips=4, body=.62, ragged=.45, thick=(2.8, 1.3), **h_); cs['short' + t] = dict(n_=2, share=1., n=64, tips=5, gather=.3, body=.55, ragged=.5, roots=.10, thick=(2.7, 1.3), **h_); cs['wisp' + t] = dict(n_=1, share=.8, n=28, tips=3, gather=.7, ragged=.5, body=.30, thick=(2.8, 1.3), **h_)
     cs['whisk'] = dict(n_=1, share=.22, n=2, tips=1, gather=.9, ragged=.1, thick=(5., 1.5), root='1a1512', mid='4c4238', tip='8a7d6c', vary=.1); return out, _pelt.fur_sheet(cs)
 SOFT = [(('whisker',), 'H', dict(size=.12, least=.05, firm=1.4))]
 STRIKES = dict(

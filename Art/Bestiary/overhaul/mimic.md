@@ -3,6 +3,24 @@
 `beasts/mimic.py` (all of it).
 67,194 triangles, no hair. Skin 4096. The 29 bones, strike figures and clip names are the old ones. The hoard of coins, the skeleton's skull and every glow are gone.
 
+## Second round (answers to QA-1)
+
+| Fault | What is there now |
+|---|---|
+| 1 The box stays square | The front has burst. The middle board is broken in two, one half hanging, one standing out; the board above is bent; the right strap has torn loose at the foot. Red muscle presses out behind them, and strings run from board to board. The sides bow like a full belly. All of it hangs on bones: it swells with the breath and before a blow, and when the thing hides it closes without a gap. |
+| 2 Thighs as hoses, sockets unseen | The legs come out through the sides at the lower corners, where the lowest board has split into splinters that stand out. A lip of torn flesh round the bone, six cords from the wood to the thigh, a thigh with its big muscle on top. The four are four: left front heaviest, right hind stunted, badly healed, two toes. |
+| 3 Lash not announced, posture break weak | `Lash`: the box tips back 27 degrees, the forefeet go wide, the boards spring open, the lid flies up, the tongue stands up over the rim. `Stunned`: one hinge has let go and the lid hangs aside and back; the box is down on its left corner, those legs slid away; the tongue hangs out to the floor. |
+| 4 Teeth growing out of iron | Gum below the rim of the lid, a socket for each tooth. Lengths and angles differ, seven are missing or broken, blunt ones worn, roots brown. |
+| 5 Grain one smear, iron blue | Each board has its own colour, width of years and cut (pointed arches or straight lines), knots, grey ends with checks. Iron black-brown. |
+| 6 One stencil for the creepers | Three kinds: a thick one torn off in strips, a forked one, thin veins. |
+| 7 Skin | 2048 (289 texels a metre). Set in `mimic.py` with `forge.BIG.discard('Mimic')`, because the list in `forge.py` is not mine. |
+
+It wears the ordinary chest again: brass studs on corners and straps, a brass lock on an iron plate, two iron skids (measures from `Art/Cathedral/more.py`).
+Something of those who opened it: four coins trodden into the gum, half a knife stuck among the upper teeth.
+Motion: `Buck` swings 12 degrees farther to the right and lands there too; `Slam` comes down 8 cm farther. `Reveal` and `Settle`: the legs come out knee first through the boards; nothing goes through the floor any more. New bones: `BoardL/R/U`, `Band`, `Gut`, `SideL/R`, `FlapF/H L/R`, `FlapF2/H2 L/R`.
+69,800 triangles. `check`: nothing through the floor. `jumps.py`: none (most 67 degrees). `lands.py`: every blow lands at every distance.
+Still weak: while the legs unfold in `Reveal` and `Settle` the shin crosses the lowest board and its iron for two or three frames. At 2048 the finest grain is soft from less than half a metre. Shut, a pale scuff marks the crack in the front board.
+
 ## What was wrong, and what was done
 
 | The brief's fault | What is there now |
@@ -20,10 +38,7 @@
 
 Motion: Reveal and Settle were rewritten. Shiver opens the eyes a crack. The tongue is held out of the walls of the box in every clip.
 
-## Still weak
+## Still weak (first round)
 
-- In Reveal and Settle a foot goes 14 to 20 cm through the floor for a few frames while the legs unfold, and one foot turns 80 degrees in a frame.
-- In Thrash (at 1.13 s) the tongue cuts the side of the box in one frame.
-- The feet pass at 1.6 m/s in Walk and 3.5 in Run; it moves at 4.4. They slide a little.
-- The creepers over the rim are thin; from less than half a metre their edges are angular.
-- The legs are the same four times over, mirrored.
+- The feet pass at 1.6 m/s in Walk and 3.5 in Run: with the game's own pace (2.75 x and 1.25 x) that is 4.4, its speed. They hold the floor.
+- In Thrash the tongue comes very near the side of the box.

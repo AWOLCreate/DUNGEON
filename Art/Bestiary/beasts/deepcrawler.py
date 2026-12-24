@@ -2,6 +2,8 @@
 # every plate lies over the next with pale skin between, so that it can fold round a corner no wider than its head. The head is a flat shield, and
 # under it, from hinges at its sides, swing the two poison claws that its first legs became. It has lived so long pressed against the roof that
 # slate has grown into its back: the shell has closed over the edges of the slabs. It is all but blind. Pits on its brow feel for warmth.
+# It carries its first four segments off the floor, bent like an S, with the pale edge of its head and its pale jaws held level at a man's belt; the short
+# front legs hang in the air before it. The middle ones stand wide, the last trail. One was bitten off and has healed to a stump.
 from arachnid import *
 NAME = 'Deepcrawler'; B = {}
 def bone(k, at, up=None): B[k] = (V(*at), up)
@@ -22,10 +24,10 @@ SEGOF = [0, 2, 4, 6, 8, 1, 3, 5, 7, 9, 10]; NL = len(SEGOF)
 def _legs():
     out = []
     for i, k in enumerate(SEGOF):
-        u = k / 10; th = radians(np.interp(k, [0, 1, 4, 7, 10], [44, 30, 6, -20, -52])); R = np.interp(k, [0, 2, 5, 8, 10], [.70, .73, .77, .81, .89]); o = V(cos(th), -sin(th), 0); y = MIDDLE[k] + .012; h = V(W[k] * .985, y, .368); hi = np.interp(k, [0, 3, 6, 10], [.625, .655, .665, .610]) + .012 * (k % 2)
+        u = k / 10; th = radians(np.interp(k, [0, 1, 3, 4, 7, 9, 10], [62, 50, 22, 8, -16, -46, -60])); R = np.interp(k, [0, 1, 2, 3, 5, 8, 9, 10], [.50, .56, .66, .76, .86, .84, .90, .98]); o = V(cos(th), -sin(th), 0); y = MIDDLE[k] + .012; h = V(W[k] * .985, y, .368); hi = np.interp(k, [0, 1, 3, 6, 8, 10], [.545, .575, .650, .690, .645, .560]) + .012 * (k % 2)
         K_ = h + o * R * .42; K_[2] = hi; f = h + o * R; f[2] = 0; f[1] += .02 * (k % 2); t = h + o * R * .80; t[2] = .285; out.append((h, K_, t, f, o))
     return out
-LEG = _legs(); HIP, KNEE, ANK, TIP, OUT = zip(*LEG); GIRTH = [np.interp(k, [0, 2, 6, 10], [1.0, 1.06, 1.10, 1.24]) for k in SEGOF]
+LEG = _legs(); HIP, KNEE, ANK, TIP, OUT = zip(*LEG); GIRTH = [np.interp(k, [0, 2, 6, 10], [.92, 1.02, 1.12, 1.26]) for k in SEGOF]; STUMP = (3, -1)          # which leg was lost, and on which side
 FEEL = [V(.062, -1.452, .462), V(.27, -1.70, .62), V(.46, -1.87, .72), V(.66, -1.96, .72), V(.86, -1.98, .62)]; HOOK = [V(.100, 1.315, .395), V(.225, 1.580, .475), V(.300, 1.860, .335), V(.265, 2.070, .110)]
 JAW = [V(.175, -1.150, .345), V(.318, -1.345, .335), V(.284, -1.500, .333)]
 for q, sg in (('L', 1), ('R', -1)):
@@ -114,6 +116,13 @@ def leg(i, fine, much=1.):
     m1 = lerp(h, K_, .53); bell(L, h + c * .016, m1, .0380, .0350, u1, spur=.030, faces=140, flat=1.14); bell(L, m1 + c * .014, K_ - c * .010, .0305, .0285, u1, spur=.024, faces=115, flat=1.12); bell(Sh, K_ + d * .012, t - d * .008, .0245, .0215, u2, spur=.022, faces=130); m2 = lerp(t, f, .54); bell(T, t + e * .010, m2, .0170, .0142, u3, name='foot', faces=85); bell(T, m2 + e * .008, f + UP * .038 - e * .0, .0118, .0085, u3, name='foot', faces=62)
     out += [sleeve(k['skin'], own, L, h + o * .002, o, c, .0292 * w, .020, 5, 7, wide=sd), sleeve(k['skin'], L, L, m1 + c * .006, c, c, .0222 * w, .014, 3, 6, wide=sd, folds=1), sleeve(k['skin'], L, Sh, K_ + (d - c) * .001, c, d, .0174 * w, .020, 5, 7, wide=sd, folds=2), sleeve(k['skin'], Sh, T, t, d, e, .0117 * w, .014, 4, 6, wide=sd), sleeve(k['skin'], T, T, m2 + e * .003, e, e, .0084 * w, .010, 3, 5, wide=sd, folds=1)]
     z = f + UP * .040; out.append(Piece('claw', *swept([(*(z - e * .012), .0088 * w), (*(z + e * .010 + o * .003), .0082 * w), (*(z * (1, 1, 0) + UP * .014 + o * .006), .0046 * w), (*(f + o * .001), .0006)], 6, sd, 7), k['claw'], f'Foot{i}L')); return out
+def stump(i, fine):
+    # Bitten off below the first joint, long ago: the shell has closed over the end in a puckered knob, darker than the rest.
+    h, K_, t, f, o = LEG[i]; w = GIRTH[i]; L = f'Leg{i}L'; own = OWN[SEGOF[i]]; sd = unit(np.cross(o, UP)); c = unit(K_ - h); e = h + c * .150; k = MAT
+    g = tube(own, [(*(h - o * .040 + UP * .004), .049 * w, .045 * w), (*(h - o * .014), .053 * w, .048 * w), (*(h + o * .006), .043 * w, .040 * w)], sd, n=8); out = [shell('coxa', g, .0038 * fine, k['leg'], 80, own, (h - o * .03, h))]
+    s = tube(L, [(*(h + c * .016), .031 * w), (*(h + c * .030), .038 * w), (*(h + c * .085), .040 * w, .043 * w), (*(h + c * .125), .036 * w), (*e, .024 * w)], sd, n=14); x = unit(np.cross(c, sd)); r = np.random.default_rng(2)
+    for a in np.linspace(0, 2 * pi, 7)[:-1]: d = sd * cos(a) + x * sin(a); s.line([e + c * .02 + d * .004, e + d * .022 * w, e - c * .030 + d * .042 * w], .006, .0055, sym=False)
+    s.ball(L, e + c * .002 + sd * .008, (.016, .014, .012), .006); s.ball(None, e + c * .016, (.010, .010, .012), .005, op=1); out.append(shell('stump', s, .0034 * fine, k['leg'], 220, L, (h, e + c * .05))); out.append(sleeve(k['skin'], own, L, h + o * .002, o, c, .0292 * w, .020, 5, 7, wide=sd)); return out
 def hindmost(fine):
     # The last pair never touches the ground. It is a second pair of jaws for whoever comes up behind: thick, toothed inside, ending in hooks.
     out = []; k = MAT
@@ -150,14 +159,14 @@ def maw(fine):
     s.limb('Skull', [(.036, -1.365, .332, .030, .017), (.034, -1.392, .334, .026, .013)], .006, sym=True)
     for j, x in enumerate((.014, .030, .046, .060)): s.ball('Skull', (x, -1.402 + .012 * (j == 3) + .004 * j, .336), (.0078, .013, .0085), .003, sym=True)
     for g in (1,): s.ball(None, (.190, -1.160, .345), (.062, .062, .050), .010, op=1, sym=True)
-    out.append(shell('gorget', s, .0046 * fine, k['leg'], 900, 'Skull', (V(0, -1.05, .33), V(0, -1.41, .33))))
+    out.append(shell('gorget', s, .0046 * fine, k['pale'], 900, 'Skull', (V(0, -1.05, .33), V(0, -1.41, .33))))
     a, b, c = JAW; s = Sculpt(.010); s.limb('JawL', [(*(a + V(-.012, .028, 0)), .042, .040), (*(a + V(.012, -.006, 0)), .066, .055), (*(lerp(a, b, .45) + V(.022, .004, 0)), .082, .064), (*(b + V(.0, .018, 0)), .070, .055), (*(b + V(-.004, -.026, 0)), .056, .046)], .008, n=17)
     s.limb('JawL', [(*(b + V(-.006, -.046, 0)), .050, .041), (*(lerp(b, c, .52)), .056, .045), (*(lerp(b, c, .66)), .049, .040)], .004, n=9); s.limb('JawL', [(*lerp(b, c, .78), .042, .036), (*(lerp(b, c, .93)), .047, .039), (*(c + V(.002, .002, 0)), .040, .034)], .003, n=9)
     s.limb('JawL', [(.150, -1.262, .334, .022, .016), (.118, -1.318, .334, .015, .012), (.100, -1.345, .334, .008, .007)], .012, n=9)                                      # the tooth at its root
     s.limb('JawL', [(*(lerp(b, c, .55) + V(-.034, .004, 0)), .014, .012), (*(lerp(b, c, .62) + V(-.060, -.010, 0)), .007, .007)], .008)
     s.line([a + V(.05, .02, .045), lerp(a, b, .5) + V(.055, 0, .050), b + V(.035, .01, .045)], .012, .006, sym=False); s.line([a + V(.02, -.01, -.05), lerp(a, b, .5) + V(.02, 0, -.055), b + V(.0, .01, -.045)], .014, .006, sym=False); out += both([shell('jaw', s, .0042 * fine, k['jaw'], 1000, 'JawL', (a, c))])
     q = [(*(c + V(.004, .010, 0)), .036, .031), (*(c + V(.004, -.020, 0)), .0375, .032), (*(c + V(-.004, -.072, -.002)), .0305, .0265), (*(c + V(-.042, -.128, -.004)), .0220, .0195), (*(c + V(-.112, -.162, -.006)), .0125, .0115), (*(c + V(-.190, -.168, -.007)), .0010, .0010)]; out += both([Piece('fang', *swept(q, 14, UP, 24, shape=lambda x: 1 + .10 * max(0, -cos(x)) ** 3), k['fang'], 'JawTipL', dense=1.5), sleeve(k['skin'], 'JawL', 'JawTipL', c + V(.001, -.002, 0), c - lerp(b, c, .6), V(-.02, -1, 0), .0308, .016, 5, 11, wide=UP), sleeve(k['skin'], 'Skull', 'JawL', a + V(-.010, .016, 0), b - a, b - a, .052, .034, 6, 12, wide=UP, flat=1.05)])
-    s = Sculpt(.006); s.limb('Skull', [(.058, -1.345, .372, .030, .022), (.050, -1.410, .376, .026, .019), (.022, -1.452, .380, .013, .011)], .006, n=11, sym=True); s.limb('Skull', [(.075, -1.31, .358, .017), (.088, -1.390, .352, .0165), (.082, -1.415, .352, .0135), (.066, -1.468, .350, .0140), (.042, -1.505, .348, .0060)], .004, n=17, sym=True); out.append(shell('mouth', s, .0040 * fine, k['leg'], 620, 'Skull', (V(0, -1.3, .36), V(0, -1.5, .36)))); t = []
+    s = Sculpt(.006); s.limb('Skull', [(.058, -1.345, .372, .030, .022), (.050, -1.410, .376, .026, .019), (.022, -1.452, .380, .013, .011)], .006, n=11, sym=True); s.limb('Skull', [(.075, -1.31, .358, .017), (.088, -1.390, .352, .0165), (.082, -1.415, .352, .0135), (.066, -1.468, .350, .0140), (.042, -1.505, .348, .0060)], .004, n=17, sym=True); out.append(shell('mouth', s, .0040 * fine, k['pale'], 620, 'Skull', (V(0, -1.3, .36), V(0, -1.5, .36)))); t = []
     for g in (1, -1): t += [fang(V(.020 * g, -1.452 + .006 * j, .388 - .010 * j), V(-.45 * g, -1, -.15), .020, .0052, sides=5) for j in range(3)]
     out.append(Piece('tooth', *joined(*t), k['claw'], 'Skull')); return out
 def feelers():
@@ -168,41 +177,43 @@ def feelers():
 def build(size=2048, fine=1., layout=True):
     k = MAT; ps = [Piece.of('flesh', grid_of(flesh(), .0072 * fine), k['flesh'], 4700, along, web=True), Piece.of('skull', grid_of(skull(), .0040 * fine, .8), k['skull'], 2600, 'Skull', web=True, dense=1.3)]
     for i in range(N): ps += [tergite(i, .0050 * fine), sternite(i, .0060 * fine)] + beds(i, fine)
-    for i in range(NL): ps += both(leg(i, fine))
+    for i in range(NL):
+        L = leg(i, fine); ps += both(L) if i != STUMP[0] else (L if STUMP[1] < 0 else [flip(q) for q in L]) + [flip(q) if STUMP[1] < 0 else q for q in stump(i, fine)]
     ps += both(hindmost(fine)) + maw(fine) + feelers()
     for c, d, r in SEAT: ps += both([Piece('eye', *orb(c, d, r, 10 if r > .011 else 8, 6 if r > .011 else 5), k['eye'], 'Skull', dense=1.6)])
     return Beast(NAME, B, ps, size, None, .014, 5) if layout else ps
 SOFT = [(('hair',), 'R', {})]
 def pelt():
-    # Few and stiff: feeling-hairs on the joints of the legs, in pairs along the edges of the plates, down at the ends of the feelers.
-    r = np.random.default_rng(3); out = []
-    for i in range(NL):
-        h, K_, t, f, o = LEG[i]
-        for a, z, rad, n, l in ((h, K_, .030, 9, .050), (K_, t, .022, 9, .044), (t, f, .014, 6, .030)):
-            for sg in (1, -1): d = unit(z - a); x = unit(np.cross(d, UP)); y = np.cross(x, d); u = r.uniform(.12, .96, n); th = r.uniform(0, 2 * pi, n); N_ = x * np.cos(th)[:, None] + y * np.sin(th)[:, None]; P = a + (z - a) * u[:, None] + N_ * rad * GIRTH[i] * .92; out.append(self_grow(None, P, N_, d, l, .011, .9, 'long', r, M(sg), segs=2, turn=1.4))
-    for k in range(N):
-        c, L, w = MIDDLE[k], _l[k] / 2, W[k]
-        for sg in (1, -1): n = 7; y = c + L * r.uniform(-.8, 1.1, n); P = np.stack([np.full(n, w * 1.05), y, np.full(n, ZC + .038)], 1); P, N_ = shape(k).on(P, 8); out.append(self_grow(None, P + N_ * .006, N_, V(.8, .5, .1), .052, .013, .5, 'long', r, M(sg), segs=2, turn=1.2))
-    H = pelts.fur_sheet(dict(long=dict(n_=3, share=1., n=5, thick=(3.4, .9), tips=3, gather=.1, spread=.8, ragged=.5, wave=.015, root='0d0908', mid='2a1d13', tip='8a6a48')), (256, 256)); return out, feather(H, ('long',))
+    # Next to none, and all of it for feeling with: down on the last joints of the feelers, a short beard at the lip of the plate under its jaws.
+    r = np.random.default_rng(3); out = []; c = np.asarray(curve([V(*p) for p in FEEL], 160))
+    for sg in (1, -1):
+        n = 26; i = np.linspace(92, 156, n).astype(int); P = c[i]; d = unit(c[-1] - c[90]); x = unit(np.cross(d, UP)); y = np.cross(x, d); th = np.arange(n) * 2.4; N_ = x * np.cos(th)[:, None] + y * np.sin(th)[:, None]; out.append(self_grow(None, P + N_ * .003, N_, d, .026, .008, .7, 'down', r, M(sg), segs=2, turn=1.4))
+    n = 22; x = np.linspace(-.075, .075, n); P = np.stack([x, -1.392 + .9 * x ** 2 * 6, np.full(n, .327)], 1); N_ = np.tile(unit(V(0, -.5, -1)), (n, 1)); out.append(self_grow(None, P, N_, V(0, -1, -.5), .034, .012, .5, 'down', r, segs=2, turn=.8))
+    H = pelts.fur_sheet(dict(down=dict(n_=3, share=1., n=9, thick=(3.2, .9), tips=3, gather=.2, spread=.8, ragged=.5, wave=.015, root='1a120c', mid='4a3827', tip='8f7a5c')), (256, 256)); return out, feather(H, ('down',))
 # ---- What it is made of --------------------------------------------------------------------------------------------------------------------
 def platem(m):
     # Umber shell: darkest where it slides under the one before, honey at its hind edge where it is thin, scoured along the crown by the roof, and
     # grey round the slabs, where stone dust has been grown in.
-    P, N_ = m['P'], m['N']; u, x, o = m['u'], m['x'], m['o']; big, n = fbm(P * 5, 3, 1), fbm(P * 24, 3, 2); fine = fbm(P * (60, 170, 60), 2, 4); c = mix(mats.H3('17100b'), mats.H3('3d2a1b'), np.clip(.40 + big * .9 + n * .25, 0, 1)); c = mix(c, mats.H3('654a30'), np.clip(smooth(u + .07 * n, .92, 1.16) * .55 + smooth(x + .05 * n, .94, 1.08) * .30, 0, .7)); c = mix(c, mats.H3('0c0806'), smooth(u, .20, .0) * .6); top = smooth(N_[:, 2], .75, .97); scour = smooth(fbm(P * (9, 3, 9), 4, 7), .02, .26) * top * smooth(x, .8, .3); c = mix(c, mats.H3('6f5d49'), scour * .45); e = mats.edge(m, .12, .8); c = mix(c, mats.H3('86694a'), e * .28); near = smooth(o + .008 * n, .040, .006); c = mix(c, mats.H3('55534d'), near * (.45 + .4 * n)); seep = smooth(fbm(P * (6, 2.4, 6), 3, 12), .10, .30) * smooth(x, 1.1, .5); c = mix(c, mats.H3('2b241c'), seep * .4); c = mix(c, mats.H3('080605'), np.clip(mats.pit(m, .1, .8) * .6 + mats.grime(m, .35), 0, .9)); pr = cells(P * 190, 6)[0]; pr = smooth(pr, .24, .08) * smooth(n, -.1, .25)
-    return dict(col=c, rough=np.clip(.36 + .10 * n + .26 * scour + .25 * near - .10 * seep + .10 * mats.pit(m) + .05 * fine, .2, .95), H=.0007 * n - .0007 * pr + .00025 * fine - .0006 * scour * np.abs(fine))
+    P, N_ = m['P'], m['N']; u, x, o = m['u'], m['x'], m['o']; big, n = fbm(P * 5, 3, 1), fbm(P * 24, 3, 2); fine = fbm(P * (60, 170, 60), 2, 4); c = mix(mats.H3('17100b'), mats.H3('3d2a1b'), np.clip(.40 + big * .9 + n * .25, 0, 1)); own = m['seed'] * .73; worn = smooth(fbm(P * (4.2, 2.6, 4.2) + own, 3, 31), -.02, .30); c = mix(c, mats.H3('6d5135'), np.clip((smooth(u + .10 * n, .95, 1.16) * .60 + smooth(x + .08 * n, .95, 1.10) * .55) * worn, 0, .7)); c = c * (1 + .35 * np.sin(own * 5.1) * .6); c = mix(c, mats.H3('0c0806'), smooth(u, .20, .0) * .6); top = smooth(N_[:, 2], .75, .97); scour = smooth(fbm(P * (9, 3, 9), 4, 7), .02, .26) * top * smooth(x, .8, .3); c = mix(c, mats.H3('5f5142'), scour * .35); e = mats.edge(m, .12, .8); c = mix(c, mats.H3('86694a'), e * .34 * worn)
+    # What the cracks have left on it: long gouges fore and aft along its flanks and shoulders, and the lime of old mortar rubbed into them and lying in every hollow.
+    rub = smooth(x + .10 * n, .52, .86); lane = fbm(np.stack([P[:, 0] * 46, P[:, 1] * 2.1 + own, P[:, 2] * 46], 1), 2, 33); goug = smooth(lane, .30, .42) * smooth(fbm(P * (7, 3, 7) + own, 2, 34), .02, .22) * rub; lime = np.clip(smooth(fbm(P * (10, 3.2, 10) + own, 4, 35), .02, .36) * (.14 + .86 * rub) * .70 + mats.pit(m, .05, .5) * smooth(fbm(P * 6, 3, 36), -.1, .3) * .7 + smooth(u, .16, .02) * .25, 0, .85); c = mix(c, mats.H3('9a7f5e'), goug * .75); c = mix(c, mats.H3('9a9484') * (1 + .5 * n)[:, None], lime * .52); near = smooth(o + .008 * n, .040, .006); c = mix(c, mats.H3('4a4640'), near * (.45 + .4 * n)); seep = smooth(fbm(P * (6, 2.4, 6), 3, 12), .10, .30) * smooth(x, 1.1, .5); c = mix(c, mats.H3('2b241c'), seep * .4); c = mix(c, mats.H3('080605'), np.clip(mats.pit(m, .1, .8) * .6 + mats.grime(m, .35), 0, .9)); pr = cells(P * 190, 6)[0]; pr = smooth(pr, .24, .08) * smooth(n, -.1, .25)
+    return dict(col=c, rough=np.clip(.36 + .10 * n + .26 * scour + .40 * lime + .2 * goug + .25 * near - .10 * seep + .10 * mats.pit(m) + .05 * fine, .2, .95), H=.0007 * n - .0007 * pr + .00025 * fine - .0006 * scour * np.abs(fine) - .0016 * goug + .0004 * lime * (1 + n))
 def slatem(m):
-    P, N_ = m['P'], m['N']; big, n = fbm(P * 7, 3, 1 + m['seed'] % 7), fbm(P * 40, 4, 2); lay = fbm(P * (14, 14, 210), 2, 5); up = np.abs(N_[:, 2]); side = smooth(up, .75, .45); c = mix(mats.H3('24282a'), mats.H3('454a4b'), np.clip(.45 + big * .8 + n * .35, 0, 1)); c = mix(c, mats.H3('6e716c'), side * smooth(lay, .0, .25) * .6); c = mix(c, mats.H3('85877f'), mats.edge(m, .15, .8) * .5); c = mix(c, mats.H3('4d3b28'), smooth(fbm(P * 11, 3, 8), .08, .32) * .45); c = mix(c, mats.H3('0f1010'), np.clip(mats.pit(m) * .6 + mats.grime(m, .5), 0, .9)); return dict(col=c, rough=np.clip(.62 + .14 * n + .12 * side, .35, .95), H=.0007 * n * (1 - side) + .0010 * lay * side)
+    P, N_ = m['P'], m['N']; big, n = fbm(P * 7, 3, 1 + m['seed'] % 7), fbm(P * 40, 4, 2); lay = fbm(P * (14, 14, 210), 2, 5); up = np.abs(N_[:, 2]); side = smooth(up, .75, .45); c = mix(mats.H3('1d1f20'), mats.H3('35383a'), np.clip(.40 + big * .9 + n * .35, 0, 1)); c = mix(c, mats.H3('54564f'), side * smooth(lay, .0, .25) * .5); c = mix(c, mats.H3('6f7069'), mats.edge(m, .15, .8) * .4 * smooth(big, -.2, .2)); c = mix(c, mats.H3('8d8778'), smooth(fbm(P * 9, 3, 18), .08, .34) * .20); c = mix(c, mats.H3('4d3b28'), smooth(fbm(P * 11, 3, 8), .08, .32) * .45); c = mix(c, mats.H3('0f1010'), np.clip(mats.pit(m) * .6 + mats.grime(m, .5), 0, .9)); return dict(col=c, rough=np.clip(.62 + .14 * n + .12 * side, .35, .95), H=.0007 * n * (1 - side) + .0010 * lay * side)
+HORN = mats.H3('9c8663')
 def skullm(m):
-    o = horn('140d09', '38261a', '7b5636', .0, .36, wear=.6, dustful=.25, k=1.3)(m); P = m['P']; q = np.abs(P * (1, 0, 0)) + P * (0, 1, 1); n = fbm(P * 30, 3, 4); fr = smooth(P[:, 1], -1.30, -1.47); c = mix(o['col'], mats.H3('6d3f22'), fr * .40); d = np.min([np.linalg.norm(q - p, axis=1) / r for p, r in PITS], 0); ring = smooth(d, 2.1, 1.2); c = mix(c, mats.H3('9a7d5c'), ring * .12); inn = smooth(d, 1.0, .5); c = mix(c, mats.H3('10201e'), inn); o['col'] = c; o['glow'] = mats.H3('3fd0ba') * (inn ** 2 * .07)[:, None]; o['rough'] = np.clip(o['rough'] + .15 * ring - .1 * inn, .15, .9); return o
+    o = horn('140d09', '38261a', '7b5636', .0, .36, wear=.6, dustful=.25, k=1.3)(m); P = m['P']; q = np.abs(P * (1, 0, 0)) + P * (0, 1, 1); n = fbm(P * 30, 3, 4); fr = smooth(P[:, 1], -1.30, -1.47); edge_ = np.interp(P[:, 1], [-1.45, -1.395, -1.325, -1.235, -1.14, -1.075], [.105, .160, .206, .226, .206, .145]); rimd = edge_ - np.abs(P[:, 0]) + np.clip(P[:, 2] - .452, 0, 1) * 1.2 + np.clip(.418 - P[:, 2], 0, 1) * .5; pale = np.maximum(smooth(rimd + .016 * n, .046, .014), smooth(P[:, 1] + .015 * n, -1.385, -1.440)); lines = np.abs(fbm(P * (90, 90, 40), 2, 41)); c = mix(o['col'], mats.H3('6d3f22'), fr * .40); c = mix(c, HORN * np.clip(1 + .7 * n - .8 * lines, .4, 1.4)[:, None], pale * .88); o['rough'] = o['rough'] + .10 * pale; under = smooth(m['N'][:, 2], -.1, -.6); c = mix(c, HORN * .8, under * .7); d = np.min([np.linalg.norm(q - p, axis=1) / r for p, r in PITS], 0); ring = smooth(d, 2.1, 1.2); c = mix(c, mats.H3('9a7d5c'), ring * .12); inn = smooth(d, 1.0, .5); c = mix(c, mats.H3('10201e'), inn); o['col'] = c; o['glow'] = mats.H3('3fd0ba') * (inn ** 2 * .07)[:, None]; o['rough'] = np.clip(o['rough'] + .15 * ring - .1 * inn, .15, .9); return o
 def jawm(m):
-    o = horn('1a0f0a', '42261a', '7a5236', .45, .34, wear=.6, dustful=.15, k=1.3)(m); return o
+    # Pale as an old tooth where they meet the head, ruddy at the knuckle, black where the hook begins.
+    o = horn('1a0f0a', '42261a', '7a5236', .0, .34, wear=.5, dustful=.1, k=1.3)(m); P, u = m['P'], m['u']; n = fbm(P * 22, 3, 5); g = np.abs(fbm(P * (120, 30, 120), 2, 6)); a = smooth(u + .16 * n, .98, .52); c = mix(o['col'], mats.H3('7d4a28'), smooth(u + .1 * n, 1.05, .7) * .7); o['col'] = mix(c, HORN * np.clip(1 + .45 * n - .9 * g - 1. * mats.pit(m, .05, .6), .2, 1.4)[:, None], a * .9); return o
+def palem(m): o = horn('2a190f', '6a4a2e', 'b39a72', .0, .42, wear=.4, dustful=.1, k=1.2)(m); P = m['P']; n = fbm(P * 24, 3, 5); o['col'] = mix(o['col'], HORN * np.clip(.95 + .5 * n - 1.1 * mats.pit(m, .05, .6), .2, 1.3)[:, None], np.clip(.70 + .3 * n, 0, .85)); return o
 def fleshm(m):
     # Soft skin, the colour of something that never saw the sun: folds dark, blood showing where it is thin.
     P, N_ = m['P'], m['N']; n, big = fbm(P * 26, 3, 2), fbm(P * 6, 3, 1); w = np.abs(fbm(P * (50, 150, 50), 2, 4)); c = mix(mats.H3('a58d74'), mats.H3('77594a'), np.clip(.35 + big * .8 + n * .3, 0, 1)); v = smooth(np.abs(fbm(P * (9, 5, 9), 3, 5)), .035, .006); c = mix(c, mats.H3('6a3d3a'), v * .4); c = mix(c, mats.H3('b9a58a'), smooth(N_[:, 2], -.5, -.95) * .4); c = mix(c, mats.H3('2b1b15'), np.clip(mats.pit(m, .05, .7) * .85 + mats.grime(m, .7, 12), 0, .93)); return dict(col=c, rough=np.clip(.52 + .12 * n + .2 * mats.pit(m), .3, .9), H=.0008 * w + .0004 * n)
 def bellym(m): P = m['P']; n, big = fbm(P * 26, 3, 2), fbm(P * 6, 3, 1); c = mix(mats.H3('6d5037'), mats.H3('9a7a56'), np.clip(.45 + big * .8 + n * .3, 0, 1)); c = mix(c, mats.H3('b59a75'), mats.edge(m, .1, .8) * .3); c = mix(c, mats.H3('2a1a12'), np.clip(mats.pit(m, .05, .7) * .7 + mats.grime(m, .6), 0, .9)); return dict(col=c, rough=np.clip(.42 + .12 * n, .25, .9), H=.0005 * n)
 SEAT = seats(); PITS = [(skull().on([p], 10)[0][0], r) for p, r in PIT]
 _all = [(c * M(sg), d * M(sg), r) for c, d, r in SEAT for sg in (1, -1)]
-MAT = dict(plate=platem, slate=slatem, skull=skullm, jaw=jawm, flesh=fleshm, belly=bellym, leg=horn('19110c', '412c1e', '7d6040', .42, .47, wear=.6, dustful=.3, k=1.2), feel=horn('241710', '5c3d24', '8f6c46', .6, .45, wear=.3, dustful=.1), skin=membrane('b09a7c', '5f4636'), fang=fangs(-1, -.5, '0d0808'), claw=fangs(-1, -.5, '140d0a'), eye=eyeshine(*zip(*_all), shine='4a4436', back=.4))
+MAT = dict(plate=platem, slate=slatem, skull=skullm, jaw=jawm, flesh=fleshm, belly=bellym, leg=horn('150e0a', '35241a', '86673f', .34, .47, wear=.6, dustful=.55, k=1.2, dust='8d8778', band=(.12, .03, .92, .985), fuzz=.35, down='5a4836'), pale=palem, feel=horn('241710', '5c3d24', '8f6c46', .6, .45, wear=.3, dustful=.1), skin=membrane('b09a7c', '5f4636'), fang=fangs(-1, -.5, '0d0808'), claw=fangs(-1, -.5, '140d0a'), eye=eyeshine(*zip(*_all), shine='4a4436', back=.4))
 STRIKES = dict(
     Lash=dict(socket='MawTip', damage=15, minimum=1.6, reach=3.6, time=(.50, .20, .55), cooldown=2.5, advance=2.4, radius=.36, weight=1.3, stagger=.7, push=.9, note='drawn up like a spring, then the whole length of it thrown'),
     Snip=dict(socket='MawTip', damage=11, reach=1.9, time=(.38, .14, .42), cooldown=.8, advance=.3, radius=.34, weight=1.4, stagger=.4, push=.5, note='the hooks open wide and shut'),
@@ -214,10 +225,11 @@ STRIKES = dict(
     Curl=dict(socket='Croup', damage=4, reach=1.2, time=(.30, 1.10, .50), cooldown=6., radius=.8, weight=.7, stagger=.2, push=1.2, armor=100, note='shut up in a ring of stone, spurs out'),
     Descend=dict(socket='MawTip', damage=24, reach=2.8, time=(.15, .25, .75), cooldown=0., radius=.90, weight=0., stagger=1.5, push=1.6, armor=30, blockable=False, note='the drop from the ceiling'))
 SPEED = 5.
+CARRIED = [i for i, k in enumerate(SEGOF) if k <= 3]; TRUNK = ('Croup', 'Spine', 'SpineB', 'Withers', 'WithersB', 'WithersC')
 def rig():
     KI = [k / 2 for k in SEGOF]; every = [(i, s, f'Foot{i}' + 'LR'[s < 0]) for i in range(NL) for s in (1, -1)]                  # how far back each leg stands, in the count of the old five
     limbs = {f'Foot{i}{q}': Limb(f'Leg{i}{q}', f'Shin{i}{q}', f'Tars{i}{q}', f'Foot{i}{q}', grip=TIP[i] * M(sg), follow=.55, fold=36, pole=unit(UP + OUT[i] * M(sg) * .25)) for i in range(NL) for q, sg in (('L', 1), ('R', -1))}
-    st = {'Body': (0, 0, -.05), 'Croup': (0, 0, 0), 'Spine': (-4, 0, 0), 'Withers': (-8, 0, 0), 'Skull': (10, 0, 0), 'JawL': (0, 10, 0), 'Tail': (4, 0, 0), 'Tail2': (6, 0, 0), 'Tail3': (6, 0, 0), 'Feel0L': (-12, 0, 0)}
+    st = {'Body': (0, -.06, -.05), 'Croup': (0, 0, 0), 'Spine': (-30, 0, 0), 'Withers': (-32, 0, 0), 'Skull': (56, 0, 0), 'JawL': (0, 10, 0), 'Tail': (4, 0, 0), 'Tail2': (6, 0, 0), 'Tail3': (6, 0, 0), 'Feel0L': (-12, 0, 0)}
     sp = [(f'Feel{i}{q}', FEEL[i + 1] * M(sg), 110 - 18 * i, 6, .0, .75) for q, sg in (('L', 1), ('R', -1)) for i in range(4)]; sp += [(f'Hook{i}{q}', HOOK[i + 1] * M(sg), 150, 9, .0, .55) for q, sg in (('L', 1), ('R', -1)) for i in range(3)]
     R = Rig(B, limbs, sp, 'Croup', st); inner = R.pose; axes = {(i, q): np.cross(OUT[i] * M(sg), UP) for i in range(NL) for q, sg in (('L', 1), ('R', -1))}
     def pose(c):
@@ -244,6 +256,17 @@ def rig():
                     x, y = (np.asarray(c.get(f'Foot{z}{q}', (0, 0, 0)), float)[:3] for z in (a, b)); z = (x + y) / 2
                     x = smooth(float(z[2]), .03, .16)
                     if x > 0: c[n] = z * x
+        # Legs whose segment has left the floor, or lies on its side, go with it: half shut, they hang before it and tread the air.
+        fr = {}
+        for b in TRUNK:
+            a, u = B[b]
+            if u == 'Rig': fr[b] = (turn(np.asarray(c.get(b, (0, 0, 0)), float)), a + np.asarray(c.get('Body', (0, 0, 0)), float)[:3])
+            else: r_, t_ = fr[u]; fr[b] = (r_ @ turn(np.asarray(c.get(b, (0, 0, 0)), float)), t_ + r_ @ (a - B[u][0]))
+        for i in CARRIED:
+            b = OWN[SEGOF[i]]; r_, t_ = fr[b]; mid = V(0, MIDDLE[SEGOF[i]], ZC); dz = float((t_ + r_ @ (mid - B[b][0]))[2] - ZC); side_ = abs(float(r_[2, 0])); x = max(smooth(dz, .04, .20), smooth(side_, .40, .80))
+            if x <= 0: continue
+            for q, sg in (('L', 1), ('R', -1)):
+                n = f'Foot{i}{q}'; o = np.asarray(c.get(n, (0, 0, 0)), float)[:3]; w = x * (1 - smooth(float(o[2]), .16, .42)); loc_ = V(TIP[i][0] * .80, lerp(HIP[i][1], TIP[i][1], .92), .085 + .03 * ((i * 7 + (sg < 0) * 3) % 5) / 4) * M(sg) + o * (.45, .45, .6); z = t_ + r_ @ (loc_ - B[b][0]); z[2] = max(z[2], 0); g = TIP[i] * M(sg); c[n] = lerp(g + o, z, w) - g
         # Turned right round, its legs are solved as if it had not turned.
         y = float(np.asarray(c.get('Croup', (0, 0, 0)), float)[1])
         if abs(y) > 90:
@@ -269,7 +292,7 @@ def rig():
         return Rs, Ts
     R.pose = pose; Z3 = (0, 0, 0); k = .55; ph = {f'Foot{i}{q}': ((10 - SEGOF[i]) * .10 + (q == 'R') * .5) % 1 for i in range(NL) for q in 'LR'}          # the wave of its steps runs from the tail to the head
     dead = {'Body': (.05, .02, -.25), 'Croup': (0, 6, 172), 'Spine': (0, 20, 0), 'Withers': (0, 34, 4), 'Skull': (-4, 14, 6), 'Tail': (0, 22, 0), 'Tail2': (0, 34, 0), 'Tail3': (0, 40, 0), 'JawL': (0, 22, 0), 'Feel0L': (30, -34, 0), 'Feel1L': (12, -14, 0), 'Feel2L': (-8, -20, 0), **{f'curl{i}{q}': (1, 0, 0) for i in range(NL) for q in 'LR'}}
-    rest = {q: Z3 for q in st}; rest['Body'] = (0, 0, -.12); rest['Hook0L'] = (12, 0, 0); rest['Feel0L'] = (-6, 0, 0); roll_ = {f'curl{i}{q}': {.08 + .02 * KI[i] + .03 * (q == 'R'): (0, 0, 0), .32 + .02 * KI[i] + .03 * (q == 'R'): (.96, 0, 0), .42 + .03 * KI[i]: (1, 0, 0)} for i in range(NL) for q in 'LR'}
+    rest = {q: Z3 for q in st}; rest['Body'] = (0, 0, -.10); rest.update(Spine=(-17, 0, 0), Withers=(-20, 0, 0), Skull=(34, 0, 0)); rest['Hook0L'] = (12, 0, 0); rest['Feel0L'] = (-6, 0, 0); roll_ = {f'curl{i}{q}': {.08 + .02 * KI[i] + .03 * (q == 'R'): (0, 0, 0), .32 + .02 * KI[i] + .03 * (q == 'R'): (.96, 0, 0), .42 + .03 * KI[i]: (1, 0, 0)} for i in range(NL) for q in 'LR'}
     real = R.clip
     def softer(name, length, keys=None, *a, **q):
         # So long a body whips its head through half a metre in a frame at the bends a short one takes.
@@ -278,15 +301,33 @@ def rig():
             keys = {b: dict(z) for b, z in keys.items()}
             for b, ts in (('Croup', (.42,)), ('Body', (.40, .62)), ('Skull', (.42,))):
                 for t in ts: keys[b].pop(t, None)
+        if name in ('Walk', 'Run'): m = .74 if name == 'Walk' else .50; q['base'] = {**{b: tuple(np.asarray(st[b], float) * m) for b in ('Spine', 'Withers', 'Skull')}, **(q.get('base') or {})}
         return real(name, length, keys, *a, **q)
     R.clip = softer
-    w = Walker(R, STRIKES, SPEED, k, 'Croup', 'Skull', (ph, .62, .13, 18, .36), (ph, .50, .15, 22, .27), ('Foot0L', 'Foot0R'), chest='Spine', neck='Withers', jaw=None, tail=('Tail', 'Tail2', 'Tail3'), rest=rest, dead=dead, fall={'Feel0L': {.24: (-10, -30, 0), .45: (4, -50, 0), .8: (28, -44, 0)}, 'Body': {.36: (0, 0, -.10), .56: (.04, 0, -.18), .76: (.05, .02, -.24)}, 'Croup': {.34: (0, 1, 6), .58: (0, 3, 84), .80: (0, 6, 164)}, 'Spine': {.3: (0, -8, 0), .56: (0, 0, 0)}, 'Withers': {.3: (0, -10, 0), .56: (0, 6, 0)}, 'Tail2': {.3: (0, 10, 0), .56: (0, 8, 0)}, 'Tail3': {.3: (0, 14, 0), .56: (0, 6, 0)}, **roll_}, heavy=1., bob=.5, roll=1.5, look=.8, droop=.12); w.common(); R.clip = real; C, go, v = R.clip, w.go, w.v; o = lambda *a: v('Body', a); F = lambda i, s, *a: v(f'Foot{i}' + 'LR'[s < 0], V(*a) * M(s)); step = w.step; opn, shut = (0, 34, 0), (0, -12, 0); legs = every
+    def broken(w):
+        # The front third of it has gone over on its side: the pale belly shows, the head lies on its edge with the hooks apart. Behind that it still
+        # stands, or tries to, and the order of its steps is lost: every leg lifts when it likes.
+        r = np.random.default_rng(9); T = 1.9
+        pose = {'Body': (.02, .10, -.15), 'Croup': (0, -9, 9), 'Spine': (-9, 4, 48), 'Withers': (-46, 0, 36), 'Skull': (-22, 6, 4), 'Tail': (3, -14, -4), 'Tail2': (4, -20, 0), 'Tail3': (-8, 24, 0), 'JawL': (0, 38, 0), 'JawR': (0, -20, 0), 'Hook0L': (12, 26, 0), 'Hook0R': (22, -30, 0), 'Feel0L': (18, -26, 0), 'Feel0R': (2, 34, 0)}
+        stir = {'Spine': {.0: (0, 0, 0), .22: (-3, 0, -16), .36: (0, 0, 1), .62: (-2, 0, -8), .76: (0, 0, 0)}, 'Withers': {.0: (0, 0, 0), .25: (20, 0, -9), .38: (-5, 0, 1), .52: (4, 0, 0), .66: (13, 0, -5), .80: (0, 0, 0)}, 'Skull': {.0: (0, 0, 0), .20: (16, 0, 0), .34: (-6, 0, 0), .60: (12, 0, 0), .78: (0, 0, 0)}, 'JawL': {.0: (0, 0, 0), .3: (0, -26, 0), .45: (0, 4, 0), .7: (0, -14, 0)}, 'JawR': {.0: (0, 0, 0), .22: (0, -16, 0), .5: (0, 8, 0), .74: (0, -10, 0)}, 'Tail3': {.0: (0, 0, 0), .3: (0, -14, 0), .7: (0, 10, 0)}}
+        for i, s_, n in every:
+            u = r.uniform(0, 1); pose[n] = tuple(V(r.uniform(.02, .16), r.uniform(-.10, .10), 0) * M(s_)) if i not in CARRIED else Z3
+        odd = {n: (r.uniform(0, 1), int(r.integers(1, 4)), r.uniform(.7, 1.3)) for _, _, n in every}
+        def layer(u):
+            c = {}
+            for i, s_, n in every:
+                p, f, a = odd[n]; x = (u * f + p) % 1.
+                if i in CARRIED: c[n] = V(.09 * s_ * a * sin(2 * pi * x), .13 * a * cos(2 * pi * x), .07 * a * sin(2 * pi * x + 1))
+                elif x < .34: y = x / .34; c[n] = V(.05 * s_ * sin(pi * y), -.13 * a * sin(2 * pi * y), .17 * a * sin(pi * y) ** 1.3); c[n + '.turn'] = V(34 * sin(pi * y), 0, 0)
+            return c
+        return dict(pose=pose, stir=stir, layer=layer, length=T)
+    w = Walker(R, STRIKES, SPEED, k, 'Croup', 'Skull', (ph, .62, .13, 18, .42), (ph, .52, .15, 22, .31), ('Foot0L', 'Foot0R'), chest='Spine', neck='Withers', jaw=None, tail=('Tail', 'Tail2', 'Tail3'), rest=rest, dead=dead, fall={'Feel0L': {.24: (-10, -30, 0), .45: (4, -50, 0), .8: (28, -44, 0)}, 'Body': {.36: (0, 0, -.10), .56: (.04, 0, -.18), .76: (.05, .02, -.24)}, 'Croup': {.34: (0, 1, 6), .58: (0, 3, 84), .80: (0, 6, 164)}, 'Spine': {.3: (0, -8, 0), .56: (0, 0, 0)}, 'Withers': {.3: (0, -10, 0), .56: (0, 6, 0)}, 'Tail2': {.3: (0, 10, 0), .56: (0, 8, 0)}, 'Tail3': {.3: (0, 14, 0), .56: (0, 6, 0)}, **roll_}, heavy=1., bob=.5, roll=1.5, look=.8, droop=.12, broken=broken); w.common(); R.clip = real; C, go, v = R.clip, w.go, w.v; o = lambda *a: v('Body', a); F = lambda i, s, *a: v(f'Foot{i}' + 'LR'[s < 0], V(*a) * M(s)); step = w.step; opn, shut = (0, 34, 0), (0, -12, 0); legs = every
     a, q, e, L = w.T('Lash')
     go('Lash', {'Body': {a * .7: o(0, .34, -.08), a - .04: o(0, .36, -.10), a + q * .5: o(0, -.34, .02), e + .04: o(0, -.38, -.04), e + .22: o(0, -.20, -.05)}, 'Spine': {a * .35: (-4, 16, 0), a * .7: (-6, 26, 0), a + q * .5: (0, 0, 0), e: (3, 0, 0)}, 'Withers': {a * .7: (-14, -34, 0), a + q * .5: (0, 0, 0), e: (2, 0, 0)}, 'Skull': {a * .7: (8, 10, 0), a + q * .5: (0, 0, 0), e: (6, 0, 0)}, 'Tail': {a * .7: (4, -22, 0), a + q * .5: (0, 4, 0)}, 'Tail2': {a * .7: (4, 28, 0), a + q * .5: (0, -4, 0)}, 'Tail3': {a * .7: (6, 14, 0), a + q * .5: (10, 0, 0)}, 'JawL': {a * .7: opn, a + q * .55: (0, 40, 0), e: shut, e + .22: shut}, 'Hook0L': {a * .7: (10, -10, 0), a + q: (4, 14, 0)},
         **{n: {a - .06: v(n), a + q * .4: F(i, s, -.06, np.interp(KI[i], (1, 2), (-.22, .10)), np.interp(KI[i], (1, 2), (.16, .04))), e: F(i, s, -.04, np.interp(KI[i], (1, 2), (-.34, -.05)), 0), e + .16: F(i, s, -.04, np.interp(KI[i], (1, 2), (-.34, -.05)), 0), e + .26 + .024 * KI[i]: F(i, s, 0, -.16, .08), e + .36 + .024 * KI[i]: v(n)} for i, s, n in legs}})
     a, q, e, L = w.T('Snip')
-    go('Snip', {'Body': {a * .65: o(0, .12, .0), a + q * .5: o(0, -.20, .0), e + .06: o(0, -.20, -.02)}, 'Spine': {a * .65: (-8, 0, 0), a + q * .5: (2, 0, 0)}, 'Withers': {a * .65: (-20, 0, 0), a + q * .5: (4, 0, 0), e + .08: (4, 0, 0)}, 'Skull': {a * .65: (16, 0, 0), a + q * .5: (4, 0, 0), e + .08: (6, 0, 12), e + .18: (6, 0, -8)}, 'JawL': {a * .65: opn, a + q * .3: (0, 40, 0), a + q * .8: shut, e + .16: shut}, 'Foot0L': step('Foot0L', a * .3, a + q * .4, (-.02, -.18, 0), e + .14, .16, L - .02), 'Foot0R': step('Foot0R', a * .45, a + q * .6, (.02, -.20, 0), e + .20, .16, L)})
-    a, q, e, L = w.T('Flurry'); hit = [a + q * x for x in (.06, .44, .82)]; Wi, Sk, Jw, Bo, Sp = ({a * .7: x} for x in ((-22, 0, 0), (14, 0, 0), opn, o(0, .10, .02), (-8, 0, 0)))
+    go('Snip', {'Body': {a * .65: o(0, .12, .0), a + q * .5: o(0, -.20, .0), e + .06: o(0, -.20, -.02)}, 'Spine': {a * .65: (-36, 0, 0), a + q * .5: (2, 0, 0)}, 'Withers': {a * .65: (-46, 0, 0), a + q * .5: (4, 0, 0), e + .08: (4, 0, 0)}, 'Skull': {a * .65: (74, 0, 0), a + q * .5: (4, 0, 0), e + .08: (6, 0, 12), e + .18: (6, 0, -8)}, 'JawL': {a * .65: opn, a + q * .3: (0, 40, 0), a + q * .8: shut, e + .16: shut}, 'Foot0L': step('Foot0L', a * .3, a + q * .4, (-.02, -.18, 0), e + .14, .16, L - .02), 'Foot0R': step('Foot0R', a * .45, a + q * .6, (.02, -.20, 0), e + .20, .16, L)})
+    a, q, e, L = w.T('Flurry'); hit = [a + q * x for x in (.06, .44, .82)]; Wi, Sk, Jw, Bo, Sp = ({a * .7: x} for x in ((-44, 0, 0), (66, 0, 0), opn, o(0, .10, .02), (-34, 0, 0)))
     for t, y in zip(hit, (16, -18, 0)): Wi.update({t - .11: (-20, -y * .6, 0), t + .02: (2, y, 0)}); Sk.update({t - .11: (14, -y * .4, 0), t + .02: (4, y * .7, y * .6)}); Jw.update({t - .08: (0, 38, 0), t + .04: shut}); Bo.update({t - .11: o(0, -.02, .03), t + .02: o(0, -.20, -.01)}); Sp.update({t - .11: (-8, -y * .3, 0), t + .02: (2, y * .5, 0)})
     go('Flurry', {'Withers': Wi, 'Skull': Sk, 'JawL': Jw, 'Body': Bo, 'Spine': Sp, 'Foot0L': step('Foot0L', a * .4, hit[0], (.04, -.14, 0), e + .16, .14, L - .05), 'Foot0R': step('Foot0R', hit[0] + .05, hit[1], (-.04, -.16, 0), e + .24, .14, L), 'Tail': {hit[0]: (4, -8, 0), hit[1]: (4, 9, 0), hit[2]: (4, 0, 0)}, 'Tail2': {hit[0]: (6, -8, 0), hit[1]: (6, 9, 0), hit[2]: (6, 0, 0)}})
     # Up on its hind six, the front of it swaying over whoever is there.
@@ -307,9 +348,9 @@ def rig():
     C('Scuttle', L, {'Body': {a * .6: o(0, .24, -.10), a - .04: o(0, .28, -.12), a + .10: o(0, -.12, -.09), e: o(0, -.14, -.07), e + .14: o(0, .10, .0), e + .34: o(0, .02, -.02)}, 'Spine': {a * .6: (0, 14, 0), a + .1: (2, 0, 0), e + .10: (-6, 0, 0)}, 'Withers': {a * .6: (-4, -24, 0), a + .1: (0, 0, 0), e - .05: (0, 0, 0), e + .08: (-26, 0, 0)}, 'Skull': {a * .6: (4, 8, 0), a + .1: (2, 0, 0), e + .08: (-4, 0, 0)}, 'JawL': {a * .5: opn, e - .12: (0, 40, 0), e: shut, e + .24: shut}, 'Hook0L': {a * .6: (18, 14, 0), e: (6, 0, 0)}}, run)
     a, q, e, L = w.T('BodySweep'); tl = lambda p, z: {'Tail': (4 + z, 24 * p, 0), 'Tail2': (6, 34 * p, 0), 'Tail3': (4, 34 * p, 0)}; K_ = {b: {} for b in ('Tail', 'Tail2', 'Tail3')}
     for b, d in (('Tail', 0.), ('Tail2', .03), ('Tail3', .06)): K_[b] = {a * .7 + d: tl(1.05, 4)[b], a + q * .5 + d: tl(.0, 4)[b], e + d: tl(-1.15, 2)[b], e + .10 + d: tl(-1.25, 0)[b]}
-    go('BodySweep', {**K_, 'Croup': {a * .7: (0, 16, 0), a + q * .5: (0, -6, 0), e: (0, -26, 0), e + .1: (0, -28, 0)}, 'Body': {a * .7: o(.05, -.04, .0), e: o(-.06, .04, .0)}, 'Spine': {a * .7: (-4, -14, 0), e: (-4, 22, 0)}, 'Withers': {a * .7: (-8, -18, 0), a + q * .4: (-8, 16, 0), e: (-8, 30, 0)}, 'Skull': {a * .7: (10, -10, 0), e: (10, 18, 0)}, 'Hook0L': {a * .7: (0, -4, 0), a + q * .5: (0, 26, 0), e + .05: (0, -14, 0)}, 'Hook1L': {a * .7: (0, -8, 0), a + q * .5: (0, 16, 0), e + .05: (0, -20, 0)}, 'JawL': {a: opn, e: (0, 8, 0)},
+    go('BodySweep', {**K_, 'Croup': {a * .7: (0, 16, 0), a + q * .5: (0, -6, 0), e: (0, -26, 0), e + .1: (0, -28, 0)}, 'Body': {a * .7: o(.05, -.04, .0), e: o(-.10, .10, .0)}, 'Spine': {a * .7: (-4, -14, 0), e: (-4, 22, 0)}, 'Withers': {a * .7: (-8, -18, 0), a + q * .4: (-8, 16, 0), e: (-8, 30, 0)}, 'Skull': {a * .7: (10, -10, 0), e: (10, 18, 0)}, 'Hook0L': {a * .7: (0, -4, 0), a + q * .5: (0, 26, 0), e + .05: (0, -14, 0)}, 'Hook1L': {a * .7: (0, -8, 0), a + q * .5: (0, 16, 0), e + .05: (0, -20, 0)}, 'JawL': {a: opn, e: (0, 8, 0)},
         **{n: {a * .15 + .02 * KI[i]: v(n), a * .45: F(i, s, 0, 0, .10), a * .7: v(n, rz(radians(12)) @ (TIP[i] * M(s)) - TIP[i] * M(s)), a + q * .3: v(n, V(0, 0, .10)), e: v(n, rz(radians(-20)) @ (TIP[i] * M(s)) - TIP[i] * M(s)), e + .22 + .03 * KI[i]: v(n, rz(radians(-20)) @ (TIP[i] * M(s)) - TIP[i] * M(s)), e + .32 + .03 * KI[i]: v(n, V(0, 0, .08)), e + .42 + .03 * KI[i]: v(n)} for i, s, n in legs if KI[i] > 1.2}})
-    a, q, e, L = w.T('Curl'); ring = {'Body': o(-.26, -.36, -.05), 'Croup': (0, 0, 0), 'Spine': (0, 58, 0), 'Withers': (0, 66, 0), 'Skull': (-2, 34, 0), 'Tail': (0, -52, 0), 'Tail2': (1, -58, 0), 'Tail3': (2, -46, 0), 'JawL': (0, -6, 0), 'Hook0L': (26, -10, 0), 'Hook0R': (26, 10, 0), 'Feel0L': (-34, -10, 0)}
+    a, q, e, L = w.T('Curl'); ring = {'Body': o(-.26, -.86, -.05), 'Croup': (0, 0, 0), 'Spine': (0, 58, 0), 'Withers': (0, 66, 0), 'Skull': (-2, 34, 0), 'Tail': (0, -52, 0), 'Tail2': (1, -58, 0), 'Tail3': (2, -46, 0), 'JawL': (0, -6, 0), 'Hook0L': (26, -10, 0), 'Hook0R': (26, 10, 0), 'Feel0L': (-34, -10, 0)}
     def tuck(p):
         # Feet stay beside the segment that carries them, drawn in close.
         c = pose({**{b: np.asarray(st.get(b, Z3), float) for b in B if not b.startswith(('Foot', 'Leg', 'Shin', 'Tars'))}, **{b: np.asarray(x, float) for b, x in p.items()}}); f = {}

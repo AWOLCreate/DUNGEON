@@ -235,7 +235,7 @@ def tangents(v, f, uv):
 
 
 # What is larger than a man has a sheet to match: at arm's length it should be as sharp as the rest.
-BIG = {'Sentinel', 'Brute', 'Ancient', 'Cursed', 'Crystalback', 'Deepcrawler', 'Broodmother', 'Mimic'}
+BIG = {'Sentinel', 'Brute', 'Ancient', 'Cursed', 'Crystalback', 'Deepcrawler', 'Broodmother'}
 class Beast:
     def __init__(s, name, bones, pieces, size=2048, skin=None, sigma=.016, spread=8):
         # bones: name -> (place, parent). skin: the sculpt whose shapes say which bone owns what.

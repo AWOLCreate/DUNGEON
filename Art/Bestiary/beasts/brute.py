@@ -21,26 +21,24 @@ def limbs():
     R = []; a, e, p = J('ArmL'), J('ElbowL'), J('PalmL'); d = unit(e - a); A = np.stack([unit(np.cross((0, 1, 0), d) * (1 if np.cross((0, 1, 0), d)[0] > 0 else -1)), V(0, 1, 0), d]); A[1] = np.cross(A[2], A[0]); f = unit(p - e); G = np.stack([V(1, 0, 0), np.cross(f, V(1, 0, 0)), f])
     k = lambda b, at, h, A, s, **q: Rock(b, at, h, A, s, **{**dict(bed=unit(A[2] + .25 * A[0])), **q})
     # Arm: one great boulder on the shoulder, two long stones below it, a cap at the elbow's point, and a forearm that grows toward the fist.
-    R += [k('ArmL', a + (.085, .0, .03), (.265, .300, .290), tilt(-8, 26, 6), 50, q=1.34, worn=.02, rank=1.8, tris=1100, flakes=10, corners=7, cracks=1), k('ArmL', lerp(a, e, .56) + (.075, -.05, 0), (.130, .170, .230), A, 51, tris=700, q=1.28), k('ArmL', lerp(a, e, .56) + (-.065, .06, .01), (.125, .175, .220), A, 52, q=1.28)]
-    R += [k('ElbowL', e + (.01, .135, -.015), (.105, .085, .110), tilt(20, 0, 0), 53, tris=420, q=1.3), k('ElbowL', lerp(e, p, .57) + (.105, .01, .0), (.125, .190, .250), G @ tilt(0, 5, 0), 54, rank=1.4, tris=800, cracks=1), k('ElbowL', lerp(e, p, .58) + (-.085, -.065, .0), (.120, .145, .235), G, 55, tris=640), k('ElbowL', lerp(e, p, .60) + (-.055, .125, .0), (.125, .110, .220), G, 56)]
-    R += hand(F, 'L', seed=60, bed=(.2, .3, 1))
+    R += [k('ArmL', a + (.085, .0, .03), (.265, .300, .290), tilt(-8, 26, 6), 50, q=1.34, worn=.02, rank=1.8, tris=1100, flakes=10, corners=7), k('ArmL', lerp(a, e, .56) + (.075, -.05, 0), (.130, .170, .230), A, 51, tris=700, q=1.28), k('ArmL', lerp(a, e, .56) + (-.065, .06, .01), (.125, .175, .220), A, 52, q=1.28)]
+    R += [k('ElbowL', e + (.01, .135, -.015), (.105, .085, .110), tilt(20, 0, 0), 53, tris=420, q=1.3, mat='fore'), k('ElbowL', lerp(e, p, .57) + (.105, .01, .0), (.125, .190, .250), G @ tilt(0, 5, 0), 54, rank=1.4, tris=800, cracks=1, mat='fore'), k('ElbowL', lerp(e, p, .58) + (-.085, -.065, .0), (.120, .145, .235), G, 55, tris=640, mat='fore'), k('ElbowL', lerp(e, p, .60) + (-.055, .125, .0), (.125, .110, .220), G, 56, mat='fore')]
+    R += hand(F, 'L', 'fore', seed=60, bed=(.2, .3, 1))
     # Leg: a pillar of short drums split lengthwise, a slab for the knee, a plinth for the foot.
     t, n, o = J('ThighL'), J('ShinL'), J('FootL')
     R += [k('ThighL', lerp(t, n, .47) + (.085, -.095, 0), (.160, .155, .215), tilt(-14, -12, 0), 70, rank=1.3, tris=760), k('ThighL', lerp(t, n, .47) + (.065, .125, .01), (.160, .135, .210), tilt(-10, -10, 6), 71), k('ThighL', lerp(t, n, .50) + (-.105, .015, -.01), (.095, .180, .190), tilt(-12, -8, 0), 72)]
-    R += [k('ShinL', n + (.005, -.155, .0), (.125, .060, .115), tilt(-8, 0, 4), 73, tris=460, rank=.8), k('ShinL', lerp(n, o, .66) + (-.03, -.085, 0), (.180, .140, .185), tilt(4, 3, 8), 74, rank=1.3, tris=700, cracks=1), k('ShinL', lerp(n, o, .64) + (.07, .115, .0), (.145, .130, .185), tilt(4, -4, -10), 75), k('ShinL', lerp(n, o, .64) + (-.095, .10, .0), (.095, .135, .180), tilt(3, 3, 0), 76)]
+    R += [k('ShinL', n + (.005, -.155, .0), (.125, .060, .115), tilt(-8, 0, 4), 73, tris=460, rank=.8), k('ShinL', lerp(n, o, .66) + (-.03, -.085, 0), (.180, .140, .185), tilt(4, 3, 8), 74, rank=1.3, tris=700), k('ShinL', lerp(n, o, .64) + (.07, .115, .0), (.145, .130, .185), tilt(4, -4, -10), 75), k('ShinL', lerp(n, o, .64) + (-.095, .10, .0), (.095, .135, .180), tilt(3, 3, 0), 76)]
     R += foot_(B, seed=80, bed=(.1, 0, 1)); L = R; return L + flip(L)
 HD = V(0, -.10, -.03)          # the head hangs before the breast, not on top of it
+FACE = dict(at=V(0, -.545, 2.175), s=1.08)
 def head():
-    # A face that is only how the stones lie: a lintel over two holes, a wedge between them, two cheeks and a jaw like a kerb.
-    h = lambda b, at, half, r, s, **k: S(b, V(*at) + HD, half, r, s, **{**dict(tris=420, warp=.005, worn=.008, flakes=4, corners=5, bed=(.1, .5, 1), dense=1.35, ledge=.003, mat='face', q=1.22), **k})
-    U = [h('Head', (.004, -.36, 2.250), (.180, .190, .130), (30, 4, 3), 100, tris=620, q=1.5, corners=8, flakes=6), h('Head', (-.098, -.555, 2.228), (.118, .070, .046), (22, 13, 8), 101, rank=3., tris=460), h('Head', (.100, -.550, 2.226), (.112, .072, .050), (24, -15, -9), 106, rank=3., tris=460, cracks=1), h('Head', (.128, -.490, 2.080), (.064, .125, .070), (12, -20, -4), 102, rank=1.2), h('Head', (-.130, -.485, 2.085), (.066, .130, .066), (10, 18, 5), 103, rank=1.2), h('Head', (0, -.590, 2.130), (.0, .0, .0), (0, 0, 0), 104, planes=[((1, -.22, .10), .052), ((-1, -.20, .05), .056), ((.06, -1, .30), .040), ((.9, -1, .0), .062), ((-1, -1, .1), .064), ((.1, -.35, -1), .058), ((0, 0, 1), .10), ((0, 1, 0), .07)], corners=0, tris=380, rank=2.), h('Head', (0, -.490, 2.050), (.125, .135, .034), (3, 0, 0), 105, rank=.7)]
-    U[5].half = V(.09, .09, .10); D = [h('Jaw', (.004, -.585, 1.950), (.155, .110, .066), (-8, 3, -2), 110, rank=2., tris=620, flakes=6, q=1.3), h('Jaw', (.140, -.41, 1.980), (.045, .135, .072), (-20, 0, -10), 111), h('Jaw', (-.140, -.41, 1.980), (.045, .135, .072), (-20, 0, 10), 112), h('Jaw', (0, -.42, 1.94), (.10, .11, .036), (-6, 0, 0), 113, rank=.5)]
-    N = [S('Neck', (.02, -.22, 2.03), (.17, .17, .14), (-20, 0, 4), 120, tris=420, rank=.6)]
-    return U, D, N
+    # One stone for the skull, one for the jaw; the crack between them is the mouth.
+    U, E = skull(FACE['at'], FACE['s'], 100, turn=(5, 2, 1)); D = jawbone(FACE['at'] + (.004, -.050, -.232), FACE['s'], 110, turn=(-3, 2, -2)); global EYES; EYES = E
+    return [U], [D], [S('Neck', (.02, -.24, 2.05), (.19, .19, .15), (-20, 0, 4), 120, tris=460, rank=.6)]
 def teeth():
     # Stumps of quartz in the crack of its mouth: five, no two alike, sunk in the stone that holds them.
-    up = [shard(V(x, -.612 + abs(x) * .5, 2.052) + HD, (g, -.10, -1), l, w, 40 + i, e, .003, flat=.8) for i, (x, g, l, w, e) in enumerate(((-.092, .15, .062, .024, 'broken'), (.018, -.1, .050, .028, 'broken'), (.084, -.2, .072, .021, 'chisel')))]
-    dn = [shard(V(x, -.650 + abs(x) * .5, 1.970) + HD, (g, .0, 1), l, w, 60 + i, e, .003, flat=.8) for i, (x, g, l, w, e) in enumerate(((-.048, .1, .060, .027, 'broken'), (.052, -.12, .048, .024, 'broken')))]
+    c, z = FACE['at'], FACE['s']; up = [shard(c + V(x, -.158 + abs(x) * .5, -.138) * z, (g, -.10, -1), l, w, 40 + i, e, .003, flat=.8) for i, (x, g, l, w, e) in enumerate(((-.082, .15, .070, .025, 'broken'), (.018, -.1, .056, .029, 'broken'), (.074, -.2, .080, .022, 'chisel')))]
+    dn = [shard(c + V(x, -.128 + abs(x) * .5, -.182) * z, (g, .0, 1), l, w, 60 + i, e, .003, flat=.8) for i, (x, g, l, w, e) in enumerate(((-.040, .1, .062, .027, 'broken'), (.046, -.12, .050, .024, 'broken')))]
     return [flat_piece('tooth', up, MAT['quartz'], 'Head', 1.3), flat_piece('tooth', dn, MAT['quartz'], 'Jaw', 1.3)]
 def lid():
     # A coped coffin lid: wider at the shoulders, two slopes to a ridge, a cross and Kista's mark left standing between sunk panels, one shoulder of it broken off.
@@ -67,10 +65,10 @@ def gear(L, R):
     U, D, N = L
     # Horns: old growth, the left all there but for its point, the right snapped where it turned.
     for q, sg in (('L', 1), ('R', -1)):
-        P = [(.115, -.36, 2.275, .066), (.205, -.335, 2.345, .070), (.320, -.29, 2.350, .066), (.395, -.285, 2.265, .058), (.405, -.35, 2.155, .048), (.370, -.46, 2.090, .037), (.345, -.575, 2.105, .024), (.345, -.665, 2.170, .007)]; h = horn([(x * sg, y + HD[1], z + HD[2], w) for x, y, z, w in P], 16, 24, (0, 1, 0), None if q == 'L' else .60, 7 + (sg < 0), deep=.13); out.append(horn_piece('horn', h, MAT['horn'], 'Head'))
-        for w in (0,): add('eye', orb(V(sg * .078, -.480, 2.160) + HD, (0, -1, 0), .0100, 12, 9), 'ember', 'Head')
+        P = [(.115, -.36, 2.275, .066), (.205, -.335, 2.345, .070), (.320, -.29, 2.350, .066), (.395, -.285, 2.265, .058), (.408, -.35, 2.150, .049), (.385, -.455, 2.085, .038), (.352, -.560, 2.078, .025), (.335, -.650, 2.118, .013), (.334, -.705, 2.165, .003)]; h = horn([(x * sg, y + HD[1], z + HD[2], w) for x, y, z, w in P], 16, 24, (0, 1, 0), None if q == 'L' else .60, 7 + (sg < 0), deep=.13); out.append(horn_piece('horn', h, MAT['horn'], 'Head'))
+        e = EYES[0 if sg > 0 else 1]; add('eye', orb(e, (0, -1, .1), .0085, 10, 7), 'ember', 'Head')
     # Two tusks of the lower jaw, worn down to use.
-    for sg, l in ((1, .115), (-1, .078)): c = V(sg * .108, -.632, 1.985) + HD; h = horn([(*(c - (sg * .012, -.012, .050)), .036), (*(c + (sg * .006, -.004, .012)), .033), (*(c + (sg * .016, -.018, l * .62)), .020), (*(c + (sg * .012, -.004, l * .92)), .006 if sg > 0 else .012)], 9, 6, (1, 0, 0), None if sg > 0 else .9, 20 + sg, .06, 12, .025); out.append(horn_piece('tusk', h, MAT['tusk'], 'Jaw', 1.3))
+    for sg, l in ((1, .115), (-1, .078)): c = FACE['at'] + V(sg * .102, -.138, -.200) * FACE['s']; h = horn([(*(c - (sg * .006, -.030, .030)), .030), (*(c + (sg * .006, .0, .012)), .034), (*(c + (sg * .016, -.018, l * .62)), .020), (*(c + (sg * .012, -.004, l * .92)), .006 if sg > 0 else .012)], 9, 6, (1, 0, 0), None if sg > 0 else .9, 20 + sg, .06, 12, .025); out.append(horn_piece('tusk', h, MAT['tusk'], 'Jaw', 1.3))
     m, p, d = belt(bd, 1.12, .066, .024, tip=.012, bow=.01); add('girdle', m, 'leather', girt); i0 = 0
     for i in range(4, 70, 6): add('boss', stud(p[i] + d[i] * .001, d[i], .021, .014, 9), 'iron', girt)
     m2, p2, d2 = belt(bd, 1.03, .032, .016, tip=-.022, bow=.03); add('girdle', m2, 'leather', girt)
@@ -100,13 +98,24 @@ def spark(m):
 def quartz(m): P = m['P']; n = fbm(P * 60, 4, 2); return dict(col=mix(srgb('8b8168'), srgb('453a2a'), np.clip(.35 + n * .9 + mats.grime(m, .6), 0, 1)), rough=np.clip(.66 + .2 * n, .5, .9), H=.0004 * n)
 def linen(m):
     P = m['P']; w = fbm(P * (420, 420, 60), 2, 8) + fbm(P * (60, 60, 420), 2, 9); n, b = fbm(P * 30, 4, 2), fbm(P * 6, 3, 1); wet = smooth(P[:, 2] + .08 * b, .75, .45); c = mix(srgb('594f3f'), srgb('2c241b'), np.clip(.4 + .8 * b + .3 * n, 0, 1)); c = mix(c, srgb('1d1711'), np.clip(wet * .75 + mats.grime(m, .5), 0, .9)); return dict(col=c * (1 + .10 * w)[:, None], rough=.92 - .15 * wet, H=.0003 * w + .0008 * n)
-MAT = dict(face=stone('66655f', '35352f', 'a5a398', '6f7470', '6c6455', bed=.05, lichen=.2, runs=.3, damp=0.), stone=stone('4b4f52', '25282b', '8d8f8c', '5d666c', '56504a', bed=.10, lichen=.55, runs=.45), grave=stone('6f6a5e', '413d36', '9a9384', '938b78', '6d6a62', lichen=.8, runs=.3, damp=.4, tone=.05, pocks=.6), core=packed(), horn=hornskin(), tusk=hornskin('2c241a', '6b5c44', '94845f'), quartz=quartz, leather=mats.leather('32261c', '110c08', '6d5640', 2.4), iron=iron(much=.7), wood=mats.wood('40342a', '16110c', (0, 0, 1), '77684f', 2.2), shroud=linen, ember=spark)
+def hollows(m, o):
+    # Soot-dark in the holes of the face and the crack of the mouth, so that they are holes from far off as well.
+    k = smooth(m['ao'], .50, .14); o['col'] = mix(o['col'], srgb('0f0c09'), k * .85); n = fbm(m['P'] * 20, 3, 6); o['col'] = mix(o['col'], srgb('3a3226'), smooth(m['ao'] + .25 * n, .78, .45) * .5)
+def girth(m):
+    # A strap that has been in the ground: black with it, stiff, scuffed pale only along its upper edge, soil in every crease.
+    P = m['P']; n, b, f = fbm(P * 30, 4, 2), fbm(P * 7, 3, 1), fbm(P * 160, 3, 3); g1, g2 = cells(P * 230, 3); cr = smooth(np.abs(fbm(P * (60, 60, 14), 3, 5)), .05, .0); e = mats.edge(m, .15, .8); so = np.clip(smooth(b + .6 * n, -.05, .35) + mats.grime(m, .5), 0, 1); c = mix(srgb('2b2119'), srgb('120d09'), np.clip(.45 + n, 0, 1)); c = mix(c, srgb('6a5844'), e * np.clip(.4 + n, 0, 1) * .5); c = mix(c, srgb('453b2e'), so * .75); c = mix(c, srgb('0c0906'), cr * .7); return dict(col=c * (1 + .12 * f)[:, None], rough=np.clip(.80 + .12 * so - .15 * e, .5, .97), H=.0004 * np.clip(g2 - g1, 0, .5) - .0010 * cr + .0010 * so * (.5 + f))
+MAT = dict(fore=stone('6a6a64', '383833', 'a9a698', '7c7f7e', '6e675a', bed=.10, lichen=.55, runs=.45), face=stone('857f70', '453f34', 'bfb7a2', '918d7e', '7f745e', bed=.16, lichen=.5, runs=.9, damp=0., tone=0., pocks=.8, glow=hollows), stone=stone('43474a', '1f2224', '83867f', '626b70', '4d4842', bed=.10, lichen=.55, runs=.45), grave=stone('6f6a5e', '413d36', '9a9384', '938b78', '6d6a62', lichen=.8, runs=.3, damp=.4, tone=.05, pocks=.6), core=packed(), horn=hornskin(), tusk=hornskin('2c241a', '6b5c44', '94845f'), quartz=quartz, leather=girth, iron=iron(much=.7), wood=mats.wood('40342a', '16110c', (0, 0, 1), '77684f', 2.2), shroud=linen, ember=spark)
 def stones():
-    U, D, N = head(); R = trunk() + limbs() + [lid(), marker()] + N; fit(R, .012, .018); fit(U, .006); fit(D, .006); return R, U, D, N
+    U, D, N = head(); R = trunk() + limbs() + [lid(), marker()] + N; fit(R, .006, -.030); return R, U, D, N
 def build(size=2048, fine=None, layout=True):
-    fine = fine or (.0085 if layout else .011); R, U, D, N = stones(); ps = made(R, MAT, fine) + made(U + D, MAT, fine * .65) + made(pins(R, None, 26, 5), MAT, .007); bd = packing(); ps.append(Piece.of('core', core(bd, .012), MAT['core'], 7000, bd)); ps += teeth() + gear((U, D, N), R); print('  ', sum(len(p.f) for p in ps), 'triangles'); return Beast(NAME, B, hollow(ps), size, bd, .035, 5) if layout else ps
+    fine = fine or (.0085 if layout else .011); R, U, D, N = stones(); P = pins(R, None, 34, 5, across=True, apart=.11, size=(.026, .060), tris=80); ps = made(R, MAT, fine) + made(U + D, MAT, fine * .6) + made(P, MAT, .007); ps += earth(R, 5200); ps += teeth() + gear((U, D, N), R); print('  ', sum(len(p.f) for p in ps), 'triangles', {k: sum(len(p.f) for p in ps if p.name.rstrip('0123456789') == k) for k in sorted({p.name.rstrip('0123456789') for p in ps})}); return Beast(NAME, B, hollow(ps), size, packing(), .035, 5) if layout else ps
+def earth(R, tris, bd=None, mat=None):
+    return [buried(Piece.of('core' + w.strip('-'), G, mat or MAT['core'], int(tris * (.62 if w == '-' else .22)), share, web=False), R) for w, G, share in mortar(R, bd or packing())]
 _rig = rig
-def rig(): return _rig(B, STRIKES)
+def rig():
+    # On its knees the shroud and the coffin boards are drawn back between its legs instead of going through the floor, and as it tips forward they come to lie along them.
+    back = lambda x: {.20: (0, 0, 0), .36: (x, 0, 0), .56: (x * 1.02, 0, 0), .68: (x * .72, 0, 0), .80: (x * .32, 0, 0), .96: (x * .16, 0, 0), 1.2: (x * .14, 0, 0)}
+    return fall(_rig(B, STRIKES), dict(ClothF=back(66), BoardL=back(56), BoardR=back(56), ClothB=back(48)))
 SOFT = [(('hideF', 'hideB'), 'C', dict(firm=1.3)), (('link',), 'K', {})]
 STAGE = dict(eye=(-3.6, -5, 2.4), at=(0, -.2, 1.5), wide=5.2)
 SHOTS = [((-3.6, -5, 2.6), (0, -.0, 1.32), 3.3), ((-6, -.01, 1.6), (0, .05, 1.32), 3.3), ((0, -6, 1.6), (0, 0, 1.32), 3.3), ((-1.3, -3.4, 2.3), (0, -.55, 2.07), 1.05), ((3.2, 5, 2.8), (0, .05, 1.36), 3.3), ((-3.0, -4.2, 1.9), (-.55, -.1, 1.55), 1.5)]

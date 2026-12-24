@@ -9,7 +9,7 @@ B = table([('Rig', (0, 0, 0), None), ('Croup', (0, .320, .560), 'Rig'), ('Spine'
     ('HaunchL', (.076, .345, .512), 'Croup'), ('CalfL', (.108, .215, .355), 'HaunchL'), ('HockL', (.098, .435, .205), 'CalfL'), ('HeelL', (.102, .398, .070), 'HockL'), ('PadL', (.104, .345, .0440), 'HeelL'),
     ('Tail', (0, .425, .545), 'Croup'), ('Tail2', (0, .505, .485), 'Tail'), ('Plume', (0, .560, .395), 'Tail2'), ('Plume2', (0, .590, .305), 'Plume')])
 CAGE = ((-.310, .690, .490, .060), (-.25, .702, .410, .088), (-.16, .712, .352, .108), (-.05, .705, .352, .118), (.05, .685, .385, .114), (.12, .655, .425, .098), (.17, .632, .460, .078))
-D = Dog(B, pitch=20., g=1.42, bone=1.34, paw=1.24, cage=CAGE, loin=(.066, .056), belly=.470, neck=1.46, temple=1., jaw=1.36, head=1.30, muzzle=.68, ears=1.06, snarl=1.15, stop=1.3, tell=1.2, dead=dict(Body=(-.13, .06, -.424), Nape=(6, 5, 2), Skull=(0, 5, 2)), fade=.030, ribs=.75, hollows=.3, tail=1.3, face=(1, .105, .046, .055, .030), wounds=[(-1, .075, .515, .100, .066, -.18)])
+D = Dog(B, pitch=20., g=1.42, bone=1.34, paw=1.24, cage=CAGE, loin=(.066, .056), belly=.470, neck=1.46, temple=1., jaw=1.36, head=1.30, muzzle=.68, ears=1.06, snarl=1.15, stop=1.3, tell=1.2, dead=dict(Body=(-.13, .06, -.424), Nape=(6, 5, 2), Skull=(0, 5, 2)), fade=.045, pale=.050, scowl=.8, ribs=.75, hollows=.3, tail=1.3, face=(1, .105, .046, .055, .030), wounds=[(-1, .075, .505, .108, .078, -.18)])
 h, J = D.h, D.J
 _bites = [(-1, .62, -.030, .018), (-1, .86, .0, .022), (1, .55, .031, .010), (1, .90, -.012, .007)]
 # ---- Horn --------------------------------------------------------------------------------------------------------------------------
@@ -80,7 +80,7 @@ def skin():
 def build(size=2048, fine=.0025, layout=True):
     body = hide(); g = gouges(D.flay(D.face(D.rot(D.under(D.drape(body.field(fine))))))); one = lambda n, L, mat, thin=False: [Piece(n, *q, mat, b, thin=thin) for b, q in L]
     hd = Piece.of('hide', g, skin(), 22400, body); hd.bone = D.carrier(hd, body); rb, lg, tg = D.bare_ribs(broken=[(7, .40, .55)]), D.lights(), D.tongue(); hs, hg = horned()
-    ps = [hd, Piece.of('ribs', rb.field(.0018), lambda m: bone_stuff(m, '6f5d45', '1c120d'), 3000, rb), Piece.of('lights', lg.field(.0025), lights_stuff('7a34c4', .55), 1200, lg), Piece('eye', *D.eyes(), eye_stuff(D, '5a3c14', 'b06a30', .10, white='2a2020'), 'Skull', dense=1.6), Piece.of('tongue', tg.field(.002), tongue_stuff, 420, tg), Piece.of('horn', hg, horn_stuff, 4200, 'Skull', dense=1.15)] + one('tooth', D.teeth(1.34), tooth_stuff) + one('claw', D.claws(.034, .0074), claw_stuff)
+    ps = [hd, Piece.of('ribs', rb.field(.0018), rib_mat(D, '6f614b', '1c120d'), 3000, rb), Piece.of('lights', lg.field(.0025), lights_stuff('7a34c4', .55), 1200, lg), Piece('eye', *D.eyes(), eye_stuff(D, '8a5a1a', 'c07a30', .10, white='2a2020', pupil=.93, burn=0.), 'Skull', dense=1.6), Piece('lid', *D.lids(hd.v), lid_stuff('0e0a0a', '33282a'), 'Skull', dense=1.5), Piece.of('tongue', tg.field(.002), tongue_stuff, 420, tg), Piece.of('horn', hg, horn_stuff, 4200, 'Skull', dense=1.15)] + one('tooth', D.teeth(1.34), tooth_stuff) + one('claw', D.claws(.034, .0074), claw_stuff)
     return Beast(NAME, B, ps, size, body, .012, 8) if layout else ps
 def pelt():
     body = hide(); W = J('Withers'); part = lambda y0, y1: lambda P, N: smooth(P[:, 1], y1, y1 - .05)
@@ -91,7 +91,7 @@ def pelt():
     tip_ = V(.054, -.122, .752); horned = lambda P: np.linalg.norm(P * (0, 1, 1) + np.abs(P * (1, 0, 0)) - tip_, axis=1) > .040          # on the sharp corner of the blade a lock would stand up alone
     plan = [dict(name='nap', box=head_box(D), n=620, apart=.0085, long=lambda P, N: .019 + .015 * smooth(D.to_head(P)[1], .12, .0), wide=.016, flat=True, close=.0045, all=True, coat='_h', keep=lambda P, N: on_head(D)(P, N) * clear(P, N) * scar(P, N)),
         dict(name='cheek', box=head_box(D), n=130, apart=.011, long=.060, wide=.022, cell='short', coat='_h', lift=.24, droop=.35, segs=3, cols=1, all=True, swirl=.3, keep=lambda P, N: clear(P, N) * (lambda q: smooth(q[1], .040, .0) * (q[1] > -.06) * (np.abs(q[0]) > .030) * (q[2] < .030))(D.to_head(P))),
-        dict(name='fuzz', box=((-.20, -.36, .36), (.20, .48, .78)), n=760, apart=.0145, long=.048, wide=.023, cell='short', lift=.14, droop=.15, segs=2, cols=1, swirl=.6, keep=lambda P, N: (1 - .5 * D.flank(P, N)) * scar(P, N) * (vessel(P)[0] < .2)),
+        dict(name='fuzz', box=((-.20, -.36, .36), (.20, .48, .78)), n=900, apart=.0128, long=.046, wide=.024, cell='short', lift=.14, droop=.15, segs=2, cols=1, swirl=.6, keep=lambda P, N: (1 - .5 * D.flank(P, N)) * scar(P, N) * (vessel(P)[0] < .2)),
         dict(name='under', box=((-.19, -.54, .36), (.19, -.02, .80)), n=240, apart=.0205, long=.105, wide=.042, cell='clump', lift=.28, droop=.40, segs=3, cols=1, keep=lambda P, N: clear(P, N) * np.minimum(blade(P, N), 1) * scar(P, N) * horned(P)),
         dict(name='mane', box=((-.18, -.58, .40), (.18, -.06, .82)), n=330, apart=.0170, long=lambda P, N: .120 + .055 * smooth(N[:, 2], -.2, .7), wide=.034, cell='clump', lift=.52, droop=.66, segs=4, cols=1, curl=.3, swirl=.6, uneven=.45, keep=lambda P, N: clear(P, N) * np.minimum(blade(P, N), 1) * smooth(P[:, 1], -.06, -.16) * horned(P)),
         dict(name='mane', box=((-.05, -.60, .66), (.05, .10, .84)), n=150, apart=.0120, long=lambda P, N: .165 - .085 * smooth(P[:, 1], -.12, .10), wide=.032, cell='clump', lift=.52, droop=.75, segs=4, cols=1, curl=.3, swirl=.5, uneven=.30, keep=lambda P, N: clear(P, N) * (N[:, 2] > .55) * horned(P)),
@@ -100,7 +100,7 @@ def pelt():
         dict(name='elbow', box=((-.17, -.20, .22), (.17, -.08, .44)), n=60, apart=.011, long=.068, wide=.021, cell='wisp', lift=.45, droop=.7, segs=3, cols=1, keep=lambda P, N: N[:, 1] > .45),
         dict(name='brush', box=((-.06, .41, .16), (.06, .70, .58)), n=150, apart=.0115, long=lambda P, N: .070 + .055 * smooth(P[:, 2], .54, .38) * smooth(P[:, 2], .14, .26), wide=.028, cell='clump', lift=.36, droop=.5, segs=3, cols=1, keep=lambda P, N: P[:, 1] > .45)]
     if not hasattr(D, 'scars'): scarring()
-    return fur(D, body, plan), hair_sheet(coat_cells(('080606', '1d1816', '463a31'), ('0e0b09', '33291f', '5e4d3d'), '8d867c', head=('241f1a', '5d5347', '8f8473')))
+    return fur(D, body, plan), hair_sheet(coat_cells(('080606', '1d1816', '463a31'), ('0e0b09', '30271e', '51443a'), '5f574c', head=('241f1a', '5d5347', '8f8473')))
 SOFT = [(('mane', 'breech', 'elbow', 'brush'), 'H', dict(size=.15, least=.05, firm=1.4))]
 def rig(): return RIG(D, post=dict(Nape=(9, 0, 0), Skull=(-7, 0, 0), Jaw=(7, 0, 0)))
 STAGE = dict(eye=(-3, -1.2, .8), at=(0, -.05, .47), wide=2.4)

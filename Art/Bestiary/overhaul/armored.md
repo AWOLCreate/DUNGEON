@@ -1,11 +1,11 @@
 # Armored Scavenger
 
-57,400 triangles and 420 of thread cards. 2048 skin, 485 texels a metre. Anatomy in `beasts/goblin.py`, clothes in `beasts/clothes.py`, the creature in `beasts/armored.py`.
+59,800 triangles, one mesh, one draw (the threads are part of it). 2048 skin, 485 texels a metre. Anatomy in `beasts/goblin.py`, clothes in `beasts/clothes.py`, the creature in `beasts/armored.py`.
 
 ## The faults
 | Fault | Answer |
 |---|---|
-| Head and ears exaggerated | The Scavenger's new skull, heavier in the jaw. The ears lie back and come out through slots in the helmet; the left one is a stump. |
+| Head and ears exaggerated | A skull of its own: a jaw like a shovel, a short broad nose broken to one side. The ears lie back and come out through slots in the helmet; the left one is a stump. |
 | Armour like loose costume pieces | Three layers that hold each other: quilted coat, mail over the shoulders, plate. Every plate hangs on a strap, a rivet or a leather that can be followed to where it ends. |
 | Rust painted at random | Rust begins in dents, at rivets, under straps and along lower edges; what rubs is bare metal. |
 | Helmet ignores the anatomy | A man's sallet hacked open at the sides, leather sewn over the raw edges, quilted cap showing where the iron stops. |
@@ -17,7 +17,7 @@
 ## What was asked for
 | Asked | Done |
 |---|---|
-| Goblinoid anatomy, species kept | Same head and hands as the Scavenger, built from the same file. |
+| Goblinoid anatomy, species kept | The Scavenger's anatomy and hands, another head. |
 | Less cartoon in the face | Small eyes under the brow band, closed heavy mouth, few teeth. |
 | Shoulders, forearms, wrists, hands, knees, feet | Yes; the feet are wound in rags with the toes free. |
 | Believable medieval construction | Breastplate with a keel, rolled neck edge and two lames below; pauldron cop with three lames; elbow, vambrace, knee and greave on the left. |
@@ -35,8 +35,22 @@
 ## Movement
 All blows as long as before, every reach covered, nothing through the floor. The mace arm no longer goes through the breastplate in Swing, Reverse, Ankles, Rush and Tumble (it went up to 12 cm in). Grip looked at in Idle, Guard, Walk, Swing, Reverse, Overhead, Jab, Leap.
 
+## Second round
+| Fault | Answer |
+|---|---|
+| 1 Quilted sleeves: deep grooves in the colour of skin | Faded blue-grey linen, sewn down in shallow squares with a waxed thread; tow bursts out at three places; frayed at the cut. |
+| 2 The Scavenger's face; knee and elbow smooth balls; torn mail | Own face, ash-coloured skin. Knee and elbow have a ridge, a flute at each side, a fan-shaped shell with its rivet, rivets on the rim. The right knee is boiled leather with hobnails. The mail ends in an even, worn edge. |
+| 3 At rest it stands open | Idle is half its guard: left foot, iron shoulder and forearm first, the mace off the ground. |
+| 4 Load clear of the back | The mail roll lies on the back plate and is strapped to it, the gauntlet lies against the coat; both move with the chest. |
+| 5 Nape without an edge, pale blotches | The iron ends in a turned rim, the quilted cap shows below it in its shadow. The cap no longer comes through the iron. |
+| 6 Haft like bamboo, flanges like petals | Dark ash with long grain, black with grease at the grip; flanges twice as thick, cornered, nicked, one bent, one bitten. |
+
+Also: the shoulder straps run from a rivet on the breastplate to one on the back plate; none ends in the air.
+
+Checks: every reach covered (Kick 1.15 of 1.05), all clip lengths as before, 0 jumps (most 52 degrees, a foot in Whirl), every blow lands at every distance, nothing through the floor. No blow's motion changed; only Idle.
+
 ## What remains
-- The torn edges of the mail and the coat's collar are coarse from under half a metre: the steps of the mesh show.
-- The rolled mail and the gauntlet on its back do not swing.
+- From under half a metre the cut edge of the mail still shows the steps of the mesh.
+- The rolled mail and the gauntlet do not swing.
+- The tow in the torn sleeve is a small round lump from close by.
 - In Reverse the whole body folds low over the arm; from the side the breastplate's lower edge meets the thigh.
-- Jab, Leap and HitAndRun still have one frame in which the upper arm turns 70 to 76 degrees. That is the speed of the blow; I left it.

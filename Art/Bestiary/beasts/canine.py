@@ -19,7 +19,7 @@ class Dog:
     def __init__(s, B, pitch=12., **shape):
         # shape: how it departs from a lean wolf. g girth of the muscles, bone thickness of the limbs, cage the sections of the chest, and so on.
         s.B = B; s.gall = None; a = radians(pitch); s.HF, s.HU = unit((0, -cos(a), -sin(a))), unit((0, -sin(a), cos(a))); s.HA = ((1, 0, 0), s.HF, s.HU); s.O = B['Skull'][0]
-        d = dict(g=1., bone=1., paw=1., neck=1., cage=None, loin=(.052, .044), head=1., jaw=1., temple=0., muzzle=1., ribs=1., sunk=1., ears=1., tail=1., hollows=1., snarl=1., stop=1., dead={}, tell=1., fade=.0, belly=.500, wounds=(), face=None, torn=(), tail_r=(.026, .019, .014, .010, .004)); d.update(shape); s.p = NS(**d); s._t = None; s.eye = s.h(.0425, .0895, .0180); s.eye_r = .0140 * s.p.head; s.gaze = unit(s.HF * .80 + V(.60, 0, .08))
+        d = dict(g=1., bone=1., paw=1., neck=1., cage=None, loin=(.052, .044), head=1., jaw=1., temple=0., muzzle=1., ribs=1., sunk=1., ears=1., tail=1., hollows=1., snarl=1., stop=1., dead={}, tell=1., fade=.0, pale=.0, scowl=0., rake=.030, rib=1., belly=.500, wounds=(), face=None, torn=(), tail_r=(.026, .019, .014, .010, .004)); d.update(shape); s.p = NS(**d); s._t = None; s.eye = s.h(.0425, .0895, .0180); s.eye_r = .0140 * s.p.head; s.gaze = unit(s.HF * .80 + V(.60, 0, .08))
     def J(s, k): return s.B[k][0]
     def h(s, x, f, u):
         # A place on the head: to its left, forward from the skull joint, up; muzzle stretches only what lies before the eyes.
@@ -37,7 +37,7 @@ class Dog:
         yb, zb = c[-2, 0], c[-2, 2]; t.limb('Spine', [(0, yb - .04, zb + .030, .038, .022), (0, lerp(yb, cr[1], .45), lerp(zb, s.p.belly, .62), .034, .018), (0, cr[1] - .05, s.p.belly + .018, .034, .020)], .022); s._t = t; return t.copy()
     def rib(s, i, n=14, lift=0., span=(.10, .86)):
         # One rib of eleven, from the backbone round to where its gristle turns to the breastbone: (points, 1 = left).
-        c = np.asarray(s.p.cage, float); y0 = c[0, 0] + .055 + (c[-1, 0] - c[0, 0] - .035) * i / 10; t = np.linspace(*span, n); long = 1 - .42 * max(0, (i - 7) / 3); t = t[0] + (t - t[0]) * long; a = t * pi; y = y0 + (.012 + .055 * i / 10) * np.sin(np.clip(t * 1.35, 0, 1) * pi / 2) - .050 * np.clip((t - .72) / .28, 0, 1) ** 1.5 * (i < 9); z, b, w = s.cage(y); P = np.stack([w * 1.35 * np.sin(a) + .004, y, (z + b) / 2 + (z - b) / 2 * np.cos(a) * 1.1], 1); q, m = s.trunk().on(P, 9); return q + m * lift, m
+        c = np.asarray(s.p.cage, float); y0 = c[0, 0] + .055 + (c[-1, 0] - c[0, 0] - .035) * i / 10; t = np.linspace(*span, n); long = 1 - .42 * max(0, (i - 7) / 3); t = t[0] + (t - t[0]) * long; a = t * pi; y = y0 + (s.p.rake * .8 + (.043 + s.p.rake) * i / 10) * np.sin(np.clip(t * 1.25, 0, 1) * pi / 2) - .050 * np.clip((t - .72) / .28, 0, 1) ** 1.5 * (i < 9); z, b, w = s.cage(y); P = np.stack([w * 1.35 * np.sin(a) + .004, y, (z + b) / 2 + (z - b) / 2 * np.cos(a) * 1.1], 1); q, m = s.trunk().on(P, 9); return q + m * lift, m
     def torso(s, x):
         g, q = s.p.g, s.p; c = np.asarray(q.cage, float); x.P, x.G, x.B = map(list, (s.trunk().P, s.trunk().G, s.trunk().B)); W, C, S = s.J('Withers'), s.J('Croup'), s.J('Spine')
         # The backbone under the hide: a row of knuckles, close together at the withers, broad over the loin.
@@ -181,7 +181,21 @@ class Dog:
             for x, f, l, w in ((.0275, .1880, .0095, .0048), (.0300, .1660, .0125, .0058), (.0325, .1420, .0165, .0074), (.0345, .1160, .0110, .0068)): cusp('Skull', h(sg * x, f, -.0315), -U + V(sg * .08, 0, 0), l, w)
             for x, f, l, w in ((.0215, .1960, .0085, .0044), (.0240, .1760, .0110, .0054), (.0268, .1530, .0140, .0066), (.0300, .1280, .0155, .0074), (.0325, .1040, .0090, .0060)): cusp('Jaw', h(sg * x, f, -.0520), U + V(sg * .06, 0, 0), l, w)
         return out
-    def eyes(s): c, r = s.eye, s.eye_r; e = [(r * sin(a), -r * cos(a)) for a in np.linspace(0, pi, 9)]; d = s.gaze; return joined(lathe(e, c, d, 14), lathe(e, c * (-1, 1, 1), d * (-1, 1, 1), 14))
+    def eyes(s): c, r = s.eye, s.eye_r; e = [(r * sin(a), -r * cos(a)) for a in np.linspace(.42 * pi, pi, 10)]; d = s.gaze; return joined(lathe(e, c, d, 20), lathe(e, c * (-1, 1, 1), d * (-1, 1, 1), 20))
+    def lids(s, hv):
+        # Lids of their own: a band of wet skin that starts under the ball's curve, rolls over its own edge and runs out beneath the hide. hv: the hide's points.
+        n = 34; out = []; r = s.eye_r; H = s.p.head; sd, up = s.lid; d = s.gaze; top, low, wide = 33 - 10 * s.p.scowl, 25 - 3 * s.p.scowl, 56
+        for g in (1, -1):
+            e = s.eye * (g, 1, 1); m = V(g, 1, 1); q = hv - e; R = np.linalg.norm(q, axis=1); k = (R < .040 * H) & (R > r * .8) & (q @ (d * m) > 0); q = q[k] / R[k][:, None]; t = cKDTree(q); R = R[k]; ph = np.linspace(0, 2 * pi, n + 1)[:-1]; A = wide * np.cos(ph); B = np.where(np.sin(ph) > 0, top, -low) * np.sin(ph) ** 2 * (1 + (.25 + .45 * s.p.scowl) * np.cos(ph) * (np.sin(ph) > 0)); rows = []
+            for wd, lift in ((-5., None), (0., .0002), (2.5, .0009), (6., .0007), (11., .0000), (20., -.0018)):
+                a, b = np.radians(A + np.cos(ph) * wd), np.radians(B + np.sin(ph) * wd); D_ = (d * np.cos(a)[:, None] * np.cos(b)[:, None] + sd * (np.sin(a) * np.cos(b))[:, None] + up * np.sin(b)[:, None]) * m
+                if lift is None: rows.append(e + D_ * r * .975); continue
+                z = np.quantile(R[t.query(D_, k=min(14, len(R)))[1]], .6, axis=1); z = np.convolve(np.r_[z[-4:], z, z[:4]], np.ones(5) / 5, 'same')[4:-4]; z = np.clip(z, r, r + .0065 * H); z = r + (z - r) * np.clip(wd / 11, 0, 1); rows.append(e + D_ * (np.maximum(z, r) + lift * H)[:, None])
+            v = np.concatenate(rows); f = []
+            for i in range(len(rows) - 1):
+                for j in range(n): a, b = i * n + j, i * n + (j + 1) % n; f += [(a, b, b + n), (a, b + n, a + n)]
+            f = np.array(f, np.int32); c = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]); f = f if (c @ (d * m)).sum() > 0 else f[:, ::-1]; out.append((v.astype(np.float32), f.astype(np.int32)))
+        return joined(*out)
     def tongue(s): h = s.h; k = s.p.head; L = lambda P: [(*h(*p[:3]), p[3] * k, p[4] * k) for p in P]; return Sculpt(.006).limb('Jaw', L([(0, .055, -.056, .017, .007), (0, .115, -.053, .0165, .0065)])).limb('Tongue', L([(0, .115, -.053, .0165, .0065), (.001, .170, -.049, .0140, .0055)])).limb('TongueTip', L([(.001, .170, -.049, .0140, .0055), (.002, .200, -.0465, .0110, .0042), (.002, .213, -.0455, .0055, .0030)])).line([h(0, .07, -.047), h(.001, .15, -.043), h(.002, .20, -.041)], .003, .002, sym=False)
     def drape(s, g, wide=.026, much=.92):
         # The hide lies over the flesh: it bridges what is hollow on the trunk, clings on the legs, and is left alone on the face and the feet.
@@ -231,7 +245,7 @@ class Dog:
                 k = np.arange(max(0, k[0] - 7), min(len(P), k[-1] + 9)); cut = [q for q in broken if q[0] == i]; runs = [k] if not cut else [k[k < cut[0][1] * 60], k[k > cut[0][2] * 60]]
                 for z in runs:
                     if len(z) < 4: continue
-                    u = z / 59.; own = 1 + .16 * sin(i * 2.4 + 1); brk = cut and (z is runs[0]); e = np.interp(u, (0, .15, .45, .8, 1), (1.12, 1.05, 1., .72, .55)) * own; t = np.linspace(0, 1, len(z)); e = e * (np.where(t > .72, 1 - .80 * (t - .72) / .28, 1) if brk else np.where(t < .30, .25 + .75 * t / .30, 1) if cut else 1); bow = -N[z] * (.0015 + .0022 * ((i * 5) % 3))[:, None] if np.ndim(i) else -N[z] * (.0010 + .0020 * ((i * 5) % 3)); Q = P[z] + bow * np.sin(pi * t)[:, None] + V(0, 1, 0) * (.0022 * np.sin(t * 5 + i * 2))[:, None]; q = [(*Q[a], .0080 * e[a], .0046 * e[a]) for a in range(0, len(z), 2)] + [(*Q[-1], .0080 * e[-1], .0046 * e[-1])]; b.limb('Withers' if i < 4 else 'Spine', q, .002, wide=(0, 1, -.25), n=26)
+                    u = z / 59.; own = 1 + .16 * sin(i * 2.4 + 1); brk = cut and (z is runs[0]); e = np.interp(u, (0, .15, .45, .8, 1), (1.12, 1.05, 1., .72, .55)) * own; t = np.linspace(0, 1, len(z)); e = e * (np.where(t > .72, 1 - .80 * (t - .72) / .28, 1) if brk else np.where(t < .30, .25 + .75 * t / .30, 1) if cut else 1); bow = -N[z] * (.0015 + .0022 * ((i * 5) % 3))[:, None] if np.ndim(i) else -N[z] * (.0010 + .0020 * ((i * 5) % 3)); Q = P[z] + bow * np.sin(pi * t)[:, None] + V(0, 1, 0) * (.0022 * np.sin(t * 5 + i * 2))[:, None]; q = [(*Q[a], .0060 * s.p.rib * e[a], .0040 * s.p.rib * e[a]) for a in range(0, len(z), 2)] + [(*Q[-1], .0060 * s.p.rib * e[-1], .0040 * s.p.rib * e[-1])]; b.limb('Withers' if i < 4 else 'Spine', q, .002, wide=(0, 1, -.25), n=26)
         for i, y in enumerate(np.arange(c[1, 0] + .06, c[-1, 0], .0265)): z = np.interp(y, c[:, 0], c[:, 1]) - .034; o = 'Withers' if y < -.02 else 'Spine'; b.ball(o, (0, y, z), (.0165, .0118, .0150), .005); b.ball(o, (0, y + .013, z), (.0180, .0040, .0165), .003); b.limb(o, [(0, y, z - .002, .006), (.030, y + .006, z + .006, .0045)], .004, sym=True)
         return b
     def lights(s, seed=4):
@@ -258,7 +272,7 @@ class Dog:
         c = np.asarray(s.p.cage, float); z, b = np.interp(P[:, 1], c[:, 0], c[:, 1]), np.interp(P[:, 1], c[:, 0], c[:, 2]); t = (z - P[:, 2]) / (z - b); return smooth(P[:, 1], -.13, -.05) * smooth(P[:, 1], .24, .16) * smooth(np.abs(N[:, 0]), .35, .7) * smooth(t, .10, .26) * smooth(t, 1.05, .8)
     def tone(s, P, N):
         # Where the coat is of which colour: (the back 0-1, the head 0-1, the legs 0-1). What is left is flank and belly.
-        zt = s.J('Withers')[2]; X, Y, Z = P.T; x, f, u = s.to_head(P); big = fbm(P * 8, 3, seed=1); hd = smooth(f + big * (.03 + .5 * s.p.fade), -.075 - s.p.fade, -.010) * (Z > zt - .26); ze, zk = s.J('ForeL')[2], s.J('CalfL')[2]; leg = np.where(Y < .06, smooth(Z + big * .05, ze + .035, ze - .085), smooth(Z + big * .05, zk + .055, zk - .085)); tl = (Y > s.J('Tail')[1] - .01) & (np.abs(X) < .052); leg = np.where(tl, 0, leg)
+        zt = s.J('Withers')[2]; X, Y, Z = P.T; x, f, u = s.to_head(P); big = fbm(P * 8, 3, seed=1); hd = smooth(f + big * (.03 + .5 * s.p.fade), -.075 - s.p.fade + s.p.pale, -.010 + s.p.pale * 1.2) * (Z > zt - .26); ze, zk = s.J('ForeL')[2], s.J('CalfL')[2]; leg = np.where(Y < .06, smooth(Z + big * .05, ze + .035, ze - .085), smooth(Z + big * .05, zk + .055, zk - .085)); tl = (Y > s.J('Tail')[1] - .01) & (np.abs(X) < .052); leg = np.where(tl, 0, leg)
         up = np.clip(smooth(N[:, 2] + big * .5, -.30, .55) * .75 + smooth(Z + big * .06, zt - .15, zt + .01) * .45, 0, 1); neck = smooth(Y, s.J('Withers')[1] - .02, s.J('Nape')[1] - .02); up = np.clip(up + neck * .30 * smooth(Z, zt - .16, zt - .06), 0, 1); up = np.where(tl, np.clip(.75 - (Y - s.J('Tail')[1]) * 3.2, .0, 1), up); return up * (1 - leg), hd, leg
     def shade_of(s, P, N): a, h, l = s.tone(P, N); return np.maximum(a, h)
     def comb(s, P, N, wide=.0030, long=.045, seed=3):
@@ -273,7 +287,7 @@ class Dog:
         def f(m):
             P, N, cv, ao = m['P'], m['N'], m['cv'], m['ao']; X, Y, Z = P.T; x, fo, u = s.to_head(P); hd = smooth(fo, -.03, .0); big = fbm(P * 7, 4, seed=1); mid = fbm(P * 26, 4, seed=2); back, head, leg = s.tone(P, N)
             # Every short hair is a stroke: long on the trunk, short on the legs and shorter toward the nose.
-            ln = lambda Q: np.where(s.to_head(Q)[1] > -.03, .017 - .009 * smooth(s.to_head(Q)[1], .04, .16), np.where(Q[:, 2] > .36, .030, .015)); hh, tn, ut = _pelt.hairs(P, N, s.way, long=ln, wide=lambda Q: np.where(s.to_head(Q)[1] > -.03, .0017, .0024), thick=4.4, most=26, seed=5, swirl=.35); hair = hh - .55; lock = fbm(P * 40, 2, seed=8) * .5
+            ln = lambda Q: np.where(s.to_head(Q)[1] > -.03, .017 - .009 * smooth(s.to_head(Q)[1], .04, .16), np.where(Q[:, 2] > .36, .030, .015)); hh, tn, ut = _pelt.hairs(P, N, s.way, long=ln, wide=lambda Q: np.where(s.to_head(Q)[1] > -.03, .0017, .0024), thick=4.4, most=26, seed=5, swirl=.35); miss = hh <= 0; hh, tn, ut = np.where(miss, .30, hh), np.where(miss, -.22, tn), np.where(miss, .28, ut); hair = hh - .55; lock = fbm(P * 40, 2, seed=8) * .5
             t = s.trunk().at(P); g_, o_ = s.gone(P)
             # Colour of the coat: the head palest, ash along the back, dark on the flanks and black on the legs, so that it stands off the floor.
             w = mix(c['side'], c['back'], np.clip(back * 1.1 - .05 + mid * .15, 0, 1)); w = mix(w, c['pale'], np.clip(smooth(-N[:, 2], .0, .8) * .9, 0, .9) * (1 - head) * (1 - leg)); w = mix(w, c.get('leg', c['deep']), leg * .92); under = smooth(u, -.045, -.085); w = mix(w, c.get('mask', c['back']), head * (1 - .45 * under))
@@ -290,7 +304,7 @@ class Dog:
             ins = smooth(np.abs(x), .046, .040) * (np.abs(u - um + .002) < .024) * smooth(fo, .052, .070) * smooth(ao, .62, .40); col = mix(col, mix(srgb('4a2529'), srgb('1d0f12'), np.clip(.4 + mid + (.5 - ao), 0, 1)), ins); rough = rough - .28 * ins
             # The hole: a hem of dried hide, meat gone to jerky between the ribs, and the dark room behind.
             if s.p.wounds:
-                hem = np.exp(-((g_ - 1.10) / .11) ** 2) * (t > -.012); meat = smooth(g_, 1.07, .97) * (t > -.03); fib = fbm(P * (60, 260, 60), 3, seed=12); deep = np.clip(smooth(-t, .012, .017) * (g_ < 3) * ((np.abs(X) < .10) & (o_ < 9)), 0, 1); mt = mix(c['meat'], c['crust'], np.clip(.45 + fib * .45 + big * .5 + (.6 - ao) * .6, 0, 1)); col = mix(col, mt, meat * (1 - deep)); col = mix(col, c['crust'], hem * .75); H = H * (1 - meat) + meat * .0005 * fib; rough = mix(rough, .60 + .1 * fib, np.maximum(meat, hem)); wet = fbm(P * (55, 90, 40), 3, seed=13); rb = np.zeros(len(P), np.float32); z_ = deep > .02; rb[z_] = np.exp(-(cKDTree(np.concatenate([a for sd in (1, -1) for a, b in s.bones_of(sd, lift=-.015)])).query(P[z_], workers=2)[0] / .0055) ** 2) if z_.any() else 0; ln = mix(srgb('2a1419'), srgb('070506'), np.clip(.55 + big * .8 + wet * .9 - .35 * rb, 0, 1)); ln = mix(ln, srgb('3a2c22'), rb * .5); col = mix(col, ln, deep); rough = mix(rough, np.clip(.40 + .25 * wet, .25, .7), deep); H = H + deep * .0011 * wet
+                hem = np.exp(-((g_ - 1.10) / .11) ** 2) * (t > -.012); meat = smooth(g_, 1.07, .97) * (t > -.03); fib = fbm(P * (45, 150, 45), 3, seed=12); deep = np.clip(smooth(-t, .012, .017) * (g_ < 3) * ((np.abs(X) < .10) & (o_ < 9)), 0, 1); mt = mix(c['meat'], c['crust'], np.clip(.45 + fib * .45 + big * .5 + (.6 - ao) * .6, 0, 1)); col = mix(col, mt, meat * (1 - deep)); col = mix(col, c['crust'], hem * .75); H = H * (1 - meat) + meat * .0003 * fib; rough = mix(rough, .60 + .1 * fib, np.maximum(meat, hem)); wet = fbm(P * (55, 90, 40), 3, seed=13); rb = np.zeros(len(P), np.float32); z_ = deep > .02; rb[z_] = np.exp(-(cKDTree(np.concatenate([a for sd in (1, -1) for a, b in s.bones_of(sd, lift=-.015)])).query(P[z_], workers=2)[0] / .0055) ** 2) if z_.any() else 0; ln = mix(srgb('4a1f22'), srgb('0b0607'), np.clip(.55 + big * .8 + wet * .9 - .35 * rb, 0, 1)); ln = mix(ln, srgb('3a2c22'), rb * .5); col = mix(col, ln, deep); rough = mix(rough, np.clip(.40 + .25 * wet, .25, .7), deep); H = H + deep * .0011 * wet
                 y0, z0 = s.p.wounds[0][1:3]; far = np.sqrt(((Y - y0 + .05) / .10) ** 2 + ((Z - z0 + .03) / .07) ** 2); v = fbm(P * 24, 4, seed=8); vein = smooth(np.abs(v), .10, .0); glo += c['ember'] * (deep * smooth(far, 1.5, .2) * (.06 + .85 * vein ** 2 * smooth(big, -.35, .25)) * glow)[:, None]
             b = s.skull_bare(P)
             if b.any(): bn = bone_stuff(m, c['bone'], '2e2116'); sin_ = smooth(fbm(P * (120, 26, 60), 3, seed=18), .02, .30) * smooth(fbm(P * 20, 2, seed=19), -.1, .25); bn['col'] = mix(bn['col'] * (1 + .5 * fbm(P * 17, 3, seed=16))[:, None], c['meat'] * .9, np.clip(sin_ * .75 + smooth(-cv, .0, .4) * .5, 0, .9)); bn['H'] = bn['H'] + .0004 * sin_; k = smooth(b, .40, .62); ed = np.exp(-((b - .28) / .16) ** 2) * (b > .01); col = mix(mix(col, c['crust'], ed * .8), bn['col'], k); rough = mix(rough, bn['rough'], k); H = H * (1 - k) + bn['H'] * k
@@ -319,14 +333,22 @@ from anim import *
 # id: socket, damage, nearest, reach, startup, active, recovery, cooldown, advance, radius, weight, and the rest where it matters.
 def bone_stuff(m, col='b3a68c', stain='4d3f30', wet=0.):
     P = m['P']; n = fbm(P * 46 + m['seed'], 4, seed=2); big = fbm(P * 13, 3, seed=6); grain = fbm(P * (300, 90, 300), 3, seed=5); col, stain = (srgb(c) if isinstance(c, str) else c for c in (col, stain)); dirt = np.clip(1.15 - m['ao'] * 1.25 + n * .35 + big * .45, 0, 1); c = mix(col, stain, dirt * .85); c = c * (1 + .10 * grain + .12 * n)[:, None]; crack = smooth(abs(fbm(P * (48, 22, 48), 3, seed=8)), .030, .0) * smooth(big, -.1, .25); return dict(col=c * (1 - .5 * crack[:, None]), rough=np.clip(.60 + .18 * dirt + .05 * grain - .15 * smooth(m['cv'], .2, .8) - wet, .2, .95), H=.00015 * n + .00008 * grain - .00035 * crack)
+def rib_mat(D, col, stain, crust='1c0f0b'):
+    # Dry in the middle of the hole, dark and sinewy where the hide still holds it.
+    def f(m):
+        o = bone_stuff(m, col, stain); g, _ = D.gone(m['P']); n = fbm(m['P'] * (90, 40, 160), 3, seed=23); k = smooth(g + n * .35, .62, 1.02); o['col'] = mix(o['col'], srgb(crust) * (1 + n)[:, None], np.clip(k * .85 + smooth(n, .18, .5) * .35, 0, .92)); o['rough'] = mix(o['rough'], .5, k); o['H'] = o['H'] + .0004 * n * k; return o
+    return f
+def lid_stuff(deep='100c0c', skin='3a2e2b'):
+    def f(m): P = m['P']; n = fbm(P * 240, 3, seed=9); w = smooth(m['ao'], .35, .8); return dict(col=mix(srgb(deep), srgb(skin), np.clip(.15 + .45 * w + n * .5 + smooth(m['cv'], .1, .7) * .3, 0, 1)), rough=np.clip(.42 + .30 * w, .2, .9), H=.00018 * n)
+    return f
 def tooth_stuff(m): r = bone_stuff(m, 'a89a76', '4f3820'); r['rough'] = np.clip(r['rough'] - .30, .22, .6); return r
 def claw_stuff(m): P = m['P']; n = fbm(P * (260, 50, 260), 3, seed=7); tip = smooth(m['cv'], .1, .7); return dict(col=mix(srgb('1c1917'), srgb('6b5d4a'), np.clip(.18 + n * .55 + tip * .5, 0, 1)), rough=.46 + .12 * n - .1 * tip, H=.00018 * n)
 def tongue_stuff(m): n = fbm(m['P'] * 250, 3, seed=7); return dict(col=mix(srgb('6a3438'), srgb('2f181c'), np.clip(.5 + n, 0, 1)), rough=.36, H=.0003 * n)
-def eye_stuff(D, iris, glow, power=1., white='3a3230', blind=0, pupil=.90):
+def eye_stuff(D, iris, glow, power=1., white='3a3230', blind=0, pupil=.90, burn=.9):
     # Set deep, wet; the light is behind the pupil, not painted on. blind: which side has gone to milk (1 left, -1 right).
     iris, glow, white = srgb(iris), srgb(glow), srgb(white)
     def f(m):
-        P = m['P']; sg = np.sign(P[:, :1]); q = P * np.concatenate([sg, 0 * sg + 1, 0 * sg + 1], 1) - D.eye; a = q @ D.gaze / D.eye_r; it = smooth(a, .55, .66); pu = smooth(a, pupil, pupil + .04); ring = smooth(np.abs(a - .60), .06, .0); n = fbm(P * 900, 3, seed=3); c = mix(mix(white, white * .5, np.clip(.5 + n, 0, 1)), iris * (1 + .5 * n)[:, None], it); c = mix(c, np.full(3, .004, np.float32), np.clip(pu + ring * .6, 0, 1)); g = glow * (power * (it * (1 - pu) * (.22 + .35 * np.clip(n, 0, 1)) + pu * .9))[:, None]
+        P = m['P']; sg = np.sign(P[:, :1]); q = P * np.concatenate([sg, 0 * sg + 1, 0 * sg + 1], 1) - D.eye; a = q @ D.gaze / D.eye_r; it = smooth(a, .55, .66); pu = smooth(a, pupil, pupil + .04); ring = smooth(np.abs(a - .60), .06, .0); n = fbm(P * 900, 3, seed=3); c = mix(mix(white, white * .5, np.clip(.5 + n, 0, 1)), iris * (1 + .5 * n)[:, None], it); c = mix(c, np.full(3, .004, np.float32), np.clip(pu + ring * .6, 0, 1)); g = glow * (power * (it * (1 - pu) * (.45 + .5 * np.clip(n, 0, 1)) * (1 - .6 * smooth(a, .80, .58)) + pu * burn))[:, None]
         if blind: d = (sg[:, 0] == blind); c = np.where(d[:, None], mix(srgb('8d8a80'), srgb('4a4038'), np.clip(.22 + fbm(P * 160, 3, seed=4) * .5 + smooth(a, .75, .35) * .7, 0, 1)), c); g = np.where(d[:, None], 0, g)
         return dict(col=c, rough=.10, glow=g)
     return f
@@ -354,8 +376,12 @@ def fur(D, body, plan, seed=1):
         if len(P) < 1: continue
         lo = np.broadcast_to(np.asarray(long(P, N) if callable(long) else long, float), len(P)); cl = q.pop('cell'); dark = D.shade_of(P, N) + np.random.default_rng(seed + i).uniform(-.22, .22, len(P)) > .5
         mask = (np.ones(len(P), bool) if D.p.fade <= 0 else D.tone(P, N)[1] + np.random.default_rng(seed + 40 + i).uniform(-.3, .3, len(P)) > .5) if coat else None
+        if flat or cl == 'short': q.setdefault('sink', .0014)
         for w, tag in ((dark, '_d'), (~dark, '_l')) if not coat else ((mask, coat), (~mask, '_d')):
-            if w.sum() > 2: out.append(_pelt.grow(body, P[w], N[w], way, lo[w], wide, cell=cl + tag, seed=seed + 20 + i, **q))
+            if w.sum() > 2:
+                g = _pelt.grow(body, P[w], N[w], way, lo[w], wide, cell=cl + tag, seed=seed + 20 + i, **q); a, b = g['v'][:, 0].mean(1), g['v'][:, -1].mean(1); hi = body.at(b.astype(np.float32)); ok_ = hi < .60 * np.linalg.norm(b - a, axis=1) + .003
+                for z in ('v', 'n', 'uv', 'root', 'flip', 'pick'): g[z] = g[z][ok_]
+                if ok_.sum() > 2: out.append(g)
     return out
 def on_head(D, f0=.17, f1=.06, under=1.):
     # The short coat of the head: thick behind the eyes, thinning over ten centimetres toward the nose; none on lids, lips, bare bone.

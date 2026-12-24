@@ -1,6 +1,6 @@
 # Grave Brute
 
-83,900 triangles. One 4096 skin. The creature is `beasts/brute.py`; the family's build, joints and movement are `beasts/stonefolk.py`; the stones themselves are cut by `beasts/rocks.py`.
+82,200 triangles. One 4096 skin. The creature is `beasts/brute.py`; the family's build, joints and movement are `beasts/stonefolk.py`; the stones themselves are cut by `beasts/rocks.py`.
 
 The plain one, from which the other two depart: a dry wall that has stood up out of a churchyard.
 
@@ -24,15 +24,28 @@ The plain one, from which the other two depart: a dry wall that has stood up out
 | Refined face | See above. |
 | Funerary elements | Slab with a worn border and rubbed-out letters, the marker with Kista's broken ring and nail, nearly gone. |
 | Rebuilt chains, restraints, leather | Chain of real links round the waist, one forged manacle with hinge, pin and three links left, a torn shroud cloth hung from the chain. |
-| Dust, deposits, staining | Dust above, damp below, lime running down from joints, lichen on what faces up. |
+| Dust, deposits, staining | Dust above, damp below, broad lime runs under the joints, lichen in merged crusts on what faces up. |
 | Simpler outline than Ancient and Cursed | Yes: see `renders/brute/review_4_shape.jpg`. |
 
+## Second round: the faults of QA-1
+| # | Fault | Answer |
+|---|---|---|
+| 1 | The stones do not bear on each other | `rocks.fit` cuts neighbours along a common plane; `rocks.pins` drives 34 small stones into the joints that show at the surface; `rocks.mortar` fills what is left with packed earth and root threads to 3 cm under the faces. Trunk and arms have an earth of their own each, meeting in the shoulder joint: a raised arm opens the joint, nothing is stretched. |
+| 2 | Loaves, not slate | Stones are planes with thin arrises, split along one bedding for the whole stone (ledges and fine lines), shell-shaped chips on edges that get struck; only what rubs (fists, soles) is rounded. |
+| 3 | Comic face | One pale skull of stone, split by a crack from crown to nose; deep sockets, embers far inside. The horn ends whole on its left and broken on its right. |
+| 4 | Lichen stamp | Crusts that merge, three sizes, only on upward faces, grey-green and a little yellow. |
+| 5 | Pebbles for fists; arms in one heap | Finger blocks of three quite unequal sizes and a slab for the thumb; forearms and fists pale against a dark trunk. |
+| 6 | Belt an orange hoop | Black leather with soil in it, sagging and bearing on the hips; the shroud ends in threads, not in zigzags. |
+
 ## Movement
-Arms and left thigh used to leap within one frame in Sweep. They no longer do. The right foot stood 8 cm under the floor; it now stands on it. No arm goes deeper than 6 cm into the trunk in any clip. All blows reach what they reached, all clips are as long as before.
+- Crush and Smash draw their fists well outside the shoulders and over the head, so the outline changes from the front as well.
+- Death: it goes on its knees, stands a moment and falls forward as one. Shroud and boards are drawn back between its legs; before, they went through the floor and the whole body was lifted 22 cm for them.
+- Blows, times, reach and damage are untouched.
+
+## Checks
+`check`: nothing through the floor. `jumps.py`: none (most in one frame 49 degrees, Parried ArmR). `lands.py`: every blow lands.
 
 ## What remains
-- Coming back from Quake, Smash and Stomp the left foot turns 48 to 60 degrees in one frame; Drive has an elbow at 51 and Parried an arm at 54. The feet come from the correction that keeps things above the floor.
-- The ends of the shroud and the chain go under the floor in Smash, Quake and Death (up to 19 cm).
-- In Drive and Gore the fist and the horns end short of the listed distance if the step forward is not counted; as before.
-- In the sheets a stone seen almost along its top shows a dark band (the right shoulder, from the front). That is the picture, not the stone: the viewer judges by the smoothed normal which side of a face it sees. Drawn without that rule the band is gone.
-- The lights in `forge/fires.py` still stand at the old eyes and mouth. New eyes: (±.078, -.58, 2.13). This one should have hardly any.
+- The earth at wrist and waist still stretches a little when the hand is bent far back (Crush, Quake); at play distance it does not show.
+- In Quake the shoulder boulder turns with the arm and hangs below it for a moment.
+- For `forge/fires.py`: eyes at (+-.08, -.58, 2.16), hardly any light.

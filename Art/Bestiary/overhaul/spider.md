@@ -1,7 +1,20 @@
 # Grave Spider
 
 `beasts/spider.py` (body, coat, blows' figures), `beasts/arachnid.py` (leg, joints, eyes, hair, motion: shared with the Broodmother only).
-44,414 triangles and 15,628 of hair. Bone names, strike figures and clip names are the old ones; new bones: `ClawL/R` (fangs), `Palp2L/R`, `Tars0-3L/R`.
+48,246 triangles and 11,224 of hair. Bone names, strike figures and clip names are the old ones; new bones: `ClawL/R` (fangs), `Palp2L/R`, `Tars0-3L/R`.
+
+## Second round (answers to QA-1)
+
+| Fault | What is there now |
+|---|---|
+| 1 Broken posture unseen (critical) | `Stunned` is a posture of its own (`beasts/walker.py posture`, `beasts/arachnid.py fallen`): the left side lies flat with the legs slid out, the breastplate is on the floor, the belly sticks up behind and shakes, the right foreleg paws the air; twice in a round it tries to rise and slips. `Parried` ends half way down, `Recover` gathers the legs one after another. |
+| 2 A brown sketch on a brown floor, rump the brightest | Body and legs black-brown under grey grave dust; an ash-grey band of down over eyes and jaws is by far the lightest part, also in a red torch at 2.4 m. The mark on the rump is thin and dark. In the windups of Bite (stands up in front, both forelegs up and close) and Lash (sinks back, belly up, forelegs flung wide) the ochre undersides of the forelegs show. |
+| 3 No trace of the place | A finger with its brass ring, tied behind the head with silk; old silk wound round five feet; grey dust on all that faces up. |
+| 4 Hair as flat combs, thatch | Short hair is painted on the shell, thick in the middle of a segment, gone at the joints. Cards fewer, narrower, two points each, none near joints; on the abdomen they swirl and close at the root. |
+| 5 Sawtooth at the shank's end | A rounded lip closes the shank, the joint skin is narrower than the shell on either side and darkens toward it. |
+
+59,470 triangles with hair (was 60,042). Floor, jumps and lands: nothing under the floor, 0 jumps, every blow lands.
+Still weak: from less than 40 cm the silk threads over the finger are straight and stiff; the brushes under the feet are plain.
 
 ## What was wrong, and what was done
 
@@ -22,5 +35,4 @@ Motion: the legs no longer leap in Whirl (it goes round in two short hops, the f
 
 ## Still weak
 
-- The coat on the legs is sparse; from less than half a metre single cards can be told apart.
 - The scar on the shield is painted and in low relief only.
