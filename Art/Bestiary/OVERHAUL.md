@@ -65,25 +65,25 @@ On 23 December the person saw the second versions of all 19 and said: "I like th
 
 | Creature | Agent | Model | Textures | Rig | Animation | Unity | Performance | QA | Approved |
 |---|---|---|---|---|---|---|---|---|---|
-| Hollow Hound | 2 | done | done | done | done | to be checked | done | first round 64, then reworked | yes, 23 Dec |
-| Alpha Hound | 2 | done | done | done | done | to be checked | done | first round 69, then reworked | yes, 23 Dec |
-| Shadow Hound | 2 | done | done | done | done | to be checked | done | first round 68, then reworked | yes, 23 Dec |
-| Burrower | 2 | done | done | done | done | to be checked | done | first round 69, then reworked | yes, 23 Dec |
-| Gloom Bat | 2 | done | done | done | done | to be checked | done | first round 64, then reworked | yes, 23 Dec |
-| Dungeon Scavenger | 3 | done | done | done | done | to be checked | done | first round 73, then reworked | yes, 23 Dec |
-| Armored Scavenger | 3 | done | done | done | done | to be checked | done | first round 78, then reworked | yes, 23 Dec |
-| Trickster Scavenger | 3 | done | done | done | done | to be checked | done | first round 74, then reworked | yes, 23 Dec |
-| Crypt Skeleton | 3 | done | done | done | done | to be checked | done | first round 71, then reworked | yes, 23 Dec |
-| Grave Knight | 3 | done | done | done | done | to be checked | done | first round 72, then reworked | yes, 23 Dec |
-| Grave Brute | 4 | done | done | done | done | to be checked | done | first round 73, then reworked | yes, 23 Dec |
-| Ancient Brute | 4 | done | done | done | done | to be checked | done | first round 77, then reworked | yes, 23 Dec |
-| Cursed Brute | 4 | done | done | done | done | to be checked | done | first round 66, then reworked | yes, 23 Dec |
-| Crystalback | 4 | done | done | done | done | to be checked | done | first round 78, then reworked | yes, 23 Dec |
-| Foundry Sentinel | 4 | done | done | done | done | to be checked | done | first round 79, then reworked | yes, 23 Dec |
-| Grave Spider | 5 | done | done | done | done | to be checked | done | first round 73, then reworked | yes, 23 Dec |
-| Broodmother | 5 | done | done | done | done | to be checked | done | first round 78, then reworked | yes, 23 Dec |
-| Deepcrawler | 5 | done | done | done | done | to be checked | done | first round 73, then reworked | yes, 23 Dec |
-| Mimic | 5 | done | done | done | done | to be checked | done | first round 77, then reworked | yes, 23 Dec |
+| Hollow Hound | 2 | done | done | done | done | to be checked | in budget, frame time to be checked | first round 64, then reworked | yes, 23 Dec |
+| Alpha Hound | 2 | done | done | done | done | to be checked | in budget, frame time to be checked | first round 69, then reworked | yes, 23 Dec |
+| Shadow Hound | 2 | done | done | done | done | to be checked | in budget, frame time to be checked | first round 68, then reworked | yes, 23 Dec |
+| Burrower | 2 | done | done | done | done | to be checked | in budget, frame time to be checked | first round 69, then reworked | yes, 23 Dec |
+| Gloom Bat | 2 | done | done | done | done | to be checked | in budget, frame time to be checked | first round 64, then reworked | yes, 23 Dec |
+| Dungeon Scavenger | 3 | done | done | done | done | to be checked | in budget, frame time to be checked | first round 73, then reworked | yes, 23 Dec |
+| Armored Scavenger | 3 | done | done | done | done | to be checked | in budget, frame time to be checked | first round 78, then reworked | yes, 23 Dec |
+| Trickster Scavenger | 3 | done | done | done | done | to be checked | in budget, frame time to be checked | first round 74, then reworked | yes, 23 Dec |
+| Crypt Skeleton | 3 | done | done | done | done | to be checked | in budget, frame time to be checked | first round 71, then reworked | yes, 23 Dec |
+| Grave Knight | 3 | done | done | done | done | to be checked | in budget, frame time to be checked | first round 72, then reworked | yes, 23 Dec |
+| Grave Brute | 4 | done | done | done | done | to be checked | in budget, frame time to be checked | first round 73, then reworked | yes, 23 Dec |
+| Ancient Brute | 4 | done | done | done | done | to be checked | in budget, frame time to be checked | first round 77, then reworked | yes, 23 Dec |
+| Cursed Brute | 4 | done | done | done | done | to be checked | in budget, frame time to be checked | first round 66, then reworked | yes, 23 Dec |
+| Crystalback | 4 | done | done | done | done | to be checked | in budget, frame time to be checked | first round 78, then reworked | yes, 23 Dec |
+| Foundry Sentinel | 4 | done | done | done | done | to be checked | in budget, frame time to be checked | first round 79, then reworked | yes, 23 Dec |
+| Grave Spider | 5 | done | done | done | done | to be checked | in budget, frame time to be checked | first round 73, then reworked | yes, 23 Dec |
+| Broodmother | 5 | done | done | done | done | to be checked | in budget, frame time to be checked | first round 78, then reworked | yes, 23 Dec |
+| Deepcrawler | 5 | done | done | done | done | to be checked | in budget, frame time to be checked | first round 73, then reworked | yes, 23 Dec |
+| Mimic | 5 | done | done | done | done | to be checked | in budget, frame time to be checked | first round 77, then reworked | yes, 23 Dec |
 
 <!-- figures -->
 ## What each one costs
